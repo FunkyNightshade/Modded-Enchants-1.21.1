@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "moddedenchants:block/modding_bench_block"
+    }
+  }
+}

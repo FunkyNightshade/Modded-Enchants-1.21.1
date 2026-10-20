@@ -1,0 +1,14 @@
+{
+  "itemGroup.moddedenchants": "Example Mod Tab",
+  "block.moddedenchants.example_block": "Example Block",
+  "block.moddedenchants.modding_bench_block": "Modding Bench",
+  "item.moddedenchants.example_item": "Example Item",
+
+  "moddedenchants.configuration.title": "Example Mod Configs",
+  "moddedenchants.configuration.section.examplemod.common.toml": "Example Mod Configs",
+  "moddedenchants.configuration.section.examplemod.common.toml.title": "Example Mod Configs",
+  "moddedenchants.configuration.items": "Item List",
+  "moddedenchants.configuration.logDirtBlock": "Log Dirt Block",
+  "moddedenchants.configuration.magicNumberIntroduction": "Magic Number Text",
+  "moddedenchants.configuration.magicNumber": "Magic Number"
+}

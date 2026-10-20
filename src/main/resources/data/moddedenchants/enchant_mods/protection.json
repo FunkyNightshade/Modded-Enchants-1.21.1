@@ -1,0 +1,11 @@
+{
+  "enchantment": "minecraft:protectionK",
+  "max_level": 4,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": ["minecraft:fire_protection", "minecraft:blast_protection", "minecraft:projectile_protection"],
+  "description": [
+    "Reduces damage from all sources.",
+    "This enchantment shields the bearer from physical harm."
+  ]
+}
