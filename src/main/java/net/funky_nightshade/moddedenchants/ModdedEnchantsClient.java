@@ -1,6 +1,9 @@
 package net.funky_nightshade.moddedenchants;
 
 import net.funky_nightshade.moddedenchants.gui.ModScreen;
+import net.funky_nightshade.moddedenchants.gui.ModdingBenchScreen;
+import net.funky_nightshade.moddedenchants.gui.UpgradeBenchScreen;
+import net.funky_nightshade.moddedenchants.gui.RerollTableScreen;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -28,6 +31,9 @@ public class ModdedEnchantsClient {
         @SubscribeEvent
         public static void registerScreens(RegisterMenuScreensEvent event) {
             event.register(ModdedEnchants.MOD_MENU.get(), ModScreen::new);
+            event.register(ModdedEnchants.MODDING_BENCH_MENU.get(), ModdingBenchScreen::new);
+            event.register(ModdedEnchants.UPGRADE_BENCH_MENU.get(), UpgradeBenchScreen::new);
+            event.register(ModdedEnchants.REROLL_TABLE_MENU.get(), RerollTableScreen::new);
         }
     }
     @SubscribeEvent

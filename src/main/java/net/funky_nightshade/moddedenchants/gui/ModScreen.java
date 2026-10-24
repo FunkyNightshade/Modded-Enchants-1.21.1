@@ -79,12 +79,32 @@ public class ModScreen extends AbstractContainerScreen<ModMenu> {
         // Description at a fixed spot, wrapped and centered
         int y = DESC_Y;
         int wrapWidth = imageWidth - DESC_MARGIN * 2;
-        for (String line : s.description()) {
-            for (FormattedCharSequence part : font.split(Component.literal(line), wrapWidth)) {
-                int x = (imageWidth - font.width(part)) / 2;
-                g.drawString(font, part, x, y, 0x404040, false);
-                y += font.lineHeight + 1;
+        if (!menu.cardLines().isEmpty()) {
+            for (ModMenu.CardLine line : menu.cardLines()) {
+                Component text = line.component();
+                int color = line.positive() ? 0x206020 : 0xFF5555;
+                for (FormattedCharSequence part : font.split(text, wrapWidth)) {
+                    g.drawString(font, part, DESC_MARGIN, y, color, false);
+                    y += font.lineHeight + 1;
+                }
             }
+        } else {
+            for (String line : s.description()) {
+                for (FormattedCharSequence part : font.split(Component.literal(line), wrapWidth)) {
+                    int x = (imageWidth - font.width(part)) / 2;
+                    g.drawString(font, part, x, y, 0x404040, false);
+                    y += font.lineHeight + 1;
+                }
+            }
+        }
+        int taintedTextOffset = menu.targetKey().isEmpty() ? 0 : -5;
+        Component drain = Component.translatable("gui.moddedenchants.card.drain", menu.drain());
+        g.drawString(font, drain, (imageWidth - font.width(drain)) / 2,
+                130 + taintedTextOffset, 0x404040, false);
+        if (!menu.targetKey().isEmpty()) {
+            Component target = Component.translatable(menu.targetKey());
+            g.drawString(font, target, (imageWidth - font.width(target)) / 2,
+                    141 + taintedTextOffset, 0x404040, false);
         }
     }
 

@@ -1,0 +1,468 @@
+package net.funky_nightshade.moddedenchants.gui;
+
+import net.funky_nightshade.moddedenchants.EnchantMod;
+import net.funky_nightshade.moddedenchants.ModPointSystem;
+import net.funky_nightshade.moddedenchants.ModSettingsManager;
+import net.funky_nightshade.moddedenchants.ModdedEnchants;
+import net.funky_nightshade.moddedenchants.SpecialModType;
+import net.funky_nightshade.moddedenchants.TimedModStacks;
+import net.funky_nightshade.moddedenchants.TaintedMod;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public class ModdingBenchMenu extends AbstractContainerMenu {
+    public static final int MOD_SLOTS = 6;
+    // Layout, shared with the screen (relative to the card's top-left)
+    public static final int GEAR_X = 80, GEAR_Y = 20;
+    public static final int MODS_X = 35, MODS_Y = 46;
+
+    private static final int MOD_START = 1;
+    private static final int INV_START = MOD_START + MOD_SLOTS;
+    private static final int HOTBAR_END = INV_START + 36;
+
+    private final ContainerLevelAccess access;
+    private final Player player;
+    private boolean busy; // stops our own slot updates from re-triggering the handlers
+
+    private final Container gearContainer = new SimpleContainer(1) {
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            onGearChanged();
+        }
+    };
+    private final Container modContainer = new SimpleContainer(MOD_SLOTS) {
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            onModsChanged();
+        }
+    };
+
+    // Client factory (MenuType)
+    public ModdingBenchMenu(int id, Inventory inv) {
+        this(id, inv, ContainerLevelAccess.NULL);
+    }
+
+    public ModdingBenchMenu(int id, Inventory inv, ContainerLevelAccess access) {
+        super(ModdedEnchants.MODDING_BENCH_MENU.get(), id);
+        this.access = access;
+        this.player = inv.player;
+
+        addSlot(new Slot(gearContainer, 0, GEAR_X, GEAR_Y) {
+            @Override
+            public boolean mayPlace(ItemStack s) {
+                return isGear(s);
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 1;
+            }
+        });
+        for (int i = 0; i < MOD_SLOTS; i++) {
+            addSlot(new ModSlot(i, MODS_X + i * 18, MODS_Y));
+        }
+        for (int r = 0; r < 3; r++)
+            for (int c = 0; c < 9; c++)
+                addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 84 + r * 18));
+        for (int c = 0; c < 9; c++)
+            addSlot(new Slot(inv, c, 8 + c * 18, 142));
+    }
+
+    // ---- slots ----
+
+    private class ModSlot extends Slot {
+        ModSlot(int index, int x, int y) {
+            super(modContainer, index, x, y);
+        }
+
+        @Override
+        public boolean isActive() {
+            return hasGear();
+        }   // hidden until gear is inserted
+
+        @Override
+        public boolean mayPlace(ItemStack s) {
+            return canInstall(s, getContainerSlot());
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+    }
+
+    public boolean hasGear() {
+        return !gearContainer.getItem(0).isEmpty();
+    }
+
+    public int pointUsage() {
+        return hasGear() ? ModPointSystem.installedDrain(gearContainer.getItem(0)) : 0;
+    }
+
+    public int pointCapacity() {
+        return hasGear() ? ModPointSystem.capacity(gearContainer.getItem(0)) : ModPointSystem.DEFAULT_CAPACITY;
+    }
+
+    public int slotReductions(int slot) {
+        return hasGear() ? ModPointSystem.slotReductions(gearContainer.getItem(0), slot) : 0;
+    }
+
+    private static boolean isGear(ItemStack s) {
+        return s.isDamageableItem()
+                && !s.is(ModdedEnchants.ENCHANT_MOD_ITEM.get())
+                && !s.is(ModdedEnchants.TAINTED_MOD_ITEM.get());
+    }
+
+    private boolean canInstall(ItemStack token, int slotIndex) {
+        ItemStack gear = gearContainer.getItem(0);
+        if (gear.isEmpty()) return false;
+        if (token.is(ModdedEnchants.TAINTED_MOD_ITEM.get())) return canInstallTainted(token, slotIndex, gear);
+        if (!token.is(ModdedEnchants.ENCHANT_MOD_ITEM.get())) return false;
+        EnchantMod mod = token.get(ModdedEnchants.ENCHANT_MOD.get());
+        if (mod == null) return false;
+
+        var lookup = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var holder = lookup.get(mod.enchantment());
+        if (holder.isEmpty()) return false;
+        if (!holder.get().value().isSupportedItem(gear)) return false;   // e.g. no Sharpness on a pickaxe
+
+        // Don't let a token overwrite an enchantment the gear had on its own
+        boolean fromMod = readMods(gear).stream().anyMatch(s -> {
+            EnchantMod m = s.get(ModdedEnchants.ENCHANT_MOD.get());
+            if (m != null && m.enchantment().equals(mod.enchantment())) return true;
+            TaintedMod tainted = s.get(ModdedEnchants.TAINTED_MOD.get());
+            return tainted != null && tainted.positiveTraits().stream()
+                    .anyMatch(trait -> trait.enchantment().equals(mod.enchantment()));
+        });
+        if (!fromMod && gear.getEnchantments().getLevel(holder.get()) > 0) return false;
+
+        // Compare against the other installed mods
+        for (int i = 0; i < MOD_SLOTS; i++) {
+            if (i == slotIndex) continue;
+            ItemStack otherStack = modContainer.getItem(i);
+            EnchantMod other = otherStack.get(ModdedEnchants.ENCHANT_MOD.get());
+            if (other != null) {
+                if (other.enchantment().equals(mod.enchantment())) return false;             // no duplicates
+                boolean incompatible = areEnchantmentsIncompatible(mod.enchantment(), other.enchantment());
+                if (incompatible) return false;
+            }
+
+        }
+        return fitsPointCapacity(token, slotIndex, gear);
+    }
+
+    private boolean canInstallTainted(ItemStack token, int slotIndex, ItemStack gear) {
+        TaintedMod taintedMod = token.get(ModdedEnchants.TAINTED_MOD.get());
+        if (taintedMod == null) return false;
+        for (int i = 0; i < MOD_SLOTS; i++) {
+            if (i != slotIndex && modContainer.getItem(i).has(ModdedEnchants.TAINTED_MOD.get())) {
+                return false;
+            }
+        }
+        TagKey<net.minecraft.world.item.Item> targetTag =
+                TagKey.create(Registries.ITEM, taintedMod.targetTag());
+        if (!gear.is(targetTag)) return false;
+        var lookup = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        Set<net.minecraft.resources.ResourceKey<Enchantment>> installedEnchantments = new HashSet<>();
+        for (int i = 0; i < MOD_SLOTS; i++) {
+            if (i == slotIndex) continue;
+            EnchantMod installed = modContainer.getItem(i).get(ModdedEnchants.ENCHANT_MOD.get());
+            if (installed != null) installedEnchantments.add(installed.enchantment());
+        }
+
+        for (TaintedMod.Trait trait : taintedMod.positiveTraits()) {
+            var holder = lookup.get(trait.enchantment());
+            if (holder.isEmpty() || holder.get().is(EnchantmentTags.CURSE)
+                    || !holder.get().value().isSupportedItem(gear)) return false;
+        }
+        for (TaintedMod.Trait trait : taintedMod.negativeTraits()) {
+            var holder = lookup.get(trait.enchantment());
+            if (holder.isEmpty() || !holder.get().value().isSupportedItem(gear)) return false;
+            if (holder.get().is(EnchantmentTags.CURSE)) {
+                if (!trait.enchantment().location().getNamespace().equals("minecraft")
+                        || !(trait.enchantment().location().getPath().equals("binding_curse")
+                        || trait.enchantment().location().getPath().equals("vanishing_curse"))) return false;
+                if (gear.getEnchantments().getLevel(holder.get()) > 0
+                        && !installedEnchantments.contains(trait.enchantment())) return false;
+            }
+        }
+        return fitsPointCapacity(token, slotIndex, gear);
+    }
+
+    private boolean areEnchantmentsIncompatible(
+            net.minecraft.resources.ResourceKey<Enchantment> first,
+            net.minecraft.resources.ResourceKey<Enchantment> second
+    ) {
+        if (ModSettingsManager.areIncompatible(first, second)) return true;
+        var lookup = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var firstHolder = lookup.get(first);
+        var secondHolder = lookup.get(second);
+        return firstHolder.isPresent() && secondHolder.isPresent()
+                && !Enchantment.areCompatible(firstHolder.get(), secondHolder.get());
+    }
+
+    private boolean fitsPointCapacity(ItemStack token, int slotIndex, ItemStack gear) {
+        List<ItemStack> currentMods = new ArrayList<>(MOD_SLOTS);
+        for (int i = 0; i < MOD_SLOTS; i++) currentMods.add(modContainer.getItem(i));
+        int projectedDrain = ModPointSystem.projectedDrain(gear, currentMods, slotIndex, token);
+        return projectedDrain <= ModPointSystem.capacity(gear);
+    }
+
+    // ---- syncing the slots with the gear item (server only) ----
+
+    private static List<ItemStack> readMods(ItemStack gear) {
+        NonNullList<ItemStack> list = NonNullList.withSize(MOD_SLOTS, ItemStack.EMPTY);
+        gear.getOrDefault(ModdedEnchants.INSTALLED_MODS.get(), ItemContainerContents.EMPTY).copyInto(list);
+        return list;
+    }
+
+    private void onGearChanged() {
+        if (busy || player.level().isClientSide) return;
+        busy = true;
+        try {
+            ItemStack gear = gearContainer.getItem(0);
+            List<ItemStack> installed = gear.isEmpty() ? List.of() : readMods(gear);
+            for (int i = 0; i < MOD_SLOTS; i++) {
+                modContainer.setItem(i, i < installed.size() ? installed.get(i) : ItemStack.EMPTY);
+            }
+            if (!gear.isEmpty()) applyMods(gear, installed, installed); // re-apply, in case a grindstone stripped them
+        } finally {
+            busy = false;
+        }
+    }
+
+    private void onModsChanged() {
+        if (busy || player.level().isClientSide) return;
+        ItemStack gear = gearContainer.getItem(0);
+        if (gear.isEmpty()) return;
+        List<ItemStack> before = readMods(gear);
+        List<ItemStack> after = new ArrayList<>();
+        for (int i = 0; i < MOD_SLOTS; i++) after.add(modContainer.getItem(i).copy());
+        applyMods(gear, readMods(gear), after);
+        boolean added = false;
+        boolean removed = false;
+        for (int i = 0; i < MOD_SLOTS; i++) {
+            if (!ItemStack.matches(before.get(i), after.get(i))) {
+                added |= !after.get(i).isEmpty();
+                removed |= !before.get(i).isEmpty();
+            }
+        }
+        if (added) {
+            playSound(SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        } else if (removed) {
+            playSound(SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+    }
+
+    private List<ItemStack> copyBenchSlots() {
+        List<ItemStack> stacks = new ArrayList<>(MOD_SLOTS + 1);
+        stacks.add(gearContainer.getItem(0).copy());
+        for (int i = 0; i < MOD_SLOTS; i++) {
+            stacks.add(modContainer.getItem(i).copy());
+        }
+        return stacks;
+    }
+
+    private void playBenchSlotSoundIfChanged(List<ItemStack> before) {
+        if (player.level().isClientSide) return;
+        List<ItemStack> after = copyBenchSlots();
+        for (int i = 0; i < before.size(); i++) {
+            if (ItemStack.matches(before.get(i), after.get(i))) continue;
+            playSound(after.get(i).isEmpty() ? SoundEvents.ITEM_FRAME_REMOVE_ITEM : SoundEvents.ITEM_FRAME_ADD_ITEM,
+                    SoundSource.PLAYERS, 0.8F, 1.0F);
+            return;
+        }
+    }
+
+    private void playSound(net.minecraft.sounds.SoundEvent sound, SoundSource source, float volume, float pitch) {
+        access.execute((level, pos) -> level.playSound(null, pos, sound, source, volume, pitch));
+    }
+
+    /**
+     * Removes the enchantments of the old mods, applies the new ones, and stores the mods on the gear.
+     */
+    private void applyMods(ItemStack gear, List<ItemStack> before, List<ItemStack> after) {
+        var lookup = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        EnchantmentHelper.updateEnchantments(gear, mutable -> {
+            Set<net.minecraft.resources.ResourceKey<Enchantment>> affected = new HashSet<>();
+            Set<net.minecraft.resources.ResourceKey<Enchantment>> beforeModEnchantments = new HashSet<>();
+            for (ItemStack s : before) {
+                EnchantMod m = s.get(ModdedEnchants.ENCHANT_MOD.get());
+                if (m != null) {
+                    affected.add(m.enchantment());
+                    beforeModEnchantments.add(m.enchantment());
+                }
+            }
+            Set<net.minecraft.resources.ResourceKey<Enchantment>> afterModEnchantments = new HashSet<>();
+            for (ItemStack s : after) {
+                EnchantMod mod = s.get(ModdedEnchants.ENCHANT_MOD.get());
+                if (mod != null && !s.has(ModdedEnchants.SPECIAL_MOD.get())) {
+                    affected.add(mod.enchantment());
+                    afterModEnchantments.add(mod.enchantment());
+                }
+            }
+            for (ItemStack s : before) {
+                TaintedMod tainted = s.get(ModdedEnchants.TAINTED_MOD.get());
+                if (tainted != null) {
+                    tainted.positiveTraits().forEach(trait -> affected.add(trait.enchantment()));
+                    tainted.negativeTraits().forEach(trait -> lookup.get(trait.enchantment()).ifPresent(holder -> {
+                        if ((holder.is(EnchantmentTags.CURSE) && holder.value().isSupportedItem(gear))
+                                || beforeModEnchantments.contains(trait.enchantment())) {
+                            affected.add(trait.enchantment());
+                        }
+                    }));
+                }
+            }
+            mutable.removeIf(holder -> holder.unwrapKey().map(affected::contains).orElse(false));
+
+            Map<net.minecraft.resources.ResourceKey<Enchantment>, Integer> levels = new HashMap<>();
+            Map<net.minecraft.resources.ResourceKey<Enchantment>, Integer> changes = new HashMap<>();
+            Set<net.minecraft.resources.ResourceKey<Enchantment>> curses = new HashSet<>();
+            for (ItemStack s : after) {
+                EnchantMod m = s.get(ModdedEnchants.ENCHANT_MOD.get());
+                if (m != null && !s.has(ModdedEnchants.SPECIAL_MOD.get())) {
+                    levels.merge(m.enchantment(), m.level(), Integer::sum);
+                }
+                TaintedMod tainted = s.get(ModdedEnchants.TAINTED_MOD.get());
+                if (tainted == null) continue;
+                tainted.positiveTraits().forEach(trait ->
+                        changes.merge(trait.enchantment(), trait.level(), Integer::sum));
+                tainted.negativeTraits().forEach(trait -> lookup.get(trait.enchantment()).ifPresent(holder -> {
+                    if (holder.is(EnchantmentTags.CURSE) && holder.value().isSupportedItem(gear)) {
+                        curses.add(trait.enchantment());
+                    } else {
+                        changes.merge(trait.enchantment(), -trait.level(), Integer::sum);
+                    }
+                }));
+            }
+            TimedModStacks timedStacks = gear.getOrDefault(ModdedEnchants.TIMED_MOD_STACKS.get(),
+                    new TimedModStacks(List.of(), List.of()));
+            for (SpecialModType type : SpecialModType.values()) {
+                boolean installed = after.stream().anyMatch(stack -> stack.get(ModdedEnchants.SPECIAL_MOD.get()) == type);
+                if (!installed) {
+                    timedStacks = timedStacks.withTimers(type, List.of());
+                } else {
+                    levels.merge(type.enchantmentKey(), timedStacks.timers(type).size(), Integer::sum);
+                }
+            }
+            for (ItemStack s : after) {
+                TaintedMod tainted = s.get(ModdedEnchants.TAINTED_MOD.get());
+                if (tainted == null) continue;
+                tainted.positiveTraits().forEach(trait ->
+                        levels.putIfAbsent(trait.enchantment(), 0));
+            }
+            changes.forEach((key, change) -> {
+                if (levels.containsKey(key)) levels.merge(key, change, Integer::sum);
+            });
+            levels.forEach((key, level) -> {
+                if (level > 0) lookup.get(key).ifPresent(holder -> mutable.set(holder, Math.min(level, 255)));
+            });
+            curses.forEach(key -> lookup.get(key).ifPresent(holder -> mutable.set(holder, 1)));
+        });
+        TimedModStacks timedStacks = gear.getOrDefault(ModdedEnchants.TIMED_MOD_STACKS.get(),
+                new TimedModStacks(List.of(), List.of()));
+        for (SpecialModType type : SpecialModType.values()) {
+            if (after.stream().noneMatch(stack -> stack.get(ModdedEnchants.SPECIAL_MOD.get()) == type)) {
+                timedStacks = timedStacks.withTimers(type, List.of());
+            }
+        }
+        if (timedStacks.isEmpty()) gear.remove(ModdedEnchants.TIMED_MOD_STACKS.get());
+        else gear.set(ModdedEnchants.TIMED_MOD_STACKS.get(), timedStacks);
+        gear.set(ModdedEnchants.INSTALLED_MODS.get(), ItemContainerContents.fromItems(after));
+    }
+
+    // ---- standard menu plumbing ----
+
+    @Override
+    public void clicked(int slotId, int button, ClickType clickType, Player player) {
+        List<ItemStack> beforeBenchSlots = slotId >= 0 && slotId < MOD_START + MOD_SLOTS
+                ? copyBenchSlots() : null;
+        if (slotId >= MOD_START && slotId < INV_START
+                && getCarried().is(ModdedEnchants.MOD_DRAIN_UPGRADE_ITEM.get())) {
+            if (player.level().isClientSide) return;
+            ItemStack gear = gearContainer.getItem(0);
+            if (gear.isEmpty()) return;
+            int modSlot = slotId - MOD_START;
+            int reductions = ModPointSystem.slotReductions(gear, modSlot);
+            if (reductions >= 1) {
+                player.displayClientMessage(Component.translatable("item.moddedenchants.mod_drain_upgrade.maxed"), true);
+                return;
+            }
+
+            ModPointSystem.setSlotReductions(gear, modSlot, reductions + 1);
+            gearContainer.setChanged();
+
+            ItemStack upgrade = getCarried();
+            upgrade.shrink(1);
+            setCarried(upgrade.isEmpty() ? ItemStack.EMPTY : upgrade);
+            ItemStack mod = modContainer.getItem(modSlot);
+            player.displayClientMessage(Component.translatable("item.moddedenchants.mod_drain_upgrade.applied",
+                    modSlot + 1,
+                    ModPointSystem.drain(mod, reductions + 1),
+                    reductions + 1), true);
+            return;
+        }
+        super.clicked(slotId, button, clickType, player);
+        if (beforeBenchSlots != null) playBenchSlotSoundIfChanged(beforeBenchSlots);
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        Slot slot = slots.get(index);
+        if (!slot.hasItem()) return ItemStack.EMPTY;
+        ItemStack stack = slot.getItem();
+        ItemStack copy = stack.copy();
+        List<ItemStack> beforeBenchSlots = copyBenchSlots();
+
+        if (index < INV_START) {                                   // bench -> inventory
+            if (!moveItemStackTo(stack, INV_START, HOTBAR_END, true)) return ItemStack.EMPTY;
+        } else if (stack.is(ModdedEnchants.ENCHANT_MOD_ITEM.get())
+                || stack.is(ModdedEnchants.TAINTED_MOD_ITEM.get())) { // inventory -> mod slots
+            if (!moveItemStackTo(stack, MOD_START, INV_START, false)) return ItemStack.EMPTY;
+        } else if (!moveItemStackTo(stack, 0, 1, false)) {         // inventory -> gear slot
+            return ItemStack.EMPTY;
+        }
+
+        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+        else slot.setChanged();
+        playBenchSlotSoundIfChanged(beforeBenchSlots);
+        return copy;
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return stillValid(access, player, ModdedEnchants.MODDING_BENCH_BLOCK.get());
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        access.execute((level, pos) -> clearContainer(player, gearContainer)); // gear goes back to the player
+    }
+}

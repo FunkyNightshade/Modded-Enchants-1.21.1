@@ -1,15 +1,35 @@
 package net.funky_nightshade.moddedenchants;
 
+import net.funky_nightshade.moddedenchants.block.ModdingBenchBlock;
+import net.funky_nightshade.moddedenchants.block.RerollTableBlock;
+import net.funky_nightshade.moddedenchants.block.UpgradeBenchBlock;
+import net.funky_nightshade.moddedenchants.block.entity.ModdedGear;
 import net.funky_nightshade.moddedenchants.block.entity.ModdingBenchEntity;
+import net.funky_nightshade.moddedenchants.block.entity.UpgradeBenchEntity;
 import net.funky_nightshade.moddedenchants.gui.ModMenu;
+import net.funky_nightshade.moddedenchants.gui.ModdingBenchMenu;
+import net.funky_nightshade.moddedenchants.gui.RerollTableMenu;
+import net.funky_nightshade.moddedenchants.gui.UpgradeBenchMenu;
 import net.funky_nightshade.moddedenchants.item.EnchantModItem;
+import net.funky_nightshade.moddedenchants.item.ModPointUpgradeItem;
+import net.funky_nightshade.moddedenchants.item.ModDrainUpgradeItem;
+import net.funky_nightshade.moddedenchants.item.TaintedModItem;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.GrindstoneEvent;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -36,6 +56,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Supplier;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
@@ -50,7 +72,7 @@ public class ModdedEnchants {
     // Create a Deferred Register to hold Items which will all be registered under the "examplemod" namespace
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
 
-    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE,MODID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, MODID);
     // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "examplemod" namespace
 
     public static final DeferredRegister.DataComponents DATA_COMPONENTS = DeferredRegister.createDataComponents(MODID);
@@ -59,8 +81,28 @@ public class ModdedEnchants {
             DATA_COMPONENTS.registerComponentType("enchant_mod",
                     b -> b.persistent(EnchantMod.CODEC).networkSynchronized(EnchantMod.STREAM_CODEC));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<TaintedMod>> TAINTED_MOD =
+            DATA_COMPONENTS.registerComponentType("tainted_mod",
+                    b -> b.persistent(TaintedMod.CODEC).networkSynchronized(TaintedMod.STREAM_CODEC));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SpecialModType>> SPECIAL_MOD =
+            DATA_COMPONENTS.registerComponentType("special_mod",
+                    b -> b.persistent(SpecialModType.CODEC).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodec(SpecialModType.CODEC)));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<TimedModStacks>> TIMED_MOD_STACKS =
+            DATA_COMPONENTS.registerComponentType("timed_mod_stacks",
+                    b -> b.persistent(TimedModStacks.CODEC).networkSynchronized(TimedModStacks.STREAM_CODEC));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TAINTED_MOD_REROLLS =
+            DATA_COMPONENTS.registerComponentType("tainted_mod_rerolls",
+                    b -> b.persistent(com.mojang.serialization.Codec.intRange(0, 4))
+                            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
     public static final DeferredItem<EnchantModItem> ENCHANT_MOD_ITEM =
             ITEMS.register("enchant_mod", () -> new EnchantModItem(new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<TaintedModItem> TAINTED_MOD_ITEM =
+            ITEMS.register("tainted_mod", () -> new TaintedModItem(new Item.Properties().stacksTo(1)));
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
@@ -69,22 +111,66 @@ public class ModdedEnchants {
     public static final DeferredHolder<MenuType<?>, MenuType<ModMenu>> MOD_MENU =
             MENUS.register("mod_menu", () -> IMenuTypeExtension.create(ModMenu::fromNetwork));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<RerollTableMenu>> REROLL_TABLE_MENU =
+            MENUS.register("reroll_table_menu", () -> new MenuType<>(RerollTableMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
     // Creates a new Block with the id "examplemod:example_block", combining the namespace and path
     public static final DeferredBlock<Block> EXAMPLE_BLOCK = BLOCKS.registerSimpleBlock("example_block", BlockBehaviour.Properties.of().mapColor(MapColor.STONE));
-    public static final DeferredBlock<Block> MODDING_BENCH_BLOCK = BLOCKS.register("modding_bench_block", () -> new Block(BlockBehaviour.Properties.of()
+    public static final DeferredBlock<Block> MODDING_BENCH_BLOCK = BLOCKS.register("modding_bench_block", () -> new ModdingBenchBlock(BlockBehaviour.Properties.of()
             .destroyTime(5.0f)
             .strength(4.0f, 10.0f)
             .requiresCorrectToolForDrops()
             .sound(SoundType.STONE)
             .mapColor(MapColor.STONE)
             .lightLevel(state -> 5)));
+    public static final DeferredBlock<Block> UPGRADE_BENCH_BLOCK = BLOCKS.register("upgrade_bench_block", () -> new UpgradeBenchBlock(BlockBehaviour.Properties.of()
+            .destroyTime(5.0f)
+            .strength(4.0f, 10.0f)
+            .requiresCorrectToolForDrops()
+            .sound(SoundType.STONE)
+            .mapColor(MapColor.STONE)
+            .lightLevel(state -> 5)));
+    public static final DeferredBlock<Block> REROLL_TABLE_BLOCK = BLOCKS.register("reroll_table_block", () -> new RerollTableBlock(BlockBehaviour.Properties.of()
+            .destroyTime(5.0f)
+            .strength(4.0f, 10.0f)
+            .requiresCorrectToolForDrops()
+            .sound(SoundType.STONE)
+            .mapColor(MapColor.STONE)));
     // Creates a new BlockItem with the id "examplemod:example_block", combining the namespace and path
     public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
     public static final DeferredItem<BlockItem> MODDING_BENCH_ITEM = ITEMS.registerSimpleBlockItem("modding_bench_block", MODDING_BENCH_BLOCK);
+    public static final DeferredItem<BlockItem> UPGRADE_BENCH_ITEM = ITEMS.registerSimpleBlockItem("upgrade_bench_block", UPGRADE_BENCH_BLOCK);
+    public static final DeferredItem<BlockItem> REROLL_TABLE_ITEM = ITEMS.registerSimpleBlockItem("reroll_table_block", REROLL_TABLE_BLOCK);
 
     // Creates a new food item with the id "examplemod:example_id", nutrition 1 and saturation 2
     public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", new Item.Properties().food(new FoodProperties.Builder()
             .alwaysEdible().nutrition(1).saturationModifier(2f).build()));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> INSTALLED_MODS =
+            DATA_COMPONENTS.registerComponentType("installed_mods",
+                    b -> b.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MOD_POINT_CAPACITY =
+            DATA_COMPONENTS.registerComponentType("mod_point_capacity",
+                    b -> b.persistent(com.mojang.serialization.Codec.intRange(20, 40))
+                            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MOD_SLOT_DRAIN_REDUCTIONS =
+            DATA_COMPONENTS.registerComponentType("mod_slot_drain_reductions",
+                    b -> b.persistent(com.mojang.serialization.Codec.intRange(0, (1 << 6) - 1))
+                            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
+    public static final DeferredItem<ModPointUpgradeItem> MOD_POINT_UPGRADE_ITEM =
+            ITEMS.register("mod_point_upgrade", ModPointUpgradeItem::new);
+
+    public static final DeferredItem<ModDrainUpgradeItem> MOD_DRAIN_UPGRADE_ITEM =
+            ITEMS.register("mod_drain_upgrade", () -> new ModDrainUpgradeItem(new Item.Properties().stacksTo(64)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ModdingBenchMenu>> MODDING_BENCH_MENU =
+            MENUS.register("modding_bench_menu", () -> new MenuType<>(ModdingBenchMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<UpgradeBenchMenu>> UPGRADE_BENCH_MENU =
+            MENUS.register("upgrade_bench_menu", () -> new MenuType<>(UpgradeBenchMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     // Creates a creative tab with the id "examplemod:example_tab" for the example item, that is placed after the combat tab
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
@@ -94,6 +180,17 @@ public class ModdedEnchants {
             .displayItems((parameters, output) -> {
                 output.accept(EXAMPLE_ITEM.get());// Add the example item to the tab. For your own tabs, this method is preferred over the event
                 output.accept(MODDING_BENCH_ITEM.get());
+                output.accept(UPGRADE_BENCH_ITEM.get());
+                output.accept(REROLL_TABLE_ITEM.get());
+                output.accept(TAINTED_MOD_ITEM.get());
+                output.accept(MOD_POINT_UPGRADE_ITEM.get());
+                output.accept(MOD_DRAIN_UPGRADE_ITEM.get());
+                for (SpecialModType type : SpecialModType.values()) {
+                    ItemStack special = new ItemStack(ENCHANT_MOD_ITEM.get());
+                    special.set(ENCHANT_MOD.get(), new EnchantMod(type.enchantmentKey(), 1));
+                    special.set(SPECIAL_MOD.get(), type);
+                    output.accept(special);
+                }
                 parameters.holders().lookupOrThrow(Registries.ENCHANTMENT).listElements().forEach(holder -> {
                     ItemStack stack = new ItemStack(ENCHANT_MOD_ITEM.get());
                     stack.set(ENCHANT_MOD.get(), new EnchantMod(holder.key(), 1));
@@ -102,6 +199,7 @@ public class ModdedEnchants {
             }).build());
 
     public static final Supplier<BlockEntityType<ModdingBenchEntity>> MODDINGBENCH_BE = BLOCK_ENTITIES.register("moddingbench_be", () -> BlockEntityType.Builder.of(ModdingBenchEntity::new, MODDING_BENCH_BLOCK.get()).build(null));
+    public static final Supplier<BlockEntityType<UpgradeBenchEntity>> UPGRADEBENCH_BE = BLOCK_ENTITIES.register("upgradebench_be", () -> BlockEntityType.Builder.of(UpgradeBenchEntity::new, UPGRADE_BENCH_BLOCK.get()).build(null));
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
@@ -127,6 +225,7 @@ public class ModdedEnchants {
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.
         // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
         NeoForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.register(new TaintedModEffects());
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
@@ -165,6 +264,53 @@ public class ModdedEnchants {
     @SubscribeEvent
     public void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new ModSettingsManager());
+        event.addListener(new TaintedModSettingsManager());
+    }
+
+    public static java.util.Optional<TaintedMod> generateTaintedMod(net.minecraft.core.RegistryAccess registryAccess) {
+        return TaintedModSettingsManager.generate(registryAccess);
+    }
+
+    @SubscribeEvent
+    public void onGrindstonePlace(GrindstoneEvent.OnPlaceItem event) {
+        ItemStack top = event.getTopItem();
+        ItemStack bottom = event.getBottomItem();
+        Set<ResourceKey<Enchantment>> topMods = ModdedGear.modKeys(top);
+        Set<ResourceKey<Enchantment>> bottomMods = ModdedGear.modKeys(bottom);
+        if (topMods.isEmpty() && bottomMods.isEmpty()) return; // normal gear: vanilla behavior
+
+        // 1. Clean the output: no mod record, no mod enchantments (curses included)
+        ItemStack out = event.getOutput();
+        if (!out.isEmpty()) {
+            ItemStack result = out.copy();
+            result.remove(INSTALLED_MODS.get());
+            Set<ResourceKey<Enchantment>> all = new HashSet<>(topMods);
+            all.addAll(bottomMods);
+            EnchantmentHelper.updateEnchantments(result, mutable ->
+                    mutable.removeIf(h -> h.unwrapKey().map(all::contains).orElse(false)));
+            event.setOutput(result);
+        }
+
+        // 2. XP only from enchantments that did NOT come from mods (vanilla formula)
+        int total = xpValue(top, topMods) + xpValue(bottom, bottomMods);
+        if (total > 0) {
+            int half = (int) Math.ceil(total / 2.0);
+            event.setXp(half + RandomSource.create().nextInt(half));
+        } else {
+            event.setXp(0);
+        }
+    }
+
+    private static int xpValue(ItemStack stack, Set<ResourceKey<Enchantment>> modKeys) {
+        int total = 0;
+        for (var entry : EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet()) {
+            Holder<Enchantment> h = entry.getKey();
+            boolean fromMod = h.unwrapKey().map(modKeys::contains).orElse(false);
+            if (!fromMod && !h.is(EnchantmentTags.CURSE)) {
+                total += h.value().getMinCost(entry.getIntValue());
+            }
+        }
+        return total;
     }
 
 }
