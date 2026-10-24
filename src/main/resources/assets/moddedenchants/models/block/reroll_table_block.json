@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "moddedenchants:block/modding_bench_top",
+    "side": "moddedenchants:block/modding_bench_side",
+    "bottom": "moddedenchants:block/modding_bench_bottom"
+  }
+}

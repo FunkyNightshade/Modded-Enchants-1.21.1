@@ -1,0 +1,10 @@
+{
+  "enchantment": "minecraft:lure",
+  "max_level": 3,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": [],
+  "description": [
+    "Reduces the time it takes for a fish to bite."
+  ]
+}

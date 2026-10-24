@@ -47,6 +47,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
     private final Player player;
     private boolean busy; // stops our own slot updates from re-triggering the handlers
+    private boolean batchingBenchChanges;
 
     private final Container gearContainer = new SimpleContainer(1) {
         @Override
@@ -122,7 +123,12 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     }
 
     public int pointUsage() {
-        return hasGear() ? ModPointSystem.installedDrain(gearContainer.getItem(0)) : 0;
+        if (!hasGear()) return 0;
+        int total = 0;
+        for (int i = 0; i < MOD_SLOTS; i++) {
+            total += ModPointSystem.drain(modContainer.getItem(i), slotReductions(i));
+        }
+        return total;
     }
 
     public int pointCapacity() {
@@ -146,6 +152,26 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         if (!token.is(ModdedEnchants.ENCHANT_MOD_ITEM.get())) return false;
         EnchantMod mod = token.get(ModdedEnchants.ENCHANT_MOD.get());
         if (mod == null) return false;
+        SpecialModType special = token.get(ModdedEnchants.SPECIAL_MOD.get());
+        if (special != null && special.hasCustomEnchantment()) {
+            boolean supportedGear = switch (special) {
+                case CAT_AURA -> gear.is(net.minecraft.tags.ItemTags.CHEST_ARMOR);
+                case ENDER_EYES, TRANSLATION -> gear.is(net.minecraft.tags.ItemTags.HEAD_ARMOR);
+                default -> false;
+            };
+            if (!supportedGear) return false;
+            boolean alreadyInstalled = false;
+            for (int i = 0; i < MOD_SLOTS; i++) {
+                if (i != slotIndex && modContainer.getItem(i).get(ModdedEnchants.SPECIAL_MOD.get()) == special) {
+                    alreadyInstalled = true;
+                    break;
+                }
+            }
+            return !alreadyInstalled && fitsPointCapacity(token, slotIndex, gear);
+        }
+        if (mod.enchantment().equals(SpecialModType.CAT_AURA.enchantmentKey())) return false;
+        if (mod.enchantment().equals(SpecialModType.ENDER_EYES.enchantmentKey())) return false;
+        if (mod.enchantment().equals(SpecialModType.TRANSLATION.enchantmentKey())) return false;
 
         var lookup = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         var holder = lookup.get(mod.enchantment());
@@ -155,7 +181,8 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         // Don't let a token overwrite an enchantment the gear had on its own
         boolean fromMod = readMods(gear).stream().anyMatch(s -> {
             EnchantMod m = s.get(ModdedEnchants.ENCHANT_MOD.get());
-            if (m != null && m.enchantment().equals(mod.enchantment())) return true;
+            if (m != null && !s.has(ModdedEnchants.SPECIAL_MOD.get())
+                    && m.enchantment().equals(mod.enchantment())) return true;
             TaintedMod tainted = s.get(ModdedEnchants.TAINTED_MOD.get());
             return tainted != null && tainted.positiveTraits().stream()
                     .anyMatch(trait -> trait.enchantment().equals(mod.enchantment()));
@@ -167,7 +194,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             if (i == slotIndex) continue;
             ItemStack otherStack = modContainer.getItem(i);
             EnchantMod other = otherStack.get(ModdedEnchants.ENCHANT_MOD.get());
-            if (other != null) {
+            if (other != null && !otherStack.has(ModdedEnchants.SPECIAL_MOD.get())) {
                 if (other.enchantment().equals(mod.enchantment())) return false;             // no duplicates
                 boolean incompatible = areEnchantmentsIncompatible(mod.enchantment(), other.enchantment());
                 if (incompatible) return false;
@@ -205,9 +232,6 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             var holder = lookup.get(trait.enchantment());
             if (holder.isEmpty() || !holder.get().value().isSupportedItem(gear)) return false;
             if (holder.get().is(EnchantmentTags.CURSE)) {
-                if (!trait.enchantment().location().getNamespace().equals("minecraft")
-                        || !(trait.enchantment().location().getPath().equals("binding_curse")
-                        || trait.enchantment().location().getPath().equals("vanishing_curse"))) return false;
                 if (gear.getEnchantments().getLevel(holder.get()) > 0
                         && !installedEnchantments.contains(trait.enchantment())) return false;
             }
@@ -242,8 +266,16 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         return list;
     }
 
+    private List<ItemStack> copyModSlots() {
+        List<ItemStack> mods = new ArrayList<>(MOD_SLOTS);
+        for (int i = 0; i < MOD_SLOTS; i++) {
+            mods.add(modContainer.getItem(i).copy());
+        }
+        return mods;
+    }
+
     private void onGearChanged() {
-        if (busy || player.level().isClientSide) return;
+        if (busy || batchingBenchChanges || player.level().isClientSide) return;
         busy = true;
         try {
             ItemStack gear = gearContainer.getItem(0);
@@ -258,13 +290,14 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     }
 
     private void onModsChanged() {
-        if (busy || player.level().isClientSide) return;
+        if (busy || batchingBenchChanges || player.level().isClientSide) return;
         ItemStack gear = gearContainer.getItem(0);
         if (gear.isEmpty()) return;
-        List<ItemStack> before = readMods(gear);
-        List<ItemStack> after = new ArrayList<>();
-        for (int i = 0; i < MOD_SLOTS; i++) after.add(modContainer.getItem(i).copy());
-        applyMods(gear, readMods(gear), after);
+        reconcileMods(gear, readMods(gear), copyModSlots());
+    }
+
+    private void reconcileMods(ItemStack gear, List<ItemStack> before, List<ItemStack> after) {
+        applyMods(gear, before, after);
         boolean added = false;
         boolean removed = false;
         for (int i = 0; i < MOD_SLOTS; i++) {
@@ -275,9 +308,11 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         }
         if (added) {
             playSound(SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
-        } else if (removed) {
+        }
+        if (removed) {
             playSound(SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
+        broadcastChanges();
     }
 
     private List<ItemStack> copyBenchSlots() {
@@ -301,7 +336,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     }
 
     private void playSound(net.minecraft.sounds.SoundEvent sound, SoundSource source, float volume, float pitch) {
-        access.execute((level, pos) -> level.playSound(null, pos, sound, source, volume, pitch));
+        player.level().playSound(null, player.blockPosition(), sound, source, volume, pitch);
     }
 
     /**
@@ -311,10 +346,14 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         var lookup = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         EnchantmentHelper.updateEnchantments(gear, mutable -> {
             Set<net.minecraft.resources.ResourceKey<Enchantment>> affected = new HashSet<>();
+            for (SpecialModType type : SpecialModType.values()) {
+                if (type.hasCustomEnchantment()) affected.add(type.enchantmentKey());
+            }
             Set<net.minecraft.resources.ResourceKey<Enchantment>> beforeModEnchantments = new HashSet<>();
             for (ItemStack s : before) {
                 EnchantMod m = s.get(ModdedEnchants.ENCHANT_MOD.get());
-                if (m != null) {
+                SpecialModType special = s.get(ModdedEnchants.SPECIAL_MOD.get());
+                if (m != null && (special == null || special.isTimed() || special.hasCustomEnchantment())) {
                     affected.add(m.enchantment());
                     beforeModEnchantments.add(m.enchantment());
                 }
@@ -322,7 +361,8 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             Set<net.minecraft.resources.ResourceKey<Enchantment>> afterModEnchantments = new HashSet<>();
             for (ItemStack s : after) {
                 EnchantMod mod = s.get(ModdedEnchants.ENCHANT_MOD.get());
-                if (mod != null && !s.has(ModdedEnchants.SPECIAL_MOD.get())) {
+                SpecialModType special = s.get(ModdedEnchants.SPECIAL_MOD.get());
+                if (mod != null && (special == null || special.hasCustomEnchantment())) {
                     affected.add(mod.enchantment());
                     afterModEnchantments.add(mod.enchantment());
                 }
@@ -346,7 +386,8 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             Set<net.minecraft.resources.ResourceKey<Enchantment>> curses = new HashSet<>();
             for (ItemStack s : after) {
                 EnchantMod m = s.get(ModdedEnchants.ENCHANT_MOD.get());
-                if (m != null && !s.has(ModdedEnchants.SPECIAL_MOD.get())) {
+                SpecialModType special = s.get(ModdedEnchants.SPECIAL_MOD.get());
+                if (m != null && (special == null || special.hasCustomEnchantment())) {
                     levels.merge(m.enchantment(), m.level(), Integer::sum);
                 }
                 TaintedMod tainted = s.get(ModdedEnchants.TAINTED_MOD.get());
@@ -364,6 +405,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             TimedModStacks timedStacks = gear.getOrDefault(ModdedEnchants.TIMED_MOD_STACKS.get(),
                     new TimedModStacks(List.of(), List.of()));
             for (SpecialModType type : SpecialModType.values()) {
+                if (!type.isTimed()) continue;
                 boolean installed = after.stream().anyMatch(stack -> stack.get(ModdedEnchants.SPECIAL_MOD.get()) == type);
                 if (!installed) {
                     timedStacks = timedStacks.withTimers(type, List.of());
@@ -388,6 +430,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         TimedModStacks timedStacks = gear.getOrDefault(ModdedEnchants.TIMED_MOD_STACKS.get(),
                 new TimedModStacks(List.of(), List.of()));
         for (SpecialModType type : SpecialModType.values()) {
+            if (!type.isTimed()) continue;
             if (after.stream().noneMatch(stack -> stack.get(ModdedEnchants.SPECIAL_MOD.get()) == type)) {
                 timedStacks = timedStacks.withTimers(type, List.of());
             }
@@ -428,6 +471,27 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                     reductions + 1), true);
             return;
         }
+        if (slotId >= 0 && slotId < INV_START) {
+            List<ItemStack> beforeMods = copyModSlots();
+            ItemStack previousGear = gearContainer.getItem(0);
+            if (slotId == 0 && !previousGear.isEmpty()) {
+                reconcileMods(previousGear, readMods(previousGear), beforeMods);
+            }
+            batchingBenchChanges = true;
+            try {
+                super.clicked(slotId, button, clickType, player);
+            } finally {
+                batchingBenchChanges = false;
+                if (slotId == 0) {
+                    onGearChanged();
+                } else {
+                    ItemStack gear = gearContainer.getItem(0);
+                    if (!gear.isEmpty()) reconcileMods(gear, beforeMods, copyModSlots());
+                }
+            }
+            if (beforeBenchSlots != null) playBenchSlotSoundIfChanged(beforeBenchSlots);
+            return;
+        }
         super.clicked(slotId, button, clickType, player);
         if (beforeBenchSlots != null) playBenchSlotSoundIfChanged(beforeBenchSlots);
     }
@@ -439,18 +503,37 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         ItemStack copy = stack.copy();
         List<ItemStack> beforeBenchSlots = copyBenchSlots();
+        List<ItemStack> beforeMods = copyModSlots();
 
-        if (index < INV_START) {                                   // bench -> inventory
-            if (!moveItemStackTo(stack, INV_START, HOTBAR_END, true)) return ItemStack.EMPTY;
-        } else if (stack.is(ModdedEnchants.ENCHANT_MOD_ITEM.get())
-                || stack.is(ModdedEnchants.TAINTED_MOD_ITEM.get())) { // inventory -> mod slots
-            if (!moveItemStackTo(stack, MOD_START, INV_START, false)) return ItemStack.EMPTY;
-        } else if (!moveItemStackTo(stack, 0, 1, false)) {         // inventory -> gear slot
-            return ItemStack.EMPTY;
+        if (index == 0) {
+            ItemStack previousGear = gearContainer.getItem(0);
+            if (!previousGear.isEmpty()) reconcileMods(previousGear, readMods(previousGear), beforeMods);
+        }
+        boolean moved = false;
+        batchingBenchChanges = true;
+        try {
+            if (index < INV_START) {                                   // bench -> inventory
+                moved = moveItemStackTo(stack, INV_START, HOTBAR_END, true);
+            } else if (stack.is(ModdedEnchants.ENCHANT_MOD_ITEM.get())
+                    || stack.is(ModdedEnchants.TAINTED_MOD_ITEM.get())) { // inventory -> mod slots
+                moved = moveItemStackTo(stack, MOD_START, INV_START, false);
+            } else {                                                    // inventory -> gear slot
+                moved = moveItemStackTo(stack, 0, 1, false);
+            }
+            if (!moved) return ItemStack.EMPTY;
+            if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+            else slot.setChanged();
+        } finally {
+            batchingBenchChanges = false;
+            if (moved) {
+                if (!ItemStack.matches(beforeBenchSlots.getFirst(), gearContainer.getItem(0))) onGearChanged();
+                else {
+                    ItemStack gear = gearContainer.getItem(0);
+                    if (!gear.isEmpty()) reconcileMods(gear, beforeMods, copyModSlots());
+                }
+            }
         }
 
-        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
-        else slot.setChanged();
         playBenchSlotSoundIfChanged(beforeBenchSlots);
         return copy;
     }

@@ -21,15 +21,23 @@ import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.GrindstoneEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.village.VillagerTradesEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -55,7 +63,9 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
+import com.mojang.serialization.MapCodec;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -76,6 +86,13 @@ public class ModdedEnchants {
     // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "examplemod" namespace
 
     public static final DeferredRegister.DataComponents DATA_COMPONENTS = DeferredRegister.createDataComponents(MODID);
+
+    public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> GLOBAL_LOOT_MODIFIER_SERIALIZERS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
+
+    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<RemoveEnchantedBooksLootModifier>>
+            REMOVE_ENCHANTED_BOOKS_LOOT_MODIFIER = GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(
+                    "remove_enchanted_books", () -> RemoveEnchantedBooksLootModifier.CODEC);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantMod>> ENCHANT_MOD =
             DATA_COMPONENTS.registerComponentType("enchant_mod",
@@ -192,6 +209,9 @@ public class ModdedEnchants {
                     output.accept(special);
                 }
                 parameters.holders().lookupOrThrow(Registries.ENCHANTMENT).listElements().forEach(holder -> {
+                    if (java.util.Arrays.stream(SpecialModType.values())
+                            .anyMatch(type -> type.hasCustomEnchantment()
+                                    && holder.key().equals(type.enchantmentKey()))) return;
                     ItemStack stack = new ItemStack(ENCHANT_MOD_ITEM.get());
                     stack.set(ENCHANT_MOD.get(), new EnchantMod(holder.key(), 1));
                     output.accept(stack);
@@ -213,6 +233,7 @@ public class ModdedEnchants {
         ITEMS.register(modEventBus);
 
         DATA_COMPONENTS.register(modEventBus);
+        GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
 
         BLOCK_ENTITIES.register(modEventBus);
 
@@ -229,6 +250,7 @@ public class ModdedEnchants {
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
+        modEventBus.addListener(this::removeVanillaEnchantingItems);
 
         // Register our mod's ModConfigSpec so that FML can create and load the config file for us
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -254,6 +276,24 @@ public class ModdedEnchants {
         }
     }
 
+    private void removeVanillaEnchantingItems(BuildCreativeModeTabContentsEvent event) {
+        removeCreativeItem(event, Items.ENCHANTED_BOOK);
+        removeCreativeItem(event, Items.ENCHANTING_TABLE);
+    }
+
+    private static void removeCreativeItem(BuildCreativeModeTabContentsEvent event, Item item) {
+        ItemStack stack = new ItemStack(item);
+        boolean inParent = event.getParentEntries().contains(stack);
+        boolean inSearch = event.getSearchEntries().contains(stack);
+        if (inParent && inSearch) {
+            event.remove(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+        } else if (inParent) {
+            event.remove(stack, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
+        } else if (inSearch) {
+            event.remove(stack, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
+        }
+    }
+
     // You can use SubscribeEvent and let the Event Bus discover methods to call
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
@@ -265,6 +305,34 @@ public class ModdedEnchants {
     public void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new ModSettingsManager());
         event.addListener(new TaintedModSettingsManager());
+    }
+
+    @SubscribeEvent
+    public void onEnchantingTableUse(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getLevel().getBlockState(event.getPos()).is(Blocks.ENCHANTING_TABLE)) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
+        }
+    }
+
+    @SubscribeEvent
+    public void onEnchantingTablePlace(BlockEvent.EntityPlaceEvent event) {
+        if (event.getPlacedBlock().is(Blocks.ENCHANTING_TABLE)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public void onEnchantedBookAnvilUse(AnvilUpdateEvent event) {
+        if (event.getLeft().is(Items.ENCHANTED_BOOK) || event.getRight().is(Items.ENCHANTED_BOOK)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public void onVillagerTrades(VillagerTradesEvent event) {
+        event.getTrades().values().forEach(trades ->
+                trades.removeIf(trade -> trade instanceof VillagerTrades.EnchantBookForEmeralds));
     }
 
     public static java.util.Optional<TaintedMod> generateTaintedMod(net.minecraft.core.RegistryAccess registryAccess) {

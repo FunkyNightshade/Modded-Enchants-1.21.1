@@ -1,0 +1,1 @@
+{"type":"minecraft:smithing_transform","template":{"item":"moddedenchants:mod_point_upgrade"},"base":{"item":"minecraft:bow"},"addition":{"item":"minecraft:sculk_catalyst"},"result":{"id":"minecraft:bow","components":{"moddedenchants:mod_point_capacity":40}}}
