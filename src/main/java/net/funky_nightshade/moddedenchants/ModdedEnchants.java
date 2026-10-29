@@ -33,6 +33,7 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
+import net.neoforged.neoforge.event.entity.player.AnvilRepairEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.GrindstoneEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -94,6 +95,10 @@ public class ModdedEnchants {
             REMOVE_ENCHANTED_BOOKS_LOOT_MODIFIER = GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(
                     "remove_enchanted_books", () -> RemoveEnchantedBooksLootModifier.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<ModDropsLootModifier>>
+            MOD_DROPS_LOOT_MODIFIER = GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(
+                    "mod_drops", () -> ModDropsLootModifier.CODEC);
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantMod>> ENCHANT_MOD =
             DATA_COMPONENTS.registerComponentType("enchant_mod",
                     b -> b.persistent(EnchantMod.CODEC).networkSynchronized(EnchantMod.STREAM_CODEC));
@@ -109,6 +114,10 @@ public class ModdedEnchants {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<TimedModStacks>> TIMED_MOD_STACKS =
             DATA_COMPONENTS.registerComponentType("timed_mod_stacks",
                     b -> b.persistent(TimedModStacks.CODEC).networkSynchronized(TimedModStacks.STREAM_CODEC));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> ICARUS_ELYTRA =
+            DATA_COMPONENTS.registerComponentType("icarus_elytra",
+                    b -> b.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TAINTED_MOD_REROLLS =
             DATA_COMPONENTS.registerComponentType("tainted_mod_rerolls",
@@ -136,6 +145,7 @@ public class ModdedEnchants {
     public static final DeferredBlock<Block> MODDING_BENCH_BLOCK = BLOCKS.register("modding_bench_block", () -> new ModdingBenchBlock(BlockBehaviour.Properties.of()
             .destroyTime(5.0f)
             .strength(4.0f, 10.0f)
+            .noOcclusion()
             .requiresCorrectToolForDrops()
             .sound(SoundType.STONE)
             .mapColor(MapColor.STONE)
@@ -143,6 +153,7 @@ public class ModdedEnchants {
     public static final DeferredBlock<Block> UPGRADE_BENCH_BLOCK = BLOCKS.register("upgrade_bench_block", () -> new UpgradeBenchBlock(BlockBehaviour.Properties.of()
             .destroyTime(5.0f)
             .strength(4.0f, 10.0f)
+            .noOcclusion()
             .requiresCorrectToolForDrops()
             .sound(SoundType.STONE)
             .mapColor(MapColor.STONE)
@@ -150,9 +161,13 @@ public class ModdedEnchants {
     public static final DeferredBlock<Block> REROLL_TABLE_BLOCK = BLOCKS.register("reroll_table_block", () -> new RerollTableBlock(BlockBehaviour.Properties.of()
             .destroyTime(5.0f)
             .strength(4.0f, 10.0f)
+            .noOcclusion()
             .requiresCorrectToolForDrops()
             .sound(SoundType.STONE)
             .mapColor(MapColor.STONE)));
+    public static final DeferredBlock<Block> PLANARITY_SUPPORT_BLOCK =
+            BLOCKS.register("planarity_support", () -> new IndomitablePlanarityBlock(
+                    BlockBehaviour.Properties.of().noOcclusion().replaceable()));
     // Creates a new BlockItem with the id "examplemod:example_block", combining the namespace and path
     public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
     public static final DeferredItem<BlockItem> MODDING_BENCH_ITEM = ITEMS.registerSimpleBlockItem("modding_bench_block", MODDING_BENCH_BLOCK);
@@ -247,6 +262,10 @@ public class ModdedEnchants {
         // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
         NeoForge.EVENT_BUS.register(this);
         NeoForge.EVENT_BUS.register(new TaintedModEffects());
+        NeoForge.EVENT_BUS.register(new IndomitablePlanarityEffect());
+        NeoForge.EVENT_BUS.register(new SpiderLegsEffect());
+        NeoForge.EVENT_BUS.register(new DisarmingEffect());
+        NeoForge.EVENT_BUS.register(new RaycastEffect());
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
@@ -327,6 +346,63 @@ public class ModdedEnchants {
         if (event.getLeft().is(Items.ENCHANTED_BOOK) || event.getRight().is(Items.ENCHANTED_BOOK)) {
             event.setCanceled(true);
         }
+    }
+
+    @SubscribeEvent
+    public void onIcarusAnvilUpdate(AnvilUpdateEvent event) {
+        ItemStack elytra = findElytra(event.getLeft(), event.getRight());
+        ItemStack legendaryMod = findLegendaryMod(event.getLeft(), event.getRight());
+        if (elytra.isEmpty() || legendaryMod.isEmpty()) return;
+
+        ItemStack result = new ItemStack(ENCHANT_MOD_ITEM.get());
+        result.set(ENCHANT_MOD.get(), new EnchantMod(SpecialModType.ICARUS.enchantmentKey(), 1));
+        result.set(SPECIAL_MOD.get(), SpecialModType.ICARUS);
+        event.setOutput(result);
+        event.setCost(10);
+        event.setMaterialCost(1);
+    }
+
+    @SubscribeEvent
+    public void onIcarusAnvilCraft(AnvilRepairEvent event) {
+        if (event.getEntity().level().isClientSide
+                || event.getOutput().get(SPECIAL_MOD.get()) != SpecialModType.ICARUS) return;
+
+        ItemStack elytra = findElytra(event.getLeft(), event.getRight());
+        if (elytra.isEmpty()) return;
+
+        for (ItemStack mod : ModdedGear.installedMods(elytra)) {
+            if (!mod.isEmpty()) {
+                event.getEntity().level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
+                        event.getEntity().level(), event.getEntity().getX(), event.getEntity().getY(),
+                        event.getEntity().getZ(), mod.copy()));
+            }
+        }
+    }
+
+    private static ItemStack findElytra(ItemStack first, ItemStack second) {
+        if (first.is(Items.ELYTRA)) return first;
+        if (second.is(Items.ELYTRA)) return second;
+        return ItemStack.EMPTY;
+    }
+
+    private static ItemStack findLegendaryMod(ItemStack first, ItemStack second) {
+        if (isLegendaryMod(first)) return first;
+        if (isLegendaryMod(second)) return second;
+        return ItemStack.EMPTY;
+    }
+
+    private static boolean isLegendaryMod(ItemStack stack) {
+        if (!stack.is(ENCHANT_MOD_ITEM.get())) return false;
+        EnchantMod mod = stack.get(ENCHANT_MOD.get());
+        if (mod == null) return false;
+        SpecialModType special = stack.get(SPECIAL_MOD.get());
+        if (special == SpecialModType.COMBAT_SHARPENING || special == SpecialModType.TRANSLATION) return true;
+        if (special != null) return false;
+        return switch (mod.enchantment().location().toString()) {
+            case "minecraft:fortune", "minecraft:mending", "minecraft:protection",
+                    "minecraft:silk_touch", "minecraft:looting" -> true;
+            default -> false;
+        };
     }
 
     @SubscribeEvent

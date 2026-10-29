@@ -1,0 +1,10 @@
+{
+  "enchantment": "moddedenchants:raycast",
+  "max_level": 1,
+  "drain": 8,
+  "drainPerLevel": 0,
+  "incompatible": ["minecraft:infinity", "minecraft:mending"],
+  "description": [
+    "Removes gravity from arrows, making them fly in a straight line."
+  ]
+}

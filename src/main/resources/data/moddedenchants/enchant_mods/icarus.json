@@ -1,0 +1,10 @@
+{
+  "enchantment": "moddedenchants:icarus",
+  "max_level": 1,
+  "drain": 8,
+  "drainPerLevel": 0,
+  "description": [
+    "Allows this chestplate and the stored elytra to be worn together.",
+    "The elytra loses durability while gliding."
+  ]
+}

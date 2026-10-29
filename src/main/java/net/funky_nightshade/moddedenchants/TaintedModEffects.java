@@ -14,6 +14,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Witch;
@@ -97,12 +98,13 @@ public final class TaintedModEffects {
         if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
         if (!ModdedGear.hasTranslation(helmet)
                 || (!(event.getTarget() instanceof Piglin) && !(event.getTarget() instanceof Witch))) return;
+        LivingEntity trader = (LivingEntity) event.getTarget();
 
         event.setCanceled(true);
         event.setCancellationResult(net.minecraft.world.InteractionResult.CONSUME);
-        if (player.level().isClientSide) return;
+        if (player.level().isClientSide || isTranslationHostileTo(trader, player)) return;
 
-        TranslationMerchant merchant = new TranslationMerchant((LivingEntity) event.getTarget());
+        TranslationMerchant merchant = new TranslationMerchant(trader);
         merchant.setTradingPlayer(player);
         merchant.openTradingScreen(player, event.getTarget().getDisplayName(), 1);
     }
@@ -129,38 +131,24 @@ public final class TaintedModEffects {
     public void onPiglinTargetWearer(LivingChangeTargetEvent event) {
         if (!(event.getEntity() instanceof Piglin || event.getEntity() instanceof Witch)
                 || !(event.getNewAboutToBeSetTarget() instanceof Player target)) return;
-        if (wearsTranslation(target)) {
+        LivingEntity mob = (LivingEntity) event.getEntity();
+        boolean damagedByTarget = mob instanceof Witch witch && witch.getLastHurtByMob() == target;
+        if (wearsTranslation(target) && !isTranslationHostileTo(mob, target) && !damagedByTarget) {
             event.setNewAboutToBeSetTarget(null);
         }
     }
 
-    @SubscribeEvent
-    public void onTranslationNeutralizePiglins(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
-        if (player.level().isClientSide || !wearsTranslation(player)) return;
-
-        for (Piglin piglin : player.level().getEntitiesOfClass(
-                Piglin.class, player.getBoundingBox().inflate(32))) {
-            var brain = piglin.getBrain();
-            if (brain.getMemory(MemoryModuleType.ANGRY_AT)
-                    .filter(player.getUUID()::equals).isPresent()) {
-                brain.eraseMemory(MemoryModuleType.ANGRY_AT);
-            }
-            if (brain.getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null) == player) {
-                brain.eraseMemory(MemoryModuleType.ATTACK_TARGET);
-                piglin.setTarget(null);
-            }
-            if (brain.getMemory(MemoryModuleType.HURT_BY_ENTITY).orElse(null) == player) {
-                brain.eraseMemory(MemoryModuleType.HURT_BY_ENTITY);
-            }
+    private static boolean isTranslationHostileTo(LivingEntity mob, Player player) {
+        if (mob instanceof Mob creature && creature.getTarget() == player) return true;
+        if (mob instanceof Piglin piglin) {
+            return piglin.getBrain().getMemory(MemoryModuleType.ANGRY_AT)
+                            .filter(player.getUUID()::equals).isPresent()
+                    || piglin.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET)
+                            .filter(target -> target == player).isPresent()
+                    || piglin.getBrain().getMemory(MemoryModuleType.HURT_BY_ENTITY)
+                            .filter(attacker -> attacker == player).isPresent();
         }
-
-        for (Witch witch : player.level().getEntitiesOfClass(
-                Witch.class, player.getBoundingBox().inflate(32))) {
-            if (witch.getTarget() == player) {
-                witch.setTarget(null);
-            }
-        }
+        return false;
     }
 
     private static boolean wearsTranslation(Player player) {
@@ -382,7 +370,7 @@ public final class TaintedModEffects {
                 ItemStack beforeDamage = stack.copy();
                 stack.hurtAndBreak(orbValue * 2 * mendingPenalty, player, slot);
                 if (stack.isEmpty()) {
-                    dropInstalledMods(beforeDamage, player);
+                    ModdedGear.dropInstalledMods(beforeDamage, player);
                 }
             }
         }
@@ -412,24 +400,14 @@ public final class TaintedModEffects {
 
         armor.forEach((slot, brokenStack) -> {
             if (event.getEntity().getItemBySlot(slot).isEmpty()) {
-                dropInstalledMods(brokenStack, event.getEntity());
+                ModdedGear.dropInstalledMods(brokenStack, event.getEntity());
             }
         });
     }
 
     @SubscribeEvent
     public void onItemDestroyed(PlayerDestroyItemEvent event) {
-        dropInstalledMods(event.getOriginal(), event.getEntity());
-    }
-
-    private static void dropInstalledMods(ItemStack gear, LivingEntity entity) {
-        if (entity.level().isClientSide) return;
-        for (ItemStack mod : ModdedGear.installedMods(gear)) {
-            if (!mod.isEmpty()) {
-                entity.level().addFreshEntity(new ItemEntity(
-                        entity.level(), entity.getX(), entity.getY(), entity.getZ(), mod.copy()));
-            }
-        }
+        ModdedGear.dropInstalledMods(event.getOriginal(), event.getEntity());
     }
 
     private static boolean hasInstalledMods(ItemStack gear) {

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "moddedenchants:block/planarity_support"
+    }
+  }
+}

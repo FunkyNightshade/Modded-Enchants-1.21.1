@@ -134,6 +134,7 @@ public final class ModdedGear {
             if (m != null) keys.add(m.enchantment());
             TaintedMod tainted = s.get(ModdedEnchants.TAINTED_MOD.get());
             if (tainted != null) {
+                tainted.positiveTraits().forEach(trait -> keys.add(trait.enchantment()));
                 tainted.negativeTraits().stream()
                         .filter(trait -> isSupportedCurse(trait.enchantment()))
                         .forEach(trait -> keys.add(trait.enchantment()));
@@ -146,5 +147,15 @@ public final class ModdedGear {
         return key.location().getNamespace().equals("minecraft")
                 && (key.location().getPath().equals("binding_curse")
                 || key.location().getPath().equals("vanishing_curse"));
+    }
+
+    public static void dropInstalledMods(ItemStack gear, net.minecraft.world.entity.LivingEntity entity) {
+        if (entity.level().isClientSide) return;
+        for (ItemStack mod : installedMods(gear)) {
+            if (!mod.isEmpty()) {
+                entity.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
+                        entity.level(), entity.getX(), entity.getY(), entity.getZ(), mod.copy()));
+            }
+        }
     }
 }

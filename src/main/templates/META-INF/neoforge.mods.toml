@@ -49,6 +49,9 @@ description='''
 Overhauling the enchantment system by creating a leveling system for tools, weapons, and armor, and encourage progression based acquisition of mods. These mods contain enchantments that can be applied to items.
 '''
 
+[[mixins]]
+config="moddedenchants.mixins.json"
+
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
 #[[mixins]]
 #config="${mod_id}.mixins.json"

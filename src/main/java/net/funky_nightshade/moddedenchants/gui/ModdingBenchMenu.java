@@ -157,9 +157,15 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             boolean supportedGear = switch (special) {
                 case CAT_AURA -> gear.is(net.minecraft.tags.ItemTags.CHEST_ARMOR);
                 case ENDER_EYES, TRANSLATION -> gear.is(net.minecraft.tags.ItemTags.HEAD_ARMOR);
+                case INDOMITABLE_PLANARITY, SPIDER_LEGS -> gear.is(net.minecraft.tags.ItemTags.LEG_ARMOR);
+                case ICARUS -> gear.is(net.minecraft.tags.ItemTags.CHEST_ARMOR);
                 default -> false;
             };
             if (!supportedGear) return false;
+            if ((special == SpecialModType.INDOMITABLE_PLANARITY || special == SpecialModType.SPIDER_LEGS)
+                    && !isPlanarityCompatible(mod.enchantment(), gear, slotIndex)) {
+                return false;
+            }
             boolean alreadyInstalled = false;
             for (int i = 0; i < MOD_SLOTS; i++) {
                 if (i != slotIndex && modContainer.getItem(i).get(ModdedEnchants.SPECIAL_MOD.get()) == special) {
@@ -172,6 +178,8 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         if (mod.enchantment().equals(SpecialModType.CAT_AURA.enchantmentKey())) return false;
         if (mod.enchantment().equals(SpecialModType.ENDER_EYES.enchantmentKey())) return false;
         if (mod.enchantment().equals(SpecialModType.TRANSLATION.enchantmentKey())) return false;
+        if (mod.enchantment().equals(SpecialModType.INDOMITABLE_PLANARITY.enchantmentKey())) return false;
+        if (mod.enchantment().equals(SpecialModType.SPIDER_LEGS.enchantmentKey())) return false;
 
         var lookup = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         var holder = lookup.get(mod.enchantment());
@@ -194,7 +202,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             if (i == slotIndex) continue;
             ItemStack otherStack = modContainer.getItem(i);
             EnchantMod other = otherStack.get(ModdedEnchants.ENCHANT_MOD.get());
-            if (other != null && !otherStack.has(ModdedEnchants.SPECIAL_MOD.get())) {
+            if (other != null) {
                 if (other.enchantment().equals(mod.enchantment())) return false;             // no duplicates
                 boolean incompatible = areEnchantmentsIncompatible(mod.enchantment(), other.enchantment());
                 if (incompatible) return false;
@@ -202,6 +210,32 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
 
         }
         return fitsPointCapacity(token, slotIndex, gear);
+    }
+
+    private boolean isPlanarityCompatible(
+            net.minecraft.resources.ResourceKey<Enchantment> planarity,
+            ItemStack gear,
+            int slotIndex
+    ) {
+        var lookup = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        for (net.minecraft.resources.ResourceKey<Enchantment> incompatible
+                : ModSettingsManager.get(planarity).incompatible()) {
+            var holder = lookup.get(incompatible);
+            if (holder.isPresent() && gear.getEnchantments().getLevel(holder.get()) > 0) return false;
+            for (int i = 0; i < MOD_SLOTS; i++) {
+                if (i == slotIndex) continue;
+                ItemStack installed = modContainer.getItem(i);
+                EnchantMod installedMod = installed.get(ModdedEnchants.ENCHANT_MOD.get());
+                if (installedMod != null && installedMod.enchantment().equals(incompatible)) return false;
+                TaintedMod tainted = installed.get(ModdedEnchants.TAINTED_MOD.get());
+                if (tainted != null && java.util.stream.Stream.concat(
+                        tainted.positiveTraits().stream(), tainted.negativeTraits().stream())
+                        .anyMatch(trait -> trait.enchantment().equals(incompatible))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private boolean canInstallTainted(ItemStack token, int slotIndex, ItemStack gear) {

@@ -1,0 +1,11 @@
+{
+  "enchantment": "moddedenchants:disarming",
+  "max_level": 3,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": [],
+  "description": [
+    "Each level adds a 5% chance to disarm the attacker.",
+    "When blocking a melee attack, the attacker may drop their held item."
+  ]
+}

@@ -25,7 +25,7 @@ public record TimedModStacks(List<Long> combatSharpening, List<Long> luckyLure) 
         return switch (type) {
             case COMBAT_SHARPENING -> combatSharpening;
             case LUCKY_LURE -> luckyLure;
-            case CAT_AURA, ENDER_EYES, TRANSLATION -> List.of();
+            case CAT_AURA, ENDER_EYES, TRANSLATION, INDOMITABLE_PLANARITY, SPIDER_LEGS, ICARUS -> List.of();
         };
     }
 
@@ -33,7 +33,7 @@ public record TimedModStacks(List<Long> combatSharpening, List<Long> luckyLure) 
         return switch (type) {
             case COMBAT_SHARPENING -> new TimedModStacks(timers, luckyLure);
             case LUCKY_LURE -> new TimedModStacks(combatSharpening, timers);
-            case CAT_AURA, ENDER_EYES, TRANSLATION ->
+            case CAT_AURA, ENDER_EYES, TRANSLATION, INDOMITABLE_PLANARITY, SPIDER_LEGS, ICARUS ->
                     throw new IllegalArgumentException(type.id() + " does not use timers");
         };
     }

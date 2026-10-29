@@ -87,7 +87,8 @@ public class EnchantModItem extends Item {
             int enchantMax = holder.map(h -> h.value().getMaxLevel()).orElse(1);
             int max = special == null ? (s.maxLevel() > 0 ? s.maxLevel() : enchantMax) : special.maxLevel();
 
-            if (special == null && player.isShiftKeyDown()) {
+            if ((special == null || special == SpecialModType.INDOMITABLE_PLANARITY)
+                    && player.isShiftKeyDown()) {
                 stack.set(ModdedEnchants.ENCHANT_MOD.get(), t.withLevel(t.level() % max + 1));
             } else {
                 Component title = special != null ? Component.translatable(special.translationKey()) : holder

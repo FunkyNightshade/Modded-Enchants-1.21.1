@@ -92,6 +92,7 @@ public final class TranslationMerchant implements Merchant {
         add(offers, Items.GOLD_INGOT, 1, new ItemStack(Items.BLACKSTONE, 8));
         add(offers, Items.GOLD_INGOT, 2, new ItemStack(Items.MAGMA_CREAM, 2));
         add(offers, Items.GOLD_INGOT, 2, new ItemStack(Items.SPECTRAL_ARROW, 6));
+        add(offers, Items.GOLD_INGOT, 8, enchantMod("looting"));
         add(offers, Items.GOLD_INGOT, 2, potion(Items.POTION, Potions.FIRE_RESISTANCE));
         add(offers, Items.GOLD_INGOT, 2, potion(Items.SPLASH_POTION, Potions.FIRE_RESISTANCE));
         add(offers, Items.GOLD_INGOT, 1, potion(Potions.WATER));
@@ -146,5 +147,15 @@ public final class TranslationMerchant implements Merchant {
                 9999,
                 0,
                 0.0F));
+    }
+
+    private static ItemStack enchantMod(String enchantment) {
+        ItemStack stack = new ItemStack(ModdedEnchants.ENCHANT_MOD_ITEM.get());
+        stack.set(ModdedEnchants.ENCHANT_MOD.get(), new EnchantMod(
+                net.minecraft.resources.ResourceKey.create(
+                        net.minecraft.core.registries.Registries.ENCHANTMENT,
+                        net.minecraft.resources.ResourceLocation.withDefaultNamespace(enchantment)),
+                1));
+        return stack;
     }
 }

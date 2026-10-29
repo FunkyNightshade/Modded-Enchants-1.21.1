@@ -1,6 +1,7 @@
 {
   "replace": false,
   "entries": [
-    "moddedenchants:remove_enchanted_books"
+    "moddedenchants:remove_enchanted_books",
+    "moddedenchants:mod_drops"
   ]
 }
