@@ -4,8 +4,20 @@
   "package": "net.funky_nightshade.moddedenchants.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AvoidEntityGoalMixin",
+    "FoodDataMixin",
+    "FoxAlertSelectorMixin",
+    "ItemStackMixin",
     "LivingEntityMixin",
-    "PlayerMixin"
+    "PiglinAiMixin",
+    "PlayerMixin",
+    "RepairItemRecipeMixin",
+    "TamingMixins$CatMixin",
+    "TamingMixins$OcelotMixin",
+    "TamingMixins$ParrotMixin",
+    "TamingMixins$RideTamingMixin",
+    "TamingMixins$WolfMixin",
+    "TemptGoalMixin"
   ],
   "client": [
     "client.ElytraLayerMixin",

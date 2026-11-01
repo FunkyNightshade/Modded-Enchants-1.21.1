@@ -10,6 +10,10 @@ import net.minecraft.world.entity.player.Inventory;
 public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu> {
     private static final ResourceLocation BG =
             ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/modding_bench.png");
+    private static final ResourceLocation LOCK_SPRITE =
+            ResourceLocation.withDefaultNamespace("container/cartography_table/locked");
+    private static final int LOCK_WIDTH = 5, LOCK_HEIGHT = 7; // half of the 10x14 sprite
+    private static final int LOCK_Z = 300;
 
     public ModdingBenchScreen(ModdingBenchMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -72,6 +76,14 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
                     int y = topPos + ModdingBenchMenu.MODS_Y + 1;
                     g.fill(x - 1, y - 1, x + 7, y + 8, 0xFF168A35);
                     g.drawString(font, "\u2713", x, y, 0xFFFFFFFF, false);
+                }
+                if (menu.isSlotBound(i)) {
+                    int x = leftPos + ModdingBenchMenu.MODS_X + i * 18;
+                    int y = topPos + ModdingBenchMenu.MODS_Y;
+                    g.pose().pushPose();
+                    g.pose().translate(0, 0, LOCK_Z); // above the slot's item, below the tooltip
+                    g.blitSprite(LOCK_SPRITE, x, y, LOCK_WIDTH, LOCK_HEIGHT);
+                    g.pose().popPose();
                 }
             }
         }

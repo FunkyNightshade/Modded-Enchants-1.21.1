@@ -1,0 +1,11 @@
+{
+  "enchantment": "moddedenchants:phoenix",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Wearable Totem of Undying.",
+    "This mod is used up when it activates."
+  ]
+}

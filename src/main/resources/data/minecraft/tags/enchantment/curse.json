@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "moddedenchants:curse_of_clumsiness",
+    "moddedenchants:curse_of_disorientation",
+    "moddedenchants:curse_of_encumberment",
+    "moddedenchants:curse_of_gluttony",
+    "moddedenchants:curse_of_hostility"
+  ]
+}

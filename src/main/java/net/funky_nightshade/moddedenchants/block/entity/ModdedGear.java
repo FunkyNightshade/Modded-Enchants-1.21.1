@@ -6,17 +6,35 @@ import net.funky_nightshade.moddedenchants.SpecialModType;
 import net.funky_nightshade.moddedenchants.TaintedMod;
 import net.funky_nightshade.moddedenchants.gui.ModdingBenchMenu;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 public final class ModdedGear {
+    public static final List<ResourceKey<Enchantment>> CURSES = List.of(
+            curse("minecraft:binding_curse"),
+            curse("minecraft:vanishing_curse"),
+            curse("moddedenchants:curse_of_clumsiness"),
+            curse("moddedenchants:curse_of_disorientation"),
+            curse("moddedenchants:curse_of_encumberment"),
+            curse("moddedenchants:curse_of_gluttony"),
+            curse("moddedenchants:curse_of_hostility"));
+
     private ModdedGear() {}
+
+    private static ResourceKey<Enchantment> curse(String id) {
+        return ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse(id));
+    }
 
     public static List<ItemStack> installedMods(ItemStack gear) {
         NonNullList<ItemStack> list = NonNullList.withSize(ModdingBenchMenu.MOD_SLOTS, ItemStack.EMPTY);
@@ -136,17 +154,67 @@ public final class ModdedGear {
             if (tainted != null) {
                 tainted.positiveTraits().forEach(trait -> keys.add(trait.enchantment()));
                 tainted.negativeTraits().stream()
-                        .filter(trait -> isSupportedCurse(trait.enchantment()))
+                        .filter(trait -> CURSES.contains(trait.enchantment()))
                         .forEach(trait -> keys.add(trait.enchantment()));
             }
         }
         return keys;
     }
 
-    private static boolean isSupportedCurse(ResourceKey<Enchantment> key) {
-        return key.location().getNamespace().equals("minecraft")
-                && (key.location().getPath().equals("binding_curse")
-                || key.location().getPath().equals("vanishing_curse"));
+    public static boolean isSlotBound(ItemStack gear, int slot) {
+        return (gear.getOrDefault(ModdedEnchants.BOUND_MOD_SLOTS.get(), 0) >>> slot & 1) != 0;
+    }
+
+    public static void setSlotBound(ItemStack gear, int slot, boolean bound) {
+        int packed = gear.getOrDefault(ModdedEnchants.BOUND_MOD_SLOTS.get(), 0);
+        int updated = bound ? packed | 1 << slot : packed & ~(1 << slot);
+        if (updated == 0) gear.remove(ModdedEnchants.BOUND_MOD_SLOTS.get());
+        else gear.set(ModdedEnchants.BOUND_MOD_SLOTS.get(), updated);
+    }
+
+    /** Armor, tools and weapons: anything with durability that can normally be enchanted. */
+    public static boolean isCursable(ItemStack stack) {
+        return stack.isDamageableItem() && stack.getItem().getEnchantmentValue() > 0;
+    }
+
+    public static ItemStack curseMod(ResourceKey<Enchantment> curse) {
+        ItemStack mod = new ItemStack(ModdedEnchants.ENCHANT_MOD_ITEM.get());
+        mod.set(ModdedEnchants.ENCHANT_MOD.get(), new EnchantMod(curse, 1));
+        return mod;
+    }
+
+    /** A curse can go in any slot except one that's both bound and filled. */
+    public static boolean hasSlotForCurse(ItemStack gear) {
+        List<ItemStack> mods = installedMods(gear);
+        for (int slot = 0; slot < mods.size(); slot++) {
+            if (mods.get(slot).isEmpty() || !isSlotBound(gear, slot)) return true;
+        }
+        return false;
+    }
+
+    public static boolean hasBoundMod(ItemStack gear) {
+        List<ItemStack> mods = installedMods(gear);
+        for (int slot = 0; slot < mods.size(); slot++) {
+            if (isSlotBound(gear, slot) && !mods.get(slot).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    /** True for enchanted books and for anything with an enchantment its installed mods don't account for. */
+    public static boolean hasUnmoddedEnchantments(ItemStack stack) {
+        if (stack.is(Items.ENCHANTED_BOOK)) return true;
+        ItemEnchantments enchantments = EnchantmentHelper.getEnchantmentsForCrafting(stack);
+        if (enchantments.isEmpty()) return false;
+
+        Set<ResourceKey<Enchantment>> allowed = modKeys(stack);
+        for (ItemStack s : installedMods(stack)) {
+            TaintedMod tainted = s.get(ModdedEnchants.TAINTED_MOD.get());
+            if (tainted != null) {
+                tainted.negativeTraits().forEach(trait -> allowed.add(trait.enchantment()));
+            }
+        }
+        return enchantments.keySet().stream()
+                .anyMatch(holder -> !holder.unwrapKey().map(allowed::contains).orElse(false));
     }
 
     public static void dropInstalledMods(ItemStack gear, net.minecraft.world.entity.LivingEntity entity) {

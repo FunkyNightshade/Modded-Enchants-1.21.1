@@ -40,24 +40,17 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.EnderManAngerEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerDestroyItemEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.ArrayList;
 import java.util.List;
 
 public final class TaintedModEffects {
-    private final Map<LivingEntity, EnumMap<EquipmentSlot, ItemStack>> armorBeforeDamage = new WeakHashMap<>();
-
     @SubscribeEvent
     public void onCreeperJoin(EntityJoinLevelEvent event) {
         if (event.getEntity() instanceof Creeper creeper && !event.getLevel().isClientSide) {
@@ -367,51 +360,9 @@ public final class TaintedModEffects {
             if (stack.isEmpty() || !stack.isDamageableItem()) continue;
             int mendingPenalty = negativeLevel(stack, "mending");
             if (mendingPenalty > 0) {
-                ItemStack beforeDamage = stack.copy();
                 stack.hurtAndBreak(orbValue * 2 * mendingPenalty, player, slot);
-                if (stack.isEmpty()) {
-                    ModdedGear.dropInstalledMods(beforeDamage, player);
-                }
             }
         }
-    }
-
-    @SubscribeEvent
-    public void onDamagePre(LivingDamageEvent.Pre event) {
-        EnumMap<EquipmentSlot, ItemStack> armor = new EnumMap<>(EquipmentSlot.class);
-        for (EquipmentSlot slot : EquipmentSlot.values()) {
-            if (!slot.isArmor()) continue;
-            ItemStack stack = event.getEntity().getItemBySlot(slot);
-            if (!stack.isEmpty() && hasInstalledMods(stack)) {
-                armor.put(slot, stack.copy());
-            }
-        }
-        if (armor.isEmpty()) {
-            armorBeforeDamage.remove(event.getEntity());
-        } else {
-            armorBeforeDamage.put(event.getEntity(), armor);
-        }
-    }
-
-    @SubscribeEvent
-    public void onDamagePost(LivingDamageEvent.Post event) {
-        EnumMap<EquipmentSlot, ItemStack> armor = armorBeforeDamage.remove(event.getEntity());
-        if (armor == null || event.getEntity().level().isClientSide) return;
-
-        armor.forEach((slot, brokenStack) -> {
-            if (event.getEntity().getItemBySlot(slot).isEmpty()) {
-                ModdedGear.dropInstalledMods(brokenStack, event.getEntity());
-            }
-        });
-    }
-
-    @SubscribeEvent
-    public void onItemDestroyed(PlayerDestroyItemEvent event) {
-        ModdedGear.dropInstalledMods(event.getOriginal(), event.getEntity());
-    }
-
-    private static boolean hasInstalledMods(ItemStack gear) {
-        return ModdedGear.installedMods(gear).stream().anyMatch(mod -> !mod.isEmpty());
     }
 
     @SubscribeEvent

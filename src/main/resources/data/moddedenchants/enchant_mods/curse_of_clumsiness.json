@@ -1,0 +1,12 @@
+{
+  "enchantment": "moddedenchants:curse_of_clumsiness",
+  "max_level": 1,
+  "drain": 5,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "A curse that loosens the wielder's grip.",
+    "20% chance that using this item drops it from your hand instead.",
+    "A shield has a 20% chance to drop when it blocks damage."
+  ]
+}

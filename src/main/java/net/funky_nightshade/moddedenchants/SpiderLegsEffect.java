@@ -34,11 +34,7 @@ public final class SpiderLegsEffect {
         int ticks = climbingTicks.merge(player, 1, Integer::sum);
         if (ticks >= 20) {
             climbingTicks.put(player, 0);
-            ItemStack beforeDamage = leggings.copy();
             leggings.hurtAndBreak(1, player, EquipmentSlot.LEGS);
-            if (leggings.isEmpty()) {
-                ModdedGear.dropInstalledMods(beforeDamage, player);
-            }
             if (leggings.isEmpty() || !hasSpiderLegs(leggings)) {
                 climbingTicks.remove(player);
             }

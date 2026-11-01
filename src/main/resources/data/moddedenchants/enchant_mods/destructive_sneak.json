@@ -1,0 +1,10 @@
+{
+  "enchantment": "moddedenchants:destructive_sneak",
+  "max_level": 3,
+  "drain": 10,
+  "drainPerLevel": 5,
+  "incompatible": [],
+  "description": [
+    "Sneak to explode."
+  ]
+}

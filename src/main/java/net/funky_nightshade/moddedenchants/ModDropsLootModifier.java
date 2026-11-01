@@ -16,6 +16,8 @@ public final class ModDropsLootModifier extends LootModifier {
             RecordCodecBuilder.mapCodec(instance ->
                     codecStart(instance).apply(instance, ModDropsLootModifier::new));
 
+    private static final float CURSING_POTION_CHANCE = 0.10F;
+
     private static final List<ModDropTier> TIERS = List.of(
             new CommonMod(),
             new EpicMod(),
@@ -32,6 +34,10 @@ public final class ModDropsLootModifier extends LootModifier {
             generatedLoot.addAll(tier.roll(context));
         }
         generatedLoot.addAll(TaintedModDrops.roll(context));
+        if (context.getQueriedLootTableId().getPath().equals("entities/witch")
+                && context.getRandom().nextFloat() < CURSING_POTION_CHANCE) {
+            generatedLoot.add(new ItemStack(ModdedEnchants.CURSING_POTION_ITEM.get()));
+        }
         return generatedLoot;
     }
 

@@ -5,12 +5,16 @@ import net.funky_nightshade.moddedenchants.gui.ModdingBenchScreen;
 import net.funky_nightshade.moddedenchants.gui.UpgradeBenchScreen;
 import net.funky_nightshade.moddedenchants.gui.RerollTableScreen;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.util.FastColor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -34,6 +38,18 @@ public class ModdedEnchantsClient {
             event.register(ModdedEnchants.MODDING_BENCH_MENU.get(), ModdingBenchScreen::new);
             event.register(ModdedEnchants.UPGRADE_BENCH_MENU.get(), UpgradeBenchScreen::new);
             event.register(ModdedEnchants.REROLL_TABLE_MENU.get(), RerollTableScreen::new);
+        }
+
+        @SubscribeEvent
+        public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+            // Layer 0 is the potion's liquid, layer 1 is the bottle
+            event.register((stack, layer) -> layer == 0 ? FastColor.ARGB32.opaque(ModdedEnchants.CURSING_POTION_COLOR) : -1,
+                    ModdedEnchants.CURSING_POTION_ITEM.get(), ModdedEnchants.CURSING_SPLASH_POTION_ITEM.get());
+        }
+
+        @SubscribeEvent
+        public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerEntityRenderer(ModdedEnchants.THROWN_CURSING_POTION.get(), ThrownItemRenderer::new);
         }
     }
     @SubscribeEvent

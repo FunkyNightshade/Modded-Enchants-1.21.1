@@ -10,6 +10,9 @@ import net.funky_nightshade.moddedenchants.gui.ModMenu;
 import net.funky_nightshade.moddedenchants.gui.ModdingBenchMenu;
 import net.funky_nightshade.moddedenchants.gui.RerollTableMenu;
 import net.funky_nightshade.moddedenchants.gui.UpgradeBenchMenu;
+import net.funky_nightshade.moddedenchants.item.BoundCipherItem;
+import net.funky_nightshade.moddedenchants.item.CursingPotionItem;
+import net.funky_nightshade.moddedenchants.item.CursingSplashPotionItem;
 import net.funky_nightshade.moddedenchants.item.EnchantModItem;
 import net.funky_nightshade.moddedenchants.item.ModPointUpgradeItem;
 import net.funky_nightshade.moddedenchants.item.ModDrainUpgradeItem;
@@ -17,7 +20,6 @@ import net.funky_nightshade.moddedenchants.item.TaintedModItem;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
@@ -26,9 +28,15 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.fml.util.thread.EffectiveSide;
+import net.neoforged.neoforge.client.ClientHooks;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -36,6 +44,7 @@ import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.player.AnvilRepairEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.GrindstoneEvent;
+import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -46,7 +55,6 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -67,7 +75,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import com.mojang.serialization.MapCodec;
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -98,6 +107,10 @@ public class ModdedEnchants {
     public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<ModDropsLootModifier>>
             MOD_DROPS_LOOT_MODIFIER = GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(
                     "mod_drops", () -> ModDropsLootModifier.CODEC);
+
+    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<CursedLootModifier>>
+            CURSED_LOOT_MODIFIER = GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(
+                    "cursed_loot", () -> CursedLootModifier.CODEC);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantMod>> ENCHANT_MOD =
             DATA_COMPONENTS.registerComponentType("enchant_mod",
@@ -140,8 +153,6 @@ public class ModdedEnchants {
     public static final DeferredHolder<MenuType<?>, MenuType<RerollTableMenu>> REROLL_TABLE_MENU =
             MENUS.register("reroll_table_menu", () -> new MenuType<>(RerollTableMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
-    // Creates a new Block with the id "examplemod:example_block", combining the namespace and path
-    public static final DeferredBlock<Block> EXAMPLE_BLOCK = BLOCKS.registerSimpleBlock("example_block", BlockBehaviour.Properties.of().mapColor(MapColor.STONE));
     public static final DeferredBlock<Block> MODDING_BENCH_BLOCK = BLOCKS.register("modding_bench_block", () -> new ModdingBenchBlock(BlockBehaviour.Properties.of()
             .destroyTime(5.0f)
             .strength(4.0f, 10.0f)
@@ -168,15 +179,9 @@ public class ModdedEnchants {
     public static final DeferredBlock<Block> PLANARITY_SUPPORT_BLOCK =
             BLOCKS.register("planarity_support", () -> new IndomitablePlanarityBlock(
                     BlockBehaviour.Properties.of().noOcclusion().replaceable()));
-    // Creates a new BlockItem with the id "examplemod:example_block", combining the namespace and path
-    public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
     public static final DeferredItem<BlockItem> MODDING_BENCH_ITEM = ITEMS.registerSimpleBlockItem("modding_bench_block", MODDING_BENCH_BLOCK);
     public static final DeferredItem<BlockItem> UPGRADE_BENCH_ITEM = ITEMS.registerSimpleBlockItem("upgrade_bench_block", UPGRADE_BENCH_BLOCK);
     public static final DeferredItem<BlockItem> REROLL_TABLE_ITEM = ITEMS.registerSimpleBlockItem("reroll_table_block", REROLL_TABLE_BLOCK);
-
-    // Creates a new food item with the id "examplemod:example_id", nutrition 1 and saturation 2
-    public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", new Item.Properties().food(new FoodProperties.Builder()
-            .alwaysEdible().nutrition(1).saturationModifier(2f).build()));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> INSTALLED_MODS =
             DATA_COMPONENTS.registerComponentType("installed_mods",
@@ -191,6 +196,31 @@ public class ModdedEnchants {
             DATA_COMPONENTS.registerComponentType("mod_slot_drain_reductions",
                     b -> b.persistent(com.mojang.serialization.Codec.intRange(0, (1 << 6) - 1))
                             .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BOUND_MOD_SLOTS =
+            DATA_COMPONENTS.registerComponentType("bound_mod_slots",
+                    b -> b.persistent(com.mojang.serialization.Codec.intRange(0, (1 << 6) - 1))
+                            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
+    public static final DeferredItem<CursingPotionItem> CURSING_POTION_ITEM =
+            ITEMS.register("cursing_potion", () -> new CursingPotionItem(new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<CursingSplashPotionItem> CURSING_SPLASH_POTION_ITEM =
+            ITEMS.register("cursing_splash_potion", () -> new CursingSplashPotionItem(new Item.Properties().stacksTo(1)));
+
+    public static final int CURSING_POTION_COLOR = 0x4A1A6B;
+
+    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
+            DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, MODID);
+
+    public static final Supplier<EntityType<ThrownCursingPotion>> THROWN_CURSING_POTION =
+            ENTITY_TYPES.register("thrown_cursing_potion", () -> EntityType.Builder
+                    .<ThrownCursingPotion>of(ThrownCursingPotion::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10)
+                    .build("thrown_cursing_potion"));
+
+    public static final DeferredItem<BoundCipherItem> BOUND_CIPHER_ITEM =
+            ITEMS.register("bound_cipher", () -> new BoundCipherItem(new Item.Properties().stacksTo(64)));
 
     public static final DeferredItem<ModPointUpgradeItem> MOD_POINT_UPGRADE_ITEM =
             ITEMS.register("mod_point_upgrade", ModPointUpgradeItem::new);
@@ -208,15 +238,15 @@ public class ModdedEnchants {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.moddedenchants")) //The language key for the title of your CreativeModeTab
             .withTabsBefore(CreativeModeTabs.COMBAT)
-            .icon(() -> EXAMPLE_ITEM.get().getDefaultInstance())
+            .icon(() -> MOD_POINT_UPGRADE_ITEM.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
-                output.accept(EXAMPLE_ITEM.get());// Add the example item to the tab. For your own tabs, this method is preferred over the event
                 output.accept(MODDING_BENCH_ITEM.get());
                 output.accept(UPGRADE_BENCH_ITEM.get());
                 output.accept(REROLL_TABLE_ITEM.get());
                 output.accept(TAINTED_MOD_ITEM.get());
                 output.accept(MOD_POINT_UPGRADE_ITEM.get());
                 output.accept(MOD_DRAIN_UPGRADE_ITEM.get());
+                output.accept(BOUND_CIPHER_ITEM.get());
                 for (SpecialModType type : SpecialModType.values()) {
                     ItemStack special = new ItemStack(ENCHANT_MOD_ITEM.get());
                     special.set(ENCHANT_MOD.get(), new EnchantMod(type.enchantmentKey(), 1));
@@ -241,6 +271,7 @@ public class ModdedEnchants {
     public ModdedEnchants(IEventBus modEventBus, ModContainer modContainer) {
         // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(DisorientationWobblePayload::register);
 
         // Register the Deferred Register to the mod event bus so blocks get registered
         BLOCKS.register(modEventBus);
@@ -254,6 +285,8 @@ public class ModdedEnchants {
 
         MENUS.register(modEventBus);
 
+        ENTITY_TYPES.register(modEventBus);
+
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(modEventBus);
 
@@ -266,6 +299,14 @@ public class ModdedEnchants {
         NeoForge.EVENT_BUS.register(new SpiderLegsEffect());
         NeoForge.EVENT_BUS.register(new DisarmingEffect());
         NeoForge.EVENT_BUS.register(new RaycastEffect());
+        NeoForge.EVENT_BUS.register(new CurseOfDisorientationEffect());
+        NeoForge.EVENT_BUS.register(new CurseOfEncumbermentEffect());
+        NeoForge.EVENT_BUS.register(new DestructiveSneakEffect());
+        NeoForge.EVENT_BUS.register(new PhoenixEffect());
+        NeoForge.EVENT_BUS.register(new CurseOfClumsinessEffect());
+        NeoForge.EVENT_BUS.register(new CurseOfHostilityEffect());
+        NeoForge.EVENT_BUS.register(new UnmoddedEnchantmentRemover());
+        NeoForge.EVENT_BUS.register(new AnimalHusbandryEffect());
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
@@ -279,6 +320,9 @@ public class ModdedEnchants {
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
 
+        // The dispenser registry isn't thread safe, and this event runs in parallel with other mods
+        event.enqueueWork(() -> DispenserBlock.registerProjectileBehavior(CURSING_SPLASH_POTION_ITEM.get()));
+
         if (Config.LOG_DIRT_BLOCK.getAsBoolean()) {
             LOGGER.info("DIRT BLOCK >> {}", BuiltInRegistries.BLOCK.getKey(Blocks.DIRT));
         }
@@ -288,20 +332,25 @@ public class ModdedEnchants {
         Config.ITEM_STRINGS.get().forEach((item) -> LOGGER.info("ITEM >> {}", item));
     }
 
-    // Add the example block item to the building blocks tab
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
-            event.accept(EXAMPLE_BLOCK_ITEM);
+        // Vanilla's potions are the last entries in this tab, so these land right after them
+        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+            event.accept(CURSING_POTION_ITEM);
+            event.accept(CURSING_SPLASH_POTION_ITEM);
         }
     }
 
     private void removeVanillaEnchantingItems(BuildCreativeModeTabContentsEvent event) {
-        removeCreativeItem(event, Items.ENCHANTED_BOOK);
-        removeCreativeItem(event, Items.ENCHANTING_TABLE);
+        removeCreativeItem(event, new ItemStack(Items.ENCHANTING_TABLE));
+        // Each book entry has its own stored enchantments, so a plain book stack wouldn't match them.
+        java.util.List<ItemStack> entries = new java.util.ArrayList<>(event.getParentEntries());
+        entries.addAll(event.getSearchEntries());
+        entries.stream()
+                .filter(stack -> stack.is(Items.ENCHANTED_BOOK))
+                .forEach(stack -> removeCreativeItem(event, stack));
     }
 
-    private static void removeCreativeItem(BuildCreativeModeTabContentsEvent event, Item item) {
-        ItemStack stack = new ItemStack(item);
+    private static void removeCreativeItem(BuildCreativeModeTabContentsEvent event, ItemStack stack) {
         boolean inParent = event.getParentEntries().contains(stack);
         boolean inSearch = event.getSearchEntries().contains(stack);
         if (inParent && inSearch) {
@@ -344,6 +393,15 @@ public class ModdedEnchants {
     @SubscribeEvent
     public void onEnchantedBookAnvilUse(AnvilUpdateEvent event) {
         if (event.getLeft().is(Items.ENCHANTED_BOOK) || event.getRight().is(Items.ENCHANTED_BOOK)) {
+            event.setCanceled(true);
+        }
+    }
+
+    // Merging would copy the right item's enchantments without its mods, and the result would then be deleted.
+    @SubscribeEvent
+    public void onEnchantedGearAnvilMerge(AnvilUpdateEvent event) {
+        if (event.getLeft().is(event.getRight().getItem())
+                && EnchantmentHelper.hasAnyEnchantments(event.getRight())) {
             event.setCanceled(true);
         }
     }
@@ -406,9 +464,15 @@ public class ModdedEnchants {
     }
 
     @SubscribeEvent
+    public void onRegisterBrewingRecipes(RegisterBrewingRecipesEvent event) {
+        event.getBuilder().addRecipe(new CursingSplashPotionRecipe());
+    }
+
+    @SubscribeEvent
     public void onVillagerTrades(VillagerTradesEvent event) {
         event.getTrades().values().forEach(trades ->
-                trades.removeIf(trade -> trade instanceof VillagerTrades.EnchantBookForEmeralds));
+                trades.removeIf(trade -> trade instanceof VillagerTrades.EnchantBookForEmeralds
+                        || trade instanceof VillagerTrades.EnchantedItemForEmeralds));
     }
 
     public static java.util.Optional<TaintedMod> generateTaintedMod(net.minecraft.core.RegistryAccess registryAccess) {
@@ -419,24 +483,35 @@ public class ModdedEnchants {
     public void onGrindstonePlace(GrindstoneEvent.OnPlaceItem event) {
         ItemStack top = event.getTopItem();
         ItemStack bottom = event.getBottomItem();
-        Set<ResourceKey<Enchantment>> topMods = ModdedGear.modKeys(top);
-        Set<ResourceKey<Enchantment>> bottomMods = ModdedGear.modKeys(bottom);
-        if (topMods.isEmpty() && bottomMods.isEmpty()) return; // normal gear: vanilla behavior
+        if (ModdedGear.modKeys(top).isEmpty() && ModdedGear.modKeys(bottom).isEmpty()) return; // vanilla behavior
 
-        // 1. Clean the output: no mod record, no mod enchantments (curses included)
-        ItemStack out = event.getOutput();
-        if (!out.isEmpty()) {
-            ItemStack result = out.copy();
-            result.remove(INSTALLED_MODS.get());
-            Set<ResourceKey<Enchantment>> all = new HashSet<>(topMods);
-            all.addAll(bottomMods);
-            EnchantmentHelper.updateEnchantments(result, mutable ->
-                    mutable.removeIf(h -> h.unwrapKey().map(all::contains).orElse(false)));
-            event.setOutput(result);
+        boolean merging = !top.isEmpty() && !bottom.isEmpty();
+        ItemStack base = top.isEmpty() ? bottom : top;
+        // In singleplayer CommonHooks returns the server's registry on the client thread too, and a client
+        // stack holding server enchantments can't be encoded, which disconnects the player.
+        var lookup = EffectiveSide.get().isClient()
+                ? ClientHooks.resolveLookup(Registries.ENCHANTMENT)
+                : CommonHooks.resolveLookup(Registries.ENCHANTMENT);
+        // The bottom item is used up by a merge, so its bound mods would be lost with it.
+        boolean mergeAllowed = !merging || (top.is(bottom.getItem()) && top.isDamageableItem()
+                && top.getCount() == 1 && bottom.getCount() == 1 && !ModdedGear.hasBoundMod(bottom));
+        if (lookup == null || !mergeAllowed) {
+            event.setCanceled(true);
+            return;
         }
 
-        // 2. XP only from enchantments that did NOT come from mods (vanilla formula)
-        int total = xpValue(top, topMods) + xpValue(bottom, bottomMods);
+        ItemStack output = base.copy();
+        removeUnboundMods(output, lookup);
+        if (merging) {
+            repairFromMerge(output, top, bottom);
+        } else if (ItemStack.matches(output, base)) {
+            event.setCanceled(true); // only bound mods, so there's nothing to grind
+            return;
+        }
+        event.setOutput(output);
+
+        // Bound mods stay on the output, so they pay nothing. A merge also grinds up all of the bottom item's mods.
+        int total = xpValue(base, ModdedGear.modKeys(output)) + (merging ? xpValue(bottom, Set.of()) : 0);
         if (total > 0) {
             int half = (int) Math.ceil(total / 2.0);
             event.setXp(half + RandomSource.create().nextInt(half));
@@ -445,12 +520,32 @@ public class ModdedEnchants {
         }
     }
 
-    private static int xpValue(ItemStack stack, Set<ResourceKey<Enchantment>> modKeys) {
+    private static void removeUnboundMods(
+            ItemStack gear, net.minecraft.core.HolderLookup.RegistryLookup<Enchantment> lookup) {
+        List<ItemStack> before = ModdedGear.installedMods(gear);
+        List<ItemStack> after = new ArrayList<>(before.size());
+        for (int slot = 0; slot < before.size(); slot++) {
+            after.add(ModdedGear.isSlotBound(gear, slot) ? before.get(slot) : ItemStack.EMPTY);
+        }
+        ModdingBenchMenu.applyMods(gear, before, after, lookup);
+        if (after.stream().allMatch(ItemStack::isEmpty)) gear.remove(INSTALLED_MODS.get());
+    }
+
+    // Vanilla's grindstone repair formula: the two items' durability plus a 5% bonus.
+    private static void repairFromMerge(ItemStack output, ItemStack top, ItemStack bottom) {
+        int maxDamage = Math.max(top.getMaxDamage(), bottom.getMaxDamage());
+        int topDurability = top.getMaxDamage() - top.getDamageValue();
+        int bottomDurability = bottom.getMaxDamage() - bottom.getDamageValue();
+        int durability = topDurability + bottomDurability + maxDamage * 5 / 100;
+        output.set(net.minecraft.core.component.DataComponents.MAX_DAMAGE, maxDamage);
+        output.setDamageValue(Math.max(maxDamage - durability, 0));
+    }
+
+    private static int xpValue(ItemStack stack, Set<ResourceKey<Enchantment>> keptKeys) {
         int total = 0;
         for (var entry : EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet()) {
             Holder<Enchantment> h = entry.getKey();
-            boolean fromMod = h.unwrapKey().map(modKeys::contains).orElse(false);
-            if (!fromMod && !h.is(EnchantmentTags.CURSE)) {
+            if (!h.unwrapKey().map(keptKeys::contains).orElse(false)) {
                 total += h.value().getMinCost(entry.getIntValue());
             }
         }

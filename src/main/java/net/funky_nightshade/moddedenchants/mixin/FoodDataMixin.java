@@ -1,0 +1,23 @@
+package net.funky_nightshade.moddedenchants.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.funky_nightshade.moddedenchants.CurseOfGluttonyEffect;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodData;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(FoodData.class)
+public abstract class FoodDataMixin {
+    // Natural regeneration adds exhaustion directly instead of going through Player.causeFoodExhaustion
+    @WrapOperation(
+            method = "tick",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/food/FoodData;addExhaustion(F)V")
+    )
+    private void moddedenchants$scaleRegenExhaustion(
+            FoodData foodData, float exhaustion, Operation<Void> original, @Local(argsOnly = true) Player player) {
+        original.call(foodData, CurseOfGluttonyEffect.scaleExhaustion(player, exhaustion));
+    }
+}

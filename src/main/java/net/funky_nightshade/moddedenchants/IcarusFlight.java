@@ -20,11 +20,7 @@ public final class IcarusFlight {
 
         ItemStack chestplate = entity.getItemBySlot(EquipmentSlot.CHEST);
         if (hasIcarus(chestplate)) {
-            ItemStack beforeDamage = chestplate.copy();
             chestplate.hurtAndBreak(1, entity, EquipmentSlot.CHEST);
-            if (chestplate.isEmpty()) {
-                ModdedGear.dropInstalledMods(beforeDamage, entity);
-            }
         }
     }
 

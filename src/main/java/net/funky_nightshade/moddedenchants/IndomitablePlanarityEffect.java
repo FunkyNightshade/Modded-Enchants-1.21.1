@@ -112,11 +112,7 @@ public final class IndomitablePlanarityEffect {
         state.floatingTicks++;
         if (state.floatingTicks >= 20) {
             state.floatingTicks = 0;
-            ItemStack beforeDamage = leggings.copy();
             leggings.hurtAndBreak(1, player, EquipmentSlot.LEGS);
-            if (leggings.isEmpty()) {
-                ModdedGear.dropInstalledMods(beforeDamage, player);
-            }
             if (leggings.isEmpty() || !hasPlanarity(leggings)) stop(player);
         }
     }

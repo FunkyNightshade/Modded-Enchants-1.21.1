@@ -7,6 +7,7 @@ import net.funky_nightshade.moddedenchants.ModdedEnchants;
 import net.funky_nightshade.moddedenchants.SpecialModType;
 import net.funky_nightshade.moddedenchants.TimedModStacks;
 import net.funky_nightshade.moddedenchants.TaintedMod;
+import net.funky_nightshade.moddedenchants.block.entity.ModdedGear;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -113,9 +114,18 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         }
 
         @Override
+        public boolean mayPickup(Player player) {
+            return !isSlotBound(getContainerSlot()) && super.mayPickup(player);
+        }
+
+        @Override
         public int getMaxStackSize() {
             return 1;
         }
+    }
+
+    public boolean isSlotBound(int slot) {
+        return hasGear() && ModdedGear.isSlotBound(gearContainer.getItem(0), slot);
     }
 
     public boolean hasGear() {
@@ -317,7 +327,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             for (int i = 0; i < MOD_SLOTS; i++) {
                 modContainer.setItem(i, i < installed.size() ? installed.get(i) : ItemStack.EMPTY);
             }
-            if (!gear.isEmpty()) applyMods(gear, installed, installed); // re-apply, in case a grindstone stripped them
+            if (!gear.isEmpty()) applyMods(gear, installed, installed, enchantmentLookup());
         } finally {
             busy = false;
         }
@@ -331,7 +341,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     }
 
     private void reconcileMods(ItemStack gear, List<ItemStack> before, List<ItemStack> after) {
-        applyMods(gear, before, after);
+        applyMods(gear, before, after, enchantmentLookup());
         boolean added = false;
         boolean removed = false;
         for (int i = 0; i < MOD_SLOTS; i++) {
@@ -347,6 +357,10 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             playSound(SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
         broadcastChanges();
+    }
+
+    private net.minecraft.core.HolderLookup.RegistryLookup<Enchantment> enchantmentLookup() {
+        return player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
     }
 
     private List<ItemStack> copyBenchSlots() {
@@ -376,8 +390,8 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     /**
      * Removes the enchantments of the old mods, applies the new ones, and stores the mods on the gear.
      */
-    private void applyMods(ItemStack gear, List<ItemStack> before, List<ItemStack> after) {
-        var lookup = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+    public static void applyMods(ItemStack gear, List<ItemStack> before, List<ItemStack> after,
+                                 net.minecraft.core.HolderLookup.RegistryLookup<Enchantment> lookup) {
         EnchantmentHelper.updateEnchantments(gear, mutable -> {
             Set<net.minecraft.resources.ResourceKey<Enchantment>> affected = new HashSet<>();
             for (SpecialModType type : SpecialModType.values()) {
@@ -480,6 +494,24 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     public void clicked(int slotId, int button, ClickType clickType, Player player) {
         List<ItemStack> beforeBenchSlots = slotId >= 0 && slotId < MOD_START + MOD_SLOTS
                 ? copyBenchSlots() : null;
+        // PICKUP only: a double-click also sends PICKUP_ALL, which would flip the slot straight back
+        if (slotId >= MOD_START && slotId < INV_START && clickType == ClickType.PICKUP
+                && getCarried().is(ModdedEnchants.BOUND_CIPHER_ITEM.get())) {
+            if (player.level().isClientSide) return;
+            ItemStack gear = gearContainer.getItem(0);
+            if (gear.isEmpty()) return;
+            int modSlot = slotId - MOD_START;
+            boolean bind = !ModdedGear.isSlotBound(gear, modSlot);
+            ModdedGear.setSlotBound(gear, modSlot, bind);
+            gearContainer.setChanged();
+
+            getCarried().shrink(1);
+            playSound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+            player.displayClientMessage(Component.translatable(
+                    bind ? "item.moddedenchants.bound_cipher.bound" : "item.moddedenchants.bound_cipher.unbound",
+                    modSlot + 1), true);
+            return;
+        }
         if (slotId >= MOD_START && slotId < INV_START
                 && getCarried().is(ModdedEnchants.MOD_DRAIN_UPGRADE_ITEM.get())) {
             if (player.level().isClientSide) return;

@@ -17,7 +17,9 @@ final class EpicMod extends ModDropTier {
                 bossMob("elder_guardian", "respiration"),
                 lootMod("end_city_treasure", "moddedenchants:ender_eyes"),
                 mobMod("cat", "moddedenchants:cat_aura"),
-                mobMod("ocelot", "moddedenchants:cat_aura")
+                mobMod("ocelot", "moddedenchants:cat_aura"),
+                mobMod("fox", "moddedenchants:animal_husbandry"),
+                mobMod("wandering_trader", "moddedenchants:animal_husbandry")
         ));
     }
 }
