@@ -10,12 +10,20 @@ import java.util.List;
 import java.util.Optional;
 
 final class TaintedModDrops {
+    // Covers trial chamber chests, vault rewards and decorated pots (the pots are why this is kept low)
+    private static final float TRIAL_CHAMBER_CHANCE = 0.01F;
+    private static final float OMINOUS_VAULT_CHANCE = 0.05F;
+    private static final float END_CITY_CHANCE = 0.03F;
+
     private TaintedModDrops() {}
 
     static List<ItemStack> roll(LootContext context) {
+        String path = context.getQueriedLootTableId().getPath();
+        if (path.contains("trial_chambers")) return rollTrialChamber(context, path);
+        if (path.equals("chests/end_city_treasure")) return rollChance(context, END_CITY_CHANCE);
+
         var entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
-        if (entity == null || entity.getType() != EntityType.ENDER_DRAGON
-                || !context.getQueriedLootTableId().getPath().equals("entities/ender_dragon")) {
+        if (entity == null || entity.getType() != EntityType.ENDER_DRAGON || !path.equals("entities/ender_dragon")) {
             return List.of();
         }
 
@@ -23,6 +31,17 @@ final class TaintedModDrops {
         addTaintedMod(context, drops);
         if (context.getRandom().nextFloat() < 0.50F) addTaintedMod(context, drops);
         if (context.getRandom().nextFloat() < 0.05F) addTaintedMod(context, drops);
+        return drops;
+    }
+
+    private static List<ItemStack> rollTrialChamber(LootContext context, String path) {
+        return rollChance(context, path.contains("reward_ominous") ? OMINOUS_VAULT_CHANCE : TRIAL_CHAMBER_CHANCE);
+    }
+
+    private static List<ItemStack> rollChance(LootContext context, float chance) {
+        if (context.getRandom().nextFloat() >= chance) return List.of();
+        List<ItemStack> drops = new ArrayList<>(1);
+        addTaintedMod(context, drops);
         return drops;
     }
 

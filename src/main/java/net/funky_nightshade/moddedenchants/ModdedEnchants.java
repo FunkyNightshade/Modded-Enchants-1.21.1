@@ -11,6 +11,7 @@ import net.funky_nightshade.moddedenchants.gui.ModdingBenchMenu;
 import net.funky_nightshade.moddedenchants.gui.RerollTableMenu;
 import net.funky_nightshade.moddedenchants.gui.UpgradeBenchMenu;
 import net.funky_nightshade.moddedenchants.item.BoundCipherItem;
+import net.funky_nightshade.moddedenchants.item.CursingArrowItem;
 import net.funky_nightshade.moddedenchants.item.CursingPotionItem;
 import net.funky_nightshade.moddedenchants.item.CursingSplashPotionItem;
 import net.funky_nightshade.moddedenchants.item.EnchantModItem;
@@ -18,9 +19,12 @@ import net.funky_nightshade.moddedenchants.item.ModPointUpgradeItem;
 import net.funky_nightshade.moddedenchants.item.ModDrainUpgradeItem;
 import net.funky_nightshade.moddedenchants.item.TaintedModItem;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.InteractionResult;
@@ -30,13 +34,19 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.fml.util.thread.EffectiveSide;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -132,6 +142,10 @@ public class ModdedEnchants {
             DATA_COMPONENTS.registerComponentType("icarus_elytra",
                     b -> b.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SwiftReloadEffect.State>> SWIFT_RELOAD_STATE =
+            DATA_COMPONENTS.registerComponentType("swift_reload_state",
+                    b -> b.persistent(SwiftReloadEffect.State.CODEC).networkSynchronized(SwiftReloadEffect.State.STREAM_CODEC));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TAINTED_MOD_REROLLS =
             DATA_COMPONENTS.registerComponentType("tainted_mod_rerolls",
                     b -> b.persistent(com.mojang.serialization.Codec.intRange(0, 4))
@@ -219,6 +233,46 @@ public class ModdedEnchants {
                     .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10)
                     .build("thrown_cursing_potion"));
 
+    public static final Supplier<EntityType<CursedDragonFireball>> CURSED_DRAGON_FIREBALL =
+            ENTITY_TYPES.register("cursed_dragon_fireball", () -> EntityType.Builder
+                    .<CursedDragonFireball>of(CursedDragonFireball::new, MobCategory.MISC)
+                    .sized(1.0F, 1.0F).clientTrackingRange(4).updateInterval(10)
+                    .build("cursed_dragon_fireball"));
+
+    public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MODID);
+
+    // Has no behavior of its own: DeteriorationEffect blocks the healing and the client turns the hearts black
+    public static final DeferredHolder<MobEffect, SepsisMobEffect> SEPSIS =
+            MOB_EFFECTS.register("sepsis", SepsisMobEffect::new);
+
+    public static final DeferredHolder<MobEffect, MobEffect> DETERIORATION =
+            MOB_EFFECTS.register("deterioration", () -> new MobEffect(MobEffectCategory.HARMFUL, 0x2C2A30) {});
+
+    public static final DeferredItem<CursingArrowItem> CURSING_ARROW_ITEM =
+            ITEMS.register("cursing_arrow", () -> new CursingArrowItem(new Item.Properties()));
+
+    public static final Supplier<EntityType<CursingArrow>> CURSING_ARROW =
+            ENTITY_TYPES.register("cursing_arrow", () -> EntityType.Builder
+                    .<CursingArrow>of(CursingArrow::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).eyeHeight(0.13F).clientTrackingRange(4).updateInterval(20)
+                    .build("cursing_arrow"));
+
+    public static final Supplier<EntityType<SpectralSlash>> SPECTRAL_SLASH =
+            ENTITY_TYPES.register("spectral_slash", () -> EntityType.Builder
+                    .<SpectralSlash>of(SpectralSlash::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).noSave().fireImmune().clientTrackingRange(4).updateInterval(20)
+                    .build("spectral_slash"));
+
+    public static final Supplier<EntityType<SkeletonMerchant>> SKELETON_MERCHANT =
+            ENTITY_TYPES.register("skeleton_merchant", () -> EntityType.Builder
+                    .of(SkeletonMerchant::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.99F).eyeHeight(1.74F).ridingOffset(-0.7F).clientTrackingRange(8)
+                    .build("skeleton_merchant"));
+
+    public static final DeferredItem<DeferredSpawnEggItem> SKELETON_MERCHANT_SPAWN_EGG =
+            ITEMS.register("skeleton_merchant_spawn_egg", () -> new DeferredSpawnEggItem(
+                    SKELETON_MERCHANT, 0xC1C1C1, 0x17DD62, new Item.Properties()));
+
     public static final DeferredItem<BoundCipherItem> BOUND_CIPHER_ITEM =
             ITEMS.register("bound_cipher", () -> new BoundCipherItem(new Item.Properties().stacksTo(64)));
 
@@ -247,21 +301,29 @@ public class ModdedEnchants {
                 output.accept(MOD_POINT_UPGRADE_ITEM.get());
                 output.accept(MOD_DRAIN_UPGRADE_ITEM.get());
                 output.accept(BOUND_CIPHER_ITEM.get());
-                for (SpecialModType type : SpecialModType.values()) {
-                    ItemStack special = new ItemStack(ENCHANT_MOD_ITEM.get());
-                    special.set(ENCHANT_MOD.get(), new EnchantMod(type.enchantmentKey(), 1));
-                    special.set(SPECIAL_MOD.get(), type);
-                    output.accept(special);
-                }
-                parameters.holders().lookupOrThrow(Registries.ENCHANTMENT).listElements().forEach(holder -> {
-                    if (java.util.Arrays.stream(SpecialModType.values())
-                            .anyMatch(type -> type.hasCustomEnchantment()
-                                    && holder.key().equals(type.enchantmentKey()))) return;
-                    ItemStack stack = new ItemStack(ENCHANT_MOD_ITEM.get());
-                    stack.set(ENCHANT_MOD.get(), new EnchantMod(holder.key(), 1));
-                    output.accept(stack);
-                });
+                output.accept(SKELETON_MERCHANT_SPAWN_EGG.get());
+                output.acceptAll(allMods(parameters.holders()));
             }).build());
+
+    /** One level 1 stack of every special mod and every enchantment mod. */
+    public static List<ItemStack> allMods(HolderLookup.Provider registries) {
+        List<ItemStack> mods = new ArrayList<>();
+        for (SpecialModType type : SpecialModType.values()) {
+            ItemStack special = new ItemStack(ENCHANT_MOD_ITEM.get());
+            special.set(ENCHANT_MOD.get(), new EnchantMod(type.enchantmentKey(), 1));
+            special.set(SPECIAL_MOD.get(), type);
+            mods.add(special);
+        }
+        registries.lookupOrThrow(Registries.ENCHANTMENT).listElements().forEach(holder -> {
+            if (java.util.Arrays.stream(SpecialModType.values())
+                    .anyMatch(type -> type.hasCustomEnchantment()
+                            && holder.key().equals(type.enchantmentKey()))) return;
+            ItemStack stack = new ItemStack(ENCHANT_MOD_ITEM.get());
+            stack.set(ENCHANT_MOD.get(), new EnchantMod(holder.key(), 1));
+            mods.add(stack);
+        });
+        return mods;
+    }
 
     public static final Supplier<BlockEntityType<ModdingBenchEntity>> MODDINGBENCH_BE = BLOCK_ENTITIES.register("moddingbench_be", () -> BlockEntityType.Builder.of(ModdingBenchEntity::new, MODDING_BENCH_BLOCK.get()).build(null));
     public static final Supplier<BlockEntityType<UpgradeBenchEntity>> UPGRADEBENCH_BE = BLOCK_ENTITIES.register("upgradebench_be", () -> BlockEntityType.Builder.of(UpgradeBenchEntity::new, UPGRADE_BENCH_BLOCK.get()).build(null));
@@ -272,6 +334,10 @@ public class ModdedEnchants {
         // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(DisorientationWobblePayload::register);
+        modEventBus.addListener(SpectralSlashSwingPayload::register);
+        modEventBus.addListener(GamblerHitPayload::register);
+        modEventBus.addListener(this::registerEntityAttributes);
+        modEventBus.addListener(this::registerSpawnPlacements);
 
         // Register the Deferred Register to the mod event bus so blocks get registered
         BLOCKS.register(modEventBus);
@@ -286,6 +352,8 @@ public class ModdedEnchants {
         MENUS.register(modEventBus);
 
         ENTITY_TYPES.register(modEventBus);
+
+        MOB_EFFECTS.register(modEventBus);
 
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(modEventBus);
@@ -307,6 +375,21 @@ public class ModdedEnchants {
         NeoForge.EVENT_BUS.register(new CurseOfHostilityEffect());
         NeoForge.EVENT_BUS.register(new UnmoddedEnchantmentRemover());
         NeoForge.EVENT_BUS.register(new AnimalHusbandryEffect());
+        NeoForge.EVENT_BUS.register(new SkeletonMerchantSpawner());
+        NeoForge.EVENT_BUS.register(new DeteriorationEffect());
+        NeoForge.EVENT_BUS.register(new SpectralSlashEffect());
+        NeoForge.EVENT_BUS.register(new HomingEffect());
+        NeoForge.EVENT_BUS.register(new GamblerEffect());
+        NeoForge.EVENT_BUS.register(new BackstabberEffect());
+        NeoForge.EVENT_BUS.register(new DefuserEffect());
+        NeoForge.EVENT_BUS.register(new SwiftReloadEffect());
+        NeoForge.EVENT_BUS.register(new ImbibitionEffect());
+        NeoForge.EVENT_BUS.register(new CursedDragonFireball.Spawner());
+        NeoForge.EVENT_BUS.register(new ReconstructionEffect());
+        NeoForge.EVENT_BUS.register(new SepsisEffect());
+        NeoForge.EVENT_BUS.register(new CurseOfDuplicationEffect());
+        NeoForge.EVENT_BUS.register(new CurseOfAffiliationEffect());
+        NeoForge.EVENT_BUS.register(new CurseOfBuoyancyEffect());
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
@@ -321,7 +404,10 @@ public class ModdedEnchants {
         LOGGER.info("HELLO FROM COMMON SETUP");
 
         // The dispenser registry isn't thread safe, and this event runs in parallel with other mods
-        event.enqueueWork(() -> DispenserBlock.registerProjectileBehavior(CURSING_SPLASH_POTION_ITEM.get()));
+        event.enqueueWork(() -> {
+            DispenserBlock.registerProjectileBehavior(CURSING_SPLASH_POTION_ITEM.get());
+            DispenserBlock.registerProjectileBehavior(CURSING_ARROW_ITEM.get());
+        });
 
         if (Config.LOG_DIRT_BLOCK.getAsBoolean()) {
             LOGGER.info("DIRT BLOCK >> {}", BuiltInRegistries.BLOCK.getKey(Blocks.DIRT));
@@ -332,11 +418,25 @@ public class ModdedEnchants {
         Config.ITEM_STRINGS.get().forEach((item) -> LOGGER.info("ITEM >> {}", item));
     }
 
+    private void registerEntityAttributes(EntityAttributeCreationEvent event) {
+        event.put(SKELETON_MERCHANT.get(), SkeletonMerchant.createAttributes().build());
+    }
+
+    private void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(SKELETON_MERCHANT.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         // Vanilla's potions are the last entries in this tab, so these land right after them
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             event.accept(CURSING_POTION_ITEM);
             event.accept(CURSING_SPLASH_POTION_ITEM);
+        }
+        // Vanilla's tipped arrows are the last entries in this tab, so this lands right after them
+        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+            event.accept(CURSING_ARROW_ITEM);
         }
     }
 

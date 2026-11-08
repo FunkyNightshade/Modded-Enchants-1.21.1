@@ -1,0 +1,26 @@
+{
+  "description": {
+    "translate": "enchantment.moddedenchants.reconstruction"
+  },
+  "supported_items": "#moddedenchants:repairable",
+  "primary_items": "#moddedenchants:repairable",
+  "exclusive_set": [
+    "minecraft:mending",
+    "minecraft:infinity"
+  ],
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 5,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 1,
+  "slots": [
+    "any"
+  ],
+  "effects": {}
+}

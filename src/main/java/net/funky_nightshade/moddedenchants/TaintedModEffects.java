@@ -418,6 +418,29 @@ public final class TaintedModEffects {
                             .withStyle(ChatFormatting.RED));
                     continue;
                 }
+                if (trait.enchantment().equals(HomingEffect.HOMING_KEY)) {
+                    int remainingNegativeLevel = ModdedGear.homingLevels(gear).negativeLevel();
+                    if (remainingNegativeLevel <= 0) continue;
+                    event.getToolTip().add(insertIndex++, Component.literal("- ")
+                            .append(Component.translatable(
+                                    Util.makeDescriptionId("enchantment", trait.enchantment().location())))
+                            .append(Component.translatable(
+                                    "item.moddedenchants.tainted_mod.homing.negative"))
+                            .withStyle(ChatFormatting.RED));
+                    continue;
+                }
+                if (trait.enchantment().location().equals(
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "imbibition"))) {
+                    // Only shown when it's active, i.e. no positive Imbibition on the helmet cancels it out
+                    if (!ModdedGear.imbibitionLevels(gear).negative()) continue;
+                    event.getToolTip().add(insertIndex++, Component.literal("- ")
+                            .append(Component.translatable(
+                                    Util.makeDescriptionId("enchantment", trait.enchantment().location())))
+                            .append(Component.translatable(
+                                    "item.moddedenchants.tainted_mod.imbibition.negative"))
+                            .withStyle(ChatFormatting.RED));
+                    continue;
+                }
                 int remainingNegativeLevel = negativeLevel(gear, trait.enchantment().location().getPath());
                 if (remainingNegativeLevel <= 0) continue;
                 if (enchantments.entrySet().stream().anyMatch(entry ->

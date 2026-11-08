@@ -3,6 +3,7 @@ package net.funky_nightshade.moddedenchants;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.resources.ResourceLocation;
@@ -55,6 +56,10 @@ abstract class ModDropTier {
         return new Drop(entity, SourceType.MOB, ResourceLocation.parse(enchantment), -1.0F, null);
     }
 
+    protected static Drop mobMod(String entity, String enchantment, float chance) {
+        return new Drop(entity, SourceType.MOB, ResourceLocation.parse(enchantment), chance, null);
+    }
+
     protected static Drop bossMob(String entity, String enchantment) {
         return new Drop(entity, SourceType.MOB, ResourceLocation.withDefaultNamespace(enchantment), 0.3333F, null);
     }
@@ -75,6 +80,19 @@ abstract class ModDropTier {
             float chance
     ) {
         return new Drop(entity, SourceType.MOB, ResourceLocation.parse(enchantment), chance, specialMod);
+    }
+
+    float chance() {
+        return chance;
+    }
+
+    boolean contains(ItemStack modStack) {
+        EnchantMod mod = modStack.get(ModdedEnchants.ENCHANT_MOD.get());
+        if (mod == null) return false;
+        SpecialModType special = modStack.get(ModdedEnchants.SPECIAL_MOD.get());
+        // Custom special mods are the only form of their enchantment, and some drops leave the special type unset
+        return drops.stream().anyMatch(drop -> drop.enchantment().equals(mod.enchantment().location())
+                && (special == drop.specialMod() || special != null && special.hasCustomEnchantment()));
     }
 
     public List<ItemStack> roll(LootContext context) {
@@ -102,7 +120,9 @@ abstract class ModDropTier {
     private static boolean matches(Drop drop, LootContext context) {
         if (drop.sourceType() == SourceType.MOB) {
             Entity entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
-            if (entity == null) return false;
+            // Blocks a mob breaks or explodes also roll loot with that mob as the entity, so only count its death loot
+            if (!(entity instanceof LivingEntity living)
+                    || !living.getLootTable().location().equals(context.getQueriedLootTableId())) return false;
             ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
             if (entityId == null || !entityId.getPath().equals(drop.source())) return false;
             return !drop.source().equals("magma_cube")

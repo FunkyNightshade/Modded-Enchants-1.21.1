@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.funky_nightshade.moddedenchants.CurseOfGluttonyEffect;
+import net.funky_nightshade.moddedenchants.DeteriorationEffect;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +19,8 @@ public abstract class FoodDataMixin {
     )
     private void moddedenchants$scaleRegenExhaustion(
             FoodData foodData, float exhaustion, Operation<Void> original, @Local(argsOnly = true) Player player) {
+        // The heal itself gets cancelled, so it shouldn't cost any hunger either
+        if (DeteriorationEffect.isDeteriorating(player)) return;
         original.call(foodData, CurseOfGluttonyEffect.scaleExhaustion(player, exhaustion));
     }
 }

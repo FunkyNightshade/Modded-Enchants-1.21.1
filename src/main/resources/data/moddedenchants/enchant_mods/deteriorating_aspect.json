@@ -1,0 +1,11 @@
+{
+  "enchantment": "moddedenchants:deteriorating_aspect",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Melee hits have a 10% chance to give players Deterioration.",
+    "Deterioration blocks all healing until cured by milk or a totem."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "enchantment": "moddedenchants:backstabber",
+  "max_level": 3,
+  "drain": 10,
+  "drainPerLevel": 2,
+  "incompatible": [],
+  "description": [
+    "Melee hits from behind the target deal bonus damage.",
+    "+5% damage per level, up to +15%."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "description": {
+    "translate": "enchantment.moddedenchants.swift_reload"
+  },
+  "supported_items": ["minecraft:crossbow"],
+  "primary_items": ["minecraft:crossbow"],
+  "exclusive_set": ["minecraft:quick_charge"],
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 5,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 1,
+  "slots": [
+    "mainhand",
+    "offhand"
+  ],
+  "effects": {}
+}

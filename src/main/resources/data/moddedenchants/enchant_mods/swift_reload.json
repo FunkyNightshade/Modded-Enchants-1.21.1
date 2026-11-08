@@ -1,0 +1,11 @@
+{
+  "enchantment": "moddedenchants:swift_reload",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": ["minecraft:quick_charge"],
+  "description": [
+    "Each consecutive crossbow shot that damages an enemy shortens your reload, halving it every two hits.",
+    "Stacks up to an eighth of the normal time after six hits in a row. A missed shot resets the streak."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "enchantment": "moddedenchants:imbibition",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Drinks Instant Health or Regeneration from your inventory once you're missing the health it restores.",
+    "Also tops up beneficial effects that are about to run out. Taking damage restarts the drink."
+  ]
+}

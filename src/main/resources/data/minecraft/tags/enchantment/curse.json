@@ -5,6 +5,9 @@
     "moddedenchants:curse_of_disorientation",
     "moddedenchants:curse_of_encumberment",
     "moddedenchants:curse_of_gluttony",
-    "moddedenchants:curse_of_hostility"
+    "moddedenchants:curse_of_hostility",
+    "moddedenchants:curse_of_duplication",
+    "moddedenchants:curse_of_affiliation",
+    "moddedenchants:curse_of_buoyancy"
   ]
 }

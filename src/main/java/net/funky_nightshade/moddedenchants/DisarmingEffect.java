@@ -58,6 +58,8 @@ public final class DisarmingEffect {
         // Copy the weapon BEFORE shrinking, so the drop has the correct item
         ItemStack drop = weapon.copy();
         attacker.getMainHandItem().shrink(1);
+        // A Curse of Duplication copy's weapon is itself a copy, so it's destroyed rather than dropped
+        if (CurseOfDuplicationEffect.isDuplicate(attacker)) return;
         attacker.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
                 attacker.level(),
                 attacker.getX(),
@@ -67,14 +69,8 @@ public final class DisarmingEffect {
         ));
     }
 
+    // Includes Disarming rolled as a positive trait on a tainted shield mod
     private static int getDisarmingLevel(ItemStack shield) {
-        int level = 0;
-        for (ItemStack modStack : ModdedGear.installedMods(shield)) {
-            EnchantMod mod = modStack.get(ModdedEnchants.ENCHANT_MOD.get());
-            if (mod != null && mod.enchantment().equals(DISARMING_KEY)) {
-                level += mod.level();
-            }
-        }
-        return level;
+        return ModdedGear.netLevel(shield, DISARMING_KEY);
     }
 }

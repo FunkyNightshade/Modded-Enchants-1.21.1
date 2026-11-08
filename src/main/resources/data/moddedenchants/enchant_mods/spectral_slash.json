@@ -1,0 +1,11 @@
+{
+  "enchantment": "moddedenchants:spectral_slash",
+  "max_level": 3,
+  "drain": 10,
+  "drainPerLevel": 2,
+  "incompatible": ["minecraft:sweeping_edge"],
+  "description": [
+    "Fully charged swings send out a widening arc dealing half melee damage.",
+    "Each level adds 5 blocks of range."
+  ]
+}

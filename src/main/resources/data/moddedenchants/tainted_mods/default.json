@@ -14,7 +14,8 @@
     { "id": "trident", "item": "minecraft:trident", "item_tag": "moddedenchants:tainted/tridents" },
     { "id": "fishing_rod", "item": "minecraft:fishing_rod", "item_tag": "moddedenchants:tainted/fishing_rods" },
     { "id": "mace", "item": "minecraft:mace", "item_tag": "moddedenchants:tainted/maces" },
-    { "id": "elytra", "item": "minecraft:elytra", "item_tag": "moddedenchants:tainted/elytra" }
+    { "id": "elytra", "item": "minecraft:elytra", "item_tag": "moddedenchants:tainted/elytra" },
+    { "id": "shield", "item": "minecraft:shield", "item_tag": "moddedenchants:tainted/shields" }
   ],
   "positive_traits": [
     { "enchantment": "minecraft:protection", "min_level": 1, "max_level": 2, "chance": 100 },
@@ -55,11 +56,14 @@
     { "enchantment": "minecraft:wind_burst", "min_level": 1, "max_level": 2, "chance": 100 },
     { "enchantment": "minecraft:density", "min_level": 1, "max_level": 2, "chance": 100 },
     { "enchantment": "minecraft:breach", "min_level": 1, "max_level": 2, "chance": 100 },
+    { "enchantment": "moddedenchants:disarming", "min_level": 1, "max_level": 2, "chance": 100 },
     { "enchantment": "moddedenchants:cat_aura", "min_level": 1, "max_level": 2, "chance": 100 }
   ],
   "negative_traits": [
     { "enchantment": "moddedenchants:ender_eyes", "min_level": 1, "max_level": 1, "chance": 100 },
     { "enchantment": "moddedenchants:translation", "min_level": 1, "max_level": 1, "chance": 100 },
+    { "enchantment": "moddedenchants:imbibition", "min_level": 1, "max_level": 1, "chance": 100 },
+    { "enchantment": "moddedenchants:homing", "min_level": 1, "max_level": 1, "chance": 100 },
     { "enchantment": "minecraft:protection", "min_level": 1, "max_level": 2, "chance": 100 },
     { "enchantment": "minecraft:fire_protection", "min_level": 1, "max_level": 2, "chance": 100 },
     { "enchantment": "minecraft:feather_falling", "min_level": 1, "max_level": 2, "chance": 100 },
@@ -102,6 +106,9 @@
     { "enchantment": "moddedenchants:curse_of_encumberment", "min_level": 1, "max_level": 1, "chance": 100 },
     { "enchantment": "moddedenchants:curse_of_gluttony", "min_level": 1, "max_level": 1, "chance": 100 },
     { "enchantment": "moddedenchants:curse_of_hostility", "min_level": 1, "max_level": 1, "chance": 100 },
+    { "enchantment": "moddedenchants:curse_of_duplication", "min_level": 1, "max_level": 1, "chance": 100 },
+    { "enchantment": "moddedenchants:curse_of_affiliation", "min_level": 1, "max_level": 1, "chance": 100 },
+    { "enchantment": "moddedenchants:curse_of_buoyancy", "min_level": 1, "max_level": 1, "chance": 100 },
     { "enchantment": "minecraft:soul_speed", "min_level": 1, "max_level": 2, "chance": 100 },
     { "enchantment": "minecraft:swift_sneak", "min_level": 1, "max_level": 2, "chance": 100 },
     { "enchantment": "minecraft:wind_burst", "min_level": 1, "max_level": 2, "chance": 100 },

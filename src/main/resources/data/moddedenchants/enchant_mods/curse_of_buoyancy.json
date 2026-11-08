@@ -1,0 +1,10 @@
+{
+  "enchantment": "moddedenchants:curse_of_buoyancy",
+  "max_level": 1,
+  "drain": 5,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "A curse that makes the wearer buoyant: water keeps pushing them up, so they can't swim, dive or sink."
+  ]
+}

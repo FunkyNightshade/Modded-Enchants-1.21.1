@@ -41,13 +41,6 @@ public final class RaycastEffect {
     }
 
     private static int getRaycastLevel(ItemStack bow) {
-        int level = 0;
-        for (ItemStack modStack : ModdedGear.installedMods(bow)) {
-            EnchantMod mod = modStack.get(ModdedEnchants.ENCHANT_MOD.get());
-            if (mod != null && mod.enchantment().equals(RAYCAST_KEY)) {
-                level += mod.level();
-            }
-        }
-        return level;
+        return ModdedGear.netLevel(bow, RAYCAST_KEY);
     }
 }

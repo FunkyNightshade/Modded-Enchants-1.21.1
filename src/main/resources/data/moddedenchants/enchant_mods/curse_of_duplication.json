@@ -1,0 +1,12 @@
+{
+  "enchantment": "moddedenchants:curse_of_duplication",
+  "max_level": 1,
+  "drain": 5,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "A curse that multiplies your foes.",
+    "Hitting a hostile mob below half health may spawn an exact copy of it: 10%, plus 5% per heart below half, up to 30%.",
+    "Copies drop nothing and vanish after 30 seconds."
+  ]
+}

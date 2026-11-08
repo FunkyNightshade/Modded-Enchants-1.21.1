@@ -5,8 +5,11 @@ import net.funky_nightshade.moddedenchants.gui.ModdingBenchScreen;
 import net.funky_nightshade.moddedenchants.gui.UpgradeBenchScreen;
 import net.funky_nightshade.moddedenchants.gui.RerollTableScreen;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.util.FastColor;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -14,10 +17,13 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.event.entity.player.PlayerHeartTypeEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 // This class will not load on dedicated servers. Accessing client side code from here is safe.
 @Mod(value = ModdedEnchants.MODID, dist = Dist.CLIENT)
@@ -42,16 +48,46 @@ public class ModdedEnchantsClient {
 
         @SubscribeEvent
         public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
-            // Layer 0 is the potion's liquid, layer 1 is the bottle
+            // Layer 0 is the potion's liquid or the arrow's tip, layer 1 is the bottle or the shaft
             event.register((stack, layer) -> layer == 0 ? FastColor.ARGB32.opaque(ModdedEnchants.CURSING_POTION_COLOR) : -1,
-                    ModdedEnchants.CURSING_POTION_ITEM.get(), ModdedEnchants.CURSING_SPLASH_POTION_ITEM.get());
+                    ModdedEnchants.CURSING_POTION_ITEM.get(), ModdedEnchants.CURSING_SPLASH_POTION_ITEM.get(),
+                    ModdedEnchants.CURSING_ARROW_ITEM.get());
         }
 
         @SubscribeEvent
         public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(ModdedEnchants.THROWN_CURSING_POTION.get(), ThrownItemRenderer::new);
+            event.registerEntityRenderer(ModdedEnchants.SKELETON_MERCHANT.get(), SkeletonMerchantRenderer::new);
+            event.registerEntityRenderer(ModdedEnchants.CURSING_ARROW.get(), CursingArrowRenderer::new);
+            event.registerEntityRenderer(ModdedEnchants.CURSED_DRAGON_FIREBALL.get(), CursedDragonFireballRenderer::new);
+            // Drawn entirely with particles, which SpectralSlash spawns itself
+            event.registerEntityRenderer(ModdedEnchants.SPECTRAL_SLASH.get(), NoopRenderer::new);
         }
     }
+
+    // Hits on entities are left to the server's own attack event, which sees the charge before the hit spends it
+    @SubscribeEvent
+    static void onAttackKey(InputEvent.InteractionKeyMappingTriggered event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!event.isAttack() || minecraft.hitResult == null || minecraft.hitResult.getType() == HitResult.Type.ENTITY
+                || !SpectralSlashEffect.canFire(minecraft.player)) return;
+
+        PacketDistributor.sendToServer(new SpectralSlashSwingPayload());
+        // Mining fires this event every tick without resetting the charge, so it has to be spent here
+        minecraft.player.resetAttackStrengthTicker();
+    }
+
+    // Lives here because the event's heart type is a client-only class
+    @SubscribeEvent
+    static void onPlayerHeartType(PlayerHeartTypeEvent event) {
+        if (DeteriorationEffect.isDeteriorating(event.getEntity())) {
+            event.setType(Gui.HeartType.WITHERED);
+        } else if (event.getEntity().hasEffect(ModdedEnchants.SEPSIS)) {
+            // Vanilla's green poisoned hearts (the misspelling is Mojang's)
+            event.setType(Gui.HeartType.POISIONED);
+        }
+    }
+
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
         // Some client setup code

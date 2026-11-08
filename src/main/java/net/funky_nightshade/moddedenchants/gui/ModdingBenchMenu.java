@@ -1,10 +1,12 @@
 package net.funky_nightshade.moddedenchants.gui;
 
 import net.funky_nightshade.moddedenchants.EnchantMod;
+import net.funky_nightshade.moddedenchants.HomingEffect;
 import net.funky_nightshade.moddedenchants.ModPointSystem;
 import net.funky_nightshade.moddedenchants.ModSettingsManager;
 import net.funky_nightshade.moddedenchants.ModdedEnchants;
 import net.funky_nightshade.moddedenchants.SpecialModType;
+import net.funky_nightshade.moddedenchants.SpectralSlashEffect;
 import net.funky_nightshade.moddedenchants.TimedModStacks;
 import net.funky_nightshade.moddedenchants.TaintedMod;
 import net.funky_nightshade.moddedenchants.block.entity.ModdedGear;
@@ -36,6 +38,10 @@ import java.util.Map;
 import java.util.Set;
 
 public class ModdingBenchMenu extends AbstractContainerMenu {
+    // Tainted mods can grant the enchantments these conflict with, and the normal install check doesn't see their traits
+    private static final Set<net.minecraft.resources.ResourceKey<Enchantment>> TAINTED_TRAIT_CONFLICTS =
+            Set.of(SpectralSlashEffect.SPECTRAL_SLASH_KEY, HomingEffect.HOMING_KEY);
+
     public static final int MOD_SLOTS = 6;
     // Layout, shared with the screen (relative to the card's top-left)
     public static final int GEAR_X = 80, GEAR_Y = 20;
@@ -173,7 +179,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             };
             if (!supportedGear) return false;
             if ((special == SpecialModType.INDOMITABLE_PLANARITY || special == SpecialModType.SPIDER_LEGS)
-                    && !isPlanarityCompatible(mod.enchantment(), gear, slotIndex)) {
+                    && !isCompatibleWithInstalled(mod.enchantment(), gear, slotIndex)) {
                 return false;
             }
             boolean alreadyInstalled = false;
@@ -207,6 +213,11 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         });
         if (!fromMod && gear.getEnchantments().getLevel(holder.get()) > 0) return false;
 
+        if (TAINTED_TRAIT_CONFLICTS.contains(mod.enchantment())
+                && !isCompatibleWithInstalled(mod.enchantment(), gear, slotIndex)) {
+            return false;
+        }
+
         // Compare against the other installed mods
         for (int i = 0; i < MOD_SLOTS; i++) {
             if (i == slotIndex) continue;
@@ -222,14 +233,15 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         return fitsPointCapacity(token, slotIndex, gear);
     }
 
-    private boolean isPlanarityCompatible(
-            net.minecraft.resources.ResourceKey<Enchantment> planarity,
+    /** Unlike the check in the install loop, this also covers traits of an installed tainted mod. */
+    private boolean isCompatibleWithInstalled(
+            net.minecraft.resources.ResourceKey<Enchantment> enchantment,
             ItemStack gear,
             int slotIndex
     ) {
         var lookup = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         for (net.minecraft.resources.ResourceKey<Enchantment> incompatible
-                : ModSettingsManager.get(planarity).incompatible()) {
+                : ModSettingsManager.get(enchantment).incompatible()) {
             var holder = lookup.get(incompatible);
             if (holder.isPresent() && gear.getEnchantments().getLevel(holder.get()) > 0) return false;
             for (int i = 0; i < MOD_SLOTS; i++) {
@@ -265,6 +277,14 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             if (i == slotIndex) continue;
             EnchantMod installed = modContainer.getItem(i).get(ModdedEnchants.ENCHANT_MOD.get());
             if (installed != null) installedEnchantments.add(installed.enchantment());
+        }
+
+        for (net.minecraft.resources.ResourceKey<Enchantment> checked : TAINTED_TRAIT_CONFLICTS) {
+            if (installedEnchantments.contains(checked) && java.util.stream.Stream.concat(
+                            taintedMod.positiveTraits().stream(), taintedMod.negativeTraits().stream())
+                    .anyMatch(trait -> ModSettingsManager.areIncompatible(checked, trait.enchantment()))) {
+                return false;
+            }
         }
 
         for (TaintedMod.Trait trait : taintedMod.positiveTraits()) {
@@ -530,6 +550,8 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             ItemStack upgrade = getCarried();
             upgrade.shrink(1);
             setCarried(upgrade.isEmpty() ? ItemStack.EMPTY : upgrade);
+            playSound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F,
+                    0.9F + player.getRandom().nextFloat() * 0.1F);
             ItemStack mod = modContainer.getItem(modSlot);
             player.displayClientMessage(Component.translatable("item.moddedenchants.mod_drain_upgrade.applied",
                     modSlot + 1,

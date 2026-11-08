@@ -1,6 +1,7 @@
 package net.funky_nightshade.moddedenchants;
 
 import net.funky_nightshade.moddedenchants.item.CursingPotionItem;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -40,15 +41,28 @@ public class ThrownCursingPotion extends ThrowableItemProjectile {
         super.onHit(result);
         if (level().isClientSide) return;
 
-        // Same area as a vanilla splash potion. Only players have an inventory to curse.
-        var area = getBoundingBox().inflate(SPLASH_RADIUS, 2.0, SPLASH_RADIUS);
-        for (Player player : level().getEntitiesOfClass(Player.class, area)) {
+        // Same area as a vanilla splash potion
+        splash(this, SPLASH_RADIUS, 2.0);
+        discard();
+    }
+
+    /**
+     * Curses every player within {@code radius} of the source, with the splash potion's particles and sound.
+     * Only players have an inventory to curse.
+     */
+    public static void splash(Entity source, double radius, double height) {
+        curseArea(source, radius, height);
+        source.level().levelEvent(SPLASH_PARTICLES_EVENT, source.blockPosition(), ModdedEnchants.CURSING_POTION_COLOR);
+    }
+
+    /** Curses every player within {@code radius} of the source, with no particles or sound. */
+    public static void curseArea(Entity source, double radius, double height) {
+        var area = source.getBoundingBox().inflate(radius, height, radius);
+        for (Player player : source.level().getEntitiesOfClass(Player.class, area)) {
             if (player.isAffectedByPotions() && !player.isSpectator()
-                    && distanceToSqr(player) < SPLASH_RADIUS * SPLASH_RADIUS) {
+                    && source.distanceToSqr(player) < radius * radius) {
                 CursingPotionItem.applyTo(player);
             }
         }
-        level().levelEvent(SPLASH_PARTICLES_EVENT, blockPosition(), ModdedEnchants.CURSING_POTION_COLOR);
-        discard();
     }
 }

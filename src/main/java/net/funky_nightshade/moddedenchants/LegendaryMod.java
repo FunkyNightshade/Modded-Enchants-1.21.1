@@ -11,7 +11,8 @@ final class LegendaryMod extends ModDropTier {
                 mob("iron_golem", "protection"),
                 mob("enderman", "silk_touch"),
                 loot("piglin_bartering", "looting"),
-                lootMod("piglin_bartering", "moddedenchants:translation")
+                lootMod("piglin_bartering", "moddedenchants:translation"),
+                mobMod("wither", "moddedenchants:deteriorating_aspect", 0.30F)
         ));
     }
 }

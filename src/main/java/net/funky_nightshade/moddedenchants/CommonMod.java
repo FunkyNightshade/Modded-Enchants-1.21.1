@@ -45,7 +45,8 @@ final class CommonMod extends ModDropTier {
                 loot("trial_chambers", "wind_burst"),
                 specialMobMod("spider", "moddedenchants:spider_legs", SpecialModType.SPIDER_LEGS, 0.05F),
                 mobMod("iron_golem", "moddedenchants:disarming"),
-                mobMod("vindicator", "moddedenchants:disarming")
+                mobMod("vindicator", "moddedenchants:disarming"),
+                mobMod("creeper", "moddedenchants:defuser")
         ));
     }
 }

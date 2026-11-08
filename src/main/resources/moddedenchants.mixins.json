@@ -4,9 +4,15 @@
   "package": "net.funky_nightshade.moddedenchants.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractArrowAccessor",
     "AvoidEntityGoalMixin",
+    "CreeperAccessor",
+    "CrossbowItemMixin",
+    "LivingEntityJumpingAccessor",
+    "EnchantCommandMixin",
     "FoodDataMixin",
     "FoxAlertSelectorMixin",
+    "HealOrHarmMobEffectMixin",
     "ItemStackMixin",
     "LivingEntityMixin",
     "PiglinAiMixin",
@@ -17,7 +23,9 @@
     "TamingMixins$ParrotMixin",
     "TamingMixins$RideTamingMixin",
     "TamingMixins$WolfMixin",
-    "TemptGoalMixin"
+    "TemptGoalMixin",
+    "ThrownTridentAccessor",
+    "WitchMixin"
   ],
   "client": [
     "client.ElytraLayerMixin",

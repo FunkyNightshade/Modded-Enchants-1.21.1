@@ -1,0 +1,11 @@
+{
+  "enchantment": "moddedenchants:gambler",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Each hit multiplies its final damage, after armor, by a random x0.25 to x1.75.",
+    "The multiplier moves in steps of 0.25, and every step is equally likely."
+  ]
+}

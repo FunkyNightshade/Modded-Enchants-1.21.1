@@ -1,0 +1,17 @@
+{
+  "enchantment": "moddedenchants:reconstruction",
+  "max_level": 1,
+  "drain": 8,
+  "drainPerLevel": 0,
+  "incompatible": [
+    "minecraft:mending",
+    "minecraft:infinity",
+    "moddedenchants:indomitable_planarity",
+    "moddedenchants:spider_legs",
+    "moddedenchants:raycast"
+  ],
+  "description": [
+    "Uses the gear's repair material from your inventory to fix it, like an anvil.",
+    "Each material restores a quarter of max durability. Incompatible with Mending."
+  ]
+}

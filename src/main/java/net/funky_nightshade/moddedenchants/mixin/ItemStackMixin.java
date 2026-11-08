@@ -1,5 +1,6 @@
 package net.funky_nightshade.moddedenchants.mixin;
 
+import net.funky_nightshade.moddedenchants.CurseOfDuplicationEffect;
 import net.funky_nightshade.moddedenchants.block.entity.ModdedGear;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,7 +23,8 @@ public abstract class ItemStackMixin {
     )
     private void moddedenchants$dropModsOnBreak(
             int amount, ServerLevel level, @Nullable LivingEntity entity, Consumer<Item> onBroken, CallbackInfo callback) {
-        if (entity != null) {
+        // A Curse of Duplication copy's gear is cloned, so its mods would be too
+        if (entity != null && !CurseOfDuplicationEffect.isDuplicate(entity)) {
             ModdedGear.dropInstalledMods((ItemStack) (Object) this, entity);
         }
     }

@@ -1,0 +1,11 @@
+{
+  "enchantment": "moddedenchants:defuser",
+  "max_level": 4,
+  "drain": 6,
+  "drainPerLevel": 2,
+  "incompatible": [],
+  "description": [
+    "Each level adds a 25% chance to reset a hissing creeper's fuse when you hit it in melee.",
+    "The creeper can start hissing again, but its countdown begins from zero."
+  ]
+}
