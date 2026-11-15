@@ -1,0 +1,14 @@
+{
+  "enchantment": "moddedenchants:protective_steed",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Horse armor only.",
+    "Your horse defends you like a wolf: it kicks whatever hurts you and whatever you attack.",
+    "It stands its ground instead of panicking, and backs away from creepers.",
+    "Bite mods on its armor (Backstabber, Duplication...) apply to its kicks.",
+    "Doesn't fight while ridden or on a lead."
+  ]
+}

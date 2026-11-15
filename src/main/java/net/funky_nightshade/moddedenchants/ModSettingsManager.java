@@ -46,6 +46,8 @@ public class ModSettingsManager extends SimpleJsonResourceReloadListener {
 
 
     public static ModSettings get(ResourceKey<Enchantment> key) {
-        return settings.getOrDefault(key, new ModSettings(key, 0, 8, 2, List.of(), List.of(), List.of())); // defaults if no file exists
+        // No file: the same defaults a file that leaves every field out gets
+        return settings.getOrDefault(key, new ModSettings(key, 0, ModSettings.DEFAULT_DRAIN,
+                ModSettings.DEFAULT_DRAIN_PER_LEVEL, List.of(), List.of(), List.of()));
     }
 }

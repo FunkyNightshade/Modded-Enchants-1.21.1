@@ -11,9 +11,9 @@ import java.util.Optional;
 
 final class TaintedModDrops {
     // Covers trial chamber chests, vault rewards and decorated pots (the pots are why this is kept low)
-    private static final float TRIAL_CHAMBER_CHANCE = 0.01F;
-    private static final float OMINOUS_VAULT_CHANCE = 0.05F;
-    private static final float END_CITY_CHANCE = 0.03F;
+    static final float TRIAL_CHAMBER_CHANCE = 0.01F;
+    static final float OMINOUS_VAULT_CHANCE = 0.05F;
+    static final float END_CITY_CHANCE = 0.03F;
 
     private TaintedModDrops() {}
 

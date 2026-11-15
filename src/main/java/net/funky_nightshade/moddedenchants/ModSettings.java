@@ -14,11 +14,15 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import java.util.List;
 
 public record ModSettings(ResourceKey<Enchantment> enchantment, int maxLevel, int drain, int drainPerLevel, List<ResourceKey<Enchantment>> incompatible, List<String> description, List<Overlay> overlays) {
+    /** Point drain for a mod whose settings file leaves it out, or that has no settings file at all. */
+    public static final int DEFAULT_DRAIN = 8;
+    public static final int DEFAULT_DRAIN_PER_LEVEL = 2;
+
     public static final Codec<ModSettings> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceKey.codec(Registries.ENCHANTMENT).fieldOf("enchantment").forGetter(ModSettings::enchantment),
             Codec.intRange(0, 255).optionalFieldOf("max_level", 0).forGetter(ModSettings::maxLevel),
-            Codec.INT.optionalFieldOf("drain", 1).forGetter(ModSettings::drain),
-            Codec.INT.optionalFieldOf("drainPerLevel", 1).forGetter(ModSettings::drainPerLevel),
+            Codec.INT.optionalFieldOf("drain", DEFAULT_DRAIN).forGetter(ModSettings::drain),
+            Codec.INT.optionalFieldOf("drainPerLevel", DEFAULT_DRAIN_PER_LEVEL).forGetter(ModSettings::drainPerLevel),
             ResourceKey.codec(Registries.ENCHANTMENT).listOf().optionalFieldOf("incompatible", List.of()).forGetter(ModSettings::incompatible),
             Codec.STRING.listOf().optionalFieldOf("description", List.of()).forGetter(ModSettings::description),
             Overlay.CODEC.listOf().optionalFieldOf("overlays", List.of()).forGetter(ModSettings::overlays)

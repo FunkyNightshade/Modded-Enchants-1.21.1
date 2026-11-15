@@ -10,6 +10,7 @@ import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.Dolphin;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.animal.Panda;
 import net.minecraft.world.entity.animal.horse.Llama;
 import net.minecraft.world.entity.monster.Spider;
@@ -33,7 +34,14 @@ public final class CurseOfHostilityEffect {
     public void onMobJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide) return;
         if (event.getEntity() instanceof Mob mob && isNeutral(mob)) {
-            mob.targetSelector.addGoal(0, new TargetCursedPlayerGoal(mob));
+            mob.targetSelector.addGoal(0, new TargetCursedGoal<>(mob, Player.class));
+            mob.targetSelector.addGoal(0, new TargetCursedGoal<>(mob, Wolf.class));
+            mob.targetSelector.addGoal(0, new TargetCursedGoal<>(mob, net.minecraft.world.entity.animal.horse.AbstractHorse.class));
+        } else if (event.getEntity() instanceof Mob mob && mob instanceof net.minecraft.world.entity.monster.Enemy) {
+            // A cursed wolf or horse draws every hostile mob too, ahead of other targets. Cursed players only anger
+            // neutral mobs, since hostile ones attack players anyway.
+            mob.targetSelector.addGoal(1, new TargetCursedGoal<>(mob, Wolf.class));
+            mob.targetSelector.addGoal(1, new TargetCursedGoal<>(mob, net.minecraft.world.entity.animal.horse.AbstractHorse.class));
         }
     }
 
@@ -50,15 +58,21 @@ public final class CurseOfHostilityEffect {
         return false;
     }
 
-    private static final class TargetCursedPlayerGoal extends NearestAttackableTargetGoal<Player> {
-        private TargetCursedPlayerGoal(Mob mob) {
-            super(mob, Player.class, TARGET_CHECK_INTERVAL, true, false,
+    /** A player wearing the curse on any armor piece, or a wolf or horse wearing it on its body armor. */
+    public static boolean hasCurse(LivingEntity entity) {
+        if (entity instanceof Player player) return hasCurse(player);
+        return ModdedGear.modKeys(ArmoredPets.armorOf(entity)).contains(CURSE_KEY);
+    }
+
+    private static final class TargetCursedGoal<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
+        private TargetCursedGoal(Mob mob, Class<T> targetType) {
+            super(mob, targetType, TARGET_CHECK_INTERVAL, true, false,
                     target -> isHostile(mob, target));
         }
 
         private static boolean isHostile(Mob mob, LivingEntity target) {
             boolean tamed = mob instanceof OwnableEntity ownable && ownable.getOwnerUUID() != null;
-            return !tamed && target instanceof Player player && hasCurse(player);
+            return !tamed && target != mob && hasCurse(target);
         }
 
         @Override

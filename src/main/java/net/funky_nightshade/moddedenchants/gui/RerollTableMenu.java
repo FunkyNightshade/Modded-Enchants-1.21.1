@@ -1,5 +1,6 @@
 package net.funky_nightshade.moddedenchants.gui;
 
+import net.funky_nightshade.moddedenchants.ModAdvancements;
 import net.funky_nightshade.moddedenchants.ModdedEnchants;
 import net.funky_nightshade.moddedenchants.TaintedMod;
 import net.funky_nightshade.moddedenchants.TaintedModSettingsManager;
@@ -108,6 +109,7 @@ public class RerollTableMenu extends AbstractContainerMenu {
                 input.getOrDefault(ModdedEnchants.TAINTED_MOD_REROLLS.get(), 0) + 1);
         input.set(ModdedEnchants.TAINTED_MOD.get(), replacement.get());
         input.set(ModdedEnchants.TAINTED_MOD_REROLLS.get(), newRollCount);
+        ModAdvancements.award(player, ModAdvancements.REROLL_TAINTED);
         container.removeItem(LAPIS_SLOT, cost);
         slots.get(MOD_SLOT).setChanged();
         slots.get(LAPIS_SLOT).setChanged();

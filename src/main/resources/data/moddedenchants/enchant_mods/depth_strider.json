@@ -1,0 +1,8 @@
+{
+  "enchantment": "minecraft:depth_strider",
+  "max_level": 3,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": ["minecraft:frost_walker"],
+  "description": []
+}

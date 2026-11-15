@@ -1,0 +1,8 @@
+{
+  "enchantment": "minecraft:blast_protection",
+  "max_level": 4,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": ["minecraft:protection", "minecraft:fire_protection", "minecraft:projectile_protection"],
+  "description": []
+}

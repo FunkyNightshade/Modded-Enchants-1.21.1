@@ -36,12 +36,81 @@ public final class ModdedGear {
             curse("moddedenchants:curse_of_hostility"),
             curse("moddedenchants:curse_of_duplication"),
             curse("moddedenchants:curse_of_affiliation"),
-            curse("moddedenchants:curse_of_buoyancy"));
+            curse("moddedenchants:curse_of_buoyancy"),
+            curse("moddedenchants:curse_of_deconstruction"));
+
+    /** The only enchantments wolf armor can carry. Vanilla doesn't let wolf armor be enchanted at all. */
+    public static final Set<ResourceKey<Enchantment>> WOLF_ARMOR_ENCHANTMENTS = Set.of(
+            curse("minecraft:thorns"),
+            curse("minecraft:protection"),
+            curse("minecraft:unbreaking"),
+            curse("minecraft:mending"),
+            curse("minecraft:frost_walker"),
+            curse("moddedenchants:reconstruction"),
+            curse("moddedenchants:phoenix"),
+            curse("moddedenchants:resurrection"),
+            curse("moddedenchants:backstabber"),
+            curse("moddedenchants:sacrificial_pawn"),
+            curse("moddedenchants:loyal_retriever"),
+            curse("minecraft:vanishing_curse"),
+            curse("minecraft:binding_curse"),
+            curse("moddedenchants:curse_of_affiliation"),
+            curse("moddedenchants:curse_of_disorientation"),
+            curse("moddedenchants:curse_of_duplication"),
+            curse("moddedenchants:curse_of_hostility"));
+
+    /**
+     * The only enchantments horse armor can carry: wolf armor's, minus Loyal Retriever (horses can't carry items)
+     * and the durability mods (Unbreaking, Mending, Reconstruction), since horse armor never wears out. Plus the two
+     * horse-only mods. The bite mods (Backstabber, Duplication, Affiliation) work on a Protective Steed's kicks.
+     */
+    public static final Set<ResourceKey<Enchantment>> HORSE_ARMOR_ENCHANTMENTS = Set.of(
+            curse("minecraft:thorns"),
+            curse("minecraft:protection"),
+            curse("minecraft:frost_walker"),
+            curse("moddedenchants:phoenix"),
+            curse("moddedenchants:resurrection"),
+            curse("moddedenchants:backstabber"),
+            curse("moddedenchants:sacrificial_pawn"),
+            curse("moddedenchants:equine_tether"),
+            curse("moddedenchants:protective_steed"),
+            curse("minecraft:vanishing_curse"),
+            curse("minecraft:binding_curse"),
+            curse("moddedenchants:curse_of_affiliation"),
+            curse("moddedenchants:curse_of_disorientation"),
+            curse("moddedenchants:curse_of_duplication"),
+            curse("moddedenchants:curse_of_hostility"));
 
     private ModdedGear() {}
 
+    // Also used for the non-curse keys above: it only builds a key
     private static ResourceKey<Enchantment> curse(String id) {
         return ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse(id));
+    }
+
+    /**
+     * Whether this enchantment can go on this gear. Wolf armor takes exactly {@link #WOLF_ARMOR_ENCHANTMENTS} and
+     * horse armor {@link #HORSE_ARMOR_ENCHANTMENTS}; everything else follows the enchantment's own supported items.
+     */
+    public static boolean supports(Holder<Enchantment> enchantment, ItemStack gear) {
+        if (gear.is(Items.WOLF_ARMOR)) {
+            return enchantment.unwrapKey().map(WOLF_ARMOR_ENCHANTMENTS::contains).orElse(false);
+        }
+        if (net.funky_nightshade.moddedenchants.ArmoredPets.isHorseArmor(gear)) {
+            return enchantment.unwrapKey().map(HORSE_ARMOR_ENCHANTMENTS::contains).orElse(false);
+        }
+        return enchantment.value().isSupportedItem(gear);
+    }
+
+    /**
+     * The gear whose mods count for this attacker's melee hits: the main hand, or the body armor for a wolf (which
+     * fights with its teeth) or a horse (which kicks).
+     */
+    public static ItemStack attackGear(net.minecraft.world.entity.LivingEntity attacker) {
+        if (net.funky_nightshade.moddedenchants.ArmoredPets.isArmoredPetType(attacker)) {
+            return net.funky_nightshade.moddedenchants.ArmoredPets.armorOf(attacker);
+        }
+        return attacker.getMainHandItem();
     }
 
     public static List<ItemStack> installedMods(ItemStack gear) {
@@ -165,6 +234,12 @@ public final class ModdedGear {
         return Math.max(0, levels[0] - levels[1]);
     }
 
+    /** How far negative tainted traits of this enchantment outweigh its positive levels, or 0 if they don't. */
+    public static int negativeExcess(ItemStack gear, ResourceKey<Enchantment> enchantment) {
+        int[] levels = rawLevels(gear, enchantment);
+        return Math.max(0, levels[1] - levels[0]);
+    }
+
     /** {positive, negative} levels of an enchantment from regular mods and tainted traits. */
     private static int[] rawLevels(ItemStack gear, ResourceKey<Enchantment> enchantment) {
         int positiveLevel = 0;
@@ -249,6 +324,22 @@ public final class ModdedGear {
         return keys;
     }
 
+    /** Removes the first installed mod for {@code enchantment} and its enchantment. Returns false if none was found. */
+    public static boolean consumeMod(ItemStack gear, ResourceKey<Enchantment> enchantment) {
+        List<ItemStack> mods = installedMods(gear);
+        for (int slot = 0; slot < mods.size(); slot++) {
+            EnchantMod mod = mods.get(slot).get(ModdedEnchants.ENCHANT_MOD.get());
+            if (mod != null && mod.enchantment().equals(enchantment)) {
+                mods.set(slot, ItemStack.EMPTY);
+                gear.set(ModdedEnchants.INSTALLED_MODS.get(), ItemContainerContents.fromItems(mods));
+                EnchantmentHelper.updateEnchantments(gear, mutable ->
+                        mutable.removeIf(holder -> holder.is(enchantment)));
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static boolean isSlotBound(ItemStack gear, int slot) {
         return (gear.getOrDefault(ModdedEnchants.BOUND_MOD_SLOTS.get(), 0) >>> slot & 1) != 0;
     }
@@ -260,9 +351,10 @@ public final class ModdedGear {
         else gear.set(ModdedEnchants.BOUND_MOD_SLOTS.get(), updated);
     }
 
-    /** Armor, tools and weapons: anything with durability that can normally be enchanted. */
+    /** Armor, tools and weapons: anything with durability that can normally be enchanted, plus horse armor. */
     public static boolean isCursable(ItemStack stack) {
-        return stack.isDamageableItem() && stack.getItem().getEnchantmentValue() > 0;
+        return stack.isDamageableItem() && stack.getItem().getEnchantmentValue() > 0
+                || net.funky_nightshade.moddedenchants.ArmoredPets.isHorseArmor(stack);
     }
 
     public static ItemStack curseMod(ResourceKey<Enchantment> curse) {
@@ -330,37 +422,62 @@ public final class ModdedGear {
         return mod;
     }
 
+    /** Whether the stack is gear that can hold mods: anything with durability that isn't a mod itself, or horse armor. */
+    public static boolean isModdable(ItemStack stack) {
+        return (stack.isDamageableItem() || net.funky_nightshade.moddedenchants.ArmoredPets.isHorseArmor(stack))
+                && !stack.is(ModdedEnchants.ENCHANT_MOD_ITEM.get())
+                && !stack.is(ModdedEnchants.TAINTED_MOD_ITEM.get());
+    }
+
+    /** Enchantments added by mods other than vanilla and this one. */
+    public static boolean isForeign(ResourceKey<Enchantment> enchantment) {
+        String namespace = enchantment.location().getNamespace();
+        return !namespace.equals(ResourceLocation.DEFAULT_NAMESPACE) && !namespace.equals(ModdedEnchants.MODID);
+    }
+
+    /** {@link #installUnmoddedEnchantments(ItemStack, HolderLookup.RegistryLookup, boolean, java.util.function.Predicate)}
+     *  for every enchantment, leaving regular ones unbound, as /enchant does. */
+    public static boolean installUnmoddedEnchantments(ItemStack gear, HolderLookup.RegistryLookup<Enchantment> lookup) {
+        return installUnmoddedEnchantments(gear, lookup, false, key -> true);
+    }
+
     /**
      * Turns enchantments the installed mods don't account for into installed mods, so gear enchanted by
-     * /enchant or vanilla loot plays by the mod rules. Regular enchantments take the first empty unbound
-     * slot; curses take any empty slot and bind it, like every other curse. Whatever doesn't fit is taken
-     * off the item.
+     * /enchant or loot plays by the mod rules. Curses always take any empty slot and bind it, like every other
+     * curse. Regular enchantments do the same when {@code bindAll} is set, which is how enchantments that came on
+     * an item are kept: as part of it, not as mods to take off. Otherwise they take the first empty unbound slot.
+     * Whatever doesn't fit is taken off the item.
      *
+     * @param which only enchantments this accepts are installed; the rest are left as they are
      * @return true if every enchantment found a slot
      */
-    public static boolean installUnmoddedEnchantments(ItemStack gear, HolderLookup.RegistryLookup<Enchantment> lookup) {
+    public static boolean installUnmoddedEnchantments(ItemStack gear, HolderLookup.RegistryLookup<Enchantment> lookup,
+                                                      boolean bindAll,
+                                                      java.util.function.Predicate<ResourceKey<Enchantment>> which) {
         if (gear.isEmpty() || gear.is(Items.ENCHANTED_BOOK)) return true;
-        Map<Holder<Enchantment>, Integer> unmodded = unmoddedEnchantments(gear);
+        Map<Holder<Enchantment>, Integer> unmodded = new LinkedHashMap<>(unmoddedEnchantments(gear));
+        unmodded.keySet().removeIf(holder -> holder.unwrapKey().map(which.negate()::test).orElse(true));
         if (unmodded.isEmpty()) return true;
 
         List<ItemStack> before = installedMods(gear);
         List<ItemStack> after = new ArrayList<>(before);
-        List<Integer> curseSlots = new ArrayList<>();
+        List<Integer> boundSlots = new ArrayList<>();
         Set<ResourceKey<Enchantment>> overflow = new HashSet<>();
         unmodded.forEach((holder, level) -> {
             ResourceKey<Enchantment> key = holder.unwrapKey().orElse(null);
             if (key == null) return;
             boolean curse = CURSES.contains(key);
+            boolean bind = curse || bindAll;
             int slot = -1;
             for (int i = 0; i < after.size() && slot < 0; i++) {
-                if (after.get(i).isEmpty() && (curse || !isSlotBound(gear, i))) slot = i;
+                if (after.get(i).isEmpty() && (bind || !isSlotBound(gear, i))) slot = i;
             }
             if (slot < 0) {
                 overflow.add(key);
                 return;
             }
             after.set(slot, modFor(key, level));
-            if (curse) curseSlots.add(slot);
+            if (bind) boundSlots.add(slot);
         });
 
         if (!overflow.isEmpty()) {
@@ -369,17 +486,25 @@ public final class ModdedGear {
         }
         if (overflow.size() < unmodded.size()) {
             ModdingBenchMenu.applyMods(gear, before, after, lookup);
-            curseSlots.forEach(slot -> setSlotBound(gear, slot, true));
+            boundSlots.forEach(slot -> setSlotBound(gear, slot, true));
         }
         return overflow.isEmpty();
     }
 
-    public static void dropInstalledMods(ItemStack gear, net.minecraft.world.entity.LivingEntity entity) {
-        if (entity.level().isClientSide) return;
-        for (ItemStack mod : installedMods(gear)) {
-            if (!mod.isEmpty()) {
-                entity.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
-                        entity.level(), entity.getX(), entity.getY(), entity.getZ(), mod.copy()));
+    /** For gear that was destroyed: drops its mods where the entity stands. */
+    public static void dropInstalledMods(ItemStack gear, net.minecraft.world.entity.Entity entity) {
+        dropInstalledMods(gear, entity.level(), entity.getX(), entity.getY(), entity.getZ());
+    }
+
+    /** For gear that was destroyed: drops its mods there. Mods in bound slots are destroyed along with the gear. */
+    public static void dropInstalledMods(ItemStack gear, net.minecraft.world.level.Level level,
+                                         double x, double y, double z) {
+        if (level.isClientSide) return;
+        List<ItemStack> mods = installedMods(gear);
+        for (int slot = 0; slot < mods.size(); slot++) {
+            ItemStack mod = mods.get(slot);
+            if (!mod.isEmpty() && !isSlotBound(gear, slot)) {
+                level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, x, y, z, mod.copy()));
             }
         }
     }

@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.funky_nightshade.moddedenchants.CurseOfGluttonyEffect;
 import net.funky_nightshade.moddedenchants.DeteriorationEffect;
+import net.funky_nightshade.moddedenchants.MobEssenceEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,6 +22,16 @@ public abstract class FoodDataMixin {
             FoodData foodData, float exhaustion, Operation<Void> original, @Local(argsOnly = true) Player player) {
         // The heal itself gets cancelled, so it shouldn't cost any hunger either
         if (DeteriorationEffect.isDeteriorating(player)) return;
-        original.call(foodData, CurseOfGluttonyEffect.scaleExhaustion(player, exhaustion));
+        original.call(foodData, MobEssenceEffects.scaleExhaustion(player,
+                CurseOfGluttonyEffect.scaleExhaustion(player, exhaustion)));
+    }
+
+    // Diet-only mob essences block most healing, but the food bar's natural regeneration still counts
+    @WrapOperation(
+            method = "tick",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;heal(F)V")
+    )
+    private void moddedenchants$allowFoodRegen(Player player, float amount, Operation<Void> original) {
+        MobEssenceEffects.allowHeal(() -> original.call(player, amount));
     }
 }

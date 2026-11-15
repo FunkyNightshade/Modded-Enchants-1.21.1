@@ -1,0 +1,12 @@
+{
+  "parent": "moddedenchants:modded_enchants",
+  "display": {
+    "icon": { "id": "minecraft:totem_of_undying" },
+    "title": { "translate": "advancements.moddedenchants.resurrected.title" },
+    "description": { "translate": "advancements.moddedenchants.resurrected.description" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": { "done": { "trigger": "minecraft:impossible" } }
+}

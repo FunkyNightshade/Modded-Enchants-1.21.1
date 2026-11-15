@@ -1,0 +1,8 @@
+{
+  "enchantment": "minecraft:infinity",
+  "max_level": 1,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": ["minecraft:mending"],
+  "description": []
+}

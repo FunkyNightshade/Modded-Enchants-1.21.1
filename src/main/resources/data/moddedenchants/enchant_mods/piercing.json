@@ -1,0 +1,8 @@
+{
+  "enchantment": "minecraft:piercing",
+  "max_level": 4,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": ["minecraft:multishot"],
+  "description": []
+}

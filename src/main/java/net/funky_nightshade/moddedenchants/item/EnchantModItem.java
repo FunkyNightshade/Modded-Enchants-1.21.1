@@ -1,6 +1,7 @@
 package net.funky_nightshade.moddedenchants.item;
 
 import net.funky_nightshade.moddedenchants.EnchantMod;
+import net.funky_nightshade.moddedenchants.MobEssence;
 import net.funky_nightshade.moddedenchants.ModSettings;
 import net.funky_nightshade.moddedenchants.ModSettingsManager;
 import net.funky_nightshade.moddedenchants.ModdedEnchants;
@@ -32,6 +33,10 @@ public class EnchantModItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
+        MobEssence essence = stack.get(ModdedEnchants.MOB_ESSENCE.get());
+        if (essence != null) {
+            return Component.translatable("item.moddedenchants.mob_essence", Component.translatable(essence.translationKey()));
+        }
         SpecialModType special = stack.get(ModdedEnchants.SPECIAL_MOD.get());
         if (special != null) return Component.translatable(special.translationKey());
         EnchantMod t = stack.get(ModdedEnchants.ENCHANT_MOD.get());
@@ -47,6 +52,22 @@ public class EnchantModItem extends Item {
             if (special != null) {
                 tooltip.add(Component.translatable("item.moddedenchants.special_mod.description." + special.id())
                         .withStyle(ChatFormatting.GRAY));
+            }
+            MobEssence essence = stack.get(ModdedEnchants.MOB_ESSENCE.get());
+            if (MobEssence.isBlank(stack)) {
+                tooltip.add(Component.translatable("item.moddedenchants.mob_essence.blank")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+            if (essence != null) {
+                tooltip.add(Component.literal("+ ").append(Component.translatable(essence.translationKey() + ".positive"))
+                        .withStyle(ChatFormatting.GREEN));
+                tooltip.add(Component.literal("- ").append(Component.translatable(essence.translationKey() + ".negative"))
+                        .withStyle(ChatFormatting.RED));
+                if (essence.hasAbility()) {
+                    tooltip.add(Component.translatable("item.moddedenchants.mob_essence.ability",
+                                    Component.keybind("key.moddedenchants.ability"))
+                            .withStyle(ChatFormatting.DARK_GRAY));
+                }
             }
             if (t.level() > 1) {
                 tooltip.add(Component.literal("Level:" + EnchantmentLevelText.suffix(t.level()))
@@ -87,7 +108,7 @@ public class EnchantModItem extends Item {
             int enchantMax = holder.map(h -> h.value().getMaxLevel()).orElse(1);
             int max = special == null ? (s.maxLevel() > 0 ? s.maxLevel() : enchantMax) : special.maxLevel();
 
-            if ((special == null || special == SpecialModType.INDOMITABLE_PLANARITY)
+            if ((special == null || special == SpecialModType.SPECTRAL_STRIDE)
                     && player.isShiftKeyDown()) {
                 stack.set(ModdedEnchants.ENCHANT_MOD.get(), t.withLevel(t.level() % max + 1));
             } else {

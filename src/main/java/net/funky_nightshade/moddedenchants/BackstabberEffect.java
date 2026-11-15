@@ -34,7 +34,7 @@ public final class BackstabberEffect {
         boolean melee = source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK);
         if (!melee || !(source.getDirectEntity() instanceof LivingEntity attacker)) return;
 
-        int level = ModdedGear.netLevel(attacker.getMainHandItem(), BACKSTABBER_KEY);
+        int level = ModdedGear.netLevel(ModdedGear.attackGear(attacker), BACKSTABBER_KEY);
         if (level > 0 && isBehind(attacker, victim)) {
             event.setAmount(event.getAmount() * (1.0F + BONUS_PER_LEVEL * level));
         }

@@ -37,19 +37,16 @@ public final class DisarmingEffect {
         Entity attackerEntity = source.getDirectEntity();
         if (!(attackerEntity instanceof LivingEntity attacker)) return;
 
-        // Check if the victim blocked with a shield
-        if (!(victim instanceof Player player)) return;
-        if (!player.isUsingItem() || !player.getUseItem().is(Items.SHIELD)) return;
+        // Only a player blocking with the shield
+        if (!(victim instanceof Player player) || !player.isUsingItem() || !player.getUseItem().is(Items.SHIELD)) return;
+        ItemStack gear = player.getUseItem();
 
-        // Get the shield (the item being used for blocking)
-        ItemStack shield = player.getUseItem();
-
-        int disarmingLevel = getDisarmingLevel(shield);
+        int disarmingLevel = getDisarmingLevel(gear);
         if (disarmingLevel <= 0) return;
 
         // 5% chance per level (up to 15% at level 3)
         double chance = disarmingLevel * 0.05;
-        if (player.getRandom().nextDouble() >= chance) return;
+        if (victim.getRandom().nextDouble() >= chance) return;
 
         // Disarm the attacker: drop the item in their main hand
         ItemStack weapon = attacker.getMainHandItem();
@@ -58,15 +55,21 @@ public final class DisarmingEffect {
         // Copy the weapon BEFORE shrinking, so the drop has the correct item
         ItemStack drop = weapon.copy();
         attacker.getMainHandItem().shrink(1);
+        if (attacker instanceof net.minecraft.world.entity.monster.piglin.PiglinBrute) {
+            ModAdvancements.award(player, ModAdvancements.DISARM_PIGLIN_BRUTE);
+        }
         // A Curse of Duplication copy's weapon is itself a copy, so it's destroyed rather than dropped
         if (CurseOfDuplicationEffect.isDuplicate(attacker)) return;
-        attacker.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
+        var dropped = new net.minecraft.world.entity.item.ItemEntity(
                 attacker.level(),
                 attacker.getX(),
                 attacker.getY() + 0.5,
                 attacker.getZ(),
                 drop
-        ));
+        );
+        // Disarmed weapons don't count as thrown, so a Loyal Retriever wolf can fetch its owner's back
+        LoyalRetrieverEffect.markRetrievable(dropped);
+        attacker.level().addFreshEntity(dropped);
     }
 
     // Includes Disarming rolled as a positive trait on a tainted shield mod

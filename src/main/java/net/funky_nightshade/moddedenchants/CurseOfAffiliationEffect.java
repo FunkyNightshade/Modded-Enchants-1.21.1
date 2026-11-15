@@ -159,6 +159,6 @@ public final class CurseOfAffiliationEffect {
         if (source.getDirectEntity() instanceof SpectralSlash slash) return slash.weapon();
         boolean melee = source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK);
         return melee && source.getEntity() instanceof LivingEntity attacker
-                && source.getDirectEntity() == attacker ? attacker.getMainHandItem() : null;
+                && source.getDirectEntity() == attacker ? ModdedGear.attackGear(attacker) : null;
     }
 }

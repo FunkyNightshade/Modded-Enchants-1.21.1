@@ -15,15 +15,11 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.EffectCures;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
-
-import java.util.List;
 
 public final class PhoenixEffect {
     private static final ResourceKey<Enchantment> PHOENIX_KEY = ResourceKey.create(
@@ -60,25 +56,12 @@ public final class PhoenixEffect {
     /** Called when an entity would die and a held totem didn't save it. Mirrors the vanilla totem. */
     public static boolean tryRevive(LivingEntity entity, DamageSource source) {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
-        if (!consumePhoenix(entity.getItemBySlot(EquipmentSlot.CHEST))) return false;
+        // Wolves wear it on their wolf armor, in the body slot
+        if (!ModdedGear.consumeMod(entity.getItemBySlot(EquipmentSlot.CHEST), PHOENIX_KEY)
+                && !ModdedGear.consumeMod(entity.getItemBySlot(EquipmentSlot.BODY), PHOENIX_KEY)) return false;
 
         revive(entity);
         return true;
-    }
-
-    private static boolean consumePhoenix(ItemStack chestplate) {
-        List<ItemStack> mods = ModdedGear.installedMods(chestplate);
-        for (int slot = 0; slot < mods.size(); slot++) {
-            EnchantMod mod = mods.get(slot).get(ModdedEnchants.ENCHANT_MOD.get());
-            if (mod != null && mod.enchantment().equals(PHOENIX_KEY)) {
-                mods.set(slot, ItemStack.EMPTY);
-                chestplate.set(ModdedEnchants.INSTALLED_MODS.get(), ItemContainerContents.fromItems(mods));
-                EnchantmentHelper.updateEnchantments(chestplate, mutable ->
-                        mutable.removeIf(holder -> holder.is(PHOENIX_KEY)));
-                return true;
-            }
-        }
-        return false;
     }
 
     private static void revive(LivingEntity entity) {
@@ -93,6 +76,7 @@ public final class PhoenixEffect {
         entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 900, 1));
         entity.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 100, 1));
         entity.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 800, 0));
+        SacrificialPawnEffect.markRevived(entity);
         // Plays the totem animation, sound and particles on the client
         entity.level().broadcastEntityEvent(entity, (byte) 35);
     }

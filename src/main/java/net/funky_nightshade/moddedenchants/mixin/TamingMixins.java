@@ -60,8 +60,28 @@ public final class TamingMixins {
 
         @ModifyArg(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/animal/horse/AbstractHorse;modifyTemper(I)I"))
         private int moddedenchants$fasterTemper(int amount) {
-            return horse.getFirstPassenger() instanceof Player player && AnimalHusbandryEffect.isWearing(player)
-                    ? AnimalHusbandryEffect.HORSE_TEMPER_GAIN : amount;
+            return wearerRiding() ? AnimalHusbandryEffect.HORSE_TEMPER_GAIN : amount;
+        }
+
+        // The first roll decides when the horse next tries to buck. A wearer gets there much sooner.
+        @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextInt(I)I",
+                ordinal = 0))
+        private int moddedenchants$fasterAttempts(RandomSource random, int bound) {
+            return random.nextInt(wearerRiding()
+                    ? Math.max(1, bound / AnimalHusbandryEffect.HORSE_ATTEMPT_SPEEDUP) : bound);
+        }
+
+        // The second roll is the taming check, which succeeds when it comes in under the horse's temper. Taking the
+        // bonus off the roll gives a wearer a good chance even on the first try, when temper is still 0.
+        @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextInt(I)I",
+                ordinal = 1))
+        private int moddedenchants$easierTaming(RandomSource random, int bound) {
+            int roll = random.nextInt(bound);
+            return wearerRiding() ? Math.max(0, roll - AnimalHusbandryEffect.HORSE_TAME_BONUS) : roll;
+        }
+
+        private boolean wearerRiding() {
+            return horse.getFirstPassenger() instanceof Player player && AnimalHusbandryEffect.isWearing(player);
         }
     }
 }

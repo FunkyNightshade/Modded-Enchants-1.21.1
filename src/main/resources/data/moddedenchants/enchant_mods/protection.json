@@ -6,6 +6,7 @@
   "incompatible": ["minecraft:fire_protection", "minecraft:blast_protection", "minecraft:projectile_protection"],
   "description": [
     "Reduces damage from all sources.",
-    "This enchantment shields the bearer from physical harm."
+    "This enchantment shields the bearer from physical harm.",
+    "On wolf or horse armor: the wolf or horse takes 4% less damage per level (and wolf armor wears down slower)."
   ]
 }

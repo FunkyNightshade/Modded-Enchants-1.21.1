@@ -1,0 +1,8 @@
+{
+  "enchantment": "minecraft:swift_sneak",
+  "max_level": 3,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": [],
+  "description": []
+}

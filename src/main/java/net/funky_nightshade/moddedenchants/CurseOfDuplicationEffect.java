@@ -71,7 +71,7 @@ public final class CurseOfDuplicationEffect {
         DamageSource source = event.getSource();
         boolean melee = source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK);
         if (!melee || !(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker
-                || !ModdedGear.modKeys(attacker.getMainHandItem()).contains(CURSE_KEY)) return;
+                || !ModdedGear.modKeys(ModdedGear.attackGear(attacker)).contains(CURSE_KEY)) return;
 
         float chance = duplicationChance(victim);
         if (chance > 0.0F && victim.getRandom().nextFloat() < chance) duplicate(level, victim, attacker);

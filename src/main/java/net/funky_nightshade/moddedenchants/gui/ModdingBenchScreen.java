@@ -14,6 +14,11 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
             ResourceLocation.withDefaultNamespace("container/cartography_table/locked");
     private static final int LOCK_WIDTH = 5, LOCK_HEIGHT = 7; // half of the 10x14 sprite
     private static final int LOCK_Z = 300;
+    private static final ResourceLocation XP_ORB_TEXTURE =
+            ResourceLocation.withDefaultNamespace("textures/entity/experience_orb.png");
+    // The smallest orb: the 8x8 pixels at the middle of the sheet's first 16x16 frame, drawn as wide as the lock
+    private static final int ORB_U = 4, ORB_V = 4, ORB_PIXELS = 8;
+    private static final int ORB_SIZE = LOCK_WIDTH;
 
     public ModdingBenchScreen(ModdingBenchMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -41,19 +46,24 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
             Component hint = Component.literal("Place a tool, weapon or armor");
             g.drawString(font, hint, (imageWidth - font.width(hint)) / 2, 46, 0x404040, false);
         } else {
-            for (int i = 0; i < ModdingBenchMenu.MOD_SLOTS; i++) {
-                int reductions = menu.slotReductions(i);
-                if (reductions > 0) {
-                    int badgeX = ModdingBenchMenu.MODS_X + i * 18 + 10;
-                    int badgeY = ModdingBenchMenu.MODS_Y + 1;
-                    g.fill(badgeX - 1, badgeY - 1, badgeX + 7, badgeY + 8, 0xCC000000);
-                    g.drawString(font, "✓", badgeX, badgeY, 0xFFFFFFFF, false);
-                }
-            }
             Component points = Component.translatable(
                     "gui.moddedenchants.points", menu.pointUsage(), menu.pointCapacity());
             g.drawString(font, points, (imageWidth - font.width(points)) / 2, 68, 0x404040, false);
         }
+    }
+
+    /**
+     * The drain reducer badge: an experience orb in the slot's top-right corner. The orb texture is gray, so it's
+     * tinted and pulsed green-yellow the same way the game draws real orbs.
+     */
+    private static void drawXpOrb(GuiGraphics g, int x, int y) {
+        // A tenth of the speed real orbs pulse at
+        float time = (net.minecraft.Util.getMillis() % 10_000_000L) / 1000.0F;
+        float red = (net.minecraft.util.Mth.sin(time) + 1.0F) * 0.5F;
+        float blue = (net.minecraft.util.Mth.sin(time + 4.1887903F) + 1.0F) * 0.1F;
+        g.setColor(red, 1.0F, blue, 1.0F);
+        g.blit(XP_ORB_TEXTURE, x, y, ORB_SIZE, ORB_SIZE, ORB_U, ORB_V, ORB_PIXELS, ORB_PIXELS, 64, 64);
+        g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     // Draws a vanilla-style slot frame around a slot's 16x16 item area
@@ -72,10 +82,12 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         if (menu.hasGear()) {
             for (int i = 0; i < ModdingBenchMenu.MOD_SLOTS; i++) {
                 if (menu.slotReductions(i) > 0) {
-                    int x = leftPos + ModdingBenchMenu.MODS_X + i * 18 + 10;
-                    int y = topPos + ModdingBenchMenu.MODS_Y + 1;
-                    g.fill(x - 1, y - 1, x + 7, y + 8, 0xFF168A35);
-                    g.drawString(font, "\u2713", x, y, 0xFFFFFFFF, false);
+                    int x = leftPos + ModdingBenchMenu.MODS_X + i * 18 + 16 - ORB_SIZE;
+                    int y = topPos + ModdingBenchMenu.MODS_Y;
+                    g.pose().pushPose();
+                    g.pose().translate(0, 0, LOCK_Z); // above the slot's item, below the tooltip
+                    drawXpOrb(g, x, y);
+                    g.pose().popPose();
                 }
                 if (menu.isSlotBound(i)) {
                     int x = leftPos + ModdingBenchMenu.MODS_X + i * 18;

@@ -21,9 +21,19 @@ import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.WeakHashMap;
 
 public final class DestructiveSneakEffect {
@@ -34,15 +44,60 @@ public final class DestructiveSneakEffect {
     private static final int MAX_LEVEL = 3;
     private static final int FUSE_TICKS = 30; // same as a creeper
     private static final float CREEPER_RADIUS = 3.0F;
-    private static final float RADIUS_PER_LEVEL = CREEPER_RADIUS * 0.5F; // 0.5x, 1x, 1.5x creeper
+    // Explosion power by level: 0.25x, 0.5x, 1x creeper
+    private static final float[] RADIUS_BY_LEVEL = {CREEPER_RADIUS * 0.25F, CREEPER_RADIUS * 0.5F, CREEPER_RADIUS};
     private static final int DURABILITY_PER_LEVEL = 100;
     private static final double STOP_SOUND_RANGE = 32.0;
     // Fuse value once exploded: stays here until the player lets go of sneak
     private static final int EXPLODED = -1;
 
+    /** Time between explosions: 15 seconds. */
+    private static final int COOLDOWN_TICKS = 15 * 20;
+
     private final Map<Player, Integer> fuses = new WeakHashMap<>();
+    // Game time each player can explode again. By UUID, so leaving and rejoining doesn't skip the wait.
+    private final Map<UUID, Long> readyAt = new HashMap<>();
 
     DestructiveSneakEffect() {}
+
+    private int cooldownLeft(ServerLevel level, Player player) {
+        Long ready = readyAt.get(player.getUUID());
+        if (ready == null) return 0;
+        long left = ready - level.getGameTime();
+        if (left <= 0) {
+            readyAt.remove(player.getUUID());
+            return 0;
+        }
+        return (int) left;
+    }
+
+    // The client's bar is lost when it disconnects, so a rejoining player gets the rest of their cooldown again
+    @SubscribeEvent
+    public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        int left = cooldownLeft(player.serverLevel(), player);
+        if (left > 0) PacketDistributor.sendToPlayer(player, new CooldownPayload(left, COOLDOWN_TICKS));
+    }
+
+    /** Starts the Destructive Sneak recharge bar on the client, in ticks left out of the full cooldown. */
+    public record CooldownPayload(int remaining, int total) implements CustomPacketPayload {
+        public static final Type<CooldownPayload> TYPE = new Type<>(
+                ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "destructive_sneak_cooldown"));
+        public static final StreamCodec<ByteBuf, CooldownPayload> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, CooldownPayload::remaining,
+                ByteBufCodecs.VAR_INT, CooldownPayload::total,
+                CooldownPayload::new);
+
+        @Override
+        public Type<CooldownPayload> type() {
+            return TYPE;
+        }
+    }
+
+    // Only runs on the client, so the client-only class is never loaded on a dedicated server.
+    static void handleCooldown(CooldownPayload payload, IPayloadContext context) {
+        DestructiveSneakBarClient.start(payload.remaining(), payload.total());
+    }
 
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent.Post event) {
@@ -63,12 +118,18 @@ public final class DestructiveSneakEffect {
 
         Integer fuse = fuses.get(player);
         if (fuse == null) {
+            // Still recharging from the last explosion: sneaking doesn't light a new fuse
+            if (cooldownLeft(level, player) > 0) return;
             level.playSound(null, player, SoundEvents.CREEPER_PRIMED, SoundSource.PLAYERS, 1.0F, 0.5F);
             fuses.put(player, 0);
         } else if (fuse != EXPLODED) {
             if (fuse + 1 >= FUSE_TICKS) {
                 detonate(level, player, modLevel);
                 fuses.put(player, EXPLODED);
+                readyAt.put(player.getUUID(), level.getGameTime() + COOLDOWN_TICKS);
+                if (player instanceof ServerPlayer serverPlayer) {
+                    PacketDistributor.sendToPlayer(serverPlayer, new CooldownPayload(COOLDOWN_TICKS, COOLDOWN_TICKS));
+                }
             } else {
                 fuses.put(player, fuse + 1);
             }
@@ -104,7 +165,7 @@ public final class DestructiveSneakEffect {
                 player.getX(),
                 player.getY(),
                 player.getZ(),
-                modLevel * RADIUS_PER_LEVEL,
+                RADIUS_BY_LEVEL[modLevel - 1],
                 false,
                 Level.ExplosionInteraction.MOB
         );
@@ -140,7 +201,7 @@ public final class DestructiveSneakEffect {
         );
     }
 
-    private static int getModLevel(ItemStack chestplate) {
+    static int getModLevel(ItemStack chestplate) {
         int level = 0;
         for (ItemStack modStack : ModdedGear.installedMods(chestplate)) {
             EnchantMod mod = modStack.get(ModdedEnchants.ENCHANT_MOD.get());

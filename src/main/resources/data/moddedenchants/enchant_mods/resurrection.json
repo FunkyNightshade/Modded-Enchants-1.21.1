@@ -1,0 +1,13 @@
+{
+  "enchantment": "moddedenchants:resurrection",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": ["moddedenchants:phoenix"],
+  "description": [
+    "On death, respawn where you died and keep your whole inventory.",
+    "You return at half a heart with Regeneration to heal to full.",
+    "A Totem of Undying is used first. This mod is used up when it activates.",
+    "On wolf or horse armor: brings the wolf or horse back where it fell instead."
+  ]
+}

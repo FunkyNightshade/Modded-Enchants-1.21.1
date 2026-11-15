@@ -146,6 +146,10 @@ public class ModdedEnchants {
             DATA_COMPONENTS.registerComponentType("swift_reload_state",
                     b -> b.persistent(SwiftReloadEffect.State.CODEC).networkSynchronized(SwiftReloadEffect.State.STREAM_CODEC));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MobEssence>> MOB_ESSENCE =
+            DATA_COMPONENTS.registerComponentType("mob_essence",
+                    b -> b.persistent(MobEssence.CODEC).networkSynchronized(MobEssence.STREAM_CODEC));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TAINTED_MOD_REROLLS =
             DATA_COMPONENTS.registerComponentType("tainted_mod_rerolls",
                     b -> b.persistent(com.mojang.serialization.Codec.intRange(0, 4))
@@ -173,16 +177,14 @@ public class ModdedEnchants {
             .noOcclusion()
             .requiresCorrectToolForDrops()
             .sound(SoundType.STONE)
-            .mapColor(MapColor.STONE)
-            .lightLevel(state -> 5)));
+            .mapColor(MapColor.STONE)));
     public static final DeferredBlock<Block> UPGRADE_BENCH_BLOCK = BLOCKS.register("upgrade_bench_block", () -> new UpgradeBenchBlock(BlockBehaviour.Properties.of()
             .destroyTime(5.0f)
             .strength(4.0f, 10.0f)
             .noOcclusion()
             .requiresCorrectToolForDrops()
             .sound(SoundType.STONE)
-            .mapColor(MapColor.STONE)
-            .lightLevel(state -> 5)));
+            .mapColor(MapColor.STONE)));
     public static final DeferredBlock<Block> REROLL_TABLE_BLOCK = BLOCKS.register("reroll_table_block", () -> new RerollTableBlock(BlockBehaviour.Properties.of()
             .destroyTime(5.0f)
             .strength(4.0f, 10.0f)
@@ -190,8 +192,8 @@ public class ModdedEnchants {
             .requiresCorrectToolForDrops()
             .sound(SoundType.STONE)
             .mapColor(MapColor.STONE)));
-    public static final DeferredBlock<Block> PLANARITY_SUPPORT_BLOCK =
-            BLOCKS.register("planarity_support", () -> new IndomitablePlanarityBlock(
+    public static final DeferredBlock<Block> SPECTRAL_STRIDE_SUPPORT_BLOCK =
+            BLOCKS.register("spectral_stride_support", () -> new SpectralStrideBlock(
                     BlockBehaviour.Properties.of().noOcclusion().replaceable()));
     public static final DeferredItem<BlockItem> MODDING_BENCH_ITEM = ITEMS.registerSimpleBlockItem("modding_bench_block", MODDING_BENCH_BLOCK);
     public static final DeferredItem<BlockItem> UPGRADE_BENCH_ITEM = ITEMS.registerSimpleBlockItem("upgrade_bench_block", UPGRADE_BENCH_BLOCK);
@@ -240,6 +242,11 @@ public class ModdedEnchants {
                     .build("cursed_dragon_fireball"));
 
     public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MODID);
+    public static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> RECIPE_SERIALIZERS =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, MODID);
+    public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<GearCapacityUpgradeRecipe>>
+            GEAR_CAPACITY_UPGRADE = RECIPE_SERIALIZERS.register("gear_capacity_upgrade",
+                    () -> GearCapacityUpgradeRecipe.SERIALIZER);
 
     // Has no behavior of its own: DeteriorationEffect blocks the healing and the client turns the hearts black
     public static final DeferredHolder<MobEffect, SepsisMobEffect> SEPSIS =
@@ -247,6 +254,14 @@ public class ModdedEnchants {
 
     public static final DeferredHolder<MobEffect, MobEffect> DETERIORATION =
             MOB_EFFECTS.register("deterioration", () -> new MobEffect(MobEffectCategory.HARMFUL, 0x2C2A30) {});
+
+    // Chained to the ground by Imprisoning Aspect: see ImprisoningAspectEffect
+    public static final DeferredHolder<MobEffect, ImprisonedMobEffect> IMPRISONED =
+            MOB_EFFECTS.register("imprisoned", ImprisonedMobEffect::new);
+
+    // Spotter: only tells a marked player they're marked, it does nothing itself
+    public static final DeferredHolder<MobEffect, MobEffect> MARKED =
+            MOB_EFFECTS.register("marked", () -> new MobEffect(MobEffectCategory.NEUTRAL, 0xD9481C) {});
 
     public static final DeferredItem<CursingArrowItem> CURSING_ARROW_ITEM =
             ITEMS.register("cursing_arrow", () -> new CursingArrowItem(new Item.Properties()));
@@ -274,10 +289,17 @@ public class ModdedEnchants {
                     SKELETON_MERCHANT, 0xC1C1C1, 0x17DD62, new Item.Properties()));
 
     public static final DeferredItem<BoundCipherItem> BOUND_CIPHER_ITEM =
-            ITEMS.register("bound_cipher", () -> new BoundCipherItem(new Item.Properties().stacksTo(64)));
+            ITEMS.register("bound_cipher", () -> new BoundCipherItem(new Item.Properties().durability(BoundCipherItem.USES)));
 
     public static final DeferredItem<ModPointUpgradeItem> MOD_POINT_UPGRADE_ITEM =
             ITEMS.register("mod_point_upgrade", ModPointUpgradeItem::new);
+
+    // Shimmers like a nether star
+    public static final DeferredItem<Item> NETHER_STAR_SHARD_ITEM = ITEMS.registerSimpleItem("nether_star_shard",
+            new Item.Properties().component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
+
+    // Goes in a Smithing Table with a Mod Capacity Upgrade to raise gear's mod point capacity
+    public static final DeferredItem<Item> REDUCING_CATALYST_ITEM = ITEMS.registerSimpleItem("reducing_catalyst");
 
     public static final DeferredItem<ModDrainUpgradeItem> MOD_DRAIN_UPGRADE_ITEM =
             ITEMS.register("mod_drain_upgrade", () -> new ModDrainUpgradeItem(new Item.Properties().stacksTo(64)));
@@ -301,11 +323,13 @@ public class ModdedEnchants {
                 output.accept(MOD_POINT_UPGRADE_ITEM.get());
                 output.accept(MOD_DRAIN_UPGRADE_ITEM.get());
                 output.accept(BOUND_CIPHER_ITEM.get());
+                output.accept(NETHER_STAR_SHARD_ITEM.get());
+                output.accept(REDUCING_CATALYST_ITEM.get());
                 output.accept(SKELETON_MERCHANT_SPAWN_EGG.get());
                 output.acceptAll(allMods(parameters.holders()));
             }).build());
 
-    /** One level 1 stack of every special mod and every enchantment mod. */
+    /** One level 1 stack of every special mod and every enchantment mod, plus a blank Mob Essence. */
     public static List<ItemStack> allMods(HolderLookup.Provider registries) {
         List<ItemStack> mods = new ArrayList<>();
         for (SpecialModType type : SpecialModType.values()) {
@@ -314,7 +338,10 @@ public class ModdedEnchants {
             special.set(SPECIAL_MOD.get(), type);
             mods.add(special);
         }
+        // Like the tainted mod, a single blank entry: it captures its creature when used to kill one
+        mods.add(MobEssence.createBlank());
         registries.lookupOrThrow(Registries.ENCHANTMENT).listElements().forEach(holder -> {
+            if (holder.key().equals(MobEssence.ENCHANTMENT)) return;
             if (java.util.Arrays.stream(SpecialModType.values())
                     .anyMatch(type -> type.hasCustomEnchantment()
                             && holder.key().equals(type.enchantmentKey()))) return;
@@ -336,6 +363,14 @@ public class ModdedEnchants {
         modEventBus.addListener(DisorientationWobblePayload::register);
         modEventBus.addListener(SpectralSlashSwingPayload::register);
         modEventBus.addListener(GamblerHitPayload::register);
+        modEventBus.addListener(LightningAspectPayload::register);
+        modEventBus.addListener(ImprisonmentPayload::register);
+        modEventBus.addListener(ResurrectionPayload::register);
+        modEventBus.addListener(MobEssenceAbilities::register);
+        modEventBus.addListener(EssenceCapturePayload::register);
+        modEventBus.addListener(StriderHeatPayload::register);
+        modEventBus.addListener(RetrievedItemPayload::register);
+        modEventBus.addListener(MobEssenceEffects::makeEssenceFoodsEdible);
         modEventBus.addListener(this::registerEntityAttributes);
         modEventBus.addListener(this::registerSpawnPlacements);
 
@@ -354,6 +389,7 @@ public class ModdedEnchants {
         ENTITY_TYPES.register(modEventBus);
 
         MOB_EFFECTS.register(modEventBus);
+        RECIPE_SERIALIZERS.register(modEventBus);
 
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(modEventBus);
@@ -363,7 +399,8 @@ public class ModdedEnchants {
         // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
         NeoForge.EVENT_BUS.register(this);
         NeoForge.EVENT_BUS.register(new TaintedModEffects());
-        NeoForge.EVENT_BUS.register(new IndomitablePlanarityEffect());
+        NeoForge.EVENT_BUS.register(new TaintedNegativeEffects());
+        NeoForge.EVENT_BUS.register(new SpectralStrideEffect());
         NeoForge.EVENT_BUS.register(new SpiderLegsEffect());
         NeoForge.EVENT_BUS.register(new DisarmingEffect());
         NeoForge.EVENT_BUS.register(new RaycastEffect());
@@ -371,14 +408,26 @@ public class ModdedEnchants {
         NeoForge.EVENT_BUS.register(new CurseOfEncumbermentEffect());
         NeoForge.EVENT_BUS.register(new DestructiveSneakEffect());
         NeoForge.EVENT_BUS.register(new PhoenixEffect());
+        NeoForge.EVENT_BUS.register(new ResurrectionEffect());
+        NeoForge.EVENT_BUS.register(new MobEssenceEffects());
+        NeoForge.EVENT_BUS.register(new MobEssenceAbilities());
+        NeoForge.EVENT_BUS.register(new SilverfishSniff());
+        NeoForge.EVENT_BUS.register(new SquidCrawl());
         NeoForge.EVENT_BUS.register(new CurseOfClumsinessEffect());
         NeoForge.EVENT_BUS.register(new CurseOfHostilityEffect());
         NeoForge.EVENT_BUS.register(new UnmoddedEnchantmentRemover());
         NeoForge.EVENT_BUS.register(new AnimalHusbandryEffect());
+        NeoForge.EVENT_BUS.register(new ConditionalModDrops());
+        NeoForge.EVENT_BUS.register(new ExperiencedHunterEffect());
         NeoForge.EVENT_BUS.register(new SkeletonMerchantSpawner());
         NeoForge.EVENT_BUS.register(new DeteriorationEffect());
         NeoForge.EVENT_BUS.register(new SpectralSlashEffect());
         NeoForge.EVENT_BUS.register(new HomingEffect());
+        NeoForge.EVENT_BUS.register(new SpotterEffect());
+        NeoForge.EVENT_BUS.register(new ExplosiveArrowsEffect());
+        NeoForge.EVENT_BUS.register(new ResidualHarmEffect());
+        NeoForge.EVENT_BUS.register(new PhaseEffect());
+        NeoForge.EVENT_BUS.register(new BridgingEffect());
         NeoForge.EVENT_BUS.register(new GamblerEffect());
         NeoForge.EVENT_BUS.register(new BackstabberEffect());
         NeoForge.EVENT_BUS.register(new DefuserEffect());
@@ -387,9 +436,17 @@ public class ModdedEnchants {
         NeoForge.EVENT_BUS.register(new CursedDragonFireball.Spawner());
         NeoForge.EVENT_BUS.register(new ReconstructionEffect());
         NeoForge.EVENT_BUS.register(new SepsisEffect());
+        NeoForge.EVENT_BUS.register(new LightningAspectEffect());
+        NeoForge.EVENT_BUS.register(new ImprisoningAspectEffect());
+        NeoForge.EVENT_BUS.register(new ModAdvancements());
         NeoForge.EVENT_BUS.register(new CurseOfDuplicationEffect());
         NeoForge.EVENT_BUS.register(new CurseOfAffiliationEffect());
         NeoForge.EVENT_BUS.register(new CurseOfBuoyancyEffect());
+        NeoForge.EVENT_BUS.register(new CurseOfDeconstructionEffect());
+        NeoForge.EVENT_BUS.register(new WolfArmorEffects());
+        NeoForge.EVENT_BUS.register(new HorseCompanionEffect());
+        NeoForge.EVENT_BUS.register(new SacrificialPawnEffect());
+        NeoForge.EVENT_BUS.register(new LoyalRetrieverEffect());
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
@@ -472,6 +529,7 @@ public class ModdedEnchants {
     @SubscribeEvent
     public void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new ModSettingsManager());
+        event.addListener(new ModDropTableManager());
         event.addListener(new TaintedModSettingsManager());
     }
 
@@ -524,6 +582,7 @@ public class ModdedEnchants {
     public void onIcarusAnvilCraft(AnvilRepairEvent event) {
         if (event.getEntity().level().isClientSide
                 || event.getOutput().get(SPECIAL_MOD.get()) != SpecialModType.ICARUS) return;
+        ModAdvancements.award(event.getEntity(), ModAdvancements.ARMORED_FLIGHT);
 
         ItemStack elytra = findElytra(event.getLeft(), event.getRight());
         if (elytra.isEmpty()) return;

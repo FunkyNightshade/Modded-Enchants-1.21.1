@@ -6,6 +6,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.ItemStack;
@@ -118,7 +119,11 @@ public final class CurseOfClumsinessEffect {
         if (player.getRandom().nextFloat() >= DROP_CHANCE) return false;
 
         player.setItemInHand(hand, ItemStack.EMPTY);
-        player.drop(stack, false, true);
+        ItemEntity dropped = player.drop(stack, false, true);
+        // A wolf with Loyal Retriever fetches it back, though it ignores items its owner threw on purpose
+        LoyalRetrieverEffect.markRetrievable(dropped);
+        // And if it also carries Curse of Deconstruction, it blows up when it lands
+        CurseOfDeconstructionEffect.arm(dropped);
         return true;
     }
 }

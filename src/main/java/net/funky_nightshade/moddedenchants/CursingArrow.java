@@ -39,11 +39,12 @@ public class CursingArrow extends AbstractArrow {
         }
     }
 
-    // Only players have an inventory to curse, so anything else just takes the arrow's damage
+    // Players have an inventory to curse and wolves have their armor; anything else just takes the damage
     @Override
     protected void doPostHurtEffects(LivingEntity target) {
         super.doPostHurtEffects(target);
         if (target instanceof Player player) CursingPotionItem.applyTo(player);
+        else if (target instanceof net.minecraft.world.entity.Mob pet && ArmoredPets.isArmoredPetType(pet)) CursingPotionItem.applyTo(pet);
     }
 
     @Override

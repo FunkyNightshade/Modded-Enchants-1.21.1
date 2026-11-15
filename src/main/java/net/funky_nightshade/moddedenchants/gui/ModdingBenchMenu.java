@@ -1,6 +1,7 @@
 package net.funky_nightshade.moddedenchants.gui;
 
 import net.funky_nightshade.moddedenchants.EnchantMod;
+import net.funky_nightshade.moddedenchants.BridgingEffect;
 import net.funky_nightshade.moddedenchants.HomingEffect;
 import net.funky_nightshade.moddedenchants.ModPointSystem;
 import net.funky_nightshade.moddedenchants.ModSettingsManager;
@@ -40,7 +41,7 @@ import java.util.Set;
 public class ModdingBenchMenu extends AbstractContainerMenu {
     // Tainted mods can grant the enchantments these conflict with, and the normal install check doesn't see their traits
     private static final Set<net.minecraft.resources.ResourceKey<Enchantment>> TAINTED_TRAIT_CONFLICTS =
-            Set.of(SpectralSlashEffect.SPECTRAL_SLASH_KEY, HomingEffect.HOMING_KEY);
+            Set.of(SpectralSlashEffect.SPECTRAL_SLASH_KEY, HomingEffect.HOMING_KEY, BridgingEffect.BRIDGING_KEY);
 
     public static final int MOD_SLOTS = 6;
     // Layout, shared with the screen (relative to the card's top-left)
@@ -156,9 +157,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     }
 
     private static boolean isGear(ItemStack s) {
-        return s.isDamageableItem()
-                && !s.is(ModdedEnchants.ENCHANT_MOD_ITEM.get())
-                && !s.is(ModdedEnchants.TAINTED_MOD_ITEM.get());
+        return ModdedGear.isModdable(s);
     }
 
     private boolean canInstall(ItemStack token, int slotIndex) {
@@ -173,12 +172,13 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             boolean supportedGear = switch (special) {
                 case CAT_AURA -> gear.is(net.minecraft.tags.ItemTags.CHEST_ARMOR);
                 case ENDER_EYES, TRANSLATION -> gear.is(net.minecraft.tags.ItemTags.HEAD_ARMOR);
-                case INDOMITABLE_PLANARITY, SPIDER_LEGS -> gear.is(net.minecraft.tags.ItemTags.LEG_ARMOR);
+                case SPECTRAL_STRIDE -> gear.is(net.minecraft.tags.ItemTags.FOOT_ARMOR);
+                case SPIDER_LEGS -> gear.is(net.minecraft.tags.ItemTags.LEG_ARMOR);
                 case ICARUS -> gear.is(net.minecraft.tags.ItemTags.CHEST_ARMOR);
                 default -> false;
             };
             if (!supportedGear) return false;
-            if ((special == SpecialModType.INDOMITABLE_PLANARITY || special == SpecialModType.SPIDER_LEGS)
+            if ((special == SpecialModType.SPECTRAL_STRIDE || special == SpecialModType.SPIDER_LEGS)
                     && !isCompatibleWithInstalled(mod.enchantment(), gear, slotIndex)) {
                 return false;
             }
@@ -194,13 +194,13 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         if (mod.enchantment().equals(SpecialModType.CAT_AURA.enchantmentKey())) return false;
         if (mod.enchantment().equals(SpecialModType.ENDER_EYES.enchantmentKey())) return false;
         if (mod.enchantment().equals(SpecialModType.TRANSLATION.enchantmentKey())) return false;
-        if (mod.enchantment().equals(SpecialModType.INDOMITABLE_PLANARITY.enchantmentKey())) return false;
+        if (mod.enchantment().equals(SpecialModType.SPECTRAL_STRIDE.enchantmentKey())) return false;
         if (mod.enchantment().equals(SpecialModType.SPIDER_LEGS.enchantmentKey())) return false;
 
         var lookup = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         var holder = lookup.get(mod.enchantment());
         if (holder.isEmpty()) return false;
-        if (!holder.get().value().isSupportedItem(gear)) return false;   // e.g. no Sharpness on a pickaxe
+        if (!ModdedGear.supports(holder.get(), gear)) return false;   // e.g. no Sharpness on a pickaxe
 
         // Don't let a token overwrite an enchantment the gear had on its own
         boolean fromMod = readMods(gear).stream().anyMatch(s -> {
@@ -290,11 +290,11 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         for (TaintedMod.Trait trait : taintedMod.positiveTraits()) {
             var holder = lookup.get(trait.enchantment());
             if (holder.isEmpty() || holder.get().is(EnchantmentTags.CURSE)
-                    || !holder.get().value().isSupportedItem(gear)) return false;
+                    || !ModdedGear.supports(holder.get(), gear)) return false;
         }
         for (TaintedMod.Trait trait : taintedMod.negativeTraits()) {
             var holder = lookup.get(trait.enchantment());
-            if (holder.isEmpty() || !holder.get().value().isSupportedItem(gear)) return false;
+            if (holder.isEmpty() || !ModdedGear.supports(holder.get(), gear)) return false;
             if (holder.get().is(EnchantmentTags.CURSE)) {
                 if (gear.getEnchantments().getLevel(holder.get()) > 0
                         && !installedEnchantments.contains(trait.enchantment())) return false;
@@ -440,7 +440,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                 if (tainted != null) {
                     tainted.positiveTraits().forEach(trait -> affected.add(trait.enchantment()));
                     tainted.negativeTraits().forEach(trait -> lookup.get(trait.enchantment()).ifPresent(holder -> {
-                        if ((holder.is(EnchantmentTags.CURSE) && holder.value().isSupportedItem(gear))
+                        if ((holder.is(EnchantmentTags.CURSE) && ModdedGear.supports(holder, gear))
                                 || beforeModEnchantments.contains(trait.enchantment())) {
                             affected.add(trait.enchantment());
                         }
@@ -463,7 +463,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                 tainted.positiveTraits().forEach(trait ->
                         changes.merge(trait.enchantment(), trait.level(), Integer::sum));
                 tainted.negativeTraits().forEach(trait -> lookup.get(trait.enchantment()).ifPresent(holder -> {
-                    if (holder.is(EnchantmentTags.CURSE) && holder.value().isSupportedItem(gear)) {
+                    if (holder.is(EnchantmentTags.CURSE) && ModdedGear.supports(holder, gear)) {
                         curses.add(trait.enchantment());
                     } else {
                         changes.merge(trait.enchantment(), -trait.level(), Integer::sum);
@@ -525,8 +525,12 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             ModdedGear.setSlotBound(gear, modSlot, bind);
             gearContainer.setChanged();
 
-            getCarried().shrink(1);
-            playSound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+            // Creative players never use it up
+            boolean broke = !player.hasInfiniteMaterials()
+                    && net.funky_nightshade.moddedenchants.item.BoundCipherItem.use(getCarried());
+            // Chains going on when a slot is bound, and breaking when it's unbound
+            playSound(bind ? SoundEvents.CHAIN_PLACE : SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+            if (broke) playSound(SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.8F, 1.0F);
             player.displayClientMessage(Component.translatable(
                     bind ? "item.moddedenchants.bound_cipher.bound" : "item.moddedenchants.bound_cipher.unbound",
                     modSlot + 1), true);

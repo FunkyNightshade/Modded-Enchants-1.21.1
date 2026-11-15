@@ -12,7 +12,7 @@ public enum SpecialModType {
     CAT_AURA("cat_aura", "moddedenchants:cat_aura", 5, 0),
     ENDER_EYES("ender_eyes", "moddedenchants:ender_eyes", 1, 0),
     TRANSLATION("translation", "moddedenchants:translation", 1, 0),
-    INDOMITABLE_PLANARITY("indomitable_planarity", "moddedenchants:indomitable_planarity", 3, 0),
+    SPECTRAL_STRIDE("spectral_stride", "moddedenchants:spectral_stride", 3, 0),
     SPIDER_LEGS("spider_legs", "moddedenchants:spider_legs", 1, 0),
     ICARUS("icarus", "moddedenchants:icarus", 1, 0);
 
@@ -56,7 +56,7 @@ public enum SpecialModType {
 
     public boolean hasCustomEnchantment() {
         return this == CAT_AURA || this == ENDER_EYES || this == TRANSLATION
-                || this == INDOMITABLE_PLANARITY || this == SPIDER_LEGS || this == ICARUS;
+                || this == SPECTRAL_STRIDE || this == SPIDER_LEGS || this == ICARUS;
     }
 
     public int radius(int level) {

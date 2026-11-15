@@ -37,6 +37,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.event.entity.living.EnderManAngerEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -91,6 +92,8 @@ public final class TaintedModEffects {
         if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
         if (!ModdedGear.hasTranslation(helmet)
                 || (!(event.getTarget() instanceof Piglin) && !(event.getTarget() instanceof Witch))) return;
+        // Baby piglins don't trade; the interaction is left to vanilla
+        if (event.getTarget() instanceof Piglin piglin && piglin.isBaby()) return;
         LivingEntity trader = (LivingEntity) event.getTarget();
 
         event.setCanceled(true);
@@ -113,7 +116,7 @@ public final class TaintedModEffects {
         }
     }
 
-    private static void refuseVillager(Villager villager) {
+    static void refuseVillager(Villager villager) {
         if (villager.level().isClientSide) return;
         villager.setUnhappyCounter(40);
         villager.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0F, 1.0F);
@@ -148,11 +151,64 @@ public final class TaintedModEffects {
         return ModdedGear.hasTranslation(player.getItemBySlot(EquipmentSlot.HEAD));
     }
 
+    /** A melee hit whose knockback pulls instead: every knockback the target takes this tick is reversed. */
+    private static final class Pull {
+        final long tick;
+        final int level;
+        final LivingEntity attacker;
+        boolean strengthAdded;
+
+        Pull(long tick, int level, LivingEntity attacker) {
+            this.tick = tick;
+            this.level = level;
+            this.attacker = attacker;
+        }
+    }
+
+    private static final java.util.Map<LivingEntity, Pull> PULLS = new java.util.WeakHashMap<>();
+
+    /**
+     * Negative Knockback (melee) and negative Punch (arrows): a hit pulls the target toward the attacker instead of
+     * pushing it away, by as much as the positive enchantment of that level would push. The hit's own knockback and
+     * any sprint knockback are aimed at the attacker too, so the pull isn't cancelled out.
+     */
+    @SubscribeEvent
+    public void onKnockBack(LivingKnockBackEvent event) {
+        LivingEntity target = event.getEntity();
+        Pull pull = PULLS.get(target);
+        if (pull == null || pull.tick != target.level().getGameTime()) return;
+        // knockback() moves the target away from (ratioX, ratioZ), so pointing it from the attacker to the target pulls
+        double towardX = target.getX() - pull.attacker.getX();
+        double towardZ = target.getZ() - pull.attacker.getZ();
+        if (towardX * towardX + towardZ * towardZ < 1.0E-4) return;
+        event.setRatioX(towardX);
+        event.setRatioZ(towardZ);
+        if (!pull.strengthAdded) {
+            pull.strengthAdded = true;
+            event.setStrength(event.getStrength() + KNOCKBACK_PER_LEVEL * pull.level);
+        }
+    }
+
+    /** Knockback strength each level of the Knockback enchantment adds in vanilla. */
+    private static final float KNOCKBACK_PER_LEVEL = 0.5F;
+
     @SubscribeEvent
     public void onIncomingDamage(LivingIncomingDamageEvent event) {
         DamageSource source = event.getSource();
         float damage = event.getAmount();
         LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
+        if (attacker != null && !event.getEntity().level().isClientSide) {
+            int pullLevel = 0;
+            if (source.getDirectEntity() == attacker) {
+                pullLevel = negativeLevel(attacker.getMainHandItem(), "knockback");
+            } else if (source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getWeaponItem() != null) {
+                pullLevel = negativeLevel(arrow.getWeaponItem(), "punch");
+            }
+            if (pullLevel > 0) {
+                PULLS.put(event.getEntity(),
+                        new Pull(event.getEntity().level().getGameTime(), pullLevel, attacker));
+            }
+        }
         if (attacker != null) {
             ItemStack weapon = source.getDirectEntity() instanceof AbstractArrow arrow
                     ? arrow.getWeaponItem() : attacker.getMainHandItem();
@@ -182,6 +238,11 @@ public final class TaintedModEffects {
         if (source.is(DamageTypeTags.IS_DROWNING)) {
             int respirationPenalty = negativeLevel(event.getEntity().getItemBySlot(EquipmentSlot.HEAD), "respiration");
             damage += respirationPenalty;
+            // Negative Frost Walker drags the wearer under, which is how they ended up drowning
+            int frostWalkerPenalty = negativeLevel(event.getEntity().getItemBySlot(EquipmentSlot.FEET), "frost_walker");
+            if ((respirationPenalty > 0 || frostWalkerPenalty > 0) && event.getEntity() instanceof Player player) {
+                ModAdvancements.markTaintedHarm(player);
+            }
         }
 
         int protectionPenalty = 0;
@@ -202,6 +263,7 @@ public final class TaintedModEffects {
                 protectionPenalty += negativeLevel(armor, "feather_falling") * 3;
             }
         }
+        if (protectionPenalty > 0 && event.getEntity() instanceof Player player) ModAdvancements.markTaintedHarm(player);
         damage *= 1.0F + protectionPenalty * 0.04F;
         event.setAmount(Math.max(0.0F, damage));
     }
@@ -223,14 +285,7 @@ public final class TaintedModEffects {
             }
         }
 
-        if (player.isInWater()) {
-            int depthStriderPenalty = negativeLevel(player.getItemBySlot(EquipmentSlot.FEET), "depth_strider");
-            if (depthStriderPenalty > 0) {
-                double speedMultiplier = 1.0 / (1.0 + 0.25 * depthStriderPenalty);
-                Vec3 velocity = player.getDeltaMovement();
-                player.setDeltaMovement(velocity.x * speedMultiplier, velocity.y, velocity.z * speedMultiplier);
-            }
-        }
+        // Negative Depth Strider moves the player, so it runs on both sides in TaintedNegativeEffects
     }
 
     @SubscribeEvent
@@ -441,7 +496,8 @@ public final class TaintedModEffects {
                             .withStyle(ChatFormatting.RED));
                     continue;
                 }
-                int remainingNegativeLevel = negativeLevel(gear, trait.enchantment().location().getPath());
+                // By full id, so negative traits of non-vanilla enchantments (like Swift Reload) are listed too
+                int remainingNegativeLevel = ModdedGear.negativeExcess(gear, trait.enchantment());
                 if (remainingNegativeLevel <= 0) continue;
                 if (enchantments.entrySet().stream().anyMatch(entry ->
                         entry.getKey().unwrapKey().map(trait.enchantment()::equals).orElse(false))) {

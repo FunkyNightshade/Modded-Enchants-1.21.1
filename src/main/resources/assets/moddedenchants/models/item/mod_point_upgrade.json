@@ -1,4 +1,4 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "minecraft:item/netherite_upgrade_smithing_template" }
+  "textures": { "layer0": "moddedenchants:item/mod_capacity_upgrade" }
 }

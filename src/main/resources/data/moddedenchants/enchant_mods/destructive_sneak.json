@@ -5,6 +5,7 @@
   "drainPerLevel": 5,
   "incompatible": [],
   "description": [
-    "Sneak to explode."
+    "Sneak to explode.",
+    "Recharges for 15 seconds after each explosion."
   ]
 }

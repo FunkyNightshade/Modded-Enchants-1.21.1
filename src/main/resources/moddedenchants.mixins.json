@@ -5,11 +5,16 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractArrowAccessor",
+    "AbstractHorseMixin",
     "AvoidEntityGoalMixin",
     "CreeperAccessor",
     "CrossbowItemMixin",
+    "EntityMixin",
+    "ExtraCodecsMixin",
+    "InventoryMixin",
     "LivingEntityJumpingAccessor",
     "EnchantCommandMixin",
+    "FishingHookAccessor",
     "FoodDataMixin",
     "FoxAlertSelectorMixin",
     "HealOrHarmMobEffectMixin",
@@ -18,6 +23,7 @@
     "PiglinAiMixin",
     "PlayerMixin",
     "RepairItemRecipeMixin",
+    "SlotMixin",
     "TamingMixins$CatMixin",
     "TamingMixins$OcelotMixin",
     "TamingMixins$ParrotMixin",
@@ -29,7 +35,11 @@
   ],
   "client": [
     "client.ElytraLayerMixin",
-    "client.LocalPlayerMixin"
+    "client.LivingEntityRendererMixin",
+    "client.LocalPlayerMixin",
+    "client.MinecraftMixin",
+    "client.MouseHandlerMixin",
+    "client.WolfModelAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

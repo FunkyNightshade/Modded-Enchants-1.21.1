@@ -1,0 +1,13 @@
+{
+  "enchantment": "moddedenchants:experienced_hunter",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Bonus XP and Looting against a mob type grow with how many you've killed.",
+    "10 kills: +25% XP, +1 Looting. 100: +50%, +2. 1000: +100%, +3.",
+    "Each tenfold after doubles the XP and adds 1 Looting. Stacks with the weapon's own Looting.",
+    "Drops from your 100th, 1000th, 10000th... kill of any mob type."
+  ]
+}

@@ -47,6 +47,8 @@ import java.util.EnumSet;
 public final class SkeletonMerchant extends AbstractSkeleton {
     private static final double VANISH_RADIUS = 8.0;
     private static final double REWARD_THROW_RANGE = 16.0;
+    /** How close a player has to be, with a clear view, to count as seeing the merchant vanish. */
+    private static final double WITNESS_RANGE = 48.0;
     // Vanilla piglins admire gold for the same time
     private static final int ADMIRE_DURATION = 119;
 
@@ -206,6 +208,9 @@ public final class SkeletonMerchant extends AbstractSkeleton {
         ItemStack reward = BarterRewards.roll(offered, level().registryAccess(), random);
 
         Player nearest = level().getNearestPlayer(this, REWARD_THROW_RANGE);
+        if (nearest != null && BarterRewards.isLegendary(offered) && BarterRewards.isCommon(reward)) {
+            ModAdvancements.award(nearest, ModAdvancements.BAD_DEAL);
+        }
         Vec3 target = nearest != null ? nearest.position() : position().add(getLookAngle());
         BehaviorUtils.throwItem(this, reward, target);
         vanish();
@@ -240,6 +245,13 @@ public final class SkeletonMerchant extends AbstractSkeleton {
             setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
         }
         if (level() instanceof ServerLevel server) {
+            // Who was that? Anyone close enough with a clear view sees it go
+            for (Player player : server.players()) {
+                if (!player.isSpectator() && distanceToSqr(player) <= WITNESS_RANGE * WITNESS_RANGE
+                        && player.hasLineOfSight(this)) {
+                    ModAdvancements.award(player, ModAdvancements.MERCHANT_VANISHED);
+                }
+            }
             puff(server, ParticleTypes.LARGE_SMOKE, 30);
             puff(server, ParticleTypes.POOF, 20);
             server.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRE_EXTINGUISH, getSoundSource(), 1.0F, 1.0F);

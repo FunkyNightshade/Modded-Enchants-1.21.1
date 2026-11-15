@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "moddedenchants:sepsis"
+    "moddedenchants:sepsis",
+    "moddedenchants:sacrificial_pawn"
   ]
 }

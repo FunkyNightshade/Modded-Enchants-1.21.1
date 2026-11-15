@@ -1,0 +1,11 @@
+{
+  "enchantment": "moddedenchants:phase",
+  "max_level": 3,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": [],
+  "description": [
+    "Arrows pass through up to your mod level in blocks before sticking.",
+    "Arrows slow down while phasing and lose some speed for each block. Can't pass bedrock."
+  ]
+}

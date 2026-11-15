@@ -1,5 +1,6 @@
 package net.funky_nightshade.moddedenchants.item;
 
+import net.funky_nightshade.moddedenchants.ModAdvancements;
 import net.funky_nightshade.moddedenchants.block.entity.ModdedGear;
 import net.funky_nightshade.moddedenchants.gui.ModdingBenchMenu;
 import net.minecraft.ChatFormatting;
@@ -17,6 +18,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ElytraItem;
@@ -49,7 +51,7 @@ public class CursingPotionItem extends Item {
         List<Holder<Enchantment>> curses = new ArrayList<>();
         for (ResourceKey<Enchantment> key : ModdedGear.CURSES) {
             if (existing.contains(key)) continue;
-            lookup.get(key).filter(holder -> holder.value().isSupportedItem(gear)).ifPresent(curses::add);
+            lookup.get(key).filter(holder -> ModdedGear.supports(holder, gear)).ifPresent(curses::add);
         }
         return curses;
     }
@@ -74,8 +76,15 @@ public class CursingPotionItem extends Item {
      * Filled bound slots are never touched.
      */
     private static Holder<Enchantment> bindRandomCurse(ItemStack gear, Player player) {
-        RandomSource random = player.getRandom();
-        Holder<Enchantment> curse = Util.getRandom(availableCurses(gear, player.level()), random);
+        return bindRandomCurse(gear, player, replaced -> player.getInventory().placeItemBackInInventory(replaced));
+    }
+
+    /** @param giveBack gets the unbound mod the curse replaced, if it replaced one */
+    private static Holder<Enchantment> bindRandomCurse(ItemStack gear, LivingEntity holder,
+                                                       java.util.function.Consumer<ItemStack> giveBack) {
+        RandomSource random = holder.getRandom();
+        Level level = holder.level();
+        Holder<Enchantment> curse = Util.getRandom(availableCurses(gear, level), random);
 
         List<ItemStack> before = ModdedGear.installedMods(gear);
         List<Integer> emptySlots = new ArrayList<>();
@@ -89,20 +98,39 @@ public class CursingPotionItem extends Item {
         List<ItemStack> after = new ArrayList<>(before);
         after.set(slot, ModdedGear.curseMod(curse.unwrapKey().orElseThrow()));
         ModdingBenchMenu.applyMods(gear, before, after,
-                player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT));
+                level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT));
         ModdedGear.setSlotBound(gear, slot, true);
 
         ItemStack replaced = before.get(slot);
-        if (!replaced.isEmpty()) player.getInventory().placeItemBackInInventory(replaced); // drops it if full
+        if (!replaced.isEmpty()) giveBack.accept(replaced); // a player's inventory drops it if full
         return curse;
+    }
+
+    /**
+     * Curses a wolf's or horse's armor, if it wears any that can take a curse. Server side only. A mod the curse pushes out
+     * drops at the pet's feet, and its owner is told, the same as a player drinking the potion.
+     */
+    public static void applyTo(net.minecraft.world.entity.Mob wolf) {
+        ItemStack armor = wolf.getBodyArmorItem();
+        if (armor.isEmpty() || !ModdedGear.hasSlotForCurse(armor) || availableCurses(armor, wolf.level()).isEmpty()) return;
+        Holder<Enchantment> curse = bindRandomCurse(armor, wolf, wolf::spawnAtLocation);
+        wolf.level().playSound(null, wolf.blockPosition(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.NEUTRAL, 0.5F, 1.0F);
+        if (net.funky_nightshade.moddedenchants.ArmoredPets.owner(wolf) instanceof Player owner) {
+            owner.displayClientMessage(Component.translatable("item.moddedenchants.cursing_potion.applied_wolf",
+                    wolf.getDisplayName(), Enchantment.getFullname(curse, 1)), true);
+        }
     }
 
     /** Curses a random piece of the player's gear, if any can take a curse. Server side only. */
     public static void applyTo(Player player) {
+        // Witch essence: shrugs off its own kind's brew
+        if (net.funky_nightshade.moddedenchants.MobEssence.is(player,
+                net.funky_nightshade.moddedenchants.MobEssence.WITCH)) return;
         List<ItemStack> targets = targets(player);
         if (targets.isEmpty()) return;
         ItemStack gear = Util.getRandom(targets, player.getRandom());
         Holder<Enchantment> curse = bindRandomCurse(gear, player);
+        ModAdvancements.award(player, ModAdvancements.BOUND_CURSES);
         player.level().playSound(null, player.blockPosition(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 0.5F, 1.0F);
         player.displayClientMessage(Component.translatable("item.moddedenchants.cursing_potion.applied",
                 gear.getHoverName(), Enchantment.getFullname(curse, 1)), true);

@@ -6,6 +6,7 @@
   "incompatible": [],
   "description": [
     "A curse that enrages the peaceful.",
-    "Neutral mobs attack the wearer on sight."
+    "Neutral mobs attack the wearer on sight.",
+    "On wolf or horse armor: every hostile and neutral mob attacks the wolf or horse on sight."
   ]
 }

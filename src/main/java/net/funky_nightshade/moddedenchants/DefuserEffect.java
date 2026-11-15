@@ -38,7 +38,7 @@ public final class DefuserEffect {
         if (!melee || !(source.getEntity() instanceof LivingEntity attacker)
                 || source.getDirectEntity() != attacker) return;
 
-        int level = getDefuserLevel(attacker.getMainHandItem());
+        int level = getDefuserLevel(ModdedGear.attackGear(attacker));
         if (level <= 0 || creeper.getRandom().nextDouble() >= level * CHANCE_PER_LEVEL) return;
 
         resetFuse(creeper);

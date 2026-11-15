@@ -1,0 +1,13 @@
+{
+  "enchantment": "moddedenchants:equine_tether",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Horse armor only.",
+    "Your horse follows you like a wolf, keeping a few blocks away,",
+    "and teleports to you when it falls more than 12 blocks behind.",
+    "Doesn't follow while ridden or on a lead."
+  ]
+}

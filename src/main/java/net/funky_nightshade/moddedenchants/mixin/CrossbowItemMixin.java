@@ -1,6 +1,7 @@
 package net.funky_nightshade.moddedenchants.mixin;
 
 import net.funky_nightshade.moddedenchants.SwiftReloadEffect;
+import net.funky_nightshade.moddedenchants.TaintedNegativeEffects;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -36,6 +37,7 @@ public abstract class CrossbowItemMixin {
 
     @Inject(method = "getChargeDuration", at = @At("RETURN"), cancellable = true)
     private static void moddedenchants$applySwiftReload(ItemStack stack, LivingEntity shooter, CallbackInfoReturnable<Integer> cir) {
-        cir.setReturnValue(SwiftReloadEffect.modifyChargeDuration(stack, cir.getReturnValueI()));
+        int duration = SwiftReloadEffect.modifyChargeDuration(stack, cir.getReturnValueI());
+        cir.setReturnValue(TaintedNegativeEffects.slowCrossbowCharge(stack, duration));
     }
 }

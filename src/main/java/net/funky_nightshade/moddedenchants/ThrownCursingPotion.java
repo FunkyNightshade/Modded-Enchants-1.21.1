@@ -47,21 +47,29 @@ public class ThrownCursingPotion extends ThrowableItemProjectile {
     }
 
     /**
-     * Curses every player within {@code radius} of the source, with the splash potion's particles and sound.
-     * Only players have an inventory to curse.
+     * Curses every player and armored wolf or horse within {@code radius} of the source, with the splash potion's particles and sound.
+     * Players have an inventory to curse; wolves and horses have their armor.
      */
     public static void splash(Entity source, double radius, double height) {
         curseArea(source, radius, height);
         source.level().levelEvent(SPLASH_PARTICLES_EVENT, source.blockPosition(), ModdedEnchants.CURSING_POTION_COLOR);
     }
 
-    /** Curses every player within {@code radius} of the source, with no particles or sound. */
+    /** Curses every player and armored wolf or horse within {@code radius} of the source, with no particles or sound. */
     public static void curseArea(Entity source, double radius, double height) {
         var area = source.getBoundingBox().inflate(radius, height, radius);
         for (Player player : source.level().getEntitiesOfClass(Player.class, area)) {
             if (player.isAffectedByPotions() && !player.isSpectator()
                     && source.distanceToSqr(player) < radius * radius) {
                 CursingPotionItem.applyTo(player);
+            }
+        }
+        // Wolves and horses have no inventory, but their armor can be cursed
+        for (net.minecraft.world.entity.Mob pet : source.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+                area, ArmoredPets::isArmoredPetType)) {
+            if (pet.isAffectedByPotions() && !pet.getBodyArmorItem().isEmpty()
+                    && source.distanceToSqr(pet) < radius * radius) {
+                CursingPotionItem.applyTo(pet);
             }
         }
     }

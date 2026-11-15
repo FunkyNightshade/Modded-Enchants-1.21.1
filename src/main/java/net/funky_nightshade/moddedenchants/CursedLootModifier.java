@@ -53,7 +53,7 @@ public final class CursedLootModifier extends LootModifier {
         List<Holder.Reference<Enchantment>> pool = new ArrayList<>();
         for (ResourceKey<Enchantment> key : ModdedGear.CURSES) {
             if (existing.contains(key)) continue;
-            lookup.get(key).filter(holder -> holder.value().isSupportedItem(gear)).ifPresent(pool::add);
+            lookup.get(key).filter(holder -> ModdedGear.supports(holder, gear)).ifPresent(pool::add);
         }
         Util.shuffle(pool, random);
 

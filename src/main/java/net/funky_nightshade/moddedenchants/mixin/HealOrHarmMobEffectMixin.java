@@ -1,5 +1,6 @@
 package net.funky_nightshade.moddedenchants.mixin;
 
+import net.funky_nightshade.moddedenchants.MobEssenceEffects;
 import net.funky_nightshade.moddedenchants.ModdedEnchants;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -24,12 +25,35 @@ public abstract class HealOrHarmMobEffectMixin {
                                                     LivingEntity target, int amplifier, double health,
                                                     CallbackInfo callback) {
         moddedenchants$cureSepsis(target);
+        moddedenchants$allowUndeadHeal(target);
     }
 
     @Inject(method = "applyEffectTick", at = @At("HEAD"))
     private void moddedenchants$cureSepsisOnTick(LivingEntity target, int amplifier,
                                                  CallbackInfoReturnable<Boolean> callback) {
         moddedenchants$cureSepsis(target);
+        moddedenchants$allowUndeadHeal(target);
+    }
+
+    @Inject(method = "applyInstantenousEffect", at = @At("RETURN"))
+    private void moddedenchants$endUndeadHeal(@Nullable Entity source, @Nullable Entity indirectSource,
+                                              LivingEntity target, int amplifier, double health,
+                                              CallbackInfo callback) {
+        MobEssenceEffects.setAllowingHeal(false);
+    }
+
+    @Inject(method = "applyEffectTick", at = @At("RETURN"))
+    private void moddedenchants$endUndeadHealOnTick(LivingEntity target, int amplifier,
+                                                    CallbackInfoReturnable<Boolean> callback) {
+        MobEssenceEffects.setAllowingHeal(false);
+    }
+
+    // Undead mob essences can't heal from much, but Instant Damage still heals them like real undead
+    @Unique
+    private void moddedenchants$allowUndeadHeal(LivingEntity target) {
+        if ((Object) this == MobEffects.HARM.value() && target.isInvertedHealAndHarm()) {
+            MobEssenceEffects.setAllowingHeal(true);
+        }
     }
 
     // Instant Health hurts undead, and Instant Damage shares this class, so only real healing counts

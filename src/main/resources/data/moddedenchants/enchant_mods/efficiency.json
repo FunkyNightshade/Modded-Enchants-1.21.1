@@ -1,0 +1,8 @@
+{
+  "enchantment": "minecraft:efficiency",
+  "max_level": 5,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": [],
+  "description": []
+}

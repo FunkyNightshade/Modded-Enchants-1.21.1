@@ -117,7 +117,7 @@ public final class HomingEffect {
                 && (canTarget(living, owner) || mode == Mode.NEGATIVE && canTargetPet(living, owner));
     }
 
-    private static boolean canTarget(LivingEntity target, Entity owner) {
+    static boolean canTarget(LivingEntity target, Entity owner) {
         return target != owner && target.isAlive() && !target.isInvisible() && !(target instanceof ArmorStand)
                 // Also covers horses and llamas, which the allied checks below would miss
                 && !(target instanceof OwnableEntity pet && owner.getUUID().equals(pet.getOwnerUUID()))

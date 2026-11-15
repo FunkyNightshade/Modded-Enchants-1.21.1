@@ -5,6 +5,7 @@
   "drainPerLevel": 0,
   "incompatible": [],
   "description": [
-    "A curse that teleports the wearer."
+    "A curse that teleports the wearer.",
+    "On wolf or horse armor: teleports the wolf or horse, throwing off any rider."
   ]
 }

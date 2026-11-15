@@ -11,12 +11,14 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -34,10 +36,10 @@ public final class CurseOfDisorientationEffect {
     );
 
     // Track ticks since last random teleport per player (5-10 minutes = 6000-12000 ticks)
-    private final Map<Player, Integer> teleportTicks = new WeakHashMap<>();
-    private final Map<Player, int[]> targetTicks = new WeakHashMap<>();
+    private final Map<LivingEntity, Integer> teleportTicks = new WeakHashMap<>();
+    private final Map<LivingEntity, int[]> targetTicks = new WeakHashMap<>();
     // Cooldown for damage-triggered teleportation (3 seconds = 60 ticks)
-    private final Map<Player, Integer> damageCooldownTicks = new WeakHashMap<>();
+    private final Map<LivingEntity, Integer> damageCooldownTicks = new WeakHashMap<>();
     private static final int DAMAGE_COOLDOWN = 60; // 3 seconds
     private static final int TELEPORT_ATTEMPTS = 16; // same as vanilla chorus fruit
     private static final int WOBBLE_TICKS = 100; // 5 seconds from full strength down to nothing
@@ -50,26 +52,36 @@ public final class CurseOfDisorientationEffect {
     public void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity entity = event.getEntity();
         if (entity.level().isClientSide) return;
-        if (!(entity instanceof Player player)) return;
+        // Only players, and wolves and horses through their body armor; other mobs ignore the curse
+        if (!(entity instanceof Player) && !ArmoredPets.isArmoredPetType(entity)) return;
         // This event fires before vanilla's shield check, so blocked hits have to be ruled out here
-        if (player.isDamageSourceBlocked(event.getSource())) return;
+        if (entity.isDamageSourceBlocked(event.getSource())) return;
 
-        if (hasCurse(player)) {
+        if (hasCurse(entity)) {
             // Check cooldown
-            int cooldown = damageCooldownTicks.getOrDefault(player, 0);
+            int cooldown = damageCooldownTicks.getOrDefault(entity, 0);
             if (cooldown > 0) {
                 return;
             }
             // Only a successful teleport starts the cooldown
-            if (teleportLikeChorusFruit(player)) {
-                damageCooldownTicks.put(player, DAMAGE_COOLDOWN);
+            if (teleportLikeChorusFruit(entity)) {
+                damageCooldownTicks.put(entity, DAMAGE_COOLDOWN);
             }
         }
     }
 
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
+        tick(event.getEntity());
+    }
+
+    // A wolf or horse wearing the curse on its armor wanders off the same way
+    @SubscribeEvent
+    public void onEntityTick(EntityTickEvent.Post event) {
+        if (event.getEntity() instanceof LivingEntity pet && ArmoredPets.isArmoredPetType(pet) && pet.isAlive()) tick(pet);
+    }
+
+    private void tick(LivingEntity player) {
         if (player.level().isClientSide) return;
         if (!(player.level() instanceof ServerLevel)) return;
 
@@ -103,7 +115,7 @@ public final class CurseOfDisorientationEffect {
         }
     }
 
-    private static boolean teleportLikeChorusFruit(Player player) {
+    private static boolean teleportLikeChorusFruit(LivingEntity player) {
         Level level = player.level();
         int minY = level.getMinBuildHeight();
         int maxY = minY + ((ServerLevel) level).getLogicalHeight() - 1;
@@ -117,6 +129,8 @@ public final class CurseOfDisorientationEffect {
             if (player.isPassenger()) {
                 player.stopRiding();
             }
+            // A horse that blinks away throws its rider
+            if (player.isVehicle()) player.ejectPassengers();
 
             if (player.randomTeleport(x, y, z, true)) {
                 // Play the chorus fruit teleport sound
@@ -132,7 +146,7 @@ public final class CurseOfDisorientationEffect {
                 );
                 player.resetFallDistance();
                 var nauseaOpt = level.registryAccess().registryOrThrow(Registries.MOB_EFFECT).getHolder(NAUSEA_KEY);
-                if (nauseaOpt.isPresent()) {
+                if (nauseaOpt.isPresent() && player instanceof Player) {
                     player.addEffect(new MobEffectInstance(nauseaOpt.get(), NAUSEA_DURATION, 0, false, false, true));
                     // Sent after the effect so the client already has it when the wobble starts
                     if (player instanceof ServerPlayer serverPlayer) {
@@ -145,13 +159,14 @@ public final class CurseOfDisorientationEffect {
         return false;
     }
 
-    private static boolean hasCurse(Player player) {
-        // Check all armor slots
+    private static boolean hasCurse(LivingEntity player) {
+        // Check all armor slots, and the body slot for a wolf
         EquipmentSlot[] armorSlots = {
                 EquipmentSlot.FEET,
                 EquipmentSlot.LEGS,
                 EquipmentSlot.CHEST,
-                EquipmentSlot.HEAD
+                EquipmentSlot.HEAD,
+                EquipmentSlot.BODY // wolf and horse armor
         };
 
         for (EquipmentSlot slot : armorSlots) {
