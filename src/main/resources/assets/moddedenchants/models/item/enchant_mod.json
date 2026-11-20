@@ -1,4 +1,9 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "minecraft:item/netherite_upgrade_smithing_template" }
+  "textures": { "layer0": "moddedenchants:item/common_mod_item" },
+  "overrides": [
+    { "predicate": { "moddedenchants:rarity": 0.1 }, "model": "moddedenchants:item/epic_mod_item" },
+    { "predicate": { "moddedenchants:rarity": 0.2 }, "model": "moddedenchants:item/legendary_mod_item" },
+    { "predicate": { "moddedenchants:rarity": 0.3 }, "model": "moddedenchants:item/curse_mod_item" }
+  ]
 }

@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.minecraft.protection",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:protection'}]",
+  "category": "moddedenchants:mods",
+  "sortnum": 209,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

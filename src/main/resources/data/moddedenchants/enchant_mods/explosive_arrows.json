@@ -5,8 +5,6 @@
   "drainPerLevel": 0,
   "incompatible": ["minecraft:infinity", "moddedenchants:homing", "moddedenchants:residual_harm"],
   "description": [
-    "Bows only. Arrows set off a tiny explosion where they land that doesn't break blocks, using the arrow up.",
-    "Tipped arrows instead burst their effect over everything within 2 blocks, and spectral arrows make it glow.",
-    "Both can then be picked up as plain arrows."
+    "Arrows now explode.
   ]
 }

@@ -14,6 +14,12 @@ public interface AbstractArrowAccessor {
     @Accessor("inGround")
     void moddedenchants$setInGround(boolean inGround);
 
+    @Accessor("inGroundTime")
+    int moddedenchants$getInGroundTime();
+
+    @Accessor("inGroundTime")
+    void moddedenchants$setInGroundTime(int inGroundTime);
+
     @Invoker("onHitBlock")
     void moddedenchants$onHitBlock(BlockHitResult result);
 }

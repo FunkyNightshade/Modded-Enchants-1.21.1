@@ -14,6 +14,7 @@ final class TaintedModDrops {
     static final float TRIAL_CHAMBER_CHANCE = 0.01F;
     static final float OMINOUS_VAULT_CHANCE = 0.05F;
     static final float END_CITY_CHANCE = 0.03F;
+    static final float FORTRESS_CHANCE = 0.005F;
 
     private TaintedModDrops() {}
 
@@ -21,6 +22,7 @@ final class TaintedModDrops {
         String path = context.getQueriedLootTableId().getPath();
         if (path.contains("trial_chambers")) return rollTrialChamber(context, path);
         if (path.equals("chests/end_city_treasure")) return rollChance(context, END_CITY_CHANCE);
+        if (path.equals("chests/nether_bridge")) return rollChance(context, FORTRESS_CHANCE);
 
         var entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
         if (entity == null || entity.getType() != EntityType.ENDER_DRAGON || !path.equals("entities/ender_dragon")) {

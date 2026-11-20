@@ -2,6 +2,7 @@ package net.funky_nightshade.moddedenchants;
 
 import net.funky_nightshade.moddedenchants.block.ModdingBenchBlock;
 import net.funky_nightshade.moddedenchants.block.RerollTableBlock;
+import net.funky_nightshade.moddedenchants.block.TaintedTransmuterBlock;
 import net.funky_nightshade.moddedenchants.block.UpgradeBenchBlock;
 import net.funky_nightshade.moddedenchants.block.entity.ModdedGear;
 import net.funky_nightshade.moddedenchants.block.entity.ModdingBenchEntity;
@@ -192,15 +193,28 @@ public class ModdedEnchants {
             .requiresCorrectToolForDrops()
             .sound(SoundType.STONE)
             .mapColor(MapColor.STONE)));
+    public static final DeferredBlock<Block> TAINTED_TRANSMUTER_BLOCK = BLOCKS.register("tainted_transmuter", () -> new TaintedTransmuterBlock(BlockBehaviour.Properties.of()
+            .destroyTime(5.0f)
+            .strength(4.0f, 10.0f)
+            .noOcclusion()
+            .requiresCorrectToolForDrops()
+            .sound(SoundType.STONE)
+            .mapColor(MapColor.STONE)));
     public static final DeferredBlock<Block> SPECTRAL_STRIDE_SUPPORT_BLOCK =
             BLOCKS.register("spectral_stride_support", () -> new SpectralStrideBlock(
                     BlockBehaviour.Properties.of().noOcclusion().replaceable()));
     public static final DeferredItem<BlockItem> MODDING_BENCH_ITEM = ITEMS.registerSimpleBlockItem("modding_bench_block", MODDING_BENCH_BLOCK);
     public static final DeferredItem<BlockItem> UPGRADE_BENCH_ITEM = ITEMS.registerSimpleBlockItem("upgrade_bench_block", UPGRADE_BENCH_BLOCK);
     public static final DeferredItem<BlockItem> REROLL_TABLE_ITEM = ITEMS.registerSimpleBlockItem("reroll_table_block", REROLL_TABLE_BLOCK);
+    public static final DeferredItem<BlockItem> TAINTED_TRANSMUTER_ITEM = ITEMS.registerSimpleBlockItem("tainted_transmuter", TAINTED_TRANSMUTER_BLOCK);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> INSTALLED_MODS =
             DATA_COMPONENTS.registerComponentType("installed_mods",
+                    b -> b.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
+
+    // The mod an Upgrade Bench was crafted from, shown floating above it once placed
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> BENCH_MOD =
+            DATA_COMPONENTS.registerComponentType("bench_mod",
                     b -> b.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MOD_POINT_CAPACITY =
@@ -247,6 +261,8 @@ public class ModdedEnchants {
     public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<GearCapacityUpgradeRecipe>>
             GEAR_CAPACITY_UPGRADE = RECIPE_SERIALIZERS.register("gear_capacity_upgrade",
                     () -> GearCapacityUpgradeRecipe.SERIALIZER);
+    public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<UpgradeBenchRecipe>>
+            UPGRADE_BENCH_RECIPE = RECIPE_SERIALIZERS.register("upgrade_bench", () -> UpgradeBenchRecipe.SERIALIZER);
 
     // Has no behavior of its own: DeteriorationEffect blocks the healing and the client turns the hearts black
     public static final DeferredHolder<MobEffect, SepsisMobEffect> SEPSIS =
@@ -284,6 +300,12 @@ public class ModdedEnchants {
                     .sized(0.6F, 1.99F).eyeHeight(1.74F).ridingOffset(-0.7F).clientTrackingRange(8)
                     .build("skeleton_merchant"));
 
+    public static final Supplier<EntityType<PlayerBody>> PLAYER_BODY =
+            ENTITY_TYPES.register("player_body", () -> EntityType.Builder
+                    .<PlayerBody>of(PlayerBody::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10)
+                    .build("player_body"));
+
     public static final DeferredItem<DeferredSpawnEggItem> SKELETON_MERCHANT_SPAWN_EGG =
             ITEMS.register("skeleton_merchant_spawn_egg", () -> new DeferredSpawnEggItem(
                     SKELETON_MERCHANT, 0xC1C1C1, 0x17DD62, new Item.Properties()));
@@ -319,14 +341,19 @@ public class ModdedEnchants {
                 output.accept(MODDING_BENCH_ITEM.get());
                 output.accept(UPGRADE_BENCH_ITEM.get());
                 output.accept(REROLL_TABLE_ITEM.get());
+                output.accept(TAINTED_TRANSMUTER_ITEM.get());
                 output.accept(TAINTED_MOD_ITEM.get());
                 output.accept(MOD_POINT_UPGRADE_ITEM.get());
                 output.accept(MOD_DRAIN_UPGRADE_ITEM.get());
                 output.accept(BOUND_CIPHER_ITEM.get());
                 output.accept(NETHER_STAR_SHARD_ITEM.get());
                 output.accept(REDUCING_CATALYST_ITEM.get());
-                output.accept(SKELETON_MERCHANT_SPAWN_EGG.get());
-                output.acceptAll(allMods(parameters.holders()));
+                // Mods grouped by rarity (common, epic, legendary, then curses); sort is stable, so each group
+                // keeps its usual order
+                List<ItemStack> mods = new ArrayList<>(allMods(parameters.holders()));
+                mods.sort(java.util.Comparator.comparingInt(
+                        stack -> ModRarity.of(stack, parameters.holders()).ordinal()));
+                output.acceptAll(mods);
             }).build());
 
     /** One level 1 stack of every special mod and every enchantment mod, plus a blank Mob Essence. */
@@ -354,6 +381,12 @@ public class ModdedEnchants {
 
     public static final Supplier<BlockEntityType<ModdingBenchEntity>> MODDINGBENCH_BE = BLOCK_ENTITIES.register("moddingbench_be", () -> BlockEntityType.Builder.of(ModdingBenchEntity::new, MODDING_BENCH_BLOCK.get()).build(null));
     public static final Supplier<BlockEntityType<UpgradeBenchEntity>> UPGRADEBENCH_BE = BLOCK_ENTITIES.register("upgradebench_be", () -> BlockEntityType.Builder.of(UpgradeBenchEntity::new, UPGRADE_BENCH_BLOCK.get()).build(null));
+    public static final Supplier<BlockEntityType<net.funky_nightshade.moddedenchants.block.entity.RerollTableEntity>> REROLL_TABLE_BE =
+            BLOCK_ENTITIES.register("reroll_table_be", () -> BlockEntityType.Builder.of(
+                    net.funky_nightshade.moddedenchants.block.entity.RerollTableEntity::new, REROLL_TABLE_BLOCK.get()).build(null));
+    public static final Supplier<BlockEntityType<net.funky_nightshade.moddedenchants.block.entity.TaintedTransmuterEntity>> TAINTED_TRANSMUTER_BE =
+            BLOCK_ENTITIES.register("tainted_transmuter_be", () -> BlockEntityType.Builder.of(
+                    net.funky_nightshade.moddedenchants.block.entity.TaintedTransmuterEntity::new, TAINTED_TRANSMUTER_BLOCK.get()).build(null));
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
@@ -370,6 +403,8 @@ public class ModdedEnchants {
         modEventBus.addListener(EssenceCapturePayload::register);
         modEventBus.addListener(StriderHeatPayload::register);
         modEventBus.addListener(RetrievedItemPayload::register);
+        modEventBus.addListener(ModDataSyncPayload::register);
+        NeoForge.EVENT_BUS.addListener(ModDataSyncPayload::onDatapackSync);
         modEventBus.addListener(MobEssenceEffects::makeEssenceFoodsEdible);
         modEventBus.addListener(this::registerEntityAttributes);
         modEventBus.addListener(this::registerSpawnPlacements);
@@ -418,6 +453,7 @@ public class ModdedEnchants {
         NeoForge.EVENT_BUS.register(new UnmoddedEnchantmentRemover());
         NeoForge.EVENT_BUS.register(new AnimalHusbandryEffect());
         NeoForge.EVENT_BUS.register(new ConditionalModDrops());
+        NeoForge.EVENT_BUS.register(new NeatFreakEffect());
         NeoForge.EVENT_BUS.register(new ExperiencedHunterEffect());
         NeoForge.EVENT_BUS.register(new SkeletonMerchantSpawner());
         NeoForge.EVENT_BUS.register(new DeteriorationEffect());
@@ -443,10 +479,12 @@ public class ModdedEnchants {
         NeoForge.EVENT_BUS.register(new CurseOfAffiliationEffect());
         NeoForge.EVENT_BUS.register(new CurseOfBuoyancyEffect());
         NeoForge.EVENT_BUS.register(new CurseOfDeconstructionEffect());
+        NeoForge.EVENT_BUS.register(new CurseOfMagnetismEffect());
         NeoForge.EVENT_BUS.register(new WolfArmorEffects());
         NeoForge.EVENT_BUS.register(new HorseCompanionEffect());
         NeoForge.EVENT_BUS.register(new SacrificialPawnEffect());
         NeoForge.EVENT_BUS.register(new LoyalRetrieverEffect());
+        NeoForge.EVENT_BUS.register(new SummonerEffect());
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
@@ -477,6 +515,7 @@ public class ModdedEnchants {
 
     private void registerEntityAttributes(EntityAttributeCreationEvent event) {
         event.put(SKELETON_MERCHANT.get(), SkeletonMerchant.createAttributes().build());
+        event.put(PLAYER_BODY.get(), PlayerBody.createAttributes().build());
     }
 
     private void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -494,6 +533,9 @@ public class ModdedEnchants {
         // Vanilla's tipped arrows are the last entries in this tab, so this lands right after them
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(CURSING_ARROW_ITEM);
+        }
+        if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+            event.accept(SKELETON_MERCHANT_SPAWN_EGG);
         }
     }
 

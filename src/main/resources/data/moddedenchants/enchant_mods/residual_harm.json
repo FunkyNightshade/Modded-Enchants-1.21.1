@@ -5,7 +5,6 @@
   "drainPerLevel": 0,
   "incompatible": ["moddedenchants:explosive_arrows"],
   "description": [
-    "Bows only. Arrows leave a trail for 3 seconds that hurts anyone who touches it.",
-    "A tipped arrow's coating moves into the trail, which takes its colour and gives its effect. The arrow itself flies plain."
+    "Arrows leave a lingering trail."
   ]
 }

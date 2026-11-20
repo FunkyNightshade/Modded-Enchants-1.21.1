@@ -4,5 +4,5 @@
   "drain": 8,
   "drainPerLevel": 2,
   "incompatible": ["minecraft:multishot"],
-  "description": []
+  "description": ["Projectile can pass through mobs."]
 }

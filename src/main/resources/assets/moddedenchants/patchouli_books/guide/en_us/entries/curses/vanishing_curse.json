@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.minecraft.vanishing_curse",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:vanishing_curse'}]",
+  "category": "moddedenchants:curses",
+  "sortnum": 11,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

@@ -5,7 +5,6 @@
   "drainPerLevel": 0,
   "incompatible": [],
   "description": [
-    "Melee hits have a 10% chance to give the target Sepsis, which takes half a heart of max health every 30 seconds until it kills.",
-    "Sepsis is cured by milk or Instant Health."
+    "Infect enemies."
   ]
 }

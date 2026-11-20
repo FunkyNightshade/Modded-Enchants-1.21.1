@@ -120,6 +120,8 @@ public final class MobEssenceAbilities {
         registrar.playToServer(UsePayload.TYPE, UsePayload.STREAM_CODEC, MobEssenceAbilities::handleUse);
         registrar.playToServer(BeamKeyPayload.TYPE, BeamKeyPayload.STREAM_CODEC, MobEssenceAbilities::handleBeamKey);
         registrar.playToServer(SquidCrawl.CrawlPayload.TYPE, SquidCrawl.CrawlPayload.STREAM_CODEC, SquidCrawl::handle);
+        registrar.playToServer(SummonerEffect.UsePayload.TYPE, SummonerEffect.UsePayload.STREAM_CODEC,
+                SummonerEffect::handleUse);
         registrar.playToClient(BeamPayload.TYPE, BeamPayload.STREAM_CODEC, MobEssenceAbilities::handleBeam);
         registrar.playToClient(CooldownBarPayload.TYPE, CooldownBarPayload.STREAM_CODEC,
                 MobEssenceAbilities::handleCooldownBar);

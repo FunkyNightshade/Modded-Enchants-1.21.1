@@ -77,6 +77,7 @@ public final class ModdedEnchantsJeiPlugin implements IModPlugin {
         info(registration, ModdedEnchants.MODDING_BENCH_ITEM.get().getDefaultInstance(), "modding_bench");
         info(registration, ModdedEnchants.UPGRADE_BENCH_ITEM.get().getDefaultInstance(), "upgrade_bench");
         info(registration, ModdedEnchants.REROLL_TABLE_ITEM.get().getDefaultInstance(), "reroll_table");
+        info(registration, ModdedEnchants.TAINTED_TRANSMUTER_ITEM.get().getDefaultInstance(), "tainted_transmuter");
         info(registration, ModdedEnchants.TAINTED_MOD_ITEM.get().getDefaultInstance(), "tainted_mod");
         info(registration, ModdedEnchants.MOD_POINT_UPGRADE_ITEM.get().getDefaultInstance(), "mod_point_upgrade");
         info(registration, ModdedEnchants.SKELETON_MERCHANT_SPAWN_EGG.get().getDefaultInstance(), "skeleton_merchant");

@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.minecraft.depth_strider",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:depth_strider'}]",
+  "category": "moddedenchants:mods",
+  "sortnum": 8,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

@@ -47,6 +47,24 @@ public class ModdedEnchantsClient {
         }
 
         @SubscribeEvent
+        public static void registerItemProperties(FMLClientSetupEvent event) {
+            // Picks the mod item's texture by rarity; see the overrides in models/item/enchant_mod.json
+            event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
+                    ModdedEnchants.ENCHANT_MOD_ITEM.get(),
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "rarity"),
+                    (stack, level, entity, seed) -> {
+                        var world = level != null ? level : Minecraft.getInstance().level;
+                        return ModRarity.of(stack, world != null ? world.registryAccess() : null).modelValue();
+                    }));
+        }
+
+        @SubscribeEvent
+        public static void registerRenderBuffers(net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent event) {
+            // The coloured mod glints are drawn alongside the item under them, so each needs its own buffer
+            ModGlints.ALL.forEach(event::registerRenderBuffer);
+        }
+
+        @SubscribeEvent
         public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
             // Layer 0 is the potion's liquid or the arrow's tip, layer 1 is the bottle or the shaft
             event.register((stack, layer) -> layer == 0 ? FastColor.ARGB32.opaque(ModdedEnchants.CURSING_POTION_COLOR) : -1,
@@ -58,10 +76,14 @@ public class ModdedEnchantsClient {
         public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(ModdedEnchants.THROWN_CURSING_POTION.get(), ThrownItemRenderer::new);
             event.registerEntityRenderer(ModdedEnchants.SKELETON_MERCHANT.get(), SkeletonMerchantRenderer::new);
+            event.registerEntityRenderer(ModdedEnchants.PLAYER_BODY.get(), PlayerBodyRenderer::new);
             event.registerEntityRenderer(ModdedEnchants.CURSING_ARROW.get(), CursingArrowRenderer::new);
             event.registerEntityRenderer(ModdedEnchants.CURSED_DRAGON_FIREBALL.get(), CursedDragonFireballRenderer::new);
             // Drawn entirely with particles, which SpectralSlash spawns itself
             event.registerEntityRenderer(ModdedEnchants.SPECTRAL_SLASH.get(), NoopRenderer::new);
+            event.registerBlockEntityRenderer(ModdedEnchants.UPGRADEBENCH_BE.get(), UpgradeBenchRenderer::new);
+            event.registerBlockEntityRenderer(ModdedEnchants.REROLL_TABLE_BE.get(), RerollTableRenderer::new);
+            event.registerBlockEntityRenderer(ModdedEnchants.TAINTED_TRANSMUTER_BE.get(), RerollTableRenderer::new);
         }
     }
 

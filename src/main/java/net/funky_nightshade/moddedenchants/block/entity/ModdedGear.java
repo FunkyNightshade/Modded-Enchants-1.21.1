@@ -37,7 +37,8 @@ public final class ModdedGear {
             curse("moddedenchants:curse_of_duplication"),
             curse("moddedenchants:curse_of_affiliation"),
             curse("moddedenchants:curse_of_buoyancy"),
-            curse("moddedenchants:curse_of_deconstruction"));
+            curse("moddedenchants:curse_of_deconstruction"),
+            curse("moddedenchants:curse_of_magnetism"));
 
     /** The only enchantments wolf armor can carry. Vanilla doesn't let wolf armor be enchanted at all. */
     public static final Set<ResourceKey<Enchantment>> WOLF_ARMOR_ENCHANTMENTS = Set.of(

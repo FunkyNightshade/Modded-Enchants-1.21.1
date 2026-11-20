@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.moddedenchants.curse_of_affiliation",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:curse_of_affiliation'}]",
+  "category": "moddedenchants:curses",
+  "sortnum": 1,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

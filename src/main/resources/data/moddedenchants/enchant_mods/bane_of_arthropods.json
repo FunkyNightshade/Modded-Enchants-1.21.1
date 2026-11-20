@@ -4,5 +4,5 @@
   "drain": 8,
   "drainPerLevel": 2,
   "incompatible": ["minecraft:sharpness", "minecraft:smite", "minecraft:impaling", "minecraft:density", "minecraft:breach"],
-  "description": []
+  "description": ["Increased damage to arthropods."]
 }

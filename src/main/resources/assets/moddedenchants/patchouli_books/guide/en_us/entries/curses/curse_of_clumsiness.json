@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.moddedenchants.curse_of_clumsiness",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:curse_of_clumsiness'}]",
+  "category": "moddedenchants:curses",
+  "sortnum": 3,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

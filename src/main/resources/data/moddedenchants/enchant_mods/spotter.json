@@ -5,9 +5,6 @@
   "drainPerLevel": 0,
   "incompatible": ["minecraft:infinity", "moddedenchants:homing", "moddedenchants:raycast"],
   "description": [
-    "With this bow in your inventory, look through a spyglass straight at a creature for 3 seconds to mark it for 5 seconds.",
-    "Looking away resets the lock-on, and after a mark it takes 3 seconds before you can lock on again.",
-    "The mark glows for you, and a marked player is shown the Marked effect.",
-    "While you have a mark, this bow's arrows ignore gravity and curve toward it like Homing."
+    "Guide arrows towards enemies marked by a spyglass."
   ]
 }

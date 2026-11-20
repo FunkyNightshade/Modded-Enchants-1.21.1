@@ -5,7 +5,7 @@
   "drainPerLevel": 0,
   "incompatible": [],
   "description": [
-    "Melee hits have a 10% chance to give players Deterioration.",
-    "Deterioration blocks all healing until cured by milk or a totem."
+    "Inflicts the deterioration effect",
+    "When affected all healing is stopped."
   ]
 }

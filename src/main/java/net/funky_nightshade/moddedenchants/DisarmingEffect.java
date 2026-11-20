@@ -58,8 +58,8 @@ public final class DisarmingEffect {
         if (attacker instanceof net.minecraft.world.entity.monster.piglin.PiglinBrute) {
             ModAdvancements.award(player, ModAdvancements.DISARM_PIGLIN_BRUTE);
         }
-        // A Curse of Duplication copy's weapon is itself a copy, so it's destroyed rather than dropped
-        if (CurseOfDuplicationEffect.isDuplicate(attacker)) return;
+        // A Curse of Duplication copy or a summon holds a copied weapon, so it's destroyed rather than dropped
+        if (CurseOfDuplicationEffect.isDuplicate(attacker) || SummonerEffect.isSummon(attacker)) return;
         var dropped = new net.minecraft.world.entity.item.ItemEntity(
                 attacker.level(),
                 attacker.getX(),

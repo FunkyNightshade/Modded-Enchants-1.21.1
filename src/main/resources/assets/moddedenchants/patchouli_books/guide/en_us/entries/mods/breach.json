@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.minecraft.breach",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:breach'}]",
+  "category": "moddedenchants:mods",
+  "sortnum": 101,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

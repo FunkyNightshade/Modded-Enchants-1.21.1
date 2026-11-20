@@ -3,6 +3,7 @@
   "values": [
     "moddedenchants:modding_bench_block",
     "moddedenchants:upgrade_bench_block",
-    "moddedenchants:reroll_table_block"
+    "moddedenchants:reroll_table_block",
+    "moddedenchants:tainted_transmuter"
   ]
 }

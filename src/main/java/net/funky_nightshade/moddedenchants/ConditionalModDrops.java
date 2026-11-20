@@ -30,6 +30,8 @@ import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
@@ -45,6 +47,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 import net.neoforged.neoforge.event.village.WandererTradesEvent;
@@ -92,13 +95,15 @@ public final class ConditionalModDrops {
     private static final ResourceKey<Enchantment> BRIDGING = key("bridging");
     private static final ResourceKey<Enchantment> RESIDUAL_HARM = key("residual_harm");
     private static final ResourceKey<Enchantment> SACRIFICIAL_PAWN = key("sacrificial_pawn");
+    private static final ResourceKey<Enchantment> EQUINE_TETHER = key("equine_tether");
+    private static final ResourceKey<Enchantment> PROTECTIVE_STEED = key("protective_steed");
     private static final ResourceKey<Enchantment> PHASE = PhaseEffect.PHASE_KEY;
 
     private static final ResourceKey<Enchantment> RECONSTRUCTION = key("reconstruction");
 
     /** Mods villagers sell at {@link #VILLAGER_MOD_LEVEL}, by profession. */
     private static final Map<VillagerProfession, List<ResourceKey<Enchantment>>> VILLAGER_MODS = Map.of(
-            VillagerProfession.LEATHERWORKER, List.of(LOYAL_RETRIEVER, SACRIFICIAL_PAWN),
+            VillagerProfession.LEATHERWORKER, List.of(LOYAL_RETRIEVER, SACRIFICIAL_PAWN, EQUINE_TETHER, PROTECTIVE_STEED),
             VillagerProfession.MASON, List.of(BRIDGING),
             VillagerProfession.FLETCHER, List.of(RESIDUAL_HARM),
             VillagerProfession.ARMORER, List.of(Enchantments.THORNS, Enchantments.PROJECTILE_PROTECTION),
@@ -110,6 +115,8 @@ public final class ConditionalModDrops {
 
     /** Marks TNT that a flaming arrow lit, so its kills can drop Explosive Arrows. */
     private static final String FIRE_ARROW_TNT_TAG = ModdedEnchants.MODID + ":fire_arrow_tnt";
+    /** Set on a witch once a potion a player threw has hurt it. */
+    private static final String PLAYER_POTION_DAMAGED_TAG = ModdedEnchants.MODID + ":player_potion_damaged";
 
     private record LitTnt(ResourceKey<Level> level, BlockPos pos) {}
 
@@ -151,7 +158,8 @@ public final class ConditionalModDrops {
         if (source.getDirectEntity() instanceof PrimedTnt tnt && tnt.getPersistentData().getBoolean(FIRE_ARROW_TNT_TAG)) {
             maybeDrop(event, EXPLOSIVE_ARROWS, EXPLOSIVE_ARROWS_CHANCE);
         }
-        if (victim instanceof Witch && (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC))) {
+        // Any time before it died, not necessarily the killing blow
+        if (victim instanceof Witch && victim.getPersistentData().getBoolean(PLAYER_POTION_DAMAGED_TAG)) {
             maybeDrop(event, IMBIBITION, IMBIBITION_CHANCE);
         }
         if (victim.level().getBlockStates(victim.getBoundingBox()).anyMatch(state -> state.is(Blocks.COBWEB))) {
@@ -164,6 +172,21 @@ public final class ConditionalModDrops {
                 && victim.getPersistentData().getList(REPAIRED_BY_TAG, Tag.TAG_INT_ARRAY)
                         .contains(NbtUtils.createUUID(killer.getUUID()))) {
             maybeDrop(event, RECONSTRUCTION, RECONSTRUCTION_CHANCE);
+        }
+    }
+
+    /**
+     * Marks a witch once a potion a player threw actually hurts it: a splash potion, or the cloud a lingering one
+     * leaves. Witches shrug off most magic, so only damage that got through counts.
+     */
+    @SubscribeEvent
+    public void onWitchDamaged(LivingDamageEvent.Post event) {
+        if (!(event.getEntity() instanceof Witch witch) || witch.level().isClientSide || event.getNewDamage() <= 0.0F) return;
+        DamageSource source = event.getSource();
+        boolean thrownPotion = source.getDirectEntity() instanceof ThrownPotion
+                || source.getDirectEntity() instanceof AreaEffectCloud;
+        if (thrownPotion && source.getEntity() instanceof Player) {
+            witch.getPersistentData().putBoolean(PLAYER_POTION_DAMAGED_TAG, true);
         }
     }
 
@@ -215,7 +238,9 @@ public final class ConditionalModDrops {
 
     @SubscribeEvent
     public void onStruckByLightning(EntityStruckByLightningEvent event) {
-        if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel)) return;
+        if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel)
+                // A summon can be stored and struck again and again
+                || SummonerEffect.isSummon(mob)) return;
         // A bolt strikes for several ticks; only its first hit on each mob rolls
         if (event.getLightning().getHitEntities().anyMatch(hit -> hit == mob)) return;
         if (mob.getRandom().nextFloat() >= LIGHTNING_ASPECT_CHANCE) return;

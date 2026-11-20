@@ -91,14 +91,8 @@ public class TaintedModItem extends Item {
             TaintedMod card = taintedMod;
             var firstTrait = card.positiveTraits().getFirst();
             ModSettings settings = ModSettingsManager.get(firstTrait.enchantment());
-            String targetPath = card.targetTag().getPath();
-            String targetKey = "item.moddedenchants.tainted_mod.target."
-                    + targetPath.substring(targetPath.lastIndexOf('/') + 1);
-            List<ModMenu.CardLine> lines = new java.util.ArrayList<>();
-            card.positiveTraits().forEach(trait -> lines.add(new ModMenu.CardLine(
-                    Util.makeDescriptionId("enchantment", trait.enchantment().location()), trait.level(), true)));
-            card.negativeTraits().forEach(trait -> lines.add(new ModMenu.CardLine(
-                    Util.makeDescriptionId("enchantment", trait.enchantment().location()), trait.level(), false)));
+            String targetKey = net.funky_nightshade.moddedenchants.gui.ModCard.taintedTargetKey(card);
+            List<ModMenu.CardLine> lines = net.funky_nightshade.moddedenchants.gui.ModCard.taintedLines(card);
             serverPlayer.openMenu(new SimpleMenuProvider((id, inventory, p) ->
                             new ModMenu(id, inventory, settings, 0, 0, ModPointSystem.drain(stack), lines, targetKey),
                             Component.translatable("item.moddedenchants.tainted_mod")),
@@ -114,6 +108,7 @@ public class TaintedModItem extends Item {
                             buf.writeBoolean(line.positive());
                         }
                         buf.writeUtf(targetKey);
+                        buf.writeBoolean(false);
                     });
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);

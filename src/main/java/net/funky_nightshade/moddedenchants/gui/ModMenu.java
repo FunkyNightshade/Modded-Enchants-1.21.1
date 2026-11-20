@@ -19,6 +19,8 @@ public class ModMenu extends AbstractContainerMenu {
     private final int drain;
     private final List<CardLine> cardLines;
     private final String targetKey;
+    /** Whether the card is a common mod, which uses the common card art. */
+    private final boolean common;
 
     public ModMenu(int id, Inventory inv, ModSettings settings, int level, int maxLevel) {
         this(id, inv, settings, level, maxLevel, 0, List.of());
@@ -30,6 +32,11 @@ public class ModMenu extends AbstractContainerMenu {
 
     public ModMenu(int id, Inventory inv, ModSettings settings, int level, int maxLevel, int drain,
                    List<CardLine> cardLines, String targetKey) {
+        this(id, inv, settings, level, maxLevel, drain, cardLines, targetKey, false);
+    }
+
+    public ModMenu(int id, Inventory inv, ModSettings settings, int level, int maxLevel, int drain,
+                   List<CardLine> cardLines, String targetKey, boolean common) {
         super(ModdedEnchants.MOD_MENU.get(), id); // keep whatever your menu type holder is called
         this.settings = settings;
         this.level = level;
@@ -39,6 +46,7 @@ public class ModMenu extends AbstractContainerMenu {
                 .sorted((first, second) -> Boolean.compare(second.positive(), first.positive()))
                 .toList();
         this.targetKey = targetKey;
+        this.common = common;
     }
 
     // Client side: rebuilds the menu from the data the server wrote
@@ -52,7 +60,8 @@ public class ModMenu extends AbstractContainerMenu {
         for (int i = 0; i < lineCount; i++) {
             lines.add(new CardLine(buf.readUtf(), buf.readVarInt(), buf.readBoolean()));
         }
-        return new ModMenu(id, inv, s, level, max, drain, lines, buf.readUtf());
+        String targetKey = buf.readUtf();
+        return new ModMenu(id, inv, s, level, max, drain, lines, targetKey, buf.readBoolean());
     }
 
     public ModSettings settings() {
@@ -77,6 +86,10 @@ public class ModMenu extends AbstractContainerMenu {
 
     public String targetKey() {
         return targetKey;
+    }
+
+    public boolean common() {
+        return common;
     }
 
     public record CardLine(String translationKey, int level, boolean positive) {

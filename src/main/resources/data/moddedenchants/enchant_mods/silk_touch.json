@@ -4,5 +4,5 @@
   "drain": 8,
   "drainPerLevel": 2,
   "incompatible": ["minecraft:fortune"],
-  "description": []
+  "description": ["Blocks retain their original form when broken."]
 }

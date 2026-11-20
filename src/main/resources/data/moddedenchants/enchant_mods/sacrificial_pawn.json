@@ -5,11 +5,6 @@
   "drainPerLevel": 0,
   "incompatible": [],
   "description": [
-    "Wolf or horse armor only.",
-    "When you take a killing blow, your nearest wolf or horse",
-    "within 32 blocks wearing this takes it instead.",
-    "Phoenix or Resurrection on the same armor saves",
-    "the pet, and this mod can be used again.",
-    "Can only trigger once every 5 seconds."
+    "Pets take a killing blow in your place."
   ]
 }

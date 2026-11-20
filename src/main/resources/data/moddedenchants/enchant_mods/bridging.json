@@ -5,7 +5,6 @@
   "drainPerLevel": 0,
   "incompatible": ["minecraft:frost_walker", "moddedenchants:spectral_stride"],
   "description": [
-    "Sneaking out over a drop, water or lava places a block from your offhand, then main hand, under you.",
-    "Costs 1 durability per block. Only works while sneaking on the ground. Incompatible with Spectral Stride."
+    "Place blocks automatically while sneaking."
   ]
 }

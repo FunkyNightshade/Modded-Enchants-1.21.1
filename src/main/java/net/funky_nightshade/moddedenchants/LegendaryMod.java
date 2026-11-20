@@ -12,9 +12,11 @@ final class LegendaryMod extends ModDropTier {
                 mob("enderman", "silk_touch"),
                 mob("pillager", "quick_charge"),
                 loot("end_city_treasure", "fortune"),
+                loot("nether_bridge", "fortune"),
                 loot("piglin_bartering", "looting"),
                 lootMod("piglin_bartering", "moddedenchants:translation"),
-                mobMod("wither", "moddedenchants:deteriorating_aspect", 0.30F)
+                mobMod("wither", "moddedenchants:deteriorating_aspect", 0.10F),
+                mobMod("evoker", "moddedenchants:summoner", SummonerEffect.EVOKER_DROP_CHANCE)
         ));
     }
 }

@@ -102,6 +102,23 @@ public final class CurseOfAffiliationEffect {
         }
     }
 
+    /**
+     * A Curse of Affiliation mod's card description, finished with the mob it's bound to ("Renders one unable to
+     * damage Zombie."). Any other mod, or one not yet bound, keeps {@code description} as it is.
+     */
+    public static List<String> describe(ItemStack mod, List<String> description) {
+        EnchantMod enchantMod = mod.get(ModdedEnchants.ENCHANT_MOD.get());
+        if (enchantMod == null || !enchantMod.enchantment().equals(CURSE_KEY) || description.isEmpty()) {
+            return description;
+        }
+        EntityType<?> type = affiliationOf(mod);
+        if (type == null) return description;
+        List<String> lines = new java.util.ArrayList<>(description);
+        int last = lines.size() - 1;
+        lines.set(last, lines.get(last) + type.getDescription().getString() + ".");
+        return lines;
+    }
+
     /** True for a Curse of Affiliation mod, and for a tainted mod with it as a negative trait. */
     private static boolean carriesCurse(ItemStack mod) {
         EnchantMod enchantMod = mod.get(ModdedEnchants.ENCHANT_MOD.get());

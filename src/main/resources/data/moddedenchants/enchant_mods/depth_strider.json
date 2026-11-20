@@ -4,5 +4,5 @@
   "drain": 8,
   "drainPerLevel": 2,
   "incompatible": ["minecraft:frost_walker"],
-  "description": []
+  "description": ["Increases the speed with which one travels in water"]
 }

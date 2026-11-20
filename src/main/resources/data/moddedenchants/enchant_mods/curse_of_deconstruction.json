@@ -5,7 +5,6 @@
   "drainPerLevel": 0,
   "incompatible": [],
   "description": [
-    "A curse that makes gear volatile: throw it out, or drop it to Curse of Clumsiness, and it blows up when it lands, losing 50 durability (or breaking if it has 50 or less left).",
-    "The blast is the same small one as Explosive Arrows: it hurts and knocks back anything nearby, but breaks no blocks."
+    "A curse that makes dropped gear volatile."
   ]
 }

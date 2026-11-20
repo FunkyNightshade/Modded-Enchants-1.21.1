@@ -1,0 +1,144 @@
+package net.funky_nightshade.moddedenchants.gui;
+
+import net.funky_nightshade.moddedenchants.ModSettings;
+import net.funky_nightshade.moddedenchants.ModdedEnchants;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
+
+/**
+ * Draws a {@link ModCard}. Used by right-clicking a mod and by the benches, so a card looks the same everywhere.
+ * <p>
+ * Positions are the top-left of a {@link #WIDTH} x {@link #HEIGHT} area: the size of the common card art. The other
+ * card art is {@link #PAD} px smaller on every side and is drawn centered in it.
+ */
+public final class ModCardRenderer {
+    public static final int WIDTH = CommonCardLayout.WIDTH;
+    public static final int HEIGHT = CommonCardLayout.HEIGHT;
+
+    // card_gui.png / card_gui_empty.png
+    public static final int CARD_W = 118;
+    public static final int CARD_H = 166;
+    public static final int PAD = (WIDTH - CARD_W) / 2;
+    private static final int TEX_SIZE = 256;
+
+    private static final ResourceLocation CARD_BG =
+            ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/card_gui.png");
+    private static final ResourceLocation EMPTY_CARD_BG =
+            ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/card_gui_empty.png");
+    private static final ResourceLocation COMMON_CARD_BG =
+            ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/common_card_gui.png");
+    private static final ResourceLocation LEVEL_EMPTY =
+            ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/mod_level_indicator_empty.png");
+    private static final ResourceLocation LEVEL_FULL =
+            ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/mod_level_indicator_full.png");
+
+    private static final int TEXT_COLOR = 0x404040;
+    private static final int ICON_SIZE = 9;
+    private static final int ICON_SPACING = 10;
+    private static final int PER_ROW = 15;
+
+    // Positions on the regular card art (relative to the area's top-left, so they include PAD)
+    private static final int TITLE_Y = PAD + 18;
+    private static final int ICONS_Y = PAD + 152;
+    private static final int CENTER_X = PAD + CARD_W / 2;
+    private static final int DESC_Y = PAD + 50;
+    private static final int DESC_MARGIN = PAD + 12;
+    private static final int DRAIN_Y = PAD + 130;
+    private static final int TARGET_Y = PAD + 141;
+    private static final int TAINTED_TEXT_OFFSET = -5;
+
+    private ModCardRenderer() {}
+
+    /** The empty card art shown in a bench with no mod in it. */
+    public static void renderEmpty(GuiGraphics g, int x, int y) {
+        g.blit(EMPTY_CARD_BG, x + PAD, y + PAD, 0f, 0f, CARD_W, CARD_H, TEX_SIZE, TEX_SIZE);
+    }
+
+    /** The plain card art with nothing on it, for a mod that has no card yet (an ungenerated tainted mod). */
+    public static void renderBlank(GuiGraphics g, int x, int y) {
+        g.blit(CARD_BG, x + PAD, y + PAD, 0f, 0f, CARD_W, CARD_H, TEX_SIZE, TEX_SIZE);
+    }
+
+    public static void render(GuiGraphics g, Font font, ModCard card, int x, int y) {
+        if (card.common()) {
+            g.blit(COMMON_CARD_BG, x, y, 0f, 0f, WIDTH, HEIGHT, TEX_SIZE, TEX_SIZE);
+        } else {
+            renderBlank(g, x, y);
+        }
+
+        for (ModSettings.Overlay o : card.overlays()) {
+            if (card.level() >= o.minLevel()) {
+                g.blit(o.texture(), x + PAD + o.x(), y + PAD + o.y(),
+                        0f, 0f, o.width(), o.height(), o.width(), o.height());
+            }
+        }
+
+        // Title: common cards center it (wrapping if needed) in their title plate
+        if (card.common()) {
+            CommonCardLayout.drawTitle(g, font, card.title(), x, y, TEXT_COLOR);
+        } else {
+            Component plain = CommonCardLayout.plainTitle(card.title());
+            g.drawString(font, plain, x + (WIDTH - font.width(plain)) / 2, y + TITLE_Y, TEXT_COLOR, false);
+        }
+
+        // Level icons, each row centered
+        int max = card.maxLevel();
+        int filled = Math.min(card.level(), max);
+        int iconsY = card.common() ? CommonCardLayout.ICONS_Y : ICONS_Y;
+        for (int i = 0; i < max; i++) {
+            int row = i / PER_ROW;
+            int col = i % PER_ROW;
+            int inThisRow = Math.min(PER_ROW, max - row * PER_ROW);
+            int rowWidth = inThisRow * ICON_SPACING - (ICON_SPACING - ICON_SIZE);
+            int iconX = x + CENTER_X - rowWidth / 2 + col * ICON_SPACING;
+            int iconY = y + iconsY + row * ICON_SPACING;
+            g.blit(i < filled ? LEVEL_FULL : LEVEL_EMPTY, iconX, iconY,
+                    0f, 0f, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
+        }
+
+        // Description: tainted trait lines left-aligned, otherwise the mod's description centered
+        int wrapWidth = WIDTH - DESC_MARGIN * 2;
+        int lineStep = font.lineHeight + 1;
+        int lineY = y + DESC_Y;
+        if (card.common()) {
+            int lineCount = 0;
+            for (String line : card.description()) {
+                lineCount += font.split(Component.literal(line), wrapWidth).size();
+            }
+            lineY = y + CommonCardLayout.descriptionY(lineCount, lineStep);
+        }
+        if (!card.lines().isEmpty()) {
+            for (ModMenu.CardLine line : card.lines()) {
+                int color = line.positive() ? 0x206020 : 0xFF5555;
+                for (FormattedCharSequence part : font.split(line.component(), wrapWidth)) {
+                    g.drawString(font, part, x + DESC_MARGIN, lineY, color, false);
+                    lineY += lineStep;
+                }
+            }
+        } else {
+            for (String line : card.description()) {
+                for (FormattedCharSequence part : font.split(Component.literal(line), wrapWidth)) {
+                    g.drawString(font, part, x + (WIDTH - font.width(part)) / 2, lineY, TEXT_COLOR, false);
+                    lineY += lineStep;
+                }
+            }
+        }
+
+        // Drain (and a tainted mod's target)
+        if (card.common()) {
+            CommonCardLayout.drawDrain(g, font, card.drain(), x, y);
+            return;
+        }
+        int offset = card.targetKey().isEmpty() ? 0 : TAINTED_TEXT_OFFSET;
+        Component drain = Component.translatable("gui.moddedenchants.card.drain", card.drain());
+        g.drawString(font, drain, x + (WIDTH - font.width(drain)) / 2, y + DRAIN_Y + offset, TEXT_COLOR, false);
+        if (!card.targetKey().isEmpty()) {
+            Component target = Component.translatable(card.targetKey());
+            g.drawString(font, target, x + (WIDTH - font.width(target)) / 2, y + TARGET_Y + offset,
+                    TEXT_COLOR, false);
+        }
+    }
+}

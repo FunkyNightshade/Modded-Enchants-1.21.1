@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.minecraft.frost_walker",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:frost_walker'}]",
+  "category": "moddedenchants:mods",
+  "sortnum": 12,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

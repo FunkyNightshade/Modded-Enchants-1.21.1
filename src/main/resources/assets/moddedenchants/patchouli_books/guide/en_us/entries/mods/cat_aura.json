@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.moddedenchants.cat_aura",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:cat_aura'}]",
+  "category": "moddedenchants:mods",
+  "sortnum": 102,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

@@ -4,5 +4,5 @@
   "drain": 8,
   "drainPerLevel": 2,
   "incompatible": ["minecraft:piercing"],
-  "description": []
+  "description": ["More arrows are shot at once."]
 }

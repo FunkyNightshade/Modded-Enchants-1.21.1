@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "moddedenchants:item/legendary_mod_item" }
+}

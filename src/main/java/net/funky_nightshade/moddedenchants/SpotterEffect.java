@@ -239,7 +239,7 @@ public final class SpotterEffect {
     }
 
     /** Rotates the unit vector {@code from} toward the unit vector {@code to} by at most {@code maxAngle} radians. */
-    private static Vec3 turnToward(Vec3 from, Vec3 to, double maxAngle) {
+    static Vec3 turnToward(Vec3 from, Vec3 to, double maxAngle) {
         double cos = Math.max(-1.0, Math.min(1.0, from.dot(to)));
         double angle = Math.acos(cos);
         if (angle <= maxAngle) return to;

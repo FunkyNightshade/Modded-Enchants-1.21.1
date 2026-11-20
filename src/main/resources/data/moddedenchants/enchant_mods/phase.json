@@ -5,7 +5,6 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Arrows pass through up to your mod level in blocks before sticking.",
-    "Arrows slow down while phasing and lose some speed for each block. Can't pass bedrock."
+    "Arrows pass through walls."
   ]
 }

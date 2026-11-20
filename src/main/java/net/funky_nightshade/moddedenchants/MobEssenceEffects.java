@@ -449,7 +449,10 @@ public final class MobEssenceEffects {
     @SubscribeEvent
     public void onCreatureKilled(LivingDeathEvent event) {
         if (!(event.getSource().getEntity() instanceof Player player)
-                || !(player.level() instanceof ServerLevel level)) return;
+                || !(player.level() instanceof ServerLevel level)
+                // Summons and Curse of Duplication copies are copies, with no essence of their own to give
+                || SummonerEffect.isSummon(event.getEntity())
+                || CurseOfDuplicationEffect.isDuplicate(event.getEntity())) return;
         MobEssence essence = MobEssence.fromEntity(event.getEntity().getType());
         if (essence == null || PENDING_CAPTURES.containsKey(player.getUUID())
                 || findBlankEssence(player.getItemBySlot(EquipmentSlot.CHEST)) < 0) return;

@@ -223,10 +223,15 @@ public final class MobEssenceClient {
             beamKeyWasDown = down;
             PacketDistributor.sendToServer(new MobEssenceAbilities.BeamKeyPayload(down));
         }
+        // Summoner shares the key. It can't be installed alongside Mob Essence, so only one of them ever applies.
+        boolean summoner = essence == null && minecraft.player != null && SummonerEffect.isWearing(minecraft.player);
         while (ABILITY_KEY.consumeClick()) {
+            if (minecraft.screen != null) continue;
             // Essences without an ability send it too, and the server plays the creature's sound instead
-            if (essence != null && !guardian && minecraft.screen == null) {
+            if (essence != null && !guardian) {
                 PacketDistributor.sendToServer(new MobEssenceAbilities.UsePayload());
+            } else if (summoner) {
+                PacketDistributor.sendToServer(new SummonerEffect.UsePayload());
             }
         }
     }

@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractArrowAccessor",
+    "AbstractArrowMixin",
     "AbstractHorseMixin",
     "AvoidEntityGoalMixin",
     "CreeperAccessor",
@@ -18,6 +19,7 @@
     "FoodDataMixin",
     "FoxAlertSelectorMixin",
     "HealOrHarmMobEffectMixin",
+    "ItemEntityAccessor",
     "ItemStackMixin",
     "LivingEntityMixin",
     "PiglinAiMixin",
@@ -35,6 +37,7 @@
   ],
   "client": [
     "client.ElytraLayerMixin",
+    "client.ItemRendererMixin",
     "client.LivingEntityRendererMixin",
     "client.LocalPlayerMixin",
     "client.MinecraftMixin",

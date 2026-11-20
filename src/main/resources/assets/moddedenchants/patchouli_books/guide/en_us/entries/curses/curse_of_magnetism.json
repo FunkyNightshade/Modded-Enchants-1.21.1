@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.moddedenchants.curse_of_magnetism",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:curse_of_magnetism'}]",
+  "category": "moddedenchants:curses",
+  "sortnum": 10,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

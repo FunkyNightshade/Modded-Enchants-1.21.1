@@ -4,5 +4,5 @@
   "drain": 8,
   "drainPerLevel": 2,
   "incompatible": [],
-  "description": []
+  "description": ["Smash attacks launch the user into the air."]
 }

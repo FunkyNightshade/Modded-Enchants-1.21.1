@@ -31,10 +31,10 @@ public final class ModDropsLootModifier extends LootModifier {
      */
     static final float MOB_ESSENCE_CHEST_CHANCE = 0.01F;
     static final List<String> MOB_ESSENCE_CHESTS = List.of(
-            "chests/buried_treasure", "chests/end_city_treasure", "chests/bastion_");
-    /** Spectral Slash is a treasure mod too, at the same odds, from end city and end ship chests. */
+            "chests/buried_treasure", "chests/end_city_treasure", "chests/bastion_", "chests/nether_bridge");
+    /** Spectral Slash is a treasure mod too, at the same odds, from end city, end ship and nether fortress chests. */
     static final float SPECTRAL_SLASH_CHANCE = MOB_ESSENCE_CHEST_CHANCE;
-    static final String SPECTRAL_SLASH_CHEST = "chests/end_city_treasure";
+    static final List<String> SPECTRAL_SLASH_CHESTS = List.of("chests/end_city_treasure", "chests/nether_bridge");
     static final ResourceKey<Enchantment> SPECTRAL_SLASH = ResourceKey.create(Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "spectral_slash"));
     /** Chance of a Mod Capacity Upgrade from each boss kill. Looting doesn't change it. */
@@ -58,7 +58,7 @@ public final class ModDropsLootModifier extends LootModifier {
             generatedLoot.add(MobEssence.createBlank());
         }
         // End ship chests use the end city treasure table too
-        if (path.equals(SPECTRAL_SLASH_CHEST) && context.getRandom().nextFloat() < SPECTRAL_SLASH_CHANCE) {
+        if (SPECTRAL_SLASH_CHESTS.contains(path) && context.getRandom().nextFloat() < SPECTRAL_SLASH_CHANCE) {
             generatedLoot.add(ModdedGear.modFor(SPECTRAL_SLASH, 1));
         }
         if (context.getQueriedLootTableId().getPath().equals("entities/witch")

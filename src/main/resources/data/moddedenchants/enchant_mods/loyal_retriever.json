@@ -5,10 +5,6 @@
   "drainPerLevel": 0,
   "incompatible": [],
   "description": [
-    "Wolf armor only.",
-    "The wolf fetches dropped items within 16 blocks and drops them at your feet.",
-    "It also fetches spent arrows that players can pick up, including your own.",
-    "Fighting comes first, and a sitting wolf doesn't fetch.",
-    "Items you threw are left alone, unless Disarming or Curse of Clumsiness knocked them from your hands."
+    "Wolves fetch dropped items."
   ]
 }

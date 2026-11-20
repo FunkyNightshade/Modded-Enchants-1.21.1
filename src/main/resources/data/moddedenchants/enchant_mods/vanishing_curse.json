@@ -4,5 +4,5 @@
   "drain": 5,
   "drainPerLevel": 0,
   "incompatible": [],
-  "description": []
+  "description": ["Items dropped on death vanish."]
 }

@@ -34,6 +34,7 @@ repositories {
         content {
             includeGroup "mezz.jei"
             includeGroup "net.mezzdev.config" // a dependency of the full JEI mod
+            includeGroup "vazkii.patchouli"
         }
     }
 }
@@ -128,6 +129,9 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+
+    // Patchouli is optional: the guide book is plain data, so the full mod is only needed in the dev runs
+    localRuntime "vazkii.patchouli:Patchouli:${patchouli_version}"
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

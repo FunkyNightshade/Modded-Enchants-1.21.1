@@ -1,0 +1,10 @@
+{
+  "enchantment": "moddedenchants:curse_of_magnetism",
+  "max_level": 1,
+  "drain": 5,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "A curse that increases one's force of attraction."
+  ]
+}

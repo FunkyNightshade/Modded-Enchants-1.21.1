@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.minecraft.fortune",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:fortune'}]",
+  "category": "moddedenchants:mods",
+  "sortnum": 203,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

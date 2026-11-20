@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.minecraft.looting",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:looting'}]",
+  "category": "moddedenchants:mods",
+  "sortnum": 205,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

@@ -6,7 +6,9 @@ import net.funky_nightshade.moddedenchants.ModSettings;
 import net.funky_nightshade.moddedenchants.ModSettingsManager;
 import net.funky_nightshade.moddedenchants.ModdedEnchants;
 import net.funky_nightshade.moddedenchants.ModPointSystem;
+import net.funky_nightshade.moddedenchants.ModRarity;
 import net.funky_nightshade.moddedenchants.SpecialModType;
+import net.funky_nightshade.moddedenchants.gui.ModCard;
 import net.funky_nightshade.moddedenchants.gui.ModMenu;
 import net.funky_nightshade.moddedenchants.gui.EnchantmentLevelText;
 import net.minecraft.ChatFormatting;
@@ -29,6 +31,16 @@ import java.util.List;
 public class EnchantModItem extends Item {
     public EnchantModItem(Properties props) {
         super(props);
+    }
+
+    // Epic, legendary and curse mods shimmer like enchanted items (legendary in emerald and curses in red, see
+    // ModGlints). Only rendering asks this, so the rarity table the client has already built (from the texture
+    // lookup) is enough; no registries needed here.
+    @Override
+    public boolean isFoil(ItemStack stack) {
+        ModRarity rarity = ModRarity.of(stack, null);
+        return rarity == ModRarity.EPIC || rarity == ModRarity.LEGENDARY || rarity == ModRarity.CURSE
+                || super.isFoil(stack);
     }
 
     @Override
@@ -93,7 +105,7 @@ public class EnchantModItem extends Item {
         return false; // blocks applying enchanted books in an anvil
     }
 
-    // Example of editing a value: right-click to raise the level
+    // Creative only: shift + right-click cycles the mod's level. Otherwise right-click opens the mod's info screen.
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
@@ -102,26 +114,27 @@ public class EnchantModItem extends Item {
         SpecialModType special = stack.get(ModdedEnchants.SPECIAL_MOD.get());
 
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
-            ModSettings s = ModSettingsManager.get(t.enchantment());
+            ModSettings base = ModSettingsManager.get(t.enchantment());
+            // A Curse of Affiliation mod's card names the mob it's bound to
+            ModSettings s = new ModSettings(base.enchantment(), base.maxLevel(), base.drain(), base.drainPerLevel(),
+                    base.incompatible(),
+                    net.funky_nightshade.moddedenchants.CurseOfAffiliationEffect.describe(stack, base.description()),
+                    base.overlays());
 
-            var holder = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(t.enchantment());
-            int enchantMax = holder.map(h -> h.value().getMaxLevel()).orElse(1);
-            int max = special == null ? (s.maxLevel() > 0 ? s.maxLevel() : enchantMax) : special.maxLevel();
+            int max = ModCard.maxLevel(t, special, s, level.registryAccess());
 
             if ((special == null || special == SpecialModType.SPECTRAL_STRIDE)
-                    && player.isShiftKeyDown()) {
+                    && player.isShiftKeyDown()
+                    && player.isCreative()) {
                 stack.set(ModdedEnchants.ENCHANT_MOD.get(), t.withLevel(t.level() % max + 1));
             } else {
-                Component title = special != null ? Component.translatable(special.translationKey()) : holder
-                        .map(h -> t.level() == 1
-                                ? Component.translatable(Util.makeDescriptionId(
-                                "enchantment", t.enchantment().location()))
-                                : Enchantment.getFullname(h, t.level()))
-                        .orElse(Component.literal(t.enchantment().location().toString()));
+                Component title = ModCard.title(t, special, level.registryAccess());
 
+                boolean common = ModRarity.of(stack, level.registryAccess()) == ModRarity.COMMON;
                 sp.openMenu(
                         new SimpleMenuProvider((id, inv, p) ->
-                                new ModMenu(id, inv, s, t.level(), max, ModPointSystem.drain(stack), List.of()), title),
+                                new ModMenu(id, inv, s, t.level(), max, ModPointSystem.drain(stack), List.of(), "", common),
+                                title),
                         buf -> {
                             ModSettings.STREAM_CODEC.encode(buf, s);
                             buf.writeVarInt(t.level());
@@ -129,6 +142,7 @@ public class EnchantModItem extends Item {
                             buf.writeVarInt(ModPointSystem.drain(stack));
                             buf.writeVarInt(0);
                             buf.writeUtf("");
+                            buf.writeBoolean(common);
                         });
             }
         }

@@ -3,9 +3,8 @@
   "max_level": 3,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": ["minecraft:mending", "minecraft:unbreaking", "moddedenchants:bridging"],
+  "incompatible": ["minecraft:mending", "minecraft:unbreaking", "moddedenchants:bridging", "minecraft:frost_walker", "minecraft:depth_strider"],
   "description": [
-    "Crouch on solid ground to stride over air up to your mod level in blocks.",
-    "The boots lose 1 durability per second while floating."
+    "Crouch off of an edge enables one to walk in the air."
   ]
 }

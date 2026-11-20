@@ -11,9 +11,6 @@
     "moddedenchants:raycast"
   ],
   "description": [
-    "Uses the gear's repair material from your inventory to fix it, like an anvil.",
-    "Each material restores a quarter of max durability. Incompatible with Mending.",
-    "On wolf armor: repaired with armadillo scutes from its owner's inventory while within 32 blocks.",
-    "On mobs: repaired with materials they're holding, like a zombie that picked up an iron ingot."
+    "Uses materials within your inventory to repair itself."
   ]
 }

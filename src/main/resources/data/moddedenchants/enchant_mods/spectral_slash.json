@@ -5,7 +5,6 @@
   "drainPerLevel": 2,
   "incompatible": ["minecraft:sweeping_edge"],
   "description": [
-    "Fully charged swings send out a widening arc dealing half melee damage.",
-    "Each level adds 5 blocks of range."
+    "Each swing generates a slash of spectral energy."
   ]
 }

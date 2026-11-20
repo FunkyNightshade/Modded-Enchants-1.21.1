@@ -1,0 +1,25 @@
+{
+  "values": [
+    "minecraft:crafting_table",
+    "#minecraft:campfires",
+    "#minecraft:anvil",
+    "minecraft:furnace",
+    "minecraft:smoker",
+    "minecraft:blast_furnace",
+    "minecraft:enchanting_table",
+    "minecraft:brewing_stand",
+    "minecraft:smithing_table",
+    "minecraft:cartography_table",
+    "minecraft:fletching_table",
+    "minecraft:loom",
+    "minecraft:stonecutter",
+    "minecraft:grindstone",
+    "minecraft:lectern",
+    "minecraft:composter",
+    "minecraft:jukebox",
+    "minecraft:bell",
+    "minecraft:beacon",
+    "moddedenchants:modding_bench_block",
+    "moddedenchants:upgrade_bench_block"
+  ]
+}

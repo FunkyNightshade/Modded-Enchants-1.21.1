@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.moddedenchants.disarming",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:disarming'}]",
+  "category": "moddedenchants:mods",
+  "sortnum": 9,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

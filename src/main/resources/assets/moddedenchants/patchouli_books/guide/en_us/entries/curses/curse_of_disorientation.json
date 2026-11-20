@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.moddedenchants.curse_of_disorientation",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:curse_of_disorientation'}]",
+  "category": "moddedenchants:curses",
+  "sortnum": 5,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "book.moddedenchants.guide.name",
+  "landing_text": "book.moddedenchants.guide.landing_text",
+  "subtitle": "book.moddedenchants.guide.subtitle",
+  "creative_tab": "moddedenchants:example_tab",
+  "use_resource_pack": true,
+  "i18n": true,
+  "show_progress": false
+}

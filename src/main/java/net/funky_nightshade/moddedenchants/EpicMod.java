@@ -18,7 +18,10 @@ final class EpicMod extends ModDropTier {
                 bossMob("elder_guardian", "respiration"),
                 mobMod("shulker", "moddedenchants:homing"),
                 mobMod("pillager", "moddedenchants:swift_reload"),
-                mobMod("zombie", "moddedenchants:infecting_aspect")
+                mobMod("zombie", "moddedenchants:infecting_aspect"),
+                lootMod("chests/bastion_", "moddedenchants:spotter"),
+                lootMod("chests/nether_bridge", "moddedenchants:spotter"),
+                lootMod("chests/end_city_treasure", "moddedenchants:spotter")
         ));
     }
 }

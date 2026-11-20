@@ -3,6 +3,7 @@ package net.funky_nightshade.moddedenchants.mixin;
 import net.funky_nightshade.moddedenchants.CurseOfDuplicationEffect;
 import net.funky_nightshade.moddedenchants.MobEssenceEffects;
 import net.funky_nightshade.moddedenchants.ShulkerStacking;
+import net.funky_nightshade.moddedenchants.SummonerEffect;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import net.funky_nightshade.moddedenchants.TaintedNegativeEffects;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -47,8 +48,8 @@ public abstract class ItemStackMixin {
     )
     private void moddedenchants$dropModsOnBreak(
             int amount, ServerLevel level, @Nullable LivingEntity entity, Consumer<Item> onBroken, CallbackInfo callback) {
-        // A Curse of Duplication copy's gear is cloned, so its mods would be too
-        if (entity != null && !CurseOfDuplicationEffect.isDuplicate(entity)) {
+        // A Curse of Duplication copy's or a summon's gear is cloned, so its mods would be too
+        if (entity != null && !CurseOfDuplicationEffect.isDuplicate(entity) && !SummonerEffect.isSummon(entity)) {
             ModdedGear.dropInstalledMods((ItemStack) (Object) this, entity);
         }
     }

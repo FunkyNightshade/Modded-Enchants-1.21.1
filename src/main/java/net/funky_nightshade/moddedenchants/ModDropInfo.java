@@ -47,15 +47,18 @@ public record ModDropInfo(boolean fromMob, String source, ItemStack result, floa
                 "tainted", null));
         all.add(new ModDropInfo(false, "chests/end_city_treasure", tainted, TaintedModDrops.END_CITY_CHANCE,
                 "tainted", null));
+        all.add(new ModDropInfo(false, "chests/nether_bridge", tainted, TaintedModDrops.FORTRESS_CHANCE,
+                "tainted", null));
         all.add(new ModDropInfo(true, "ender_dragon", tainted, 1.0F, "tainted", "ender_dragon"));
 
         for (String chest : ModDropsLootModifier.MOB_ESSENCE_CHESTS) {
             all.add(new ModDropInfo(false, chest, MobEssence.createBlank(),
                     ModDropsLootModifier.MOB_ESSENCE_CHEST_CHANCE, "essence", null));
         }
-        all.add(new ModDropInfo(false, ModDropsLootModifier.SPECTRAL_SLASH_CHEST,
-                ModdedGear.modFor(ModDropsLootModifier.SPECTRAL_SLASH, 1), ModDropsLootModifier.SPECTRAL_SLASH_CHANCE,
-                "epic", "treasure"));
+        for (String chest : ModDropsLootModifier.SPECTRAL_SLASH_CHESTS) {
+            all.add(new ModDropInfo(false, chest, ModdedGear.modFor(ModDropsLootModifier.SPECTRAL_SLASH, 1),
+                    ModDropsLootModifier.SPECTRAL_SLASH_CHANCE, "epic", "treasure"));
+        }
         all.addAll(ConditionalModDrops.describe());
         all.add(new ModDropInfo(true, "witch", new ItemStack(ModdedEnchants.CURSING_POTION_ITEM.get()),
                 ModDropsLootModifier.CURSING_POTION_CHANCE, "potion", null));

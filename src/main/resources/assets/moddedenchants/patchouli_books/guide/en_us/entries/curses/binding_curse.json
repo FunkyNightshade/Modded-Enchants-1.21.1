@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.minecraft.binding_curse",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:binding_curse'}]",
+  "category": "moddedenchants:curses",
+  "sortnum": 0,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

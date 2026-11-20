@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.moddedenchants.icarus",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:icarus'}]",
+  "category": "moddedenchants:mods",
+  "sortnum": 204,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

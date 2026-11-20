@@ -136,6 +136,7 @@ final class ModDropsCategory implements IRecipeCategory<ModDropInfo> {
         if (source.contains("reward_ominous")) return Optional.of(new ItemStack(Items.OMINOUS_TRIAL_KEY));
         if (source.contains("trial_chambers")) return Optional.of(new ItemStack(Items.TRIAL_KEY));
         if (source.contains("end_city")) return Optional.of(new ItemStack(Items.PURPUR_BLOCK));
+        if (source.contains("nether_bridge")) return Optional.of(new ItemStack(Items.NETHER_BRICKS));
         return Optional.of(new ItemStack(Items.CHEST));
     }
 

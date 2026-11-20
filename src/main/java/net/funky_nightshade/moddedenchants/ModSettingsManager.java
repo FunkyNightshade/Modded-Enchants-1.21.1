@@ -15,7 +15,9 @@ import java.util.List;
 import java.util.Map;
 
 public class ModSettingsManager extends SimpleJsonResourceReloadListener {
-    private static Map<ResourceKey<Enchantment>, ModSettings> settings = Map.of();
+    private static volatile Map<ResourceKey<Enchantment>, ModSettings> settings = Map.of();
+    // The files as loaded, sent to players so their client has the same settings (see ModDataSyncPayload)
+    private static volatile Map<ResourceLocation, JsonElement> files = Map.of();
 
     public ModSettingsManager() {
         super(new Gson(), "enchant_mods"); // reads data/<namespace>/enchant_tokens/*.json
@@ -23,6 +25,16 @@ public class ModSettingsManager extends SimpleJsonResourceReloadListener {
 
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+        load(files);
+    }
+
+    static Map<ResourceLocation, JsonElement> files() {
+        return files;
+    }
+
+    /** Parses the files into the settings. The server does this on reload, and clients with the server's files. */
+    static void load(Map<ResourceLocation, JsonElement> files) {
+        ModSettingsManager.files = Map.copyOf(files);
         Map<ResourceKey<Enchantment>, ModSettings> result = new HashMap<>();
         files.forEach((id, json) ->
                 ModSettings.CODEC.parse(JsonOps.INSTANCE, json)

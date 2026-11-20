@@ -290,7 +290,9 @@ public final class TaintedModEffects {
 
     @SubscribeEvent
     public void onLivingDeath(LivingDeathEvent event) {
-        if (!(event.getSource().getEntity() instanceof Player player) || player.level().isClientSide) return;
+        if (!(event.getSource().getEntity() instanceof Player player) || player.level().isClientSide
+                // Killing your own summons over and over would build stacks for free
+                || SummonerEffect.isSummon(event.getEntity())) return;
         ItemStack weapon = player.getMainHandItem();
         if (event.getSource().getDirectEntity() instanceof AbstractArrow arrow) {
             ItemStack firedWeapon = arrow.getWeaponItem();

@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.moddedenchants.curse_of_duplication",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:curse_of_duplication'}]",
+  "category": "moddedenchants:curses",
+  "sortnum": 6,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

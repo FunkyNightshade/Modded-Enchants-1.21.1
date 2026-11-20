@@ -10,7 +10,7 @@
     "moddedenchants:infecting_aspect"
   ],
   "description": [
-    "Fully charged melee hits strike the target with lightning for 1 heart, which jumps to enemies within 4 blocks.",
-    "Each target can branch to 3 more, up to 5 targets deep, and never hits the same target twice per strike."
+    "Enemies are struck with lightning.",
+    "Lightning chains between enemies."
   ]
 }

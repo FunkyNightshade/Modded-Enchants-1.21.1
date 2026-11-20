@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.moddedenchants.imbibition",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:imbibition'}]",
+  "category": "moddedenchants:mods",
+  "sortnum": 111,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

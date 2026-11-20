@@ -50,7 +50,9 @@ public class ModDropTableManager extends SimpleJsonResourceReloadListener {
     }
 
     private static final List<String> TIERS = List.of("common", "epic", "legendary");
-    private static Map<String, List<ModDropTier.Drop>> extraDrops = Map.of();
+    private static volatile Map<String, List<ModDropTier.Drop>> extraDrops = Map.of();
+    // The files as loaded, sent to players so their client has the same drops (see ModDataSyncPayload)
+    private static volatile Map<ResourceLocation, JsonElement> files = Map.of();
 
     public ModDropTableManager() {
         super(new Gson(), "mod_drops");
@@ -63,6 +65,16 @@ public class ModDropTableManager extends SimpleJsonResourceReloadListener {
 
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+        load(files);
+    }
+
+    static Map<ResourceLocation, JsonElement> files() {
+        return files;
+    }
+
+    /** Parses the files into the extra drops. The server does this on reload, and clients with the server's files. */
+    static void load(Map<ResourceLocation, JsonElement> files) {
+        ModDropTableManager.files = Map.copyOf(files);
         Map<String, List<ModDropTier.Drop>> result = new HashMap<>();
         files.forEach((id, json) -> TableFile.CODEC.parse(JsonOps.INSTANCE, json)
                 .resultOrPartial(error -> ModdedEnchants.LOGGER.error("Bad mod_drops file {}: {}", id, error))
@@ -87,5 +99,7 @@ public class ModDropTableManager extends SimpleJsonResourceReloadListener {
                 }));
         result.replaceAll((tier, drops) -> List.copyOf(drops));
         extraDrops = Map.copyOf(result);
+        // Rarities come from the drops, so they have to be worked out again
+        ModRarity.invalidate();
     }
 }

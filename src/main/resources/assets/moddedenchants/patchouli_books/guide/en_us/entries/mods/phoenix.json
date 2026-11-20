@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.moddedenchants.phoenix",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:phoenix'}]",
+  "category": "moddedenchants:mods",
+  "sortnum": 208,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

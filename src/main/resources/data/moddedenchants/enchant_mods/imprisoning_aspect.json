@@ -10,7 +10,6 @@
     "moddedenchants:infecting_aspect"
   ],
   "description": [
-    "Melee hits have a 25% chance to chain the target to the ground for 1, 2 or 4 seconds (by level).",
-    "Chained targets can't walk, jump or be knocked back, and can only look 10 degrees from where they were facing."
+    "Binds enemies when struck."
   ]
 }

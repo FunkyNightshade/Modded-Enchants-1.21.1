@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.minecraft.sharpness",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:sharpness'}]",
+  "category": "moddedenchants:mods",
+  "sortnum": 124,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

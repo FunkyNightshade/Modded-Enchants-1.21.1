@@ -8,4 +8,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface ThrownTridentAccessor {
     @Accessor("dealtDamage")
     boolean moddedenchants$hasDealtDamage();
+
+    @Accessor("dealtDamage")
+    void moddedenchants$setDealtDamage(boolean dealtDamage);
 }

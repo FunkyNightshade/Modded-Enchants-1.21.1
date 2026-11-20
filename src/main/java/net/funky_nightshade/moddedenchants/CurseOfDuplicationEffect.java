@@ -44,7 +44,7 @@ public final class CurseOfDuplicationEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "curse_of_duplication")
     );
-    private static final Set<EntityType<?>> BOSSES = Set.of(
+    static final Set<EntityType<?>> BOSSES = Set.of(
             EntityType.ENDER_DRAGON, EntityType.WITHER, EntityType.ELDER_GUARDIAN, EntityType.WARDEN);
     private static final float BASE_CHANCE = 0.10F;
     private static final float CHANCE_PER_HEART = 0.05F;
@@ -66,6 +66,8 @@ public final class CurseOfDuplicationEffect {
                 || !(victim instanceof Enemy) || BOSSES.contains(victim.getType())
                 // A copied merchant could finish a barter or drop the mod it's holding
                 || victim instanceof SkeletonMerchant
+                // A copy of a summon would carry its tags and vanish at once, so it isn't made at all
+                || SummonerEffect.isSummon(victim)
                 || !victim.isAlive() || event.getNewDamage() <= 0.0F) return;
 
         DamageSource source = event.getSource();
@@ -141,7 +143,7 @@ public final class CurseOfDuplicationEffect {
      * Closes the ways cloned items could leave a copy while it's alive. Death drops are cancelled separately,
      * and Disarming and broken modded gear check {@link #isDuplicate} themselves.
      */
-    private static void removeItemLeaks(Mob copy) {
+    static void removeItemLeaks(Mob copy) {
         // Mobs drop their old gear when they pick up something better, at the slot's drop chance
         for (EquipmentSlot slot : EquipmentSlot.values()) copy.setDropChance(slot, 0.0F);
         // A piglin admiring gold would barter it for loot
@@ -157,7 +159,7 @@ public final class CurseOfDuplicationEffect {
         copy.discard();
     }
 
-    private static void puff(ServerLevel level, Mob mob) {
+    static void puff(ServerLevel level, Mob mob) {
         level.sendParticles(ParticleTypes.POOF, mob.getX(), mob.getY() + mob.getBbHeight() / 2.0, mob.getZ(),
                 20, mob.getBbWidth() / 2.0, mob.getBbHeight() / 3.0, mob.getBbWidth() / 2.0, 0.02);
     }

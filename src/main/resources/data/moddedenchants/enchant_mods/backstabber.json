@@ -5,8 +5,6 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Melee hits from behind the target deal bonus damage.",
-    "+5% damage per level, up to +15%.",
-    "On wolf or horse armor: the wolf's bites or Protective Steed horse's kicks from behind deal the bonus."
+    "Increased damage when attacking from behind."
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.moddedenchants.spectral_stride",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:spectral_stride'}]",
+  "category": "moddedenchants:mods",
+  "sortnum": 126,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}
