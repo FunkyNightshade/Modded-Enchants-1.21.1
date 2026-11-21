@@ -8,8 +8,16 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -20,19 +28,57 @@ import net.minecraft.world.phys.BlockHitResult;
 import javax.annotation.Nullable;
 
 /**
- * The reroll table's menuless twin: throw lapis and tainted mods near it and its skull fetches and rolls them (see
- * {@link TaintedTransmuterEntity}). Right-click to take the stored lapis back.
+ * A skeleton merchant caught in a Transmuter Cage. Throw lapis and tainted mods near it and its skull fetches and
+ * rolls them (see {@link TaintedTransmuterEntity}). Right-click to take the stored lapis back, or with a dye to
+ * recolour the cage's cushion.
  */
-public class TaintedTransmuterBlock extends RerollTableBlock {
+public class TaintedTransmuterBlock extends BaseEntityBlock {
     public static final MapCodec<TaintedTransmuterBlock> CODEC = simpleCodec(TaintedTransmuterBlock::new);
 
     public TaintedTransmuterBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(CageDye.COLOR, CageDye.DEFAULT));
     }
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(CageDye.COLOR);
+    }
+
+    // Just a box around the wool cushion, from the floor to its top; the bars and the floating skull have no hitbox
+    private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 3.0, 14.0);
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    // Solid to walk on, like an empty cage
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return TransmuterCageBlock.COLLISION_SHAPE;
+    }
+
+    // BaseEntityBlock hides the block model by default; the cage is a normal model, only the head is rendered
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    // Picking a transmuter gives one with the same cushion colour, helmet trim and skull
+    @Override
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        ItemStack stack = super.getCloneItemStack(level, pos, state);
+        CageDye.setColor(stack, state.getValue(CageDye.COLOR));
+        if (level.getBlockEntity(pos) instanceof TaintedTransmuterEntity transmuter) {
+            stack.applyComponents(transmuter.collectComponents());
+        }
+        return stack;
     }
 
     @Nullable
@@ -50,10 +96,30 @@ public class TaintedTransmuterBlock extends RerollTableBlock {
         return createTickerHelper(type, ModdedEnchants.TAINTED_TRANSMUTER_BE.get(), TaintedTransmuterEntity::serverTick);
     }
 
-    // Lapis or a tainted mod in hand is handed straight to the skull; anything else takes the lapis back
+    // A dye recolours the cage's cushion; lapis or a tainted mod in hand is handed straight to the skull; anything
+    // else takes the lapis back
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
+        // Splash and lingering potions are thrown as usual, to reach the skull by breaking nearby, rather than handed
+        // over (or taking the lapis back)
+        if (stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION)) {
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        }
+        ItemInteractionResult dyed = CageDye.tryDye(stack, state, level, pos, player);
+        if (dyed != null) return dyed;
+        // Sugar sets off a sugar rush; ignored (rather than handing back the lapis) while the skull is busy
+        if (stack.is(Items.SUGAR) && level.getBlockEntity(pos) instanceof TaintedTransmuterEntity transmuter) {
+            if (!level.isClientSide) transmuter.feedSugar(player, stack);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        // Likewise a potion of swiftness or slowness, which it drinks to speed up or slow down its rerolls, or milk to
+        // clear them; any other drinkable potion it takes only to shake its head and spit back out
+        if (TaintedTransmuterEntity.isGivable(stack)
+                && level.getBlockEntity(pos) instanceof TaintedTransmuterEntity transmuter) {
+            if (!level.isClientSide) transmuter.feedDrink(player, stack);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!TaintedTransmuterEntity.accepts(stack)
                 || !(level.getBlockEntity(pos) instanceof TaintedTransmuterEntity transmuter)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

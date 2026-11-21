@@ -1,6 +1,8 @@
 package net.funky_nightshade.moddedenchants;
 
+import net.funky_nightshade.moddedenchants.block.CageDye;
 import net.funky_nightshade.moddedenchants.block.entity.ModdedGear;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
@@ -189,6 +191,10 @@ public final class SkeletonMerchant extends AbstractSkeleton {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
+        if (held.is(ModdedEnchants.TRANSMUTER_CAGE_ITEM.get())) {
+            if (!level().isClientSide) capture(player, hand, held);
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (!canAccept(held)) return super.mobInteract(player, hand);
         if (!level().isClientSide) startAdmiring(held.consumeAndReturn(1, player));
         return InteractionResult.sidedSuccess(level().isClientSide);
@@ -255,6 +261,31 @@ public final class SkeletonMerchant extends AbstractSkeleton {
             puff(server, ParticleTypes.LARGE_SMOKE, 30);
             puff(server, ParticleTypes.POOF, 20);
             server.playSound(null, getX(), getY(), getZ(), SoundEvents.FIRE_EXTINGUISH, getSoundSource(), 1.0F, 1.0F);
+        }
+        discard();
+    }
+
+    /**
+     * Traps the merchant in the held Transmuter Cage, which becomes a Tainted Transmuter with the same cushion colour
+     * and this merchant's skull.
+     */
+    private void capture(Player player, InteractionHand hand, ItemStack cage) {
+        ItemStack transmuter = new ItemStack(ModdedEnchants.TAINTED_TRANSMUTER_ITEM.get());
+        CageDye.setColor(transmuter, CageDye.colorOf(cage));
+        transmuter.set(ModdedEnchants.WITHER_SKULL.get(), isWitherPart(PART_HEAD));
+        // Uses up one cage, putting the transmuter in the hand or, if more cages are left there, the inventory
+        player.setItemInHand(hand, ItemUtils.createFilledResult(cage, player, transmuter, false));
+
+        // Anything it was looking over goes back on the ground
+        if (isAdmiring()) {
+            spawnAtLocation(getOffhandItem());
+            setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        }
+        if (level() instanceof ServerLevel server) {
+            puff(server, ParticleTypes.SOUL, 15);
+            puff(server, ParticleTypes.POOF, 20);
+            server.playSound(null, getX(), getY(), getZ(), SoundEvents.CHAIN_PLACE, getSoundSource(), 1.0F, 0.8F);
+            server.playSound(null, getX(), getY(), getZ(), SoundEvents.SKELETON_HURT, getSoundSource(), 1.0F, 1.0F);
         }
         discard();
     }

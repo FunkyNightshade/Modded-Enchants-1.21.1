@@ -1,3 +1,6 @@
-  {
-    "parent": "moddedenchants:block/modding_bench_block"
-  }
+{
+  "parent": "moddedenchants:block/modding_bench_block",
+  "overrides": [
+    { "predicate": { "moddedenchants:dyed": 1 }, "model": "moddedenchants:block/modding_bench_dyed" }
+  ]
+}

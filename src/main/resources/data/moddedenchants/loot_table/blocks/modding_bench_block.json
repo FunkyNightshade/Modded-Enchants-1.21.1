@@ -6,7 +6,24 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "moddedenchants:modding_bench_block"
+          "name": "moddedenchants:modding_bench_block",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "moddedenchants:modding_bench_block",
+              "properties": ["color"],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "moddedenchants:modding_bench_block",
+                    "properties": { "color": "none" }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

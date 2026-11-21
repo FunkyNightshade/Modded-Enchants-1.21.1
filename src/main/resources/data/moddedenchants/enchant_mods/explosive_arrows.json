@@ -5,6 +5,6 @@
   "drainPerLevel": 0,
   "incompatible": ["minecraft:infinity", "moddedenchants:homing", "moddedenchants:residual_harm"],
   "description": [
-    "Arrows now explode.
+    "Arrows now explode."
   ]
 }

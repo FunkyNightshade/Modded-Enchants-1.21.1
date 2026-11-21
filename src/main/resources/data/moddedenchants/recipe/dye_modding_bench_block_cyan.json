@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "dye_modding_bench",
+  "ingredients": [
+    {
+      "type": "neoforge:difference",
+      "base": { "item": "moddedenchants:modding_bench_block" },
+      "subtracted": { "type": "neoforge:components", "items": "moddedenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "cyan" } } }
+    },
+    { "item": "minecraft:cyan_dye" }
+  ],
+  "result": {
+    "id": "moddedenchants:modding_bench_block",
+    "count": 1,
+    "components": { "minecraft:block_state": { "color": "cyan" } }
+  }
+}

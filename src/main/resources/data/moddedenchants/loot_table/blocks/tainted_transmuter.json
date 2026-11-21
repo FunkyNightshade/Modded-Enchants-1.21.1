@@ -6,7 +6,29 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "moddedenchants:tainted_transmuter"
+          "name": "moddedenchants:tainted_transmuter",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "moddedenchants:tainted_transmuter",
+              "properties": ["color"],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "moddedenchants:tainted_transmuter",
+                    "properties": { "color": "white" }
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": ["minecraft:trim", "moddedenchants:wither_skull"]
+            }
+          ]
         }
       ],
       "conditions": [

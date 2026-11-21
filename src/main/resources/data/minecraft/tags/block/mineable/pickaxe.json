@@ -2,8 +2,8 @@
   "replace": false,
   "values": [
     "moddedenchants:modding_bench_block",
-    "moddedenchants:upgrade_bench_block",
-    "moddedenchants:reroll_table_block",
-    "moddedenchants:tainted_transmuter"
+    "moddedenchants:mod_infuser",
+    "moddedenchants:tainted_transmuter",
+    "moddedenchants:transmuter_cage"
   ]
 }

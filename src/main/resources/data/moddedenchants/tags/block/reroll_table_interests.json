@@ -20,6 +20,6 @@
     "minecraft:bell",
     "minecraft:beacon",
     "moddedenchants:modding_bench_block",
-    "moddedenchants:upgrade_bench_block"
+    "moddedenchants:mod_infuser"
   ]
 }

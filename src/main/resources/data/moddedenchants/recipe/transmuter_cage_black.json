@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "transmuter_cage",
+  "pattern": ["IWI", "INI", "III"],
+  "key": {
+    "I": { "item": "minecraft:iron_bars" },
+    "W": { "item": "minecraft:black_wool" },
+    "N": { "item": "minecraft:netherite_scrap" }
+  },
+  "result": {
+    "id": "moddedenchants:transmuter_cage",
+    "count": 1,
+    "components": { "minecraft:block_state": { "color": "black" } }
+  }
+}

@@ -1,16 +1,13 @@
 package net.funky_nightshade.moddedenchants;
 
+import net.funky_nightshade.moddedenchants.block.ModInfuserBlock;
 import net.funky_nightshade.moddedenchants.block.ModdingBenchBlock;
-import net.funky_nightshade.moddedenchants.block.RerollTableBlock;
+import net.funky_nightshade.moddedenchants.block.entity.ModInfuserEntity;
 import net.funky_nightshade.moddedenchants.block.TaintedTransmuterBlock;
-import net.funky_nightshade.moddedenchants.block.UpgradeBenchBlock;
 import net.funky_nightshade.moddedenchants.block.entity.ModdedGear;
 import net.funky_nightshade.moddedenchants.block.entity.ModdingBenchEntity;
-import net.funky_nightshade.moddedenchants.block.entity.UpgradeBenchEntity;
 import net.funky_nightshade.moddedenchants.gui.ModMenu;
 import net.funky_nightshade.moddedenchants.gui.ModdingBenchMenu;
-import net.funky_nightshade.moddedenchants.gui.RerollTableMenu;
-import net.funky_nightshade.moddedenchants.gui.UpgradeBenchMenu;
 import net.funky_nightshade.moddedenchants.item.BoundCipherItem;
 import net.funky_nightshade.moddedenchants.item.CursingArrowItem;
 import net.funky_nightshade.moddedenchants.item.CursingPotionItem;
@@ -156,6 +153,12 @@ public class ModdedEnchants {
                     b -> b.persistent(com.mojang.serialization.Codec.intRange(0, 4))
                             .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
 
+    // Whether a Tainted Transmuter's caged skull is a wither skeleton's, taken from the Skeleton Merchant it caught
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> WITHER_SKULL =
+            DATA_COMPONENTS.registerComponentType("wither_skull",
+                    b -> b.persistent(com.mojang.serialization.Codec.BOOL)
+                            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL));
+
     public static final DeferredItem<EnchantModItem> ENCHANT_MOD_ITEM =
             ITEMS.register("enchant_mod", () -> new EnchantModItem(new Item.Properties().stacksTo(1)));
 
@@ -169,8 +172,6 @@ public class ModdedEnchants {
     public static final DeferredHolder<MenuType<?>, MenuType<ModMenu>> MOD_MENU =
             MENUS.register("mod_menu", () -> IMenuTypeExtension.create(ModMenu::fromNetwork));
 
-    public static final DeferredHolder<MenuType<?>, MenuType<RerollTableMenu>> REROLL_TABLE_MENU =
-            MENUS.register("reroll_table_menu", () -> new MenuType<>(RerollTableMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     public static final DeferredBlock<Block> MODDING_BENCH_BLOCK = BLOCKS.register("modding_bench_block", () -> new ModdingBenchBlock(BlockBehaviour.Properties.of()
             .destroyTime(5.0f)
@@ -179,20 +180,19 @@ public class ModdedEnchants {
             .requiresCorrectToolForDrops()
             .sound(SoundType.STONE)
             .mapColor(MapColor.STONE)));
-    public static final DeferredBlock<Block> UPGRADE_BENCH_BLOCK = BLOCKS.register("upgrade_bench_block", () -> new UpgradeBenchBlock(BlockBehaviour.Properties.of()
+    public static final DeferredBlock<Block> MOD_INFUSER_BLOCK = BLOCKS.register("mod_infuser", () -> new ModInfuserBlock(BlockBehaviour.Properties.of()
             .destroyTime(5.0f)
             .strength(4.0f, 10.0f)
             .noOcclusion()
             .requiresCorrectToolForDrops()
             .sound(SoundType.STONE)
             .mapColor(MapColor.STONE)));
-    public static final DeferredBlock<Block> REROLL_TABLE_BLOCK = BLOCKS.register("reroll_table_block", () -> new RerollTableBlock(BlockBehaviour.Properties.of()
-            .destroyTime(5.0f)
-            .strength(4.0f, 10.0f)
+    public static final DeferredBlock<Block> TRANSMUTER_CAGE_BLOCK = BLOCKS.register("transmuter_cage", () -> new net.funky_nightshade.moddedenchants.block.TransmuterCageBlock(BlockBehaviour.Properties.of()
+            .strength(2.0f, 6.0f)
             .noOcclusion()
             .requiresCorrectToolForDrops()
-            .sound(SoundType.STONE)
-            .mapColor(MapColor.STONE)));
+            .sound(SoundType.WOOL)
+            .mapColor(MapColor.METAL)));
     public static final DeferredBlock<Block> TAINTED_TRANSMUTER_BLOCK = BLOCKS.register("tainted_transmuter", () -> new TaintedTransmuterBlock(BlockBehaviour.Properties.of()
             .destroyTime(5.0f)
             .strength(4.0f, 10.0f)
@@ -204,17 +204,12 @@ public class ModdedEnchants {
             BLOCKS.register("spectral_stride_support", () -> new SpectralStrideBlock(
                     BlockBehaviour.Properties.of().noOcclusion().replaceable()));
     public static final DeferredItem<BlockItem> MODDING_BENCH_ITEM = ITEMS.registerSimpleBlockItem("modding_bench_block", MODDING_BENCH_BLOCK);
-    public static final DeferredItem<BlockItem> UPGRADE_BENCH_ITEM = ITEMS.registerSimpleBlockItem("upgrade_bench_block", UPGRADE_BENCH_BLOCK);
-    public static final DeferredItem<BlockItem> REROLL_TABLE_ITEM = ITEMS.registerSimpleBlockItem("reroll_table_block", REROLL_TABLE_BLOCK);
-    public static final DeferredItem<BlockItem> TAINTED_TRANSMUTER_ITEM = ITEMS.registerSimpleBlockItem("tainted_transmuter", TAINTED_TRANSMUTER_BLOCK);
+    public static final DeferredItem<BlockItem> MOD_INFUSER_ITEM = ITEMS.registerSimpleBlockItem("mod_infuser", MOD_INFUSER_BLOCK);
+    public static final DeferredItem<BlockItem> TRANSMUTER_CAGE_ITEM = ITEMS.registerSimpleBlockItem("transmuter_cage", TRANSMUTER_CAGE_BLOCK);
+    public static final DeferredItem<BlockItem> TAINTED_TRANSMUTER_ITEM = ITEMS.registerSimpleBlockItem("tainted_transmuter", TAINTED_TRANSMUTER_BLOCK, new Item.Properties().stacksTo(1));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> INSTALLED_MODS =
             DATA_COMPONENTS.registerComponentType("installed_mods",
-                    b -> b.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
-
-    // The mod an Upgrade Bench was crafted from, shown floating above it once placed
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> BENCH_MOD =
-            DATA_COMPONENTS.registerComponentType("bench_mod",
                     b -> b.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MOD_POINT_CAPACITY =
@@ -261,8 +256,8 @@ public class ModdedEnchants {
     public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<GearCapacityUpgradeRecipe>>
             GEAR_CAPACITY_UPGRADE = RECIPE_SERIALIZERS.register("gear_capacity_upgrade",
                     () -> GearCapacityUpgradeRecipe.SERIALIZER);
-    public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<UpgradeBenchRecipe>>
-            UPGRADE_BENCH_RECIPE = RECIPE_SERIALIZERS.register("upgrade_bench", () -> UpgradeBenchRecipe.SERIALIZER);
+    public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<TransmuterDyeRecipe>>
+            TRANSMUTER_DYE = RECIPE_SERIALIZERS.register("transmuter_dye", () -> TransmuterDyeRecipe.SERIALIZER);
 
     // Has no behavior of its own: DeteriorationEffect blocks the healing and the client turns the hearts black
     public static final DeferredHolder<MobEffect, SepsisMobEffect> SEPSIS =
@@ -329,8 +324,7 @@ public class ModdedEnchants {
     public static final DeferredHolder<MenuType<?>, MenuType<ModdingBenchMenu>> MODDING_BENCH_MENU =
             MENUS.register("modding_bench_menu", () -> new MenuType<>(ModdingBenchMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
-    public static final DeferredHolder<MenuType<?>, MenuType<UpgradeBenchMenu>> UPGRADE_BENCH_MENU =
-            MENUS.register("upgrade_bench_menu", () -> new MenuType<>(UpgradeBenchMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
 
     // Creates a creative tab with the id "examplemod:example_tab" for the example item, that is placed after the combat tab
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
@@ -339,8 +333,8 @@ public class ModdedEnchants {
             .icon(() -> MOD_POINT_UPGRADE_ITEM.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 output.accept(MODDING_BENCH_ITEM.get());
-                output.accept(UPGRADE_BENCH_ITEM.get());
-                output.accept(REROLL_TABLE_ITEM.get());
+                output.accept(MOD_INFUSER_ITEM.get());
+                output.accept(TRANSMUTER_CAGE_ITEM.get());
                 output.accept(TAINTED_TRANSMUTER_ITEM.get());
                 output.accept(TAINTED_MOD_ITEM.get());
                 output.accept(MOD_POINT_UPGRADE_ITEM.get());
@@ -380,10 +374,7 @@ public class ModdedEnchants {
     }
 
     public static final Supplier<BlockEntityType<ModdingBenchEntity>> MODDINGBENCH_BE = BLOCK_ENTITIES.register("moddingbench_be", () -> BlockEntityType.Builder.of(ModdingBenchEntity::new, MODDING_BENCH_BLOCK.get()).build(null));
-    public static final Supplier<BlockEntityType<UpgradeBenchEntity>> UPGRADEBENCH_BE = BLOCK_ENTITIES.register("upgradebench_be", () -> BlockEntityType.Builder.of(UpgradeBenchEntity::new, UPGRADE_BENCH_BLOCK.get()).build(null));
-    public static final Supplier<BlockEntityType<net.funky_nightshade.moddedenchants.block.entity.RerollTableEntity>> REROLL_TABLE_BE =
-            BLOCK_ENTITIES.register("reroll_table_be", () -> BlockEntityType.Builder.of(
-                    net.funky_nightshade.moddedenchants.block.entity.RerollTableEntity::new, REROLL_TABLE_BLOCK.get()).build(null));
+    public static final Supplier<BlockEntityType<ModInfuserEntity>> MOD_INFUSER_BE = BLOCK_ENTITIES.register("mod_infuser_be", () -> BlockEntityType.Builder.of(ModInfuserEntity::new, MOD_INFUSER_BLOCK.get()).build(null));
     public static final Supplier<BlockEntityType<net.funky_nightshade.moddedenchants.block.entity.TaintedTransmuterEntity>> TAINTED_TRANSMUTER_BE =
             BLOCK_ENTITIES.register("tainted_transmuter_be", () -> BlockEntityType.Builder.of(
                     net.funky_nightshade.moddedenchants.block.entity.TaintedTransmuterEntity::new, TAINTED_TRANSMUTER_BLOCK.get()).build(null));
@@ -480,6 +471,7 @@ public class ModdedEnchants {
         NeoForge.EVENT_BUS.register(new CurseOfBuoyancyEffect());
         NeoForge.EVENT_BUS.register(new CurseOfDeconstructionEffect());
         NeoForge.EVENT_BUS.register(new CurseOfMagnetismEffect());
+        NeoForge.EVENT_BUS.register(new TransmuterPotionSplash());
         NeoForge.EVENT_BUS.register(new WolfArmorEffects());
         NeoForge.EVENT_BUS.register(new HorseCompanionEffect());
         NeoForge.EVENT_BUS.register(new SacrificialPawnEffect());

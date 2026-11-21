@@ -1,0 +1,319 @@
+package net.funky_nightshade.moddedenchants;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.funky_nightshade.moddedenchants.block.entity.ModInfuserEntity;
+import net.minecraft.client.Camera;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import static net.funky_nightshade.moddedenchants.block.entity.ModInfuserEntity.*;
+
+/**
+ * Floats the infuser's mod above it, bobbing and turning like the enchanting table's book, with a ring of runes
+ * orbiting it in the mod's rarity color. While infusing, experience orbs fly from the player into the spinning mod,
+ * then the runes break out of their ring, spiral up and dive back into the mod.
+ */
+public class ModInfuserRenderer implements BlockEntityRenderer<ModInfuserEntity> {
+    // High enough above the prongs (13/16) that the rune ring clears them even when it rolls upright
+    private static final float MOD_HEIGHT = 0.8125F + 0.375F;
+
+    // The enchanting table's Standard Galactic Alphabet
+    private static final Style RUNE_STYLE = Style.EMPTY.withFont(ResourceLocation.withDefaultNamespace("alt"));
+    // Any extra rings are the same size, each tumbling and orbiting the opposite way to the one before
+    private static final int RING_COUNT = 1;
+    private static final float RING_RADIUS = 0.39F;
+    private static final float ORBIT_SPEED = 0.04F;
+    private static final float RUNE_SCALE = 0.015F;
+    // How often (in ticks) each rune changes to a different glyph
+    private static final int RUNE_CHANGE_TICKS = 40;
+    // Each ring rocks back and forth up to MAX_TILT from level, once every 10 seconds...
+    private static final float MAX_TILT = 30.0F * Mth.DEG_TO_RAD;
+    private static final float TUMBLE_SPEED = Mth.TWO_PI / 200.0F;
+    // ...while the axis it rocks around turns once every 20 seconds, so it never repeats the same path
+    private static final float SWEEP_SPEED = Mth.TWO_PI / 400.0F;
+    // At the peak of a lock-on burst the ring is this many times its normal size, growing in step with its speed
+    private static final float BURST_EXPANSION = 1.5F;
+
+    // ---- infusion ----
+    // The mod spins up to this fast (radians per tick) over SPIN_RAMP_TICKS
+    private static final float MAX_SPIN = 0.6F;
+    private static final float SPIN_RAMP_TICKS = 40.0F;
+    // The runes burst out to this radius, then climb this high while their spiral narrows to SPIRAL_TIGHTEN of it
+    private static final float SPIRAL_RADIUS = 0.55F;
+    private static final float SPIRAL_HEIGHT = 1.75F;
+    private static final float SPIRAL_TIGHTEN = 0.12F;
+    // Extra turns each rune makes on the way up, on top of its normal orbit
+    private static final float SPIRAL_TURNS = 2.0F;
+
+    private static final ResourceLocation XP_ORB_TEXTURE =
+            ResourceLocation.withDefaultNamespace("textures/entity/experience_orb.png");
+    private static final RenderType XP_ORB_RENDER_TYPE = RenderType.itemEntityTranslucentCull(XP_ORB_TEXTURE);
+    private static final float ORB_SIZE = 0.3F;
+
+    private static final int COMMON_COLOR = 0xAAAAAA;
+    private static final int EPIC_COLOR = 0xA020F0;
+    private static final int LEGENDARY_COLOR = 0x17DD62;
+    private static final int CURSE_COLOR = 0x800000;
+    private static final int TAINTED_COLOR = 0x258474;
+
+    private final ItemRenderer itemRenderer;
+    private final Font font;
+    private final BlockEntityRenderDispatcher dispatcher;
+
+    public ModInfuserRenderer(BlockEntityRendererProvider.Context context) {
+        this.itemRenderer = context.getItemRenderer();
+        this.font = context.getFont();
+        this.dispatcher = context.getBlockEntityRenderDispatcher();
+    }
+
+    @Override
+    public void render(ModInfuserEntity bench, float partialTick, PoseStack poseStack, MultiBufferSource buffer,
+                       int packedLight, int packedOverlay) {
+        ItemStack mod = bench.getMod();
+        if (mod.isEmpty()) return;
+        Level level = bench.getLevel();
+
+        float time = bench.time + partialTick;
+        float rot = bench.oRot + Mth.wrapDegrees((bench.rot - bench.oRot) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD * partialTick;
+        float modY = MOD_HEIGHT + Mth.sin(time * 0.1F) * 0.03F;
+        // Ticks since the infusion started, or -1 when there isn't one
+        float elapsed = bench.isInfusing() && level != null
+                ? Math.max(0.0F, level.getGameTime() - bench.getInfuseStart() + partialTick)
+                : -1.0F;
+
+        poseStack.pushPose();
+        poseStack.translate(0.5F, modY, 0.5F);
+        // Turns the face of the mod toward the angle the bench is tracking, spinning on top of that while infusing
+        poseStack.mulPose(Axis.YP.rotation(Mth.HALF_PI - rot + (elapsed >= 0 ? spinAngle(elapsed) : 0.0F)));
+        poseStack.scale(0.6F, 0.6F, 0.6F);
+        itemRenderer.renderStatic(mod, ItemDisplayContext.FIXED, packedLight, OverlayTexture.NO_OVERLAY,
+                poseStack, buffer, level, (int) bench.getBlockPos().asLong());
+        poseStack.popPose();
+
+        // The runes run on their own clock, which races ahead for a moment whenever the mod locks on to a player
+        float runeTime = Mth.lerp(partialTick, bench.oRuneTime, bench.runeTime);
+        float ringTime = Mth.lerp(partialTick, bench.oRingTime, bench.ringTime);
+        // Grows with the burst's speed and shrinks back as it winds down
+        float burst = Mth.lerp(partialTick, bench.oBurst, bench.burst);
+        float radius = RING_RADIUS * (1.0F + (BURST_EXPANSION - 1.0F) * burst);
+        int color = 0xFF000000 | runeColor(mod, level);
+
+        for (int ring = 0; ring < RING_COUNT; ring++) {
+            // Every ring rocks and orbits the opposite way to the one before it
+            long seed = bench.getBlockPos().asLong() + ring * 0x5DEECE66DL;
+            float direction = ring % 2 == 0 ? 1.0F : -1.0F;
+            Quaternionf tilt = rockingTilt(seed, direction, ringTime);
+            for (int i = 0; i < RUNE_COUNT; i++) {
+                Vector3f ringPos = ringPosition(i, direction, tilt, radius, runeTime);
+                char glyph = glyph(seed, i, bench.time);
+                if (elapsed >= RUNES_START) {
+                    renderSpiralRune(i, direction, ringPos, runeTime, elapsed - RUNES_START, glyph, color, modY,
+                            poseStack, buffer);
+                } else {
+                    drawRune(ringPos.x, modY + ringPos.y, ringPos.z, RUNE_SCALE, glyph, color, poseStack, buffer);
+                }
+            }
+        }
+
+        if (elapsed >= 0 && elapsed < RUNES_START) {
+            renderOrbs(bench, elapsed, partialTick, modY, poseStack, buffer);
+        }
+    }
+
+    /** How far the mod has spun, speeding up smoothly from still to {@link #MAX_SPIN}. */
+    private static float spinAngle(float elapsed) {
+        if (elapsed < SPIN_RAMP_TICKS) return MAX_SPIN * elapsed * elapsed / (2.0F * SPIN_RAMP_TICKS);
+        return MAX_SPIN * SPIN_RAMP_TICKS / 2.0F + MAX_SPIN * (elapsed - SPIN_RAMP_TICKS);
+    }
+
+    /** Where rune {@code i} sits in the ring, relative to the mod. */
+    private static Vector3f ringPosition(int i, float direction, Quaternionf tilt, float radius, float time) {
+        float angle = orbitAngle(i, direction, time);
+        // Each rune rises and falls a little out of step with its neighbours
+        float bob = Mth.sin(time * 0.08F + i * 1.7F) * 0.06F;
+        return new Vector3f(Mth.cos(angle) * radius, bob, Mth.sin(angle) * radius).rotate(tilt);
+    }
+
+    private static float orbitAngle(int i, float direction, float time) {
+        return direction * time * ORBIT_SPEED + i * Mth.TWO_PI / RUNE_COUNT;
+    }
+
+    /**
+     * The end of an infusion, {@code t} ticks after the last orb landed. The ring levels out and whirls faster, feeding
+     * its runes one by one, leader first, onto a single spiral that tightens as it climbs, so each rune follows the
+     * exact path of the one in front. They circle at the top, then dive back into the mod in the same order and vanish.
+     */
+    private void renderSpiralRune(int i, float direction, Vector3f ringPos, float time, float t, char glyph, int color,
+                                  float modY, PoseStack poseStack, MultiBufferSource buffer) {
+        // Place in the queue: the rune furthest round the ring in the direction it turns goes first
+        int order = direction > 0 ? RUNE_COUNT - 1 - i : i;
+        float delay = order * RUNE_STAGGER;
+        float descent = Mth.clamp((t - RUNE_DESCEND_START - delay) / RUNE_DESCEND_TICKS, 0.0F, 1.0F);
+        if (descent >= 1.0F) return;
+
+        // The whirling ring turns one rune's spacing per RUNE_STAGGER, so each reaches the spot where the spiral
+        // starts just as the one in front leaves it
+        float spacing = Mth.TWO_PI / RUNE_COUNT;
+        float whirl = spacing / RUNE_STAGGER;
+        // This rune's own clock along the shared path: negative while it's still queued in the ring
+        float pathTime = t - RUNE_BREAK_TICKS - delay;
+        // Lines the whirling ring up with the runes' places in the slow ring at the moment they break out
+        float start = direction * whirl * RUNE_BREAK_TICKS + (direction > 0 ? (RUNE_COUNT - 1) * spacing : 0.0F);
+        float climb = ModInfuserEntity.ease(pathTime / RUNE_ASCEND_TICKS);
+        float angle = direction * time * ORBIT_SPEED + start
+                + direction * (whirl * pathTime + SPIRAL_TURNS * Mth.TWO_PI * climb * climb);
+        float radius = SPIRAL_RADIUS * Mth.lerp(climb, 1.0F, SPIRAL_TIGHTEN);
+        Vector3f spiral = new Vector3f(Mth.cos(angle) * radius, SPIRAL_HEIGHT * climb, Mth.sin(angle) * radius);
+
+        // Breaking out of the slow, tilted ring into the level, whirling one
+        Vector3f pos = ringPos.lerp(spiral, ModInfuserEntity.ease(t / RUNE_BREAK_TICKS), new Vector3f());
+        float scale = RUNE_SCALE;
+        // Diving into the mod, faster and smaller as it goes
+        if (descent > 0.0F) {
+            float dive = descent * descent;
+            pos.lerp(new Vector3f(), dive);
+            scale *= 1.0F - dive;
+        }
+        drawRune(pos.x, modY + pos.y, pos.z, scale, glyph, color, poseStack, buffer);
+    }
+
+    /** Draws a rune at a spot relative to the mod's centre (x and z) and the block (y), facing the viewer. */
+    private void drawRune(float x, float y, float z, float scale, char glyph, int color, PoseStack poseStack,
+                          MultiBufferSource buffer) {
+        Camera camera = dispatcher.camera;
+        poseStack.pushPose();
+        poseStack.translate(0.5F + x, y, 0.5F + z);
+        // Always faces the viewer, like a name tag
+        if (camera != null) poseStack.mulPose(camera.rotation());
+        poseStack.scale(scale, -scale, scale);
+
+        Component rune = Component.literal(String.valueOf(glyph)).withStyle(RUNE_STYLE);
+        font.drawInBatch(rune, -font.width(rune) / 2.0F, -font.lineHeight / 2.0F, color, false,
+                poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+        poseStack.popPose();
+    }
+
+    /** Experience orbs leaving the player every {@link ModInfuserEntity#ORB_INTERVAL} ticks and arcing into the mod. */
+    private void renderOrbs(ModInfuserEntity bench, float elapsed, float partialTick, float modY, PoseStack poseStack,
+                            MultiBufferSource buffer) {
+        Player player = bench.getInfusingPlayer();
+        if (player == null) return;
+        BlockPos blockPos = bench.getBlockPos();
+        Vec3 playerPos = player.getPosition(partialTick);
+        Vector3f from = new Vector3f((float) (playerPos.x - blockPos.getX()),
+                (float) (playerPos.y - blockPos.getY() + player.getBbHeight() * 0.55F),
+                (float) (playerPos.z - blockPos.getZ()));
+        Vector3f to = new Vector3f(0.5F, modY, 0.5F);
+        // Sideways, for the orbs to swing out along
+        Vector3f side = new Vector3f(to).sub(from).cross(0.0F, 1.0F, 0.0F);
+        if (side.lengthSquared() > 1.0E-4F) side.normalize();
+
+        VertexConsumer consumer = buffer.getBuffer(XP_ORB_RENDER_TYPE);
+        Camera camera = dispatcher.camera;
+        int orbs = DRAIN_TICKS / ORB_INTERVAL;
+        for (int k = 0; k < orbs; k++) {
+            float flight = (elapsed - k * ORB_INTERVAL) / ORB_FLIGHT_TICKS;
+            if (flight < 0.0F || flight >= 1.0F) continue;
+
+            RandomSource random = RandomSource.create(blockPos.asLong() * 31L + k);
+            float arc = Mth.sin(Mth.PI * flight);
+            // Slow to leave the player, then pulled into the mod
+            Vector3f pos = new Vector3f(from).lerp(to, flight * flight)
+                    .add(0.0F, arc * (0.3F + random.nextFloat() * 0.6F), 0.0F)
+                    .add(new Vector3f(side).mul(arc * (random.nextFloat() - 0.5F) * 1.2F));
+
+            poseStack.pushPose();
+            poseStack.translate(pos.x, pos.y, pos.z);
+            if (camera != null) poseStack.mulPose(camera.rotation());
+            float size = ORB_SIZE * (1.0F - 0.6F * flight);
+            poseStack.scale(size, size, size);
+            renderOrb(poseStack.last(), consumer, random.nextInt(4), bench.time + partialTick + k * 5);
+            poseStack.popPose();
+        }
+    }
+
+    /** One orb, drawn like vanilla's: a camera-facing sprite that shimmers between green and yellow. */
+    private static void renderOrb(PoseStack.Pose pose, VertexConsumer consumer, int icon, float time) {
+        float u0 = (icon % 4 * 16) / 64.0F;
+        float u1 = (icon % 4 * 16 + 16) / 64.0F;
+        float v0 = (icon / 4 * 16) / 64.0F;
+        float v1 = (icon / 4 * 16 + 16) / 64.0F;
+        float shimmer = time / 2.0F;
+        int r = (int) ((Mth.sin(shimmer) + 1.0F) * 0.5F * 255.0F);
+        int b = (int) ((Mth.sin(shimmer + 4.1887903F) + 1.0F) * 0.1F * 255.0F);
+        orbVertex(consumer, pose, -0.5F, -0.25F, r, b, u0, v1);
+        orbVertex(consumer, pose, 0.5F, -0.25F, r, b, u1, v1);
+        orbVertex(consumer, pose, 0.5F, 0.75F, r, b, u1, v0);
+        orbVertex(consumer, pose, -0.5F, 0.75F, r, b, u0, v0);
+    }
+
+    private static void orbVertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, int r, int b,
+                                  float u, float v) {
+        consumer.addVertex(pose, x, y, 0.0F)
+                .setColor(r, 255, b, 128)
+                .setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(LightTexture.FULL_BRIGHT)
+                .setNormal(pose, 0.0F, 1.0F, 0.0F);
+    }
+
+    /**
+     * Rocks the ring smoothly between leaning {@link #MAX_TILT} one way and the other around a level axis, while that
+     * axis slowly turns so the ring leans a different way over time. A negative direction runs it all backwards.
+     */
+    private static Quaternionf rockingTilt(long seed, float direction, float time) {
+        // Each bench and ring starts at a different point in its rocking
+        RandomSource random = RandomSource.create(seed);
+        float axis = random.nextFloat() * Mth.TWO_PI + direction * time * SWEEP_SPEED;
+        float angle = MAX_TILT * Mth.sin(random.nextFloat() * Mth.TWO_PI + direction * time * TUMBLE_SPEED);
+        return new Quaternionf().rotationAxis(angle, Mth.cos(axis), 0.0F, Mth.sin(axis));
+    }
+
+    /** A letter for rune {@code index}, changing every {@link #RUNE_CHANGE_TICKS} at a different moment per rune. */
+    private static char glyph(long seed, int index, int ticks) {
+        long step = (ticks + index * 7L) / RUNE_CHANGE_TICKS;
+        long hash = seed * 31L + index * 0x9E3779B97F4A7C15L + step * 0xC2B2AE3D27D4EB4FL;
+        hash ^= hash >>> 29;
+        return (char) ('a' + Math.floorMod(hash, 26));
+    }
+
+    private static int runeColor(ItemStack mod, Level level) {
+        if (mod.is(ModdedEnchants.TAINTED_MOD_ITEM.get())) return TAINTED_COLOR;
+        return switch (ModRarity.of(mod, level != null ? level.registryAccess() : null)) {
+            case COMMON -> COMMON_COLOR;
+            case EPIC -> EPIC_COLOR;
+            case LEGENDARY -> LEGENDARY_COLOR;
+            case CURSE -> CURSE_COLOR;
+        };
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(ModInfuserEntity bench) {
+        // While infusing, the orbs start at the player and the runes climb well above the block
+        if (bench.isInfusing()) return new AABB(bench.getBlockPos()).inflate(34.0);
+        return new AABB(bench.getBlockPos()).expandTowards(0, 1.0, 0).inflate(0.25, 0, 0.25);
+    }
+}

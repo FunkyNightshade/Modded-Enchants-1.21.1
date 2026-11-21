@@ -1,9 +1,12 @@
 package net.funky_nightshade.moddedenchants;
 
+import net.funky_nightshade.moddedenchants.block.CageDye;
+import net.funky_nightshade.moddedenchants.block.ModdingBenchBlock;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.funky_nightshade.moddedenchants.gui.ModScreen;
 import net.funky_nightshade.moddedenchants.gui.ModdingBenchScreen;
-import net.funky_nightshade.moddedenchants.gui.UpgradeBenchScreen;
-import net.funky_nightshade.moddedenchants.gui.RerollTableScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -42,8 +45,6 @@ public class ModdedEnchantsClient {
         public static void registerScreens(RegisterMenuScreensEvent event) {
             event.register(ModdedEnchants.MOD_MENU.get(), ModScreen::new);
             event.register(ModdedEnchants.MODDING_BENCH_MENU.get(), ModdingBenchScreen::new);
-            event.register(ModdedEnchants.UPGRADE_BENCH_MENU.get(), UpgradeBenchScreen::new);
-            event.register(ModdedEnchants.REROLL_TABLE_MENU.get(), RerollTableScreen::new);
         }
 
         @SubscribeEvent
@@ -56,6 +57,47 @@ public class ModdedEnchantsClient {
                         var world = level != null ? level : Minecraft.getInstance().level;
                         return ModRarity.of(stack, world != null ? world.registryAccess() : null).modelValue();
                     }));
+            // A dyed bench item shows the neutral, tinted model; see the override in models/item/modding_bench_block.json
+            event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
+                    ModdedEnchants.MODDING_BENCH_ITEM.get(),
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "dyed"),
+                    (stack, level, entity, seed) -> benchDye(stack) != null ? 1.0F : 0.0F));
+        }
+
+        /** The dye on a modding bench item, carried in its block state component when a dyed bench is broken. */
+        @org.jetbrains.annotations.Nullable
+        private static net.minecraft.world.item.DyeColor benchDye(net.minecraft.world.item.ItemStack stack) {
+            var states = stack.get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
+            if (states == null) return null;
+            ModdingBenchBlock.Color color = states.get(ModdingBenchBlock.COLOR);
+            return color != null ? color.dye() : null;
+        }
+
+        @SubscribeEvent
+        public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+            // Tint 0 is the bench's cloth; undyed benches use the original red model, which isn't tinted
+            event.register((state, level, pos, tint) -> {
+                var dye = state.getValue(ModdingBenchBlock.COLOR).dye();
+                return dye != null ? FastColor.ARGB32.opaque(dye.getTextureDiffuseColor()) : -1;
+            }, ModdedEnchants.MODDING_BENCH_BLOCK.get());
+            // Tint 0 is the cage's wool cushion
+            event.register((state, level, pos, tint) -> CageDye.tint(state.getValue(CageDye.COLOR)),
+                    ModdedEnchants.TRANSMUTER_CAGE_BLOCK.get(), ModdedEnchants.TAINTED_TRANSMUTER_BLOCK.get());
+        }
+
+        @SubscribeEvent
+        public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+            // The transmuter item is drawn with its skull in the cage, rather than as a plain block model
+            event.registerItem(new IClientItemExtensions() {
+                // Made on first use: this event fires before the game's own renderers exist
+                private TransmuterItemRenderer renderer;
+
+                @Override
+                public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                    if (renderer == null) renderer = new TransmuterItemRenderer();
+                    return renderer;
+                }
+            }, ModdedEnchants.TAINTED_TRANSMUTER_ITEM.get());
         }
 
         @SubscribeEvent
@@ -70,6 +112,11 @@ public class ModdedEnchantsClient {
             event.register((stack, layer) -> layer == 0 ? FastColor.ARGB32.opaque(ModdedEnchants.CURSING_POTION_COLOR) : -1,
                     ModdedEnchants.CURSING_POTION_ITEM.get(), ModdedEnchants.CURSING_SPLASH_POTION_ITEM.get(),
                     ModdedEnchants.CURSING_ARROW_ITEM.get());
+            event.register((stack, tint) -> {
+                var dye = benchDye(stack);
+                return dye != null ? FastColor.ARGB32.opaque(dye.getTextureDiffuseColor()) : -1;
+            }, ModdedEnchants.MODDING_BENCH_ITEM.get());
+            event.register((stack, tint) -> CageDye.tint(CageDye.colorOf(stack)), ModdedEnchants.TRANSMUTER_CAGE_ITEM.get());
         }
 
         @SubscribeEvent
@@ -81,9 +128,8 @@ public class ModdedEnchantsClient {
             event.registerEntityRenderer(ModdedEnchants.CURSED_DRAGON_FIREBALL.get(), CursedDragonFireballRenderer::new);
             // Drawn entirely with particles, which SpectralSlash spawns itself
             event.registerEntityRenderer(ModdedEnchants.SPECTRAL_SLASH.get(), NoopRenderer::new);
-            event.registerBlockEntityRenderer(ModdedEnchants.UPGRADEBENCH_BE.get(), UpgradeBenchRenderer::new);
-            event.registerBlockEntityRenderer(ModdedEnchants.REROLL_TABLE_BE.get(), RerollTableRenderer::new);
-            event.registerBlockEntityRenderer(ModdedEnchants.TAINTED_TRANSMUTER_BE.get(), RerollTableRenderer::new);
+            event.registerBlockEntityRenderer(ModdedEnchants.MOD_INFUSER_BE.get(), ModInfuserRenderer::new);
+            event.registerBlockEntityRenderer(ModdedEnchants.TAINTED_TRANSMUTER_BE.get(), MerchantHeadRenderer::new);
         }
     }
 

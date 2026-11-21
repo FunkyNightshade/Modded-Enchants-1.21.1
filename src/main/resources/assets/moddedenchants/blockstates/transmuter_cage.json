@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "color=white": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=orange": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=magenta": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=light_blue": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=yellow": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=lime": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=pink": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=gray": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=light_gray": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=cyan": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=purple": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=blue": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=brown": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=green": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=red": { "model": "moddedenchants:block/transmuter_cage" },
+    "color=black": { "model": "moddedenchants:block/transmuter_cage" }
+  }
+}

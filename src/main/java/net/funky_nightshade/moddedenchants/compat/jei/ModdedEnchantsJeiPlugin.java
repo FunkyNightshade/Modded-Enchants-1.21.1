@@ -75,8 +75,8 @@ public final class ModdedEnchantsJeiPlugin implements IModPlugin {
                 ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "cursing_splash_potion"))));
 
         info(registration, ModdedEnchants.MODDING_BENCH_ITEM.get().getDefaultInstance(), "modding_bench");
-        info(registration, ModdedEnchants.UPGRADE_BENCH_ITEM.get().getDefaultInstance(), "upgrade_bench");
-        info(registration, ModdedEnchants.REROLL_TABLE_ITEM.get().getDefaultInstance(), "reroll_table");
+        info(registration, ModdedEnchants.MOD_INFUSER_ITEM.get().getDefaultInstance(), "mod_infuser");
+        info(registration, ModdedEnchants.TRANSMUTER_CAGE_ITEM.get().getDefaultInstance(), "transmuter_cage");
         info(registration, ModdedEnchants.TAINTED_TRANSMUTER_ITEM.get().getDefaultInstance(), "tainted_transmuter");
         info(registration, ModdedEnchants.TAINTED_MOD_ITEM.get().getDefaultInstance(), "tainted_mod");
         info(registration, ModdedEnchants.MOD_POINT_UPGRADE_ITEM.get().getDefaultInstance(), "mod_point_upgrade");

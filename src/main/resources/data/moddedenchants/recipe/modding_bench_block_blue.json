@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "modding_bench",
+  "pattern": ["WWW", "SMS", "SGS"],
+  "key": {
+    "W": { "item": "minecraft:blue_wool" },
+    "S": { "item": "minecraft:stone_bricks" },
+    "M": [
+      { "item": "moddedenchants:enchant_mod" },
+      { "item": "moddedenchants:tainted_mod" }
+    ],
+    "G": { "item": "minecraft:gold_block" }
+  },
+  "result": {
+    "id": "moddedenchants:modding_bench_block",
+    "count": 1,
+    "components": { "minecraft:block_state": { "color": "blue" } }
+  }
+}
