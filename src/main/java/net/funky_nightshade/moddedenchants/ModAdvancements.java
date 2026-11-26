@@ -34,7 +34,7 @@ public final class ModAdvancements {
     public static final String PET_SACRIFICE = "pet_sacrifice";
     public static final String BOUND_CURSES = "bound_curses";
     public static final String RESURRECTED = "resurrected";
-    public static final String MERCHANT_VANISHED = "merchant_vanished";
+    public static final String REMNANT_VANISHED = "remnant_vanished";
     public static final String BAD_DEAL = "bad_deal";
 
     private static final int ESSENCE_CHECK_INTERVAL = 20;

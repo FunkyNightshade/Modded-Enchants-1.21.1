@@ -29,11 +29,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Holds the client-side animation of the skeleton merchant head floating in the Tainted Transmuter's cage: it watches
+ * Holds the client-side animation of the remnant head floating in the Tainted Transmuter's cage: it watches
  * the nearest player within {@link #WATCH_RANGE} blocks, and otherwise glances idly around, drawn to mobs, players
  * further off and workstations (the {@link #INTERESTING_BLOCKS} tag), and to long views rather than walls.
  */
-public abstract class MerchantHeadEntity extends BlockEntity {
+public abstract class RemnantHeadEntity extends BlockEntity {
     public static final double WATCH_RANGE = 3.0;
     /** Height of the middle of the head above the bottom of the block. */
     public static final float HEAD_CENTER_Y = 0.5F + 0.25F + 0.1875F;
@@ -92,13 +92,13 @@ public abstract class MerchantHeadEntity extends BlockEntity {
     private Entity lookEntity;
     private int noticeCooldown;
 
-    protected MerchantHeadEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+    protected RemnantHeadEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
         // Each table starts looking a different way
         targetYaw = yaw = oYaw = RandomSource.create(pos.asLong()).nextFloat() * Mth.TWO_PI - Mth.PI;
     }
 
-    public static void animationTick(Level level, BlockPos pos, BlockState state, MerchantHeadEntity table) {
+    public static void animationTick(Level level, BlockPos pos, BlockState state, RemnantHeadEntity table) {
         table.oYaw = table.yaw;
         table.oPitch = table.pitch;
         table.time++;
@@ -215,9 +215,14 @@ public abstract class MerchantHeadEntity extends BlockEntity {
         return ItemStack.EMPTY;
     }
 
-    /** Whether the head is a wither skeleton's; by default picked by where the block stands. */
-    public boolean witherSkull() {
-        return net.minecraft.util.RandomSource.create(getBlockPos().asLong()).nextBoolean();
+    /**
+     * The head's skin; by default a skeleton's or a wither skeleton's, picked by where the block stands (as heads
+     * were before remnants could have stray or bogged parts).
+     */
+    public net.funky_nightshade.moddedenchants.RemnantSkin skullSkin() {
+        return net.minecraft.util.RandomSource.create(getBlockPos().asLong()).nextBoolean()
+                ? net.funky_nightshade.moddedenchants.RemnantSkin.WITHER
+                : net.funky_nightshade.moddedenchants.RemnantSkin.SKELETON;
     }
 
     /** The armor trim on the head's netherite helmet, if any. */
@@ -296,7 +301,7 @@ public abstract class MerchantHeadEntity extends BlockEntity {
     private Entity findMovingMob(Level level, Vec3 eye) {
         Entity nearest = null;
         double nearestDistance = Double.MAX_VALUE;
-        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(eye, eye).inflate(INTEREST_RANGE), MerchantHeadEntity::isMoving)) {
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(eye, eye).inflate(INTEREST_RANGE), RemnantHeadEntity::isMoving)) {
             double distance = mob.getEyePosition().distanceToSqr(eye);
             if (distance < nearestDistance && isInteresting(mob) && canSee(level, eye, mob)) {
                 nearest = mob;

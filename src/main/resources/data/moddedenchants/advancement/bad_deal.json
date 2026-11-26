@@ -1,5 +1,5 @@
 {
-  "parent": "moddedenchants:merchant_vanished",
+  "parent": "moddedenchants:remnant_vanished",
   "display": {
     "icon": { "id": "minecraft:netherite_helmet" },
     "title": { "translate": "advancements.moddedenchants.bad_deal.title" },

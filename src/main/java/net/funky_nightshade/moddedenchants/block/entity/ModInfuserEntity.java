@@ -47,32 +47,37 @@ public class ModInfuserEntity extends BlockEntity {
     private static final String DRAINED_XP_TAG = "InfuseDrainedXp";
 
     // ---- infusion timeline, in ticks from the start; shared with the renderer ----
-    /** A new orb leaves the player this often... */
+    /**
+     * The beacon's power-up, played from the right-click, slowed and deepened to this pitch; the infusion's charge
+     * lasts as long as its audible part (2.27 seconds at normal pitch, before the silence at the end of the file), so
+     * it runs straight into the runes breaking out.
+     */
+    private static final float CHARGE_BEACON_PITCH = 0.75F;
+    /** The runes break out of their ring once the beacon's hum has risen... */
+    public static final int RUNES_START = Math.round(2.27F * 20.0F / CHARGE_BEACON_PITCH);
+    /** ...just as the last orb lands: each takes this long to fly from the player into the mod... */
+    public static final int ORB_FLIGHT_TICKS = 16;
+    /** ...a new one leaving the player this often... */
     public static final int ORB_INTERVAL = 2;
     /** ...for this long, draining their XP bar in step with the orbs leaving. */
-    public static final int DRAIN_TICKS = 64;
-    /** How long each orb takes to fly from the player into the mod. */
-    public static final int ORB_FLIGHT_TICKS = 16;
-    /** The runes break out of their ring once the last orb has landed. */
-    public static final int RUNES_START = DRAIN_TICKS + ORB_FLIGHT_TICKS;
+    public static final int DRAIN_TICKS = RUNES_START - ORB_FLIGHT_TICKS;
     /** Runes in the ring around the mod. */
     public static final int RUNE_COUNT = 14;
-    /** How long the runes take to leave the ring and line up on the spiral. */
-    public static final int RUNE_BREAK_TICKS = 10;
-    /** How long each rune takes to climb the spiral... */
-    public static final int RUNE_ASCEND_TICKS = 35;
-    /** ...each setting off this much later than the one in front, so they follow the leader up as a trail. */
-    public static final float RUNE_STAGGER = 1.5F;
-    /** How long the runes circle at the top once the last one has arrived. */
-    public static final int RUNE_HOVER_TICKS = 6;
-    /** How long each rune takes to dive back into the mod. */
-    public static final int RUNE_DESCEND_TICKS = 12;
-    /** When the first rune dives, counted from {@link #RUNES_START}. */
-    public static final float RUNE_DESCEND_START =
-            RUNE_BREAK_TICKS + RUNE_ASCEND_TICKS + RUNE_STAGGER * (RUNE_COUNT - 1) + RUNE_HOVER_TICKS;
-    /** The whole infusion: the mod drops out a moment after the last rune has disappeared into it. */
-    public static final int INFUSE_TICKS =
-            RUNES_START + Mth.ceil(RUNE_DESCEND_START + RUNE_STAGGER * (RUNE_COUNT - 1) + RUNE_DESCEND_TICKS) + 4;
+    /** How long the runes take to burst out of their ring... */
+    public static final int RUNE_BURST_TICKS = 8;
+    /** ...how long they hang there, drifting outward... */
+    public static final int RUNE_HANG_TICKS = 6;
+    /** ...and how long they take to rush back in, all striking the mod at once. */
+    public static final int RUNE_RUSH_TICKS = 10;
+    /** The whole infusion: the mod drops out, with the enchanting sound, the moment the runes strike it. */
+    public static final int INFUSE_TICKS = RUNES_START + RUNE_BURST_TICKS + RUNE_HANG_TICKS + RUNE_RUSH_TICKS;
+
+    /** By the time the runes burst out, they're orbiting this many times their usual speed. */
+    private static final float CHARGE_SPIN = 6.0F;
+    /** How many times the amethyst rings over it while charging... */
+    private static final int CHARGE_RINGS = 16;
+    /** ...speeding up as it goes: the lower this (below 1), the slower it starts and the faster it ends. */
+    private static final double CHARGE_BUILD_UP = 0.5;
 
     /** The player stops paying (and gets back what they've paid) if they wander further than this. */
     private static final double MAX_PLAYER_DISTANCE = 32.0;
@@ -151,6 +156,24 @@ public class ModInfuserEntity extends BlockEntity {
                 || ModRarity.of(stack, level.registryAccess()) == ModRarity.CURSE;
     }
 
+    /**
+     * Whether the mod in it can be infused, for an info overlay (Jade): "Upgrade" with the levels the next level
+     * costs, "Maxed" at its max level, or "NotUpgradable" for a mod it can't infuse. Nothing with no mod in it.
+     */
+    public void writeStatus(CompoundTag tag) {
+        if (mod.isEmpty() || level == null) return;
+        EnchantMod enchantMod = mod.get(ModdedEnchants.ENCHANT_MOD.get());
+        if (enchantMod == null || isCosmeticOnly(mod, level)) {
+            tag.putString("Upgrade", "not_upgradable");
+        } else if (enchantMod.level() >= maxModLevel(mod, level)) {
+            tag.putString("Upgrade", "maxed");
+        } else {
+            tag.putString("Upgrade", "cost");
+            tag.putLong("Cost", upgradeCost(enchantMod));
+            tag.putInt("NextLevel", enchantMod.level() + 1);
+        }
+    }
+
     // ---- interaction (server side) ----
 
     /** Places one of {@code stack} into the empty infuser. */
@@ -226,6 +249,8 @@ public class ModInfuserEntity extends BlockEntity {
                 - pointsFor(player.experienceLevel - (int) cost, player.experienceProgress);
         drainedXp = 0;
         level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 2.0F, 1.0F);
+        // The beacon powering up, its hum rising until the runes break out
+        level.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0F, CHARGE_BEACON_PITCH);
         sync();
     }
 
@@ -274,7 +299,29 @@ public class ModInfuserEntity extends BlockEntity {
             level.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.3F,
                     0.6F + level.random.nextFloat() * 0.8F);
         }
+        // Charges up until the runes break out: the beacon's hum rising underneath (started in tryStart), with
+        // amethyst ringing over it, faster, louder and higher as it goes...
+        for (int ring = 0; ring < CHARGE_RINGS; ring++) {
+            if (ringTick(ring) == t) {
+                float progress = ring / (CHARGE_RINGS - 1.0F);
+                level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS,
+                        0.4F + 0.6F * progress, Mth.lerp(progress, 0.5F, 2.0F));
+            }
+        }
+        // ...and let go as the runes fly out
+        if (t == RUNES_START) {
+            level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.0F, 1.2F);
+            level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 2.0F, 1.5F);
+        }
         if (t >= INFUSE_TICKS) infuser.finish();
+    }
+
+    /**
+     * The tick the amethyst rings for the {@code ring}th time while charging: the gaps shrink as it climbs, so it
+     * rings faster and faster until the last lands on {@link #RUNES_START}.
+     */
+    private static long ringTick(int ring) {
+        return Math.round(RUNES_START * Math.pow((ring + 1.0) / CHARGE_RINGS, CHARGE_BUILD_UP));
     }
 
     /** Levels the mod up and pops it out of the infuser. */
@@ -365,7 +412,13 @@ public class ModInfuserEntity extends BlockEntity {
         float speed = 1.0F + (BURST_SPEED - 1.0F) * bench.burst;
 
         bench.oRuneTime = bench.runeTime;
-        bench.runeTime += speed;
+        // While an infusion builds up, the runes whirl faster and faster until they burst out
+        float charge = 1.0F;
+        if (bench.infusing) {
+            float buildUp = Mth.clamp((level.getGameTime() - bench.infuseStart) / (float) RUNES_START, 0.0F, 1.0F);
+            charge += (CHARGE_SPIN - 1.0F) * buildUp * buildUp;
+        }
+        bench.runeTime += speed * charge;
         bench.oRingTime = bench.ringTime;
         bench.ringTime += 1.0F + (speed - 1.0F) * 0.5F;
     }

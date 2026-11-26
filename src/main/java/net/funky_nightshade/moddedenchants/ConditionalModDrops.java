@@ -103,11 +103,13 @@ public final class ConditionalModDrops {
 
     /** Mods villagers sell at {@link #VILLAGER_MOD_LEVEL}, by profession. */
     private static final Map<VillagerProfession, List<ResourceKey<Enchantment>>> VILLAGER_MODS = Map.of(
-            VillagerProfession.LEATHERWORKER, List.of(LOYAL_RETRIEVER, SACRIFICIAL_PAWN, EQUINE_TETHER, PROTECTIVE_STEED),
+            VillagerProfession.LEATHERWORKER,
+            List.of(LOYAL_RETRIEVER, SACRIFICIAL_PAWN, EQUINE_TETHER, PROTECTIVE_STEED, LightFootedEffect.KEY),
+            VillagerProfession.FARMER, List.of(ReapingEffect.KEY),
             VillagerProfession.MASON, List.of(BRIDGING),
             VillagerProfession.FLETCHER, List.of(RESIDUAL_HARM),
             VillagerProfession.ARMORER, List.of(Enchantments.THORNS, Enchantments.PROJECTILE_PROTECTION),
-            VillagerProfession.TOOLSMITH, List.of(Enchantments.UNBREAKING));
+            VillagerProfession.TOOLSMITH, List.of(Enchantments.UNBREAKING, TreeFellerEffect.KEY));
 
     static final float RECONSTRUCTION_CHANCE = 0.10F;
     /** On an iron golem: the players who have healed it with an iron ingot. */

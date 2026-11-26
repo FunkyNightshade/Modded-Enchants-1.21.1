@@ -13,7 +13,7 @@ public class ModScreen extends AbstractContainerScreen<ModMenu> {
         super(menu, inv, title);
         this.imageWidth = ModCardRenderer.WIDTH;
         this.imageHeight = ModCardRenderer.HEIGHT;
-        this.card = new ModCard(title, menu.common(), menu.level(), menu.maxLevel(), menu.drain(),
+        this.card = new ModCard(title, menu.art(), menu.level(), menu.maxLevel(), menu.drain(),
                 menu.settings().description(), menu.settings().overlays(), menu.cardLines(), menu.targetKey());
     }
 

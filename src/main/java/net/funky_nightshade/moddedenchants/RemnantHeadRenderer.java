@@ -2,8 +2,15 @@ package net.funky_nightshade.moddedenchants;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.funky_nightshade.moddedenchants.block.entity.MerchantHeadEntity;
+import net.funky_nightshade.moddedenchants.block.entity.RemnantHeadEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Nameable;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import org.joml.Matrix4f;
 import net.minecraft.server.level.BlockDestructionProgress;
 import java.util.SortedSet;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -19,10 +26,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Floats a skeleton merchant's head, netherite helmet and all, inside the Tainted Transmuter's cage. Like the
- * merchants, the skull is a plain or wither skeleton's (see {@link MerchantHeadEntity#witherSkull}).
+ * Floats a remnant's head, netherite helmet and all, inside the Tainted Transmuter's cage. Like the
+ * remnants, the skull is a skeleton's, wither skeleton's, stray's or bogged's (see {@link RemnantHeadEntity#skullSkin}).
  */
-public class MerchantHeadRenderer implements BlockEntityRenderer<MerchantHeadEntity> {
+public class RemnantHeadRenderer implements BlockEntityRenderer<RemnantHeadEntity> {
     private static final float BOB_HEIGHT = 0.04F;
     private static final float BOB_SPEED = 0.08F;
     // A fast side-to-side twitch like a piglin about to zombify, swinging each way once every SHAKE_PERIOD_TICKS. The
@@ -31,17 +38,23 @@ public class MerchantHeadRenderer implements BlockEntityRenderer<MerchantHeadEnt
     private static final float SHAKE_PERIOD_TICKS = 2.0F;
     // Turned up from the piglin's ~1.3 degrees, since a lone head is much smaller than a piglin's whole body
     private static final float SHAKE_DEGREES = 5.0F;
+    // How far over the middle of the head its name floats, clear of the helmet
+    private static final float NAME_ABOVE_HEAD = 0.65F;
 
-    private final MerchantSkullModel skull;
+    private final RemnantSkullModel skull;
     private final ItemRenderer itemRenderer;
+    private final Font font;
+    private final EntityRenderDispatcher entityRenderDispatcher;
 
-    public MerchantHeadRenderer(BlockEntityRendererProvider.Context context) {
-        this.skull = new MerchantSkullModel(context.getModelSet());
+    public RemnantHeadRenderer(BlockEntityRendererProvider.Context context) {
+        this.skull = new RemnantSkullModel(context.getModelSet());
         this.itemRenderer = context.getItemRenderer();
+        this.font = context.getFont();
+        this.entityRenderDispatcher = context.getEntityRenderer();
     }
 
     @Override
-    public void render(MerchantHeadEntity table, float partialTick, PoseStack poseStack, MultiBufferSource buffer,
+    public void render(RemnantHeadEntity table, float partialTick, PoseStack poseStack, MultiBufferSource buffer,
                        int packedLight, int packedOverlay) {
         float time = table.time + partialTick;
         // How much it floats: bobbing up and down, with a faint, slow sway on top so the head never sits perfectly
@@ -60,9 +73,14 @@ public class MerchantHeadRenderer implements BlockEntityRenderer<MerchantHeadEnt
             buffer = Minecraft.getInstance().renderBuffers().bufferSource();
         }
 
+        float headY = (float) headPosition(table, partialTick).y;
+        if (table instanceof Nameable nameable && nameable.hasCustomName() && lookedAt(table)) {
+            renderName(nameable.getCustomName(), 0.5 + offset.x, headY + NAME_ABOVE_HEAD, 0.5 + offset.z,
+                    poseStack, buffer, packedLight);
+        }
+
         poseStack.pushPose();
-        poseStack.translate(0.5 + offset.x,
-                table.headCenterY() + Mth.sin(time * BOB_SPEED) * BOB_HEIGHT * floating + offset.y, 0.5 + offset.z);
+        poseStack.translate(0.5 + offset.x, headY, 0.5 + offset.z);
         // Turns and tilts around the middle of the head; the model's face points toward -Z
         poseStack.mulPose(Axis.YP.rotation(yaw));
         poseStack.mulPose(Axis.XP.rotation(pitch));
@@ -82,19 +100,52 @@ public class MerchantHeadRenderer implements BlockEntityRenderer<MerchantHeadEnt
                     poseStack, buffer, table.getLevel(), (int) table.getBlockPos().asLong());
             poseStack.popPose();
         }
-        skull.render(poseStack, buffer, packedLight, table.witherSkull(), table.helmetTrim());
+        skull.render(poseStack, buffer, packedLight, table.skullSkin(), table.helmetTrim());
+        poseStack.popPose();
+    }
+
+    /** The middle of the head as drawn this frame, bobbing and all, relative to the block's corner. */
+    public static Vec3 headPosition(RemnantHeadEntity table, float partialTick) {
+        float time = table.time + partialTick;
+        Vec3 offset = table.renderOffset(partialTick);
+        return new Vec3(0.5 + offset.x,
+                table.headCenterY() + Mth.sin(time * BOB_SPEED) * BOB_HEIGHT * table.renderFloat(partialTick) + offset.y,
+                0.5 + offset.z);
+    }
+
+    /** Whether the player's crosshair is on the block, which is when a named mob's name shows too. */
+    private static boolean lookedAt(RemnantHeadEntity table) {
+        Minecraft minecraft = Minecraft.getInstance();
+        return !minecraft.options.hideGui
+                && minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                && hit.getBlockPos().equals(table.getBlockPos());
+    }
+
+    /** Draws a name tag facing the camera, as a named mob's is drawn (see EntityRenderer#renderNameTag). */
+    private void renderName(Component name, double x, double y, double z, PoseStack poseStack,
+                            MultiBufferSource buffer, int packedLight) {
+        poseStack.pushPose();
+        poseStack.translate(x, y, z);
+        poseStack.mulPose(entityRenderDispatcher.cameraOrientation());
+        poseStack.scale(0.025F, -0.025F, 0.025F);
+        Matrix4f pose = poseStack.last().pose();
+        int background = (int) (Minecraft.getInstance().options.getBackgroundOpacity(0.25F) * 255.0F) << 24;
+        float left = -font.width(name) / 2.0F;
+        font.drawInBatch(name, left, 0, 0x20FFFFFF, false, pose, buffer, Font.DisplayMode.SEE_THROUGH,
+                background, packedLight);
+        font.drawInBatch(name, left, 0, 0xFFFFFFFF, false, pose, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
         poseStack.popPose();
     }
 
     /** Whether anyone is currently breaking the block, going by the cracks the game is drawing on it. */
-    private static boolean beingMined(MerchantHeadEntity table) {
+    private static boolean beingMined(RemnantHeadEntity table) {
         SortedSet<BlockDestructionProgress> progress =
                 Minecraft.getInstance().levelRenderer.destructionProgress.get(table.getBlockPos().asLong());
         return progress != null && !progress.isEmpty() && progress.last().getProgress() >= 0;
     }
 
     @Override
-    public AABB getRenderBoundingBox(MerchantHeadEntity table) {
+    public AABB getRenderBoundingBox(RemnantHeadEntity table) {
         return table.renderBounds();
     }
 }

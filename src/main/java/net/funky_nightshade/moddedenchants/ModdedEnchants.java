@@ -8,14 +8,15 @@ import net.funky_nightshade.moddedenchants.block.entity.ModdedGear;
 import net.funky_nightshade.moddedenchants.block.entity.ModdingBenchEntity;
 import net.funky_nightshade.moddedenchants.gui.ModMenu;
 import net.funky_nightshade.moddedenchants.gui.ModdingBenchMenu;
-import net.funky_nightshade.moddedenchants.item.BoundCipherItem;
+import net.funky_nightshade.moddedenchants.item.BoundCompoundItem;
 import net.funky_nightshade.moddedenchants.item.CursingArrowItem;
 import net.funky_nightshade.moddedenchants.item.CursingPotionItem;
 import net.funky_nightshade.moddedenchants.item.CursingSplashPotionItem;
 import net.funky_nightshade.moddedenchants.item.EnchantModItem;
 import net.funky_nightshade.moddedenchants.item.ModPointUpgradeItem;
-import net.funky_nightshade.moddedenchants.item.ModDrainUpgradeItem;
+import net.funky_nightshade.moddedenchants.item.DrainReducerItem;
 import net.funky_nightshade.moddedenchants.item.TaintedModItem;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentType;
@@ -74,7 +75,6 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -153,11 +153,17 @@ public class ModdedEnchants {
                     b -> b.persistent(com.mojang.serialization.Codec.intRange(0, 4))
                             .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
 
-    // Whether a Tainted Transmuter's caged skull is a wither skeleton's, taken from the Skeleton Merchant it caught
+    // Legacy: whether a Tainted Transmuter's caged skull is a wither skeleton's. Superseded by SKULL_SKIN and only
+    // still read so transmuters caught before stray and bogged skulls keep theirs (see RemnantSkin#ofSkull).
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> WITHER_SKULL =
             DATA_COMPONENTS.registerComponentType("wither_skull",
                     b -> b.persistent(com.mojang.serialization.Codec.BOOL)
                             .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL));
+
+    // The skin of a Tainted Transmuter's caged skull, taken from the head of the Remnant it caught
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<RemnantSkin>> SKULL_SKIN =
+            DATA_COMPONENTS.registerComponentType("skull_skin",
+                    b -> b.persistent(RemnantSkin.CODEC).networkSynchronized(RemnantSkin.STREAM_CODEC));
 
     public static final DeferredItem<EnchantModItem> ENCHANT_MOD_ITEM =
             ITEMS.register("enchant_mod", () -> new EnchantModItem(new Item.Properties().stacksTo(1)));
@@ -191,21 +197,23 @@ public class ModdedEnchants {
             .strength(2.0f, 6.0f)
             .noOcclusion()
             .requiresCorrectToolForDrops()
-            .sound(SoundType.WOOL)
+            .sound(SoundType.METAL)
             .mapColor(MapColor.METAL)));
     public static final DeferredBlock<Block> TAINTED_TRANSMUTER_BLOCK = BLOCKS.register("tainted_transmuter", () -> new TaintedTransmuterBlock(BlockBehaviour.Properties.of()
             .destroyTime(5.0f)
             .strength(4.0f, 10.0f)
             .noOcclusion()
             .requiresCorrectToolForDrops()
-            .sound(SoundType.STONE)
+            .sound(SoundType.METAL)
             .mapColor(MapColor.STONE)));
     public static final DeferredBlock<Block> SPECTRAL_STRIDE_SUPPORT_BLOCK =
             BLOCKS.register("spectral_stride_support", () -> new SpectralStrideBlock(
                     BlockBehaviour.Properties.of().noOcclusion().replaceable()));
     public static final DeferredItem<BlockItem> MODDING_BENCH_ITEM = ITEMS.registerSimpleBlockItem("modding_bench_block", MODDING_BENCH_BLOCK);
     public static final DeferredItem<BlockItem> MOD_INFUSER_ITEM = ITEMS.registerSimpleBlockItem("mod_infuser", MOD_INFUSER_BLOCK);
-    public static final DeferredItem<BlockItem> TRANSMUTER_CAGE_ITEM = ITEMS.registerSimpleBlockItem("transmuter_cage", TRANSMUTER_CAGE_BLOCK);
+    public static final DeferredItem<net.funky_nightshade.moddedenchants.item.TransmuterCageItem> TRANSMUTER_CAGE_ITEM =
+            ITEMS.register("transmuter_cage", () -> new net.funky_nightshade.moddedenchants.item.TransmuterCageItem(
+                    TRANSMUTER_CAGE_BLOCK.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> TAINTED_TRANSMUTER_ITEM = ITEMS.registerSimpleBlockItem("tainted_transmuter", TAINTED_TRANSMUTER_BLOCK, new Item.Properties().stacksTo(1));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> INSTALLED_MODS =
@@ -289,11 +297,11 @@ public class ModdedEnchants {
                     .sized(0.5F, 0.5F).noSave().fireImmune().clientTrackingRange(4).updateInterval(20)
                     .build("spectral_slash"));
 
-    public static final Supplier<EntityType<SkeletonMerchant>> SKELETON_MERCHANT =
-            ENTITY_TYPES.register("skeleton_merchant", () -> EntityType.Builder
-                    .of(SkeletonMerchant::new, MobCategory.MONSTER)
+    public static final Supplier<EntityType<Remnant>> REMNANT =
+            ENTITY_TYPES.register("remnant", () -> EntityType.Builder
+                    .of(Remnant::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.99F).eyeHeight(1.74F).ridingOffset(-0.7F).clientTrackingRange(8)
-                    .build("skeleton_merchant"));
+                    .build("remnant"));
 
     public static final Supplier<EntityType<PlayerBody>> PLAYER_BODY =
             ENTITY_TYPES.register("player_body", () -> EntityType.Builder
@@ -301,12 +309,12 @@ public class ModdedEnchants {
                     .sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10)
                     .build("player_body"));
 
-    public static final DeferredItem<DeferredSpawnEggItem> SKELETON_MERCHANT_SPAWN_EGG =
-            ITEMS.register("skeleton_merchant_spawn_egg", () -> new DeferredSpawnEggItem(
-                    SKELETON_MERCHANT, 0xC1C1C1, 0x17DD62, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> REMNANT_SPAWN_EGG =
+            ITEMS.register("remnant_spawn_egg", () -> new DeferredSpawnEggItem(
+                    REMNANT, 0xC1C1C1, 0x17DD62, new Item.Properties()));
 
-    public static final DeferredItem<BoundCipherItem> BOUND_CIPHER_ITEM =
-            ITEMS.register("bound_cipher", () -> new BoundCipherItem(new Item.Properties().durability(BoundCipherItem.USES)));
+    public static final DeferredItem<BoundCompoundItem> BOUND_COMPOUND_ITEM =
+            ITEMS.register("bound_compound", () -> new BoundCompoundItem(new Item.Properties().durability(BoundCompoundItem.USES)));
 
     public static final DeferredItem<ModPointUpgradeItem> MOD_POINT_UPGRADE_ITEM =
             ITEMS.register("mod_point_upgrade", ModPointUpgradeItem::new);
@@ -318,8 +326,8 @@ public class ModdedEnchants {
     // Goes in a Smithing Table with a Mod Capacity Upgrade to raise gear's mod point capacity
     public static final DeferredItem<Item> REDUCING_CATALYST_ITEM = ITEMS.registerSimpleItem("reducing_catalyst");
 
-    public static final DeferredItem<ModDrainUpgradeItem> MOD_DRAIN_UPGRADE_ITEM =
-            ITEMS.register("mod_drain_upgrade", () -> new ModDrainUpgradeItem(new Item.Properties().stacksTo(64)));
+    public static final DeferredItem<DrainReducerItem> DRAIN_REDUCER_ITEM =
+            ITEMS.register("drain_reducer", () -> new DrainReducerItem(new Item.Properties().stacksTo(64)));
 
     public static final DeferredHolder<MenuType<?>, MenuType<ModdingBenchMenu>> MODDING_BENCH_MENU =
             MENUS.register("modding_bench_menu", () -> new MenuType<>(ModdingBenchMenu::new, FeatureFlags.DEFAULT_FLAGS));
@@ -338,8 +346,8 @@ public class ModdedEnchants {
                 output.accept(TAINTED_TRANSMUTER_ITEM.get());
                 output.accept(TAINTED_MOD_ITEM.get());
                 output.accept(MOD_POINT_UPGRADE_ITEM.get());
-                output.accept(MOD_DRAIN_UPGRADE_ITEM.get());
-                output.accept(BOUND_CIPHER_ITEM.get());
+                output.accept(DRAIN_REDUCER_ITEM.get());
+                output.accept(BOUND_COMPOUND_ITEM.get());
                 output.accept(NETHER_STAR_SHARD_ITEM.get());
                 output.accept(REDUCING_CATALYST_ITEM.get());
                 // Mods grouped by rarity (common, epic, legendary, then curses); sort is stable, so each group
@@ -403,6 +411,11 @@ public class ModdedEnchants {
         // Register the Deferred Register to the mod event bus so blocks get registered
         BLOCKS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so items get registered
+        // Their old ids, from before they were renamed to match their names, so ones already in worlds carry over
+        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(MODID, "bound_cipher"),
+                ResourceLocation.fromNamespaceAndPath(MODID, "bound_compound"));
+        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(MODID, "mod_drain_upgrade"),
+                ResourceLocation.fromNamespaceAndPath(MODID, "drain_reducer"));
         ITEMS.register(modEventBus);
 
         DATA_COMPONENTS.register(modEventBus);
@@ -443,10 +456,13 @@ public class ModdedEnchants {
         NeoForge.EVENT_BUS.register(new CurseOfHostilityEffect());
         NeoForge.EVENT_BUS.register(new UnmoddedEnchantmentRemover());
         NeoForge.EVENT_BUS.register(new AnimalHusbandryEffect());
+        NeoForge.EVENT_BUS.register(new ReapingEffect());
+        NeoForge.EVENT_BUS.register(new LightFootedEffect());
+        NeoForge.EVENT_BUS.register(new TreeFellerEffect());
         NeoForge.EVENT_BUS.register(new ConditionalModDrops());
         NeoForge.EVENT_BUS.register(new NeatFreakEffect());
         NeoForge.EVENT_BUS.register(new ExperiencedHunterEffect());
-        NeoForge.EVENT_BUS.register(new SkeletonMerchantSpawner());
+        NeoForge.EVENT_BUS.register(new RemnantSpawner());
         NeoForge.EVENT_BUS.register(new DeteriorationEffect());
         NeoForge.EVENT_BUS.register(new SpectralSlashEffect());
         NeoForge.EVENT_BUS.register(new HomingEffect());
@@ -506,12 +522,12 @@ public class ModdedEnchants {
     }
 
     private void registerEntityAttributes(EntityAttributeCreationEvent event) {
-        event.put(SKELETON_MERCHANT.get(), SkeletonMerchant.createAttributes().build());
+        event.put(REMNANT.get(), Remnant.createAttributes().build());
         event.put(PLAYER_BODY.get(), PlayerBody.createAttributes().build());
     }
 
     private void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
-        event.register(SKELETON_MERCHANT.get(), SpawnPlacementTypes.ON_GROUND,
+        event.register(REMNANT.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
@@ -527,7 +543,7 @@ public class ModdedEnchants {
             event.accept(CURSING_ARROW_ITEM);
         }
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
-            event.accept(SKELETON_MERCHANT_SPAWN_EGG);
+            event.accept(REMNANT_SPAWN_EGG);
         }
     }
 

@@ -8,14 +8,14 @@ import net.minecraft.world.item.TooltipFlag;
 
 import java.util.List;
 
-public class ModDrainUpgradeItem extends Item {
-    public ModDrainUpgradeItem(Properties properties) {
+public class DrainReducerItem extends Item {
+    public DrainReducerItem(Properties properties) {
         super(properties);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.moddedenchants.mod_drain_upgrade.description")
+        tooltip.add(Component.translatable("item.moddedenchants.drain_reducer.description")
                 .withStyle(ChatFormatting.GRAY));
     }
 }

@@ -37,6 +37,13 @@ repositories {
             includeGroup "vazkii.patchouli"
         }
     }
+    maven {
+        name = "Modrinth (Jade)"
+        url = "https://api.modrinth.com/maven"
+        content {
+            includeGroup "maven.modrinth"
+        }
+    }
 }
 
 base {
@@ -132,6 +139,10 @@ dependencies {
 
     // Patchouli is optional: the guide book is plain data, so the full mod is only needed in the dev runs
     localRuntime "vazkii.patchouli:Patchouli:${patchouli_version}"
+
+    // Jade is optional: its API ships in the mod itself, so compile against that, with it only in the dev runs
+    compileOnly "maven.modrinth:jade:${jade_version}"
+    localRuntime "maven.modrinth:jade:${jade_version}"
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

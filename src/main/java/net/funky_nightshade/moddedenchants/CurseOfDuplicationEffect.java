@@ -64,8 +64,8 @@ public final class CurseOfDuplicationEffect {
     public void onDamage(LivingDamageEvent.Post event) {
         if (!(event.getEntity() instanceof Mob victim) || !(victim.level() instanceof ServerLevel level)
                 || !(victim instanceof Enemy) || BOSSES.contains(victim.getType())
-                // A copied merchant could finish a barter or drop the mod it's holding
-                || victim instanceof SkeletonMerchant
+                // A copied remnant could finish a barter or drop the mod it's holding
+                || victim instanceof Remnant
                 // A copy of a summon would carry its tags and vanish at once, so it isn't made at all
                 || SummonerEffect.isSummon(victim)
                 || !victim.isAlive() || event.getNewDamage() <= 0.0F) return;

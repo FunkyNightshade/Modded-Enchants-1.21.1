@@ -230,7 +230,8 @@ public final class TranslationMerchant implements Merchant {
             new Trade(Rarity.RARE, Items.NETHER_WART, 2, () -> potion(Potions.FIRE_RESISTANCE)),
             new Trade(Rarity.RARE, Items.PUFFERFISH, 2, () -> potion(Potions.WATER_BREATHING)),
             new Trade(Rarity.RARE, Items.GOLDEN_CARROT, 2, () -> potion(Potions.NIGHT_VISION)),
-            new Trade(Rarity.EPIC, Items.GHAST_TEAR, 2, () -> potion(Potions.REGENERATION)));
+            new Trade(Rarity.EPIC, Items.GHAST_TEAR, 2, () -> potion(Potions.REGENERATION)),
+            new Trade(Rarity.EPIC, Items.EMERALD, 10, () -> new ItemStack(ModdedEnchants.BOUND_COMPOUND_ITEM.get())));
 
     private static ItemStack potion(Holder<Potion> potion) {
         return potion(Items.POTION, potion);

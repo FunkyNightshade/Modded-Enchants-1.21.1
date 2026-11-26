@@ -516,7 +516,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                 ? copyBenchSlots() : null;
         // PICKUP only: a double-click also sends PICKUP_ALL, which would flip the slot straight back
         if (slotId >= MOD_START && slotId < INV_START && clickType == ClickType.PICKUP
-                && getCarried().is(ModdedEnchants.BOUND_CIPHER_ITEM.get())) {
+                && getCarried().is(ModdedEnchants.BOUND_COMPOUND_ITEM.get())) {
             if (player.level().isClientSide) return;
             ItemStack gear = gearContainer.getItem(0);
             if (gear.isEmpty()) return;
@@ -527,24 +527,24 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
 
             // Creative players never use it up
             boolean broke = !player.hasInfiniteMaterials()
-                    && net.funky_nightshade.moddedenchants.item.BoundCipherItem.use(getCarried());
+                    && net.funky_nightshade.moddedenchants.item.BoundCompoundItem.use(getCarried());
             // Chains going on when a slot is bound, and breaking when it's unbound
             playSound(bind ? SoundEvents.CHAIN_PLACE : SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
             if (broke) playSound(SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.8F, 1.0F);
             player.displayClientMessage(Component.translatable(
-                    bind ? "item.moddedenchants.bound_cipher.bound" : "item.moddedenchants.bound_cipher.unbound",
+                    bind ? "item.moddedenchants.bound_compound.bound" : "item.moddedenchants.bound_compound.unbound",
                     modSlot + 1), true);
             return;
         }
         if (slotId >= MOD_START && slotId < INV_START
-                && getCarried().is(ModdedEnchants.MOD_DRAIN_UPGRADE_ITEM.get())) {
+                && getCarried().is(ModdedEnchants.DRAIN_REDUCER_ITEM.get())) {
             if (player.level().isClientSide) return;
             ItemStack gear = gearContainer.getItem(0);
             if (gear.isEmpty()) return;
             int modSlot = slotId - MOD_START;
             int reductions = ModPointSystem.slotReductions(gear, modSlot);
             if (reductions >= 1) {
-                player.displayClientMessage(Component.translatable("item.moddedenchants.mod_drain_upgrade.maxed"), true);
+                player.displayClientMessage(Component.translatable("item.moddedenchants.drain_reducer.maxed"), true);
                 return;
             }
 
@@ -557,7 +557,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             playSound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F,
                     0.9F + player.getRandom().nextFloat() * 0.1F);
             ItemStack mod = modContainer.getItem(modSlot);
-            player.displayClientMessage(Component.translatable("item.moddedenchants.mod_drain_upgrade.applied",
+            player.displayClientMessage(Component.translatable("item.moddedenchants.drain_reducer.applied",
                     modSlot + 1,
                     ModPointSystem.drain(mod, reductions + 1),
                     reductions + 1), true);

@@ -66,7 +66,7 @@ public class TaintedModItem extends Item {
         taintedMod.negativeTraits().forEach(trait -> tooltip.add(traitLine(trait, true)));
     }
 
-    private static Component traitLine(TaintedMod.Trait trait, boolean negative) {
+    public static Component traitLine(TaintedMod.Trait trait, boolean negative) {
         Component enchantment = Component.translatable(Util.makeDescriptionId("enchantment", trait.enchantment().location()));
         return Component.literal((negative ? "- " : "+ "))
                 .append(enchantment)
@@ -108,7 +108,7 @@ public class TaintedModItem extends Item {
                             buf.writeBoolean(line.positive());
                         }
                         buf.writeUtf(targetKey);
-                        buf.writeBoolean(false);
+                        buf.writeVarInt(net.funky_nightshade.moddedenchants.gui.CardArt.PLAIN.ordinal());
                     });
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);

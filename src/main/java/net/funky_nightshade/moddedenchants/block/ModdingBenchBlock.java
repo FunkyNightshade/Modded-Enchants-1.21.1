@@ -56,6 +56,13 @@ public class ModdingBenchBlock extends Block {
     @Override
     protected MapCodec<? extends Block> codec() { return CODEC; }
 
+    // Not a full block, but mobs should treat it as solid: walk on it and around it, never into it (as vanilla does
+    // for the enchanting table and anvil)
+    @Override
+    protected boolean isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        return false;
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;

@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
@@ -28,13 +29,16 @@ import javax.annotation.Nullable;
  * Right-click with a mod to place it, right-click again to infuse it one level higher for experience, and
  * shift-right-click to take it back out (not while it's being infused).
  */
-public class ModInfuserBlock extends BaseEntityBlock {
+public class ModInfuserBlock extends BaseEntityBlock implements LargeHitbox {
     public static final MapCodec<ModInfuserBlock> CODEC = simpleCodec(ModInfuserBlock::new);
     // Like a brewing stand: the two tiers of the base and the thin central pillar; the flat panels around it are left out
-    private static final VoxelShape SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
+    // This is what it collides with and what its outline shows
+    private static final VoxelShape SHAPE = Shapes.or(
             Block.box(1.0, 0.0, 1.0, 15.0, 1.0, 15.0),
             Block.box(2.0, 1.0, 2.0, 14.0, 2.0, 14.0),
             Block.box(7.0, 2.0, 7.0, 9.0, 14.0, 9.0));
+    // An invisible, larger box for aiming at it, so the thin pillar and the mod floating over it are easy to click
+    private static final VoxelShape HIT_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
 
     public ModInfuserBlock(Properties props) { super(props); }
 
@@ -42,7 +46,30 @@ public class ModInfuserBlock extends BaseEntityBlock {
     protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
 
     @Override
+    public VoxelShape outlineShape(BlockState state) {
+        return SHAPE;
+    }
+
+    // Not a full block, but mobs should treat it as solid: walk on it and around it, never into it (as vanilla does
+    // for the enchanting table and anvil)
+    @Override
+    protected boolean isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        return false;
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return HIT_SHAPE;
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
+                                           CollisionContext context) {
+        return SHAPE;
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
         return SHAPE;
     }
 

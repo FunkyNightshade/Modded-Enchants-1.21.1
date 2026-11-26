@@ -1,0 +1,11 @@
+{
+  "enchantment": "moddedenchants:tree_feller",
+  "max_level": 1,
+  "drain": 12,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Fell a whole tree with one chop.",
+    "Each log costs durability."
+  ]
+}

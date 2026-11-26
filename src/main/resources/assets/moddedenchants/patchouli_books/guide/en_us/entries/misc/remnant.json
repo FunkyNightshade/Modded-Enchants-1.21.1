@@ -1,6 +1,6 @@
 {
-  "name": "entity.moddedenchants.skeleton_merchant",
-  "icon": "moddedenchants:skeleton_merchant_spawn_egg",
+  "name": "entity.moddedenchants.remnant",
+  "icon": "moddedenchants:remnant_spawn_egg",
   "category": "moddedenchants:misc",
   "sortnum": 1,
   "pages": [

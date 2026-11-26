@@ -15,18 +15,18 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
- * Natural spawning only reaches the merchant in the dark (see the biome modifier). Daylight spawns
+ * Natural spawning only reaches the remnant in the dark (see the biome modifier). Daylight spawns
  * run on their own timer, because the natural spawner's attempts in daylight would be far too
- * frequent for a merchant that passes its light check.
+ * frequent for a remnant that passes its light check.
  */
-public final class SkeletonMerchantSpawner {
+public final class RemnantSpawner {
     private static final int CHECK_INTERVAL_TICKS = 1200;
     private static final float SPAWN_CHANCE = 0.05F;
-    // Inside 32 blocks, the merchant can't randomly despawn before the player reaches it
+    // Inside 32 blocks, the remnant can't randomly despawn before the player reaches it
     private static final int MIN_DISTANCE = 24;
     private static final int MAX_DISTANCE = 32;
 
-    SkeletonMerchantSpawner() {}
+    RemnantSpawner() {}
 
     @SubscribeEvent
     public void onLevelTick(LevelTickEvent.Post event) {
@@ -50,7 +50,7 @@ public final class SkeletonMerchantSpawner {
         if (!level.hasChunkAt(column)) return false;
 
         BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-        EntityType<SkeletonMerchant> type = ModdedEnchants.SKELETON_MERCHANT.get();
+        EntityType<Remnant> type = ModdedEnchants.REMNANT.get();
         if (!level.canSeeSky(pos) || !SpawnPlacements.isSpawnPositionOk(type, level, pos)
                 || !level.noCollision(type.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))) {
             return false;

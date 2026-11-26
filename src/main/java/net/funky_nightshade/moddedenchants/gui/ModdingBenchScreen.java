@@ -1,5 +1,6 @@
 package net.funky_nightshade.moddedenchants.gui;
 
+import com.mojang.math.Axis;
 import net.funky_nightshade.moddedenchants.ModdedEnchants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -13,13 +14,24 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
             ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/modding_bench.png");
     private static final ResourceLocation LOCK_SPRITE =
             ResourceLocation.withDefaultNamespace("container/cartography_table/locked");
-    private static final int LOCK_WIDTH = 5, LOCK_HEIGHT = 7; // half of the 10x14 sprite
+    private static final int LOCK_WIDTH = 10, LOCK_HEIGHT = 14; // the sprite's size
+    // Drawn at a third of its size
+    private static final float LOCK_SCALE = 1.0F / 3.0F;
+    // How far below the chains' crossing the lock hangs
+    private static final float LOCK_DROP = 1.5F;
+    private static final ResourceLocation CHAIN_TEXTURE =
+            ResourceLocation.withDefaultNamespace("textures/item/chain.png");
+    // The chain in the chain item's icon: a column 3 pixels wide, from y 1 to 14
+    private static final int CHAIN_U = 6, CHAIN_V = 1, CHAIN_W = 3, CHAIN_H = 14;
+    /** Each chain runs corner to corner across the slot's 16x16, made of this many of the icon's chains end to end. */
+    private static final int CHAIN_LENGTHS = 2;
+    private static final float CHAIN_SCALE = 16.0F * Mth.SQRT_OF_TWO / (CHAIN_H * CHAIN_LENGTHS);
     private static final int LOCK_Z = 300;
     private static final ResourceLocation XP_ORB_TEXTURE =
             ResourceLocation.withDefaultNamespace("textures/entity/experience_orb.png");
     // The smallest orb: the 8x8 pixels at the middle of the sheet's first 16x16 frame, drawn as wide as the lock
     private static final int ORB_U = 4, ORB_V = 4, ORB_PIXELS = 8;
-    private static final int ORB_SIZE = LOCK_WIDTH;
+    private static final int ORB_SIZE = 5;
 
     public ModdingBenchScreen(ModdingBenchMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -87,6 +99,34 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    /**
+     * A bound slot: two chains crossing over it corner to corner, with a lock where they cross, all above the
+     * slot's item and below the tooltip.
+     */
+    private static void drawBound(GuiGraphics g, int x, int y) {
+        g.pose().pushPose();
+        g.pose().translate(x + 8.0F, y + 8.0F, LOCK_Z);
+        drawChain(g, 45.0F);
+        drawChain(g, -45.0F);
+        // Just above the chains, centered across and hanging a little below where they cross
+        g.pose().translate(-LOCK_WIDTH * LOCK_SCALE / 2.0F, -LOCK_HEIGHT * LOCK_SCALE / 2.0F + LOCK_DROP, 1);
+        g.pose().scale(LOCK_SCALE, LOCK_SCALE, 1.0F);
+        g.blitSprite(LOCK_SPRITE, 0, 0, LOCK_WIDTH, LOCK_HEIGHT);
+        g.pose().popPose();
+    }
+
+    /** The chain item's chain, a few lengths of it end to end, centered on the current origin and turned {@code degrees} from upright. */
+    private static void drawChain(GuiGraphics g, float degrees) {
+        g.pose().pushPose();
+        g.pose().mulPose(Axis.ZP.rotationDegrees(degrees));
+        g.pose().scale(CHAIN_SCALE, CHAIN_SCALE, 1.0F);
+        g.pose().translate(-CHAIN_W / 2.0F, -CHAIN_H * CHAIN_LENGTHS / 2.0F, 0);
+        for (int i = 0; i < CHAIN_LENGTHS; i++) {
+            g.blit(CHAIN_TEXTURE, 0, i * CHAIN_H, CHAIN_W, CHAIN_H, CHAIN_U, CHAIN_V, CHAIN_W, CHAIN_H, 16, 16);
+        }
+        g.pose().popPose();
+    }
+
     // Draws a vanilla-style slot frame around a slot's 16x16 item area
     private static void drawSlotFrame(GuiGraphics g, int x, int y) {
         int l = x - 1, t = y - 1;
@@ -102,20 +142,15 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         super.render(g, mouseX, mouseY, partialTick);
         if (menu.hasGear()) {
             for (int i = 0; i < ModdingBenchMenu.MOD_SLOTS; i++) {
+                if (menu.isSlotBound(i)) {
+                    drawBound(g, leftPos + ModdingBenchMenu.MODS_X + i * 18, topPos + ModdingBenchMenu.MODS_Y);
+                }
                 if (menu.slotReductions(i) > 0) {
                     int x = leftPos + ModdingBenchMenu.MODS_X + i * 18 + 16 - ORB_SIZE;
                     int y = topPos + ModdingBenchMenu.MODS_Y;
                     g.pose().pushPose();
-                    g.pose().translate(0, 0, LOCK_Z); // above the slot's item, below the tooltip
+                    g.pose().translate(0, 0, LOCK_Z + 2); // above the slot's item and any chains, below the tooltip
                     drawXpOrb(g, x, y);
-                    g.pose().popPose();
-                }
-                if (menu.isSlotBound(i)) {
-                    int x = leftPos + ModdingBenchMenu.MODS_X + i * 18;
-                    int y = topPos + ModdingBenchMenu.MODS_Y;
-                    g.pose().pushPose();
-                    g.pose().translate(0, 0, LOCK_Z); // above the slot's item, below the tooltip
-                    g.blitSprite(LOCK_SPRITE, x, y, LOCK_WIDTH, LOCK_HEIGHT);
                     g.pose().popPose();
                 }
             }

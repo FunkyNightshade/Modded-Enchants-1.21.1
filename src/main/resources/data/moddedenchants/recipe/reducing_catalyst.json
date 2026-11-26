@@ -6,7 +6,7 @@
     "N": { "item": "moddedenchants:nether_star_shard" },
     "S": { "item": "minecraft:netherite_scrap" },
     "B": { "item": "minecraft:dragon_breath" },
-    "C": { "item": "minecraft:sculk_catalyst" }
+    "C": { "item": "moddedenchants:drain_reducer" }
   },
   "result": {
     "id": "moddedenchants:reducing_catalyst",

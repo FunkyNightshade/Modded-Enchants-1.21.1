@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * A Tainted Transmuter and a dye of another colour recolour its cage's cushion, like dyeing a bed. Unlike a plain
- * JSON recipe it keeps everything else on the item, such as the helmet's trim and the caught merchant's skull.
+ * JSON recipe it keeps everything else on the item, such as the helmet's trim and the caught remnant's skull.
  */
 public class TransmuterDyeRecipe extends CustomRecipe {
     public static final RecipeSerializer<TransmuterDyeRecipe> SERIALIZER =

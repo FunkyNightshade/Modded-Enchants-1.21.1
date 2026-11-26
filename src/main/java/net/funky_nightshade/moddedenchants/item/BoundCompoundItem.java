@@ -8,31 +8,31 @@ import net.minecraft.world.item.TooltipFlag;
 
 import java.util.List;
 
-public class BoundCipherItem extends Item {
+public class BoundCompoundItem extends Item {
     /** Binds or unbinds this many mod slots before it breaks. */
     public static final int USES = 4;
 
-    public BoundCipherItem(Properties properties) {
+    public BoundCompoundItem(Properties properties) {
         super(properties);
     }
 
     /**
      * Spends one use, set directly so Unbreaking can't save it. Returns whether that was the last one, in which case
-     * the cipher is gone.
+     * the compound is gone.
      */
-    public static boolean use(ItemStack cipher) {
-        int damage = cipher.getDamageValue() + 1;
-        if (damage >= cipher.getMaxDamage()) {
-            cipher.shrink(1);
+    public static boolean use(ItemStack compound) {
+        int damage = compound.getDamageValue() + 1;
+        if (damage >= compound.getMaxDamage()) {
+            compound.shrink(1);
             return true;
         }
-        cipher.setDamageValue(damage);
+        compound.setDamageValue(damage);
         return false;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.moddedenchants.bound_cipher.description")
+        tooltip.add(Component.translatable("item.moddedenchants.bound_compound.description")
                 .withStyle(ChatFormatting.GRAY));
     }
 }

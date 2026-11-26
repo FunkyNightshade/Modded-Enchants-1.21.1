@@ -45,7 +45,6 @@ import net.minecraft.world.food.Foods;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.funky_nightshade.moddedenchants.block.entity.ModdedGear;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;

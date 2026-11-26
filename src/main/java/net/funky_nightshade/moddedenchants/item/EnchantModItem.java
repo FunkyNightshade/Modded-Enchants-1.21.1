@@ -130,10 +130,11 @@ public class EnchantModItem extends Item {
             } else {
                 Component title = ModCard.title(t, special, level.registryAccess());
 
-                boolean common = ModRarity.of(stack, level.registryAccess()) == ModRarity.COMMON;
+                net.funky_nightshade.moddedenchants.gui.CardArt art =
+                        net.funky_nightshade.moddedenchants.gui.CardArt.of(ModRarity.of(stack, level.registryAccess()));
                 sp.openMenu(
                         new SimpleMenuProvider((id, inv, p) ->
-                                new ModMenu(id, inv, s, t.level(), max, ModPointSystem.drain(stack), List.of(), "", common),
+                                new ModMenu(id, inv, s, t.level(), max, ModPointSystem.drain(stack), List.of(), "", art),
                                 title),
                         buf -> {
                             ModSettings.STREAM_CODEC.encode(buf, s);
@@ -142,7 +143,7 @@ public class EnchantModItem extends Item {
                             buf.writeVarInt(ModPointSystem.drain(stack));
                             buf.writeVarInt(0);
                             buf.writeUtf("");
-                            buf.writeBoolean(common);
+                            buf.writeVarInt(art.ordinal());
                         });
             }
         }

@@ -27,7 +27,7 @@ import java.util.Optional;
  * Everything a mod card shows. Right-clicking a mod and the benches all build one of these and hand it to
  * {@link ModCardRenderer}, so a card looks the same wherever it's shown.
  */
-public record ModCard(Component title, boolean common, int level, int maxLevel, int drain,
+public record ModCard(Component title, CardArt art, int level, int maxLevel, int drain,
                       List<String> description, List<ModSettings.Overlay> overlays,
                       List<ModMenu.CardLine> lines, String targetKey) {
 
@@ -40,7 +40,7 @@ public record ModCard(Component title, boolean common, int level, int maxLevel, 
             ModSettings settings = ModSettingsManager.get(mod.enchantment());
             return new ModCard(
                     title(mod, special, registries),
-                    ModRarity.of(stack, registries) == ModRarity.COMMON,
+                    CardArt.of(ModRarity.of(stack, registries)),
                     mod.level(),
                     maxLevel(mod, special, settings, registries),
                     ModPointSystem.drain(stack),
@@ -55,7 +55,7 @@ public record ModCard(Component title, boolean common, int level, int maxLevel, 
             ModSettings settings = ModSettingsManager.get(tainted.positiveTraits().getFirst().enchantment());
             return new ModCard(
                     Component.translatable("item.moddedenchants.tainted_mod"),
-                    false,
+                    CardArt.PLAIN,
                     0,
                     0,
                     ModPointSystem.drain(stack),

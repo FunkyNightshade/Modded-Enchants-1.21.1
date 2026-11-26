@@ -207,8 +207,8 @@ public final class SummonerEffect {
 
     private static boolean canStore(Mob victim) {
         return !CurseOfDuplicationEffect.BOSSES.contains(victim.getType()) && !victim.getType().is(BOSSES_TAG)
-                // A copied merchant could finish a barter or drop the mod it's holding
-                && !(victim instanceof SkeletonMerchant)
+                // A copied remnant could finish a barter or drop the mod it's holding
+                && !(victim instanceof Remnant)
                 && !CurseOfDuplicationEffect.isDuplicate(victim) && !isSummon(victim);
     }
 

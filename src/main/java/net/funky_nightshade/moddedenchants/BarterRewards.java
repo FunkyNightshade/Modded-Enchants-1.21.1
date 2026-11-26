@@ -76,7 +76,7 @@ final class BarterRewards {
         return CRAFTED_ONLY.contains(enchantment.location().getPath()) ? LEGENDARY : EPIC;
     }
 
-    /** Mods that can only be crafted, which the merchant never hands out. */
+    /** Mods that can only be crafted, which the remnant never hands out. */
     private static final Set<String> CRAFTED_ONLY = Set.of("icarus", "phoenix", "resurrection");
 
     private static boolean isCraftedOnly(ItemStack mod) {

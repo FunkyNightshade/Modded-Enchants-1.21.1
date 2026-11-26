@@ -26,7 +26,7 @@
             {
               "function": "minecraft:copy_components",
               "source": "block_entity",
-              "include": ["minecraft:trim", "moddedenchants:wither_skull"]
+              "include": ["minecraft:trim", "moddedenchants:skull_skin", "minecraft:custom_name"]
             }
           ]
         }

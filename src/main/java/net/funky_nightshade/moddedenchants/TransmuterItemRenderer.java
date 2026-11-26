@@ -13,11 +13,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Draws the Tainted Transmuter item as the placed block looks: the cage, in its cushion colour, with the caught
- * merchant's skull (and any helmet trim) resting inside. Used through models/item/tainted_transmuter.json, whose
+ * remnant's skull (and any helmet trim) resting inside. Used through models/item/tainted_transmuter.json, whose
  * builtin/entity parent hands the item to this renderer.
  */
 public class TransmuterItemRenderer extends BlockEntityWithoutLevelRenderer {
-    private MerchantSkullModel skull;
+    private RemnantSkullModel skull;
 
     public TransmuterItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
@@ -31,10 +31,11 @@ public class TransmuterItemRenderer extends BlockEntityWithoutLevelRenderer {
                 .setValue(CageDye.COLOR, CageDye.colorOf(stack));
         minecraft.getBlockRenderer().renderSingleBlock(state, poseStack, buffer, packedLight, packedOverlay);
 
-        if (skull == null) skull = new MerchantSkullModel(minecraft.getEntityModels());
+        if (skull == null) skull = new RemnantSkullModel(minecraft.getEntityModels());
         poseStack.pushPose();
         poseStack.translate(0.5F, TaintedTransmuterEntity.CAGE_HEAD_CENTER_Y, 0.5F);
-        skull.render(poseStack, buffer, packedLight, Boolean.TRUE.equals(stack.get(ModdedEnchants.WITHER_SKULL.get())),
+        RemnantSkin skin = RemnantSkin.ofSkull(stack);
+        skull.render(poseStack, buffer, packedLight, skin != null ? skin : RemnantSkin.SKELETON,
                 stack.get(DataComponents.TRIM));
         poseStack.popPose();
     }

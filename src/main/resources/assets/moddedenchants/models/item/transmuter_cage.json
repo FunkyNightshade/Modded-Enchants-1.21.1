@@ -1,3 +1,6 @@
 {
-  "parent": "moddedenchants:block/transmuter_cage"
+  "parent": "moddedenchants:block/transmuter_cage",
+  "overrides": [
+    { "predicate": { "moddedenchants:held_up": 1 }, "model": "moddedenchants:item/transmuter_cage_held_up" }
+  ]
 }

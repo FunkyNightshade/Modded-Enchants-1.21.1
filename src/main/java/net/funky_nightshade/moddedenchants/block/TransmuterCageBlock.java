@@ -14,23 +14,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * An empty cage with a wool cushion. Right-click a Skeleton Merchant with one to trap it, turning the cage into a
- * Tainted Transmuter (see SkeletonMerchant#mobInteract). The cushion can be dyed like a bed.
+ * An empty cage with a wool cushion. Right-click a Remnant with one to trap it, turning the cage into a
+ * Tainted Transmuter (see Remnant#mobInteract). The cushion can be dyed like a bed.
  */
 public class TransmuterCageBlock extends Block {
     public static final MapCodec<TransmuterCageBlock> CODEC = simpleCodec(TransmuterCageBlock::new);
-    /** The outline follows the cage: its base, the four walls of bars and the wool cushion inside. */
-    public static final VoxelShape SHAPE = Shapes.or(
-            Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 16.0),
-            Block.box(0.0, 1.0, 0.0, 16.0, 5.0, 1.0),
-            Block.box(0.0, 1.0, 15.0, 16.0, 5.0, 16.0),
-            Block.box(0.0, 1.0, 1.0, 1.0, 5.0, 15.0),
-            Block.box(15.0, 1.0, 1.0, 16.0, 5.0, 15.0),
-            Block.box(2.0, 1.0, 2.0, 14.0, 3.0, 14.0));
+    /** Just a box around the wool cushion, from the floor to its top; a Tainted Transmuter has the same. */
+    public static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 3.0, 14.0);
     /** Solid to walk on, so you stand on the cage rather than stepping down inside it. */
     public static final VoxelShape COLLISION_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 5.0, 16.0);
 
@@ -47,6 +40,13 @@ public class TransmuterCageBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(CageDye.COLOR);
+    }
+
+    // Not a full block, but mobs should treat it as solid: walk on it and around it, never into it (as vanilla does
+    // for the enchanting table and anvil)
+    @Override
+    protected boolean isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        return false;
     }
 
     @Override

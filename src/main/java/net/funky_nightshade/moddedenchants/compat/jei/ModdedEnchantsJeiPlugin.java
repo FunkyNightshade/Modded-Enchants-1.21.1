@@ -80,13 +80,13 @@ public final class ModdedEnchantsJeiPlugin implements IModPlugin {
         info(registration, ModdedEnchants.TAINTED_TRANSMUTER_ITEM.get().getDefaultInstance(), "tainted_transmuter");
         info(registration, ModdedEnchants.TAINTED_MOD_ITEM.get().getDefaultInstance(), "tainted_mod");
         info(registration, ModdedEnchants.MOD_POINT_UPGRADE_ITEM.get().getDefaultInstance(), "mod_point_upgrade");
-        info(registration, ModdedEnchants.SKELETON_MERCHANT_SPAWN_EGG.get().getDefaultInstance(), "skeleton_merchant");
+        info(registration, ModdedEnchants.REMNANT_SPAWN_EGG.get().getDefaultInstance(), "remnant");
         info(registration, MobEssence.createBlank(), "mob_essence");
         // These items already have a description for their tooltip
-        registration.addItemStackInfo(ModdedEnchants.BOUND_CIPHER_ITEM.get().getDefaultInstance(),
-                Component.translatable("item.moddedenchants.bound_cipher.description"));
-        registration.addItemStackInfo(ModdedEnchants.MOD_DRAIN_UPGRADE_ITEM.get().getDefaultInstance(),
-                Component.translatable("item.moddedenchants.mod_drain_upgrade.description"));
+        registration.addItemStackInfo(ModdedEnchants.BOUND_COMPOUND_ITEM.get().getDefaultInstance(),
+                Component.translatable("item.moddedenchants.bound_compound.description"));
+        registration.addItemStackInfo(ModdedEnchants.DRAIN_REDUCER_ITEM.get().getDefaultInstance(),
+                Component.translatable("item.moddedenchants.drain_reducer.description"));
         registration.addItemStackInfo(ModdedEnchants.CURSING_POTION_ITEM.get().getDefaultInstance(),
                 Component.translatable("item.moddedenchants.cursing_potion.description"));
         registration.addItemStackInfo(ModdedEnchants.CURSING_SPLASH_POTION_ITEM.get().getDefaultInstance(),

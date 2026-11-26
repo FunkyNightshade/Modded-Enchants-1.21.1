@@ -102,3 +102,11 @@ config="moddedenchants.mixins.json"
     versionRange="*"
     ordering="NONE"
     side="BOTH"
+
+# Jade shows what the tainted transmuter is doing. Optional
+[[dependencies.${mod_id}]]
+    modId="jade"
+    type="optional"
+    versionRange="*"
+    ordering="NONE"
+    side="BOTH"

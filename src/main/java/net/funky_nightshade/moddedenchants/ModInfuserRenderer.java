@@ -34,7 +34,7 @@ import static net.funky_nightshade.moddedenchants.block.entity.ModInfuserEntity.
 /**
  * Floats the infuser's mod above it, bobbing and turning like the enchanting table's book, with a ring of runes
  * orbiting it in the mod's rarity color. While infusing, experience orbs fly from the player into the spinning mod,
- * then the runes break out of their ring, spiral up and dive back into the mod.
+ * then the runes explode out of their ring and rush back into the mod as it finishes.
  */
 public class ModInfuserRenderer implements BlockEntityRenderer<ModInfuserEntity> {
     // High enough above the prongs (13/16) that the rune ring clears them even when it rolls upright
@@ -61,17 +61,23 @@ public class ModInfuserRenderer implements BlockEntityRenderer<ModInfuserEntity>
     // The mod spins up to this fast (radians per tick) over SPIN_RAMP_TICKS
     private static final float MAX_SPIN = 0.6F;
     private static final float SPIN_RAMP_TICKS = 40.0F;
-    // The runes burst out to this radius, then climb this high while their spiral narrows to SPIRAL_TIGHTEN of it
-    private static final float SPIRAL_RADIUS = 0.55F;
-    private static final float SPIRAL_HEIGHT = 1.75F;
-    private static final float SPIRAL_TIGHTEN = 0.12F;
-    // Extra turns each rune makes on the way up, on top of its normal orbit
-    private static final float SPIRAL_TURNS = 2.0F;
+    // The runes burst out between these distances from the mod, each its own way, and drift out to BURST_DRIFT times
+    // that while they hang there
+    private static final float BURST_MIN_DISTANCE = 0.825F;
+    private static final float BURST_MAX_DISTANCE = 1.2F;
+    private static final float BURST_DRIFT = 1.1F;
+    // None bursts further downward than this (as a share of its distance), so they stay clear of the floor
+    private static final float BURST_MIN_Y = -0.15F;
+    // They grow to this many times their size as they burst out, then shrink to nothing as they strike the mod
+    private static final float BURST_GROWTH = 1.6F;
 
     private static final ResourceLocation XP_ORB_TEXTURE =
             ResourceLocation.withDefaultNamespace("textures/entity/experience_orb.png");
     private static final RenderType XP_ORB_RENDER_TYPE = RenderType.itemEntityTranslucentCull(XP_ORB_TEXTURE);
     private static final float ORB_SIZE = 0.3F;
+    // Orbs sag this far below a straight line at the middle of their flight, plus up to ORB_SAG_RANGE more
+    private static final float ORB_SAG_MIN = 0.3F;
+    private static final float ORB_SAG_RANGE = 0.4F;
 
     private static final int COMMON_COLOR = 0xAAAAAA;
     private static final int EPIC_COLOR = 0xA020F0;
@@ -130,8 +136,7 @@ public class ModInfuserRenderer implements BlockEntityRenderer<ModInfuserEntity>
                 Vector3f ringPos = ringPosition(i, direction, tilt, radius, runeTime);
                 char glyph = glyph(seed, i, bench.time);
                 if (elapsed >= RUNES_START) {
-                    renderSpiralRune(i, direction, ringPos, runeTime, elapsed - RUNES_START, glyph, color, modY,
-                            poseStack, buffer);
+                    renderBurstRune(seed, i, ringPos, elapsed - RUNES_START, glyph, color, modY, poseStack, buffer);
                 } else {
                     drawRune(ringPos.x, modY + ringPos.y, ringPos.z, RUNE_SCALE, glyph, color, poseStack, buffer);
                 }
@@ -162,42 +167,50 @@ public class ModInfuserRenderer implements BlockEntityRenderer<ModInfuserEntity>
     }
 
     /**
-     * The end of an infusion, {@code t} ticks after the last orb landed. The ring levels out and whirls faster, feeding
-     * its runes one by one, leader first, onto a single spiral that tightens as it climbs, so each rune follows the
-     * exact path of the one in front. They circle at the top, then dive back into the mod in the same order and vanish.
+     * The end of an infusion, {@code t} ticks after the last orb landed. The runes explode out of their ring, each its
+     * own way, fast at first then slowing; hang there a moment, drifting outward; then rush back in, faster and
+     * faster, all striking the mod at once just as it finishes.
      */
-    private void renderSpiralRune(int i, float direction, Vector3f ringPos, float time, float t, char glyph, int color,
-                                  float modY, PoseStack poseStack, MultiBufferSource buffer) {
-        // Place in the queue: the rune furthest round the ring in the direction it turns goes first
-        int order = direction > 0 ? RUNE_COUNT - 1 - i : i;
-        float delay = order * RUNE_STAGGER;
-        float descent = Mth.clamp((t - RUNE_DESCEND_START - delay) / RUNE_DESCEND_TICKS, 0.0F, 1.0F);
-        if (descent >= 1.0F) return;
+    private void renderBurstRune(long seed, int i, Vector3f ringPos, float t, char glyph, int color, float modY,
+                                 PoseStack poseStack, MultiBufferSource buffer) {
+        float rushStart = RUNE_BURST_TICKS + RUNE_HANG_TICKS;
+        float rush = (t - rushStart) / RUNE_RUSH_TICKS;
+        if (rush >= 1.0F) return;
 
-        // The whirling ring turns one rune's spacing per RUNE_STAGGER, so each reaches the spot where the spiral
-        // starts just as the one in front leaves it
-        float spacing = Mth.TWO_PI / RUNE_COUNT;
-        float whirl = spacing / RUNE_STAGGER;
-        // This rune's own clock along the shared path: negative while it's still queued in the ring
-        float pathTime = t - RUNE_BREAK_TICKS - delay;
-        // Lines the whirling ring up with the runes' places in the slow ring at the moment they break out
-        float start = direction * whirl * RUNE_BREAK_TICKS + (direction > 0 ? (RUNE_COUNT - 1) * spacing : 0.0F);
-        float climb = ModInfuserEntity.ease(pathTime / RUNE_ASCEND_TICKS);
-        float angle = direction * time * ORBIT_SPEED + start
-                + direction * (whirl * pathTime + SPIRAL_TURNS * Mth.TWO_PI * climb * climb);
-        float radius = SPIRAL_RADIUS * Mth.lerp(climb, 1.0F, SPIRAL_TIGHTEN);
-        Vector3f spiral = new Vector3f(Mth.cos(angle) * radius, SPIRAL_HEIGHT * climb, Mth.sin(angle) * radius);
-
-        // Breaking out of the slow, tilted ring into the level, whirling one
-        Vector3f pos = ringPos.lerp(spiral, ModInfuserEntity.ease(t / RUNE_BREAK_TICKS), new Vector3f());
-        float scale = RUNE_SCALE;
-        // Diving into the mod, faster and smaller as it goes
-        if (descent > 0.0F) {
-            float dive = descent * descent;
-            pos.lerp(new Vector3f(), dive);
-            scale *= 1.0F - dive;
+        Vector3f out = burstPoint(seed, i);
+        Vector3f pos;
+        float scale;
+        if (t < RUNE_BURST_TICKS) {
+            // Bursting out of the ring, flung hard then slowing
+            float burst = 1.0F - t / RUNE_BURST_TICKS;
+            burst = 1.0F - burst * burst * burst;
+            pos = new Vector3f(ringPos).lerp(out, burst);
+            scale = RUNE_SCALE * Mth.lerp(burst, 1.0F, BURST_GROWTH);
+        } else {
+            // Drifting a little further out while it hangs, then pulled back in from wherever it got to
+            float drift = Math.min((t - RUNE_BURST_TICKS) / RUNE_HANG_TICKS, 1.0F);
+            Vector3f hung = new Vector3f(out).mul(Mth.lerp(ModInfuserEntity.ease(drift), 1.0F, BURST_DRIFT));
+            if (rush <= 0.0F) {
+                pos = hung;
+                scale = RUNE_SCALE * BURST_GROWTH;
+            } else {
+                float pull = rush * rush;
+                pos = hung.lerp(new Vector3f(), pull);
+                scale = RUNE_SCALE * BURST_GROWTH * (1.0F - pull);
+            }
         }
         drawRune(pos.x, modY + pos.y, pos.z, scale, glyph, color, poseStack, buffer);
+    }
+
+    /** Where rune {@code i} bursts out to, relative to the mod: its own direction and distance, never far below. */
+    private static Vector3f burstPoint(long seed, int i) {
+        RandomSource random = RandomSource.create(seed * 31L + i * 0x9E3779B97F4A7C15L);
+        // Spread evenly round the mod, give or take, at a random height
+        float angle = (i + random.nextFloat() * 0.6F) * Mth.TWO_PI / RUNE_COUNT;
+        float y = Mth.lerp(random.nextFloat(), BURST_MIN_Y, 0.85F);
+        float flat = Mth.sqrt(1.0F - y * y);
+        float distance = Mth.lerp(random.nextFloat(), BURST_MIN_DISTANCE, BURST_MAX_DISTANCE);
+        return new Vector3f(Mth.cos(angle) * flat, y, Mth.sin(angle) * flat).mul(distance);
     }
 
     /** Draws a rune at a spot relative to the mod's centre (x and z) and the block (y), facing the viewer. */
@@ -240,9 +253,10 @@ public class ModInfuserRenderer implements BlockEntityRenderer<ModInfuserEntity>
 
             RandomSource random = RandomSource.create(blockPos.asLong() * 31L + k);
             float arc = Mth.sin(Mth.PI * flight);
-            // Slow to leave the player, then pulled into the mod
+            // Slow to leave the player, then pulled into the mod, sagging down on the way rather than rising, so it
+            // stays out of the player's face
             Vector3f pos = new Vector3f(from).lerp(to, flight * flight)
-                    .add(0.0F, arc * (0.3F + random.nextFloat() * 0.6F), 0.0F)
+                    .add(0.0F, -arc * (ORB_SAG_MIN + random.nextFloat() * ORB_SAG_RANGE), 0.0F)
                     .add(new Vector3f(side).mul(arc * (random.nextFloat() - 0.5F) * 1.2F));
 
             poseStack.pushPose();

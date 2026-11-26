@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.funky_nightshade.moddedenchants.ModdedEnchants;
 import net.funky_nightshade.moddedenchants.block.entity.TaintedTransmuterEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -28,7 +29,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import javax.annotation.Nullable;
 
 /**
- * A skeleton merchant caught in a Transmuter Cage. Throw lapis and tainted mods near it and its skull fetches and
+ * A remnant caught in a Transmuter Cage. Throw lapis and tainted mods near it and its skull fetches and
  * rolls them (see {@link TaintedTransmuterEntity}). Right-click to take the stored lapis back, or with a dye to
  * recolour the cage's cushion.
  */
@@ -51,7 +52,14 @@ public class TaintedTransmuterBlock extends BaseEntityBlock {
     }
 
     // Just a box around the wool cushion, from the floor to its top; the bars and the floating skull have no hitbox
-    private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 3.0, 14.0);
+    private static final VoxelShape SHAPE = TransmuterCageBlock.SHAPE;
+
+    // Not a full block, but mobs should treat it as solid: walk on it and around it, never into it (as vanilla does
+    // for the enchanting table and anvil)
+    @Override
+    protected boolean isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        return false;
+    }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -101,13 +109,19 @@ public class TaintedTransmuterBlock extends BaseEntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        // Splash and lingering potions are thrown as usual, to reach the skull by breaking nearby, rather than handed
-        // over (or taking the lapis back)
-        if (stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION)) {
+        // Splash and lingering potions, and bottles o' enchanting, are thrown as usual, to reach the skull by breaking
+        // nearby, rather than handed over (or taking the lapis back)
+        if (TaintedTransmuterEntity.isThrowable(stack)) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         ItemInteractionResult dyed = CageDye.tryDye(stack, state, level, pos, player);
         if (dyed != null) return dyed;
+        // A named name tag names the skull, like a mob; an unnamed one does nothing special
+        if (stack.is(Items.NAME_TAG) && stack.has(DataComponents.CUSTOM_NAME)
+                && level.getBlockEntity(pos) instanceof TaintedTransmuterEntity transmuter) {
+            if (!level.isClientSide) transmuter.applyNameTag(player, stack);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         // Sugar sets off a sugar rush; ignored (rather than handing back the lapis) while the skull is busy
         if (stack.is(Items.SUGAR) && level.getBlockEntity(pos) instanceof TaintedTransmuterEntity transmuter) {
             if (!level.isClientSide) transmuter.feedSugar(player, stack);

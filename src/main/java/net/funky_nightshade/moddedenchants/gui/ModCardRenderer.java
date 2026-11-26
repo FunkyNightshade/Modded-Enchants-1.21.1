@@ -15,8 +15,8 @@ import net.minecraft.util.FormattedCharSequence;
  * card art is {@link #PAD} px smaller on every side and is drawn centered in it.
  */
 public final class ModCardRenderer {
-    public static final int WIDTH = CommonCardLayout.WIDTH;
-    public static final int HEIGHT = CommonCardLayout.HEIGHT;
+    public static final int WIDTH = CardLayout.WIDTH;
+    public static final int HEIGHT = CardLayout.HEIGHT;
 
     // card_gui.png / card_gui_empty.png
     public static final int CARD_W = 118;
@@ -28,12 +28,12 @@ public final class ModCardRenderer {
             ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/card_gui.png");
     private static final ResourceLocation EMPTY_CARD_BG =
             ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/card_gui_empty.png");
-    private static final ResourceLocation COMMON_CARD_BG =
-            ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/common_card_gui.png");
     private static final ResourceLocation LEVEL_EMPTY =
             ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/mod_level_indicator_empty.png");
     private static final ResourceLocation LEVEL_FULL =
             ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/mod_level_indicator_full.png");
+    private static final ResourceLocation LEGENDARY_LEVEL_FULL =
+            ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/legendary_level_indicator.png");
 
     private static final int TEXT_COLOR = 0x404040;
     private static final int ICON_SIZE = 9;
@@ -63,8 +63,11 @@ public final class ModCardRenderer {
     }
 
     public static void render(GuiGraphics g, Font font, ModCard card, int x, int y) {
-        if (card.common()) {
-            g.blit(COMMON_CARD_BG, x, y, 0f, 0f, WIDTH, HEIGHT, TEX_SIZE, TEX_SIZE);
+        // Common and epic cards have their own art and layout; the rest use the plain card's
+        CardLayout layout = CardLayout.of(card.art());
+        int textColor = layout != null ? layout.textColor() : TEXT_COLOR;
+        if (layout != null) {
+            layout.drawArt(g, x, y);
         } else {
             renderBlank(g, x, y);
         }
@@ -76,18 +79,20 @@ public final class ModCardRenderer {
             }
         }
 
-        // Title: common cards center it (wrapping if needed) in their title plate
-        if (card.common()) {
-            CommonCardLayout.drawTitle(g, font, card.title(), x, y, TEXT_COLOR);
+        // Title: cards with a title plate center it there (wrapping if needed)
+        if (layout != null) {
+            layout.drawTitle(g, font, card.title(), x, y);
         } else {
-            Component plain = CommonCardLayout.plainTitle(card.title());
+            Component plain = CardLayout.plainTitle(card.title());
             g.drawString(font, plain, x + (WIDTH - font.width(plain)) / 2, y + TITLE_Y, TEXT_COLOR, false);
         }
 
         // Level icons, each row centered
         int max = card.maxLevel();
         int filled = Math.min(card.level(), max);
-        int iconsY = card.common() ? CommonCardLayout.ICONS_Y : ICONS_Y;
+        int iconsY = layout != null ? CardLayout.ICONS_Y : ICONS_Y;
+        // Legendary cards fill their levels with emeralds
+        ResourceLocation full = card.art() == CardArt.LEGENDARY ? LEGENDARY_LEVEL_FULL : LEVEL_FULL;
         for (int i = 0; i < max; i++) {
             int row = i / PER_ROW;
             int col = i % PER_ROW;
@@ -95,7 +100,7 @@ public final class ModCardRenderer {
             int rowWidth = inThisRow * ICON_SPACING - (ICON_SPACING - ICON_SIZE);
             int iconX = x + CENTER_X - rowWidth / 2 + col * ICON_SPACING;
             int iconY = y + iconsY + row * ICON_SPACING;
-            g.blit(i < filled ? LEVEL_FULL : LEVEL_EMPTY, iconX, iconY,
+            g.blit(i < filled ? full : LEVEL_EMPTY, iconX, iconY,
                     0f, 0f, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
         }
 
@@ -103,12 +108,12 @@ public final class ModCardRenderer {
         int wrapWidth = WIDTH - DESC_MARGIN * 2;
         int lineStep = font.lineHeight + 1;
         int lineY = y + DESC_Y;
-        if (card.common()) {
+        if (layout != null) {
             int lineCount = 0;
             for (String line : card.description()) {
                 lineCount += font.split(Component.literal(line), wrapWidth).size();
             }
-            lineY = y + CommonCardLayout.descriptionY(lineCount, lineStep);
+            lineY = y + layout.descriptionY(lineCount, lineStep);
         }
         if (!card.lines().isEmpty()) {
             for (ModMenu.CardLine line : card.lines()) {
@@ -121,15 +126,15 @@ public final class ModCardRenderer {
         } else {
             for (String line : card.description()) {
                 for (FormattedCharSequence part : font.split(Component.literal(line), wrapWidth)) {
-                    g.drawString(font, part, x + (WIDTH - font.width(part)) / 2, lineY, TEXT_COLOR, false);
+                    CardLayout.drawCentered(g, font, part, x + WIDTH / 2.0F, lineY, textColor);
                     lineY += lineStep;
                 }
             }
         }
 
         // Drain (and a tainted mod's target)
-        if (card.common()) {
-            CommonCardLayout.drawDrain(g, font, card.drain(), x, y);
+        if (layout != null) {
+            layout.drawDrain(g, font, card.drain(), x, y);
             return;
         }
         int offset = card.targetKey().isEmpty() ? 0 : TAINTED_TEXT_OFFSET;

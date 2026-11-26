@@ -42,7 +42,10 @@ public enum ModRarity {
             mod("phoenix"), LEGENDARY,
             mod("resurrection"), LEGENDARY,
             mod("icarus"), LEGENDARY,
-            mod("sacrificial_pawn"), EPIC);
+            mod("sacrificial_pawn"), EPIC,
+            mod("reaping"), COMMON,
+            mod("light_footed"), COMMON,
+            mod("tree_feller"), EPIC);
 
     private static ResourceLocation mod(String path) {
         return ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, path);

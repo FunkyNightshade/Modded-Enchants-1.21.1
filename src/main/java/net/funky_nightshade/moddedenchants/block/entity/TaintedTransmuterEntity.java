@@ -2,9 +2,12 @@ package net.funky_nightshade.moddedenchants.block.entity;
 
 import net.funky_nightshade.moddedenchants.ModAdvancements;
 import net.funky_nightshade.moddedenchants.ModdedEnchants;
+import net.funky_nightshade.moddedenchants.RemnantSkin;
 import net.funky_nightshade.moddedenchants.TaintedMod;
 import net.funky_nightshade.moddedenchants.TaintedModSettingsManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
@@ -15,6 +18,8 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Nameable;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -29,9 +34,10 @@ import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.projectile.ThrownExperienceBottle;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -46,7 +52,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -57,7 +62,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The Tainted Transmuter: a skeleton merchant caught in a cage, which rerolls tainted mods without a menu. Its skull flies out to snatch lapis and tainted mods thrown
+ * The Tainted Transmuter: a remnant caught in a cage, which rerolls tainted mods without a menu. Its skull flies out to snatch lapis and tainted mods thrown
  * within {@link #FETCH_RANGE} blocks, then rerolls a mod by spinning forward, one revolution per click of the reroll
  * curve, before spitting the result back out. Without enough lapis it shakes its head and spits the mod back unrolled.
  * Right-clicking it hands back the stored lapis.
@@ -65,8 +70,10 @@ import java.util.UUID;
  * The server runs the state machine; the client is told each state change and animates it, flying its own copy of
  * the head toward the same item.
  */
-public class TaintedTransmuterEntity extends MerchantHeadEntity {
+public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameable {
     public static final double FETCH_RANGE = 3.0;
+    /** The most lapis it holds: three stacks. */
+    public static final int MAX_LAPIS = 3 * 64;
 
     // Flight: speeds up to FLY_SPEED (blocks per tick), slowing as it closes in
     private static final double FLY_SPEED = 0.15;
@@ -85,7 +92,7 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
     private static final String DONE_TAG = ModdedEnchants.MODID + ":transmuted";
     private static final String NEEDS_LAPIS_TAG = ModdedEnchants.MODID + ":transmuter_needs_lapis";
 
-    private enum State { IDLE, FETCH, RETURN, ROLL, SHAKE, RUSH, DRINK, REFUSE }
+    private enum State { IDLE, FETCH, RETURN, ROLL, SHAKE, RUSH, DRINK, REFUSE, CAKE, NIBBLE }
 
     // Potions: it drinks swiftness and slowness, which speed up and slow down its rerolls, and milk, which clears them.
     // Drinks for DRINK_TICKS with its head tipped back, gulping every DRINK_GULP_TICKS, then holds the empty bottle or
@@ -117,6 +124,14 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
     // Holds the sugar in its mouth this long before eating it
     private static final int RUSH_EAT_TICKS = 10;
     private static final ItemStack SUGAR = new ItemStack(Items.SUGAR);
+    private static final ItemStack CAKE_SLICE = new ItemStack(Items.CAKE);
+    // Nibbles at a cake a few times, a bite every NIBBLE_TICKS, before the slice comes away
+    private static final int NIBBLES = 5;
+    private static final int NIBBLE_TICKS = 7;
+    private static final int NIBBLE_TOTAL_TICKS = NIBBLES * NIBBLE_TICKS;
+    // How far its face dips into each nibble, and how far the head drops with it
+    private static final float NIBBLE_DIP = 22.0F * Mth.DEG_TO_RAD;
+    private static final double NIBBLE_DROP = -0.06;
     private static final int RUSH_SHAKE_TICKS = 40;
     private static final int RUSH_SPIN_START = RUSH_EAT_TICKS + RUSH_SHAKE_TICKS;
     private static final int RUSH_SPIN_TICKS = 60;
@@ -140,7 +155,7 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
     private static final float RUSH_LOOK_STIFFNESS = 0.05F;
     // How long after a sugar rush ends before it will take sugar again (10 seconds)
     private static final int SUGAR_COOLDOWN_TICKS = 200;
-    // The same twitch as when the block is being mined (see MerchantHeadRenderer)
+    // The same twitch as when the block is being mined (see RemnantHeadRenderer)
     private static final float RUSH_SHAKE_PERIOD_TICKS = 2.0F;
     private static final float RUSH_SHAKE_DEGREES = 5.0F;
     // The tumble: spins round, head over heels and side over side all at once, each a different number of times so
@@ -153,6 +168,20 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
     // Dust comes off either side of the tumbling head, wrapping round it as it tumbles
     private static final double TRAIL_RADIUS = 0.35;
     private static final int TRAIL_STEPS_PER_TICK = 4;
+    // Thunderstorms: while idle it cowers, sinking toward its cushion (not quite as far as it rests after a sugar
+    // rush), bobbing less and trembling all over after each strike, easing into and out of it over FEAR_EASE_TICKS
+    private static final double FEAR_DROP = -0.18;
+    private static final float FEAR_STILLNESS = 0.7F;
+    private static final int FEAR_EASE_TICKS = 30;
+    // It trembles for 5 seconds after each lightning strike, dying away over the last second
+    private static final int TREMBLE_TICKS = 100;
+    private static final float TREMBLE_FADE_TICKS = 20.0F;
+    private static final float FEAR_YAW_PERIOD = 2.0F;
+    private static final float FEAR_YAW_DEGREES = 2.5F;
+    private static final float FEAR_PITCH_PERIOD = 2.6F;
+    private static final float FEAR_PITCH_DEGREES = 1.5F;
+    private static final float FEAR_ROLL_PERIOD = 3.4F;
+    private static final float FEAR_ROLL_DEGREES = 2.0F;
     private static final DustParticleOptions TRAIL = new DustParticleOptions(new Vector3f(1.0F, 1.0F, 1.0F), 0.8F);
 
     /**
@@ -178,11 +207,17 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
     }
 
     private static final String TRIM_TAG = "Trim";
-    private static final String WITHER_SKULL_TAG = "WitherSkull";
+    private static final String CUSTOM_NAME_TAG = "CustomName";
+    /** Given with a name tag, or carried over from a renamed item; shown over the head like a named mob's. */
+    @Nullable
+    private Component customName;
+    private static final String SKULL_SKIN_TAG = "SkullSkin";
+    // Saved before stray and bogged skulls: whether the skull is a wither skeleton's
+    private static final String LEGACY_WITHER_SKULL_TAG = "WitherSkull";
     @Nullable
     private ArmorTrim trim;
     @Nullable
-    private Boolean witherSkull;
+    private RemnantSkin skullSkin;
     private int lapis;
     private ItemStack heldMod = ItemStack.EMPTY;
     // What the head shows in its mouth on the way back
@@ -201,6 +236,10 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
     private float rushTiltRoll;
     // Ate sugar while out fetching; starts its sugar rush once it's back on its cushion
     private boolean sugarRush;
+    // Whether the sugar rush it's heading home for is from cake, already eaten where it stood (so the rush skips eating)
+    private boolean cakeRush;
+    // The cake it's flying over to take a slice of
+    private BlockPos cakePos;
     // The game time from which it will take sugar again (server only)
     private long sugarReadyAt;
     // A potion it's carrying home to drink, and the one it's drinking, or refusing (sent to clients to show in its
@@ -222,6 +261,12 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
     // The game time from which a lingering cloud can reach it again (server only)
     private long cloudReadyAt;
 
+    // How frightened it is of a thunderstorm, eased in and out (client only)
+    private float fear;
+    private float oFear;
+    // Ticks left of trembling after the last lightning strike (client only)
+    private int trembleTicks;
+
     private Vec3 offset = Vec3.ZERO;
     private Vec3 oOffset = Vec3.ZERO;
     private double flySpeed;
@@ -232,8 +277,9 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
 
     public static void clientTick(Level level, BlockPos pos, BlockState blockState, TaintedTransmuterEntity table) {
         table.stateTicks++;
-        MerchantHeadEntity.animationTick(level, pos, blockState, table);
+        RemnantHeadEntity.animationTick(level, pos, blockState, table);
         table.moveHead(level);
+        table.tickFear(level);
         if (table.state == State.RUSH) {
             if (table.stateTicks == RUSH_EAT_TICKS) table.spawnCrumbs(level);
             table.spawnTrail(level);
@@ -263,6 +309,8 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
             case REFUSE -> {
                 if (table.stateTicks >= SHAKE_TICKS) table.spitRefused(level);
             }
+            case CAKE -> table.tickCake(level);
+            case NIBBLE -> table.tickNibble(level);
         }
     }
 
@@ -281,6 +329,10 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
             // Hangs where it is if the client hasn't seen the item; the server will send it home
             if (!(level.getEntity(targetId) instanceof ItemEntity item)) return;
             goal = grabPoint(item).subtract(headHome());
+        } else if (state == State.CAKE || state == State.NIBBLE) {
+            Vec3 bite = cakePos == null ? null : biteSpot(level, cakePos);
+            if (bite == null) return;
+            goal = bite.subtract(headHome());
         } else {
             goal = Vec3.ZERO;
         }
@@ -327,7 +379,107 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
         if (best != null) {
             targetId = best.getId();
             setState(State.FETCH);
+        } else {
+            lookForCake(level);
         }
+    }
+
+    // ---- Cake ----
+
+    /**
+     * With nothing on the ground it wants, looks for a cake it can see within reach to take a slice of, for a sugar
+     * rush: whenever it could take sugar.
+     */
+    private void lookForCake(Level level) {
+        if (!heldMod.isEmpty() || sugarRush || !pendingDrink.isEmpty() || !sugarReady(level)) return;
+        Vec3 home = headHome();
+        BlockPos center = BlockPos.containing(home);
+        int range = Mth.ceil(FETCH_RANGE);
+        BlockPos best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-range, -range, -range),
+                center.offset(range, range, range))) {
+            Vec3 bite = biteSpot(level, pos);
+            if (bite == null) continue;
+            double distance = bite.distanceToSqr(home);
+            if (distance > FETCH_RANGE * FETCH_RANGE || distance >= bestDistance || !canSee(level, home, bite, pos)) continue;
+            best = pos.immutable();
+            bestDistance = distance;
+        }
+        if (best != null) {
+            cakePos = best;
+            setState(State.CAKE);
+        }
+    }
+
+    /**
+     * Where the head goes to bite the cake at {@code pos}: resting on top of what's left of it (it's eaten from the
+     * west side), or null if there's no cake there.
+     */
+    @Nullable
+    private static Vec3 biteSpot(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof CakeBlock)) return null;
+        int bites = state.getValue(CakeBlock.BITES);
+        // What's left runs from x 1 + 2 bites to 15 (in sixteenths), 8 high
+        return new Vec3(pos.getX() + 0.5 + bites / 16.0, pos.getY() + 0.5 + 0.25, pos.getZ() + 0.5);
+    }
+
+    private void tickCake(Level level) {
+        Vec3 bite = cakePos == null ? null : biteSpot(level, cakePos);
+        if (bite == null || stateTicks > FETCH_TIMEOUT_TICKS || !heldMod.isEmpty() || !sugarReady(level)) {
+            setState(State.RETURN);
+            return;
+        }
+        if (headCenter().distanceTo(bite) <= GRAB_DISTANCE) setState(State.NIBBLE);
+    }
+
+    /**
+     * Nibbles at the cake it's resting on: a bite every NIBBLE_TICKS, each with the sound of eating and crumbs, then
+     * takes its slice. Gives up if the cake goes, or it's handed a mod meanwhile.
+     */
+    private void tickNibble(Level level) {
+        if (cakePos == null || biteSpot(level, cakePos) == null || !heldMod.isEmpty()) {
+            setState(State.RETURN);
+            return;
+        }
+        // Each nibble lands halfway through, with the face at its lowest
+        if (stateTicks % NIBBLE_TICKS == NIBBLE_TICKS / 2 && stateTicks < NIBBLE_TOTAL_TICKS) nibble(level);
+        if (stateTicks >= NIBBLE_TOTAL_TICKS) biteCake(level, cakePos);
+    }
+
+    /** How far into a nibble's dip the face is, {@code ticks} into nibbling: 0 level, up to 1 at the bite. */
+    private static float nibbleDip(float ticks) {
+        if (ticks < 0.0F || ticks >= NIBBLE_TOTAL_TICKS) return 0.0F;
+        return Mth.sin(Mth.PI * (ticks % NIBBLE_TICKS) / NIBBLE_TICKS);
+    }
+
+    /** One nibble's eating sound, and crumbs of cake from its mouth. */
+    private void nibble(Level level) {
+        Vec3 at = headCenter();
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EAT, SoundSource.BLOCKS, 0.5F,
+                level.random.nextFloat() * 0.2F + 0.9F);
+        if (level instanceof ServerLevel server) {
+            server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, CAKE_SLICE), at.x, at.y - 0.25, at.z,
+                    5, 0.1, 0.05, 0.1, 0.05);
+        }
+    }
+
+    /** Takes a slice of the cake, the way a player eats one, and carries it home for its sugar rush. */
+    private void biteCake(Level level, BlockPos pos) {
+        BlockState cake = level.getBlockState(pos);
+        int bites = cake.getValue(CakeBlock.BITES);
+        level.gameEvent(null, GameEvent.EAT, pos);
+        if (bites < CakeBlock.MAX_BITES) {
+            level.setBlock(pos, cake.setValue(CakeBlock.BITES, bites + 1), Block.UPDATE_ALL);
+        } else {
+            level.removeBlock(pos, false);
+            level.gameEvent(null, GameEvent.BLOCK_DESTROY, pos);
+        }
+        sugarRush = true;
+        cakeRush = true;
+        carried = ItemStack.EMPTY;
+        setState(State.RETURN);
     }
 
     private boolean wants(Level level, ItemEntity item) {
@@ -336,7 +488,7 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
         if (marks.getBoolean(DONE_TAG)) return false;
         ItemStack stack = item.getItem();
         if (stack.is(Items.LAPIS_LAZULI)) {
-            // fall through to the sight check
+            if (lapis >= MAX_LAPIS) return false;
         } else if (isDrink(stack) || isPotion(stack)) {
             if (!heldMod.isEmpty() || sugarRush || !pendingDrink.isEmpty()) return false;
         } else if (stack.is(Items.SUGAR)) {
@@ -356,16 +508,15 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
 
     /** Doesn't fly through walls for things it can't see. */
     private boolean canReach(Level level, ItemEntity item) {
-        BlockHitResult hit = level.clip(new ClipContext(headHome(), grabPoint(item), ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE, CollisionContext.empty()));
-        return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(getBlockPos());
+        return canSee(level, headHome(), grabPoint(item));
     }
 
     private void tickFetch(Level level) {
         if (!(level.getEntity(targetId) instanceof ItemEntity item) || !item.isAlive()
                 || item.getItem().isEmpty() || stateTicks > FETCH_TIMEOUT_TICKS
                 || item.position().distanceTo(headHome()) > FETCH_RANGE + 1.5
-                || (!item.getItem().is(Items.LAPIS_LAZULI) && !heldMod.isEmpty())) {
+                || (!item.getItem().is(Items.LAPIS_LAZULI) && !heldMod.isEmpty())
+                || (item.getItem().is(Items.LAPIS_LAZULI) && lapis >= MAX_LAPIS)) {
             setState(State.RETURN);
             return;
         }
@@ -375,9 +526,13 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
     private void grab(Level level, ItemEntity item) {
         ItemStack stack = item.getItem();
         if (stack.is(Items.LAPIS_LAZULI)) {
-            lapis += stack.getCount();
+            // Takes only what fits, leaving the rest on the ground
+            int taken = Math.min(stack.getCount(), MAX_LAPIS - lapis);
+            lapis += taken;
             carried = stack.copyWithCount(1);
-            item.discard();
+            stack.shrink(taken);
+            if (stack.isEmpty()) item.discard();
+            else item.setItem(stack);
         } else if (isDrink(stack) || isPotion(stack)) {
             // Takes it home in its mouth, to drink or, if it's no use to it, to refuse
             pendingDrink = stack.split(1);
@@ -395,6 +550,7 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
             if (stack.isEmpty()) item.discard();
             else item.setItem(stack);
             sugarRush = true;
+            cakeRush = false;
             carried = new ItemStack(Items.SUGAR);
             Vec3 at = headCenter();
             level.playSound(null, at.x, at.y, at.z, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.3F,
@@ -419,7 +575,8 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
         carried = ItemStack.EMPTY;
         if (sugarRush) {
             sugarRush = false;
-            startRush(level);
+            startRush(level, cakeRush);
+            cakeRush = false;
             return;
         }
         if (!pendingDrink.isEmpty()) {
@@ -503,7 +660,8 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
 
     /**
      * Whether the skull will take {@code stack} from a player's hand: anything it drinks, and any other drinkable
-     * potion, which it takes only to refuse. Splash and lingering potions are thrown instead.
+     * potion, which it takes only to refuse. Splash and lingering potions, and bottles o' enchanting, are thrown
+     * instead.
      */
     public static boolean isGivable(ItemStack stack) {
         return isDrink(stack) || stack.is(Items.POTION);
@@ -511,7 +669,8 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
 
     /** Spits out a potion it refused, marked so it never goes after it again. */
     private void spitRefused(Level level) {
-        // A splash or lingering potion it throws, like a witch, at whatever's nearest, if anything is
+        // A splash or lingering potion, or a bottle o' enchanting, it throws, like a witch, at whatever's nearest, if
+        // anything is
         LivingEntity target = isThrowable(drinking) ? throwTarget(level) : null;
         if (target != null) {
             throwPotion(level, drinking, target);
@@ -523,8 +682,10 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
         finishBusy();
     }
 
-    private static boolean isThrowable(ItemStack stack) {
-        return stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION);
+    /** Whether {@code stack} is something the skull throws rather than drinks: a splash or lingering potion, or a bottle
+     * o' enchanting. */
+    public static boolean isThrowable(ItemStack stack) {
+        return stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION) || stack.is(Items.EXPERIENCE_BOTTLE);
     }
 
     /**
@@ -540,19 +701,51 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
                 entity -> entity.isAlive() && !entity.isSpectator() && !(entity instanceof ArmorStand))) {
             double distance = entity.distanceToSqr(from);
             if (distance > SPIT_RANGE * SPIT_RANGE || distance >= nearestDistance) continue;
-            BlockHitResult hit = level.clip(new ClipContext(from, entity.getEyePosition(), ClipContext.Block.COLLIDER,
-                    ClipContext.Fluid.NONE, CollisionContext.empty()));
-            if (hit.getType() != HitResult.Type.MISS && !hit.getBlockPos().equals(getBlockPos())) continue;
+            if (!canSee(level, from, entity.getEyePosition())) continue;
             nearest = entity;
             nearestDistance = distance;
         }
         return nearest;
     }
 
+    /**
+     * Whether nothing blocks the way from {@code from} to {@code to}, looking through its own block (which it
+     * floats over) but nothing else: past its own block, the rest of the way is checked too, so the floor under
+     * it still blocks the view.
+     */
+    private boolean canSee(Level level, Vec3 from, Vec3 to) {
+        return canSee(level, from, to, null);
+    }
+
+    /**
+     * As {@link #canSee(Level, Vec3, Vec3)}, also looking through {@code target}'s block: what it's going for, which
+     * can stand in its own way (the side of a cake above it, on the way to its top).
+     */
+    private boolean canSee(Level level, Vec3 from, Vec3 to, @Nullable BlockPos target) {
+        Vec3 start = from;
+        // Its own block and the target's are the only two it can look through
+        for (int i = 0; i < 3; i++) {
+            BlockHitResult hit = level.clip(new ClipContext(start, to, ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE, CollisionContext.empty()));
+            if (hit.getType() == HitResult.Type.MISS) return true;
+            BlockPos pos = hit.getBlockPos();
+            if (!pos.equals(getBlockPos()) && !pos.equals(target)) return false;
+            // Through it: go on from where the way leaves the block's space
+            Optional<Vec3> exit = new AABB(pos).clip(to, start);
+            if (exit.isEmpty()) return true;
+            Vec3 past = exit.get().add(to.subtract(from).normalize().scale(1.0E-3));
+            if (past.distanceToSqr(from) >= to.distanceToSqr(from)) return true;
+            start = past;
+        }
+        return false;
+    }
+
     /** Lobs {@code potion} at {@code target}, aiming a little high and ahead of it, the way a witch does. */
     private void throwPotion(Level level, ItemStack potion, LivingEntity target) {
         Vec3 from = headCenter();
-        ThrownPotion thrown = new ThrownPotion(level, from.x, from.y, from.z);
+        ThrowableItemProjectile thrown = potion.is(Items.EXPERIENCE_BOTTLE)
+                ? new ThrownExperienceBottle(level, from.x, from.y, from.z)
+                : new ThrownPotion(level, from.x, from.y, from.z);
         thrown.setItem(potion);
         Vec3 lead = target.getDeltaMovement();
         double dx = target.getX() + lead.x - from.x;
@@ -576,9 +769,10 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
         setState(isDrink(potion) ? State.DRINK : State.REFUSE);
     }
 
-    /** Whether {@code stack} is a potion of any kind: drinkable, splash or lingering. */
+    /** Whether {@code stack} is a potion of any kind, drinkable, splash or lingering, or a bottle o' enchanting, which it
+     * treats like a splash potion. */
     private static boolean isPotion(ItemStack stack) {
-        return stack.is(Items.POTION) || stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION);
+        return stack.is(Items.POTION) || isThrowable(stack);
     }
 
     private void tickDrink(Level level) {
@@ -744,6 +938,7 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
     public boolean feedSugar(Player player, ItemStack stack) {
         if (!heldMod.isEmpty() || state != State.IDLE || !sugarReady(level)) return false;
         stack.consume(1, player);
+        cakeRush = false;
         level.playSound(null, getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.3F,
                 ((level.random.nextFloat() - level.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
         startRush(level);
@@ -756,8 +951,17 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
     }
 
     private void startRush(Level level) {
+        startRush(level, false);
+    }
+
+    /** Sets off a sugar rush; after cake, which it ate where it found it, past the eating, straight to the shakes. */
+    private void startRush(Level level, boolean eaten) {
         setRushSeed(level.random.nextInt());
         setState(State.RUSH);
+        if (eaten) {
+            stateTicks = RUSH_EAT_TICKS;
+            sync();
+        }
     }
 
     /** Picks the tilt it will rest at from {@code seed}: tipped to one side, and a little forward or back. */
@@ -964,9 +1168,10 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
      * skull is home. Returns false if it can't take it, e.g. while already holding a mod.
      */
     public boolean insert(Player player, ItemStack stack) {
-        if (stack.is(Items.LAPIS_LAZULI)) {
-            lapis += stack.getCount();
-            stack.consume(stack.getCount(), player);
+        if (stack.is(Items.LAPIS_LAZULI) && lapis < MAX_LAPIS) {
+            int taken = Math.min(stack.getCount(), MAX_LAPIS - lapis);
+            lapis += taken;
+            stack.consume(taken, player);
         } else if (isRollableMod(stack) && heldMod.isEmpty()) {
             heldMod = stack.copyWithCount(1);
             stack.consume(1, player);
@@ -985,6 +1190,35 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
 
     public boolean hasLapis() {
         return lapis > 0;
+    }
+
+    /**
+     * What it's up to, for an info overlay (Jade) to show: a status key, the lapis stored, and the mod it holds with
+     * what its next reroll costs.
+     */
+    public void writeStatus(CompoundTag tag, HolderLookup.Provider registries) {
+        String status = switch (state) {
+            case IDLE -> "idle";
+            case FETCH, CAKE -> "fetching";
+            case NIBBLE -> "eating";
+            case RETURN -> "returning";
+            case ROLL -> "transmuting";
+            case SHAKE -> shakeNeeds < 0 ? "cant_transmute" : "needs_lapis";
+            case RUSH -> "sugar_rush";
+            case DRINK -> "drinking";
+            case REFUSE -> "refusing";
+        };
+        tag.putString("Status", status);
+        if (state == State.SHAKE && shakeNeeds > 0) tag.putInt("Needs", shakeNeeds);
+        tag.putInt("Lapis", lapis);
+        tag.putInt("MaxLapis", MAX_LAPIS);
+        if (!heldMod.isEmpty()) {
+            tag.put("Mod", heldMod.save(registries));
+            tag.putInt("Cost", rerollCost(heldMod));
+        }
+        if ((state == State.DRINK || state == State.REFUSE) && !drinking.isEmpty()) {
+            tag.put("Drinking", drinking.save(registries));
+        }
     }
 
     /** Hands all the stored lapis back to {@code player}. */
@@ -1028,6 +1262,7 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
         if (state == State.ROLL || state == State.SHAKE) carried = heldMod.copy();
         else if (state == State.IDLE) carried = ItemStack.EMPTY;
         if (state != State.FETCH) targetId = -1;
+        if (state != State.CAKE && state != State.NIBBLE) cakePos = null;
         // Everything that ends in a throw picks where it'll throw if nobody's about, so it can face there meanwhile
         if ((state == State.ROLL || state == State.SHAKE || state == State.REFUSE || state == State.DRINK)
                 && level != null && !level.isClientSide) {
@@ -1036,7 +1271,7 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
         sync();
     }
 
-    /** The way the head looks, flat, when turned to {@code yaw} (see MerchantHeadEntity#lookAt). */
+    /** The way the head looks, flat, when turned to {@code yaw} (see RemnantHeadEntity#lookAt). */
     private static Vec3 facing(float yaw) {
         return new Vec3(-Mth.sin(yaw), 0.0, -Mth.cos(yaw));
     }
@@ -1065,6 +1300,29 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
         return SPIT_LOOK_STIFFNESS;
     }
 
+    // ---- Name, from a name tag or an item renamed at an anvil ----
+
+    @Override
+    public Component getName() {
+        return customName != null ? customName : getBlockState().getBlock().getName();
+    }
+
+    @Override
+    @Nullable
+    public Component getCustomName() {
+        return customName;
+    }
+
+    /** Names it after a named name tag, using up the tag unless in creative; false for a tag with no name. */
+    public boolean applyNameTag(Player player, ItemStack tag) {
+        Component name = tag.get(DataComponents.CUSTOM_NAME);
+        if (name == null) return false;
+        customName = name;
+        tag.consume(1, player);
+        sync();
+        return true;
+    }
+
     private void sync() {
         setChanged();
         if (level != null && !level.isClientSide) {
@@ -1080,12 +1338,12 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
         return CAGE_HEAD_CENTER_Y;
     }
 
-    // ---- Skull, matching the Skeleton Merchant that was caught; carried on the item ----
+    // ---- Skull, matching the Remnant that was caught; carried on the item ----
 
     @Override
-    public boolean witherSkull() {
-        // Transmuters placed before merchants could be caught keep the skull they always had
-        return witherSkull != null ? witherSkull : super.witherSkull();
+    public RemnantSkin skullSkin() {
+        // Transmuters placed before remnants could be caught keep the skull they always had
+        return skullSkin != null ? skullSkin : super.skullSkin();
     }
 
     // ---- Helmet trim (applied to the item at a smithing table) and skull, carried over when placed or broken ----
@@ -1100,24 +1358,38 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
     protected void applyImplicitComponents(DataComponentInput componentInput) {
         super.applyImplicitComponents(componentInput);
         trim = componentInput.get(DataComponents.TRIM);
-        witherSkull = componentInput.get(ModdedEnchants.WITHER_SKULL.get());
+        skullSkin = componentInput.get(ModdedEnchants.SKULL_SKIN.get());
+        customName = componentInput.get(DataComponents.CUSTOM_NAME);
+        if (skullSkin == null) {
+            // Items from before stray and bogged skulls
+            Boolean wither = componentInput.get(ModdedEnchants.WITHER_SKULL.get());
+            if (wither != null) skullSkin = wither ? RemnantSkin.WITHER : RemnantSkin.SKELETON;
+        }
+        // An item with no skull at all (from the creative tab, say) is drawn with a plain skeleton's, so it places
+        // one, rather than whichever skull the spot it lands on would pick
+        if (skullSkin == null) skullSkin = RemnantSkin.SKELETON;
     }
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
         components.set(DataComponents.TRIM, trim);
-        components.set(ModdedEnchants.WITHER_SKULL.get(), witherSkull);
+        // The skull it's showing, even one only picked by where it stands, so breaking or picking it keeps it
+        components.set(ModdedEnchants.SKULL_SKIN.get(), skullSkin());
+        components.set(DataComponents.CUSTOM_NAME, customName);
     }
 
     @Override
     public void removeComponentsFromTag(CompoundTag tag) {
         tag.remove(TRIM_TAG);
-        tag.remove(WITHER_SKULL_TAG);
+        tag.remove(SKULL_SKIN_TAG);
+        tag.remove(LEGACY_WITHER_SKULL_TAG);
+        tag.remove(CUSTOM_NAME_TAG);
     }
 
     private void saveHead(CompoundTag tag, HolderLookup.Provider registries) {
-        if (witherSkull != null) tag.putBoolean(WITHER_SKULL_TAG, witherSkull);
+        if (skullSkin != null) tag.putString(SKULL_SKIN_TAG, skullSkin.getSerializedName());
+        if (customName != null) tag.putString(CUSTOM_NAME_TAG, Component.Serializer.toJson(customName, registries));
         if (trim != null) {
             ArmorTrim.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), trim)
                     .ifSuccess(encoded -> tag.put(TRIM_TAG, encoded));
@@ -1125,7 +1397,15 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
     }
 
     private void loadHead(CompoundTag tag, HolderLookup.Provider registries) {
-        witherSkull = tag.contains(WITHER_SKULL_TAG) ? tag.getBoolean(WITHER_SKULL_TAG) : null;
+        if (tag.contains(SKULL_SKIN_TAG)) {
+            skullSkin = RemnantSkin.CODEC.byName(tag.getString(SKULL_SKIN_TAG));
+        } else if (tag.contains(LEGACY_WITHER_SKULL_TAG)) {
+            skullSkin = tag.getBoolean(LEGACY_WITHER_SKULL_TAG) ? RemnantSkin.WITHER : RemnantSkin.SKELETON;
+        } else {
+            skullSkin = null;
+        }
+        customName = tag.contains(CUSTOM_NAME_TAG)
+                ? parseCustomNameSafe(tag.getString(CUSTOM_NAME_TAG), registries) : null;
         trim = tag.contains(TRIM_TAG)
                 ? ArmorTrim.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get(TRIM_TAG))
                         .result().orElse(null)
@@ -1141,9 +1421,10 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
         if (roller != null) tag.putUUID("Roller", roller);
         // The item it was after won't have the same id after a reload, so it heads home instead; a sugar rush is
         // over by the time anyone comes back
-        State saved = state == State.FETCH ? State.RETURN : state == State.RUSH ? State.IDLE : state;
+        State saved = state == State.FETCH || state == State.CAKE || state == State.NIBBLE ? State.RETURN : state == State.RUSH ? State.IDLE : state;
         tag.putInt("State", saved.ordinal());
         if (sugarRush) tag.putBoolean("SugarRush", true);
+        if (sugarRush && cakeRush) tag.putBoolean("CakeRush", true);
         if (sugarReadyAt > 0) tag.putLong("SugarReadyAt", sugarReadyAt);
         tag.putInt("StateTicks", stateTicks);
         tag.putInt("ShakeNeeds", shakeNeeds);
@@ -1179,6 +1460,8 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
         rollTimeScale = tag.contains("RollTimeScale") ? tag.getFloat("RollTimeScale") : 1.0F;
         if (tag.contains("AimYaw")) aimYaw = tag.getFloat("AimYaw");
         sugarRush = tag.getBoolean("SugarRush");
+        cakeRush = tag.getBoolean("CakeRush");
+        cakePos = tag.contains("Cake") ? BlockPos.of(tag.getLong("Cake")) : null;
         // Only in the saved data; left alone by the update packets the client gets, which don't carry it
         if (tag.contains("SugarReadyAt")) sugarReadyAt = tag.getLong("SugarReadyAt");
         // Only sent to clients
@@ -1196,6 +1479,7 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
         tag.putInt("StateTicks", stateTicks);
         tag.putInt("Target", targetId);
         if (state == State.RUSH) tag.putInt("RushSeed", rushSeed);
+        if ((state == State.CAKE || state == State.NIBBLE) && cakePos != null) tag.putLong("Cake", cakePos.asLong());
         if ((state == State.DRINK || state == State.REFUSE) && !drinking.isEmpty()) {
             tag.put("Drinking", drinking.save(registries));
         }
@@ -1215,11 +1499,49 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
 
     // ---- Animation ----
 
+    /** Eases its fear toward how frightened it should be now: as much as the storm is a thunderstorm, while idle. */
+    private void tickFear(Level level) {
+        oFear = fear;
+        float target = state == State.IDLE ? level.getThunderLevel(1.0F) : 0.0F;
+        fear += Mth.clamp(target - fear, -1.0F / FEAR_EASE_TICKS, 1.0F / FEAR_EASE_TICKS);
+        // Each lightning strike (the sky flashing) sets it trembling for a while
+        // (only the client's level keeps track of the flash; this only runs on the client, from clientTick)
+        if (level instanceof net.minecraft.client.multiplayer.ClientLevel client && client.getSkyFlashTime() > 0) {
+            trembleTicks = TREMBLE_TICKS;
+        } else if (trembleTicks > 0) {
+            trembleTicks--;
+        }
+    }
+
+    /** How frightened it is, from 0 (not at all) to 1 (cowering in a thunderstorm). */
+    private float fear(float partialTick) {
+        return Mth.lerp(partialTick, oFear, fear);
+    }
+
+    /**
+     * A shiver of fear about one axis, in radians, after a lightning strike: a fast back-and-forth every {@code period}
+     * ticks, up to {@code degrees} either way, as frightened as it is, dying away over the last of TREMBLE_TICKS. The
+     * axes shiver at different rates, so together it trembles all over.
+     */
+    private float fearTremble(float partialTick, float period, float degrees) {
+        float shaken = Mth.clamp((trembleTicks - partialTick) / TREMBLE_FADE_TICKS, 0.0F, 1.0F) * fear(partialTick);
+        if (shaken <= 0.0F) return 0.0F;
+        return Mth.sin((time + partialTick) * Mth.TWO_PI / period) * degrees * Mth.DEG_TO_RAD * shaken;
+    }
+
+
     @Override
     protected float directedLook(Level level, Vec3 eye) {
         if (state == State.FETCH && level.getEntity(targetId) instanceof ItemEntity item) {
             lookAt(eye, item.position(), Mth.HALF_PI);
             return FETCH_STIFFNESS;
+        }
+        if ((state == State.CAKE || state == State.NIBBLE) && cakePos != null) {
+            Vec3 bite = biteSpot(level, cakePos);
+            if (bite != null) {
+                lookAt(eye, bite, Mth.HALF_PI);
+                return FETCH_STIFFNESS;
+            }
         }
         if (state == State.DRINK) {
             // Turns to where it'll spit the empty bottle or bucket as it drinks, its head tipped back (see
@@ -1249,11 +1571,17 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
 
     @Override
     public Vec3 renderOffset(float partialTick) {
-        return oOffset.lerp(offset, partialTick);
+        // Cowers down toward its cushion when frightened
+        double nibble = state == State.NIBBLE ? NIBBLE_DROP * nibbleDip(stateTicks + partialTick) : 0.0;
+        return oOffset.lerp(offset, partialTick).add(0.0, FEAR_DROP * fear(partialTick) + nibble, 0.0);
     }
 
     @Override
     public float renderExtraPitch(float partialTick) {
+        return actionPitch(partialTick) + fearTremble(partialTick, FEAR_PITCH_PERIOD, FEAR_PITCH_DEGREES);
+    }
+
+    private float actionPitch(float partialTick) {
         // Spins forward: the face tips down and over
         if (state == State.ROLL) return -spinAngle((stateTicks + partialTick) / rollTimeScale);
         if (state == State.DRINK) {
@@ -1265,6 +1593,10 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
                     ? Mth.sin(t * Mth.TWO_PI / DRINK_GULP_TICKS) * DRINK_GULP_DEGREES * Mth.DEG_TO_RAD : 0.0F;
             return (DRINK_TIP_BACK + gulp) * tip;
         }
+        if (state == State.NIBBLE) {
+            // Dips its face into the cake for each nibble
+            return -NIBBLE_DIP * nibbleDip(stateTicks + partialTick);
+        }
         if (state == State.RUSH) {
             // Tumbles head over heels during a sugar rush, then slumps a little forward or back as it rests
             float t = stateTicks - 1.0F + partialTick;
@@ -1275,12 +1607,17 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
 
     @Override
     public float renderFloat(float partialTick) {
-        // Lies still while it rests on its cushion after a sugar rush
-        return state == State.RUSH ? rushFloat(stateTicks - 1.0F + partialTick) : 1.0F;
+        // Lies still while it rests on its cushion after a sugar rush; bobs less while it cowers
+        float bob = state == State.RUSH ? rushFloat(stateTicks - 1.0F + partialTick) : 1.0F;
+        return bob * (1.0F - FEAR_STILLNESS * fear(partialTick));
     }
 
     @Override
     public float renderExtraRoll(float partialTick) {
+        return actionRoll(partialTick) + fearTremble(partialTick, FEAR_ROLL_PERIOD, FEAR_ROLL_DEGREES);
+    }
+
+    private float actionRoll(float partialTick) {
         if (state != State.RUSH) return 0.0F;
         // Tumbles side over side during a sugar rush, then lolls to one side as it rests
         float t = stateTicks - 1.0F + partialTick;
@@ -1289,6 +1626,10 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
 
     @Override
     public float renderExtraYaw(float partialTick) {
+        return actionYaw(partialTick) + fearTremble(partialTick, FEAR_YAW_PERIOD, FEAR_YAW_DEGREES);
+    }
+
+    private float actionYaw(float partialTick) {
         if (state == State.RUSH) {
             // In step with the drop, which is drawn a tick behind (see renderOffset)
             float t = stateTicks - 1.0F + partialTick;
@@ -1318,7 +1659,8 @@ public class TaintedTransmuterEntity extends MerchantHeadEntity {
         if (state == State.REFUSE) return drinking;
         // The sugar sits in its mouth for a moment before it's eaten
         if (state == State.RUSH) return stateTicks < RUSH_EAT_TICKS ? SUGAR : ItemStack.EMPTY;
-        return state == State.IDLE || state == State.FETCH ? ItemStack.EMPTY : carried;
+        return state == State.IDLE || state == State.FETCH || state == State.CAKE || state == State.NIBBLE
+                ? ItemStack.EMPTY : carried;
     }
 
     @Override

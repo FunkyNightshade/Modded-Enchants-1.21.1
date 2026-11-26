@@ -1,0 +1,9 @@
+{
+  "name": "enchantment.moddedenchants.light_footed",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:light_footed'}]",
+  "category": "moddedenchants:mods",
+  "sortnum": 111,
+  "pages": [
+    { "type": "patchouli:text", "text": "" }
+  ]
+}

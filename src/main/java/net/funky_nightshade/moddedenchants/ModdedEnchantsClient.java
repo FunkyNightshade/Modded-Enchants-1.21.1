@@ -1,7 +1,16 @@
 package net.funky_nightshade.moddedenchants;
 
 import net.funky_nightshade.moddedenchants.block.CageDye;
+import net.funky_nightshade.moddedenchants.block.LargeHitbox;
+import net.minecraft.world.level.block.state.BlockState;
 import net.funky_nightshade.moddedenchants.block.ModdingBenchBlock;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -62,6 +71,17 @@ public class ModdedEnchantsClient {
                     ModdedEnchants.MODDING_BENCH_ITEM.get(),
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "dyed"),
                     (stack, level, entity, seed) -> benchDye(stack) != null ? 1.0F : 0.0F));
+            // A tainted mod shows its unveiled texture once its traits are generated; see models/item/tainted_mod.json
+            event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
+                    ModdedEnchants.TAINTED_MOD_ITEM.get(),
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "unveiled"),
+                    (stack, level, entity, seed) -> stack.has(ModdedEnchants.TAINTED_MOD.get()) ? 1.0F : 0.0F));
+            // A cage held up to catch a remnant turns its cushion to face it; see models/item/transmuter_cage.json
+            event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
+                    ModdedEnchants.TRANSMUTER_CAGE_ITEM.get(),
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "held_up"),
+                    (stack, level, entity, seed) ->
+                            net.funky_nightshade.moddedenchants.item.TransmuterCageItem.isHeldUp(entity, stack) ? 1.0F : 0.0F));
         }
 
         /** The dye on a modding bench item, carried in its block state component when a dyed bench is broken. */
@@ -98,6 +118,26 @@ public class ModdedEnchantsClient {
                     return renderer;
                 }
             }, ModdedEnchants.TAINTED_TRANSMUTER_ITEM.get());
+            // A cage held up to catch a remnant is held out in front in first person, rather than tilted like a bow
+            event.registerItem(new IClientItemExtensions() {
+                @Override
+                public boolean applyForgeHandTransform(com.mojang.blaze3d.vertex.PoseStack poseStack,
+                                                       net.minecraft.client.player.LocalPlayer player,
+                                                       net.minecraft.world.entity.HumanoidArm arm,
+                                                       net.minecraft.world.item.ItemStack itemInHand, float partialTick,
+                                                       float equipProcess, float swingProcess) {
+                    if (!net.funky_nightshade.moddedenchants.item.TransmuterCageItem.isHeldUp(player, itemInHand)) {
+                        return false;
+                    }
+                    int side = arm == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1;
+                    // Trembles a little as the remnant fights it
+                    float time = player.tickCount + partialTick;
+                    poseStack.translate(side * RemnantCapture.HELD_SIDE + net.minecraft.util.Mth.sin(time * 2.3F) * 0.004F,
+                            -RemnantCapture.HELD_DOWN + net.minecraft.util.Mth.sin(time * 2.9F) * 0.004F,
+                            -RemnantCapture.HELD_FORWARD);
+                    return true;
+                }
+            }, ModdedEnchants.TRANSMUTER_CAGE_ITEM.get());
         }
 
         @SubscribeEvent
@@ -122,14 +162,14 @@ public class ModdedEnchantsClient {
         @SubscribeEvent
         public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(ModdedEnchants.THROWN_CURSING_POTION.get(), ThrownItemRenderer::new);
-            event.registerEntityRenderer(ModdedEnchants.SKELETON_MERCHANT.get(), SkeletonMerchantRenderer::new);
+            event.registerEntityRenderer(ModdedEnchants.REMNANT.get(), RemnantRenderer::new);
             event.registerEntityRenderer(ModdedEnchants.PLAYER_BODY.get(), PlayerBodyRenderer::new);
             event.registerEntityRenderer(ModdedEnchants.CURSING_ARROW.get(), CursingArrowRenderer::new);
             event.registerEntityRenderer(ModdedEnchants.CURSED_DRAGON_FIREBALL.get(), CursedDragonFireballRenderer::new);
             // Drawn entirely with particles, which SpectralSlash spawns itself
             event.registerEntityRenderer(ModdedEnchants.SPECTRAL_SLASH.get(), NoopRenderer::new);
             event.registerBlockEntityRenderer(ModdedEnchants.MOD_INFUSER_BE.get(), ModInfuserRenderer::new);
-            event.registerBlockEntityRenderer(ModdedEnchants.TAINTED_TRANSMUTER_BE.get(), MerchantHeadRenderer::new);
+            event.registerBlockEntityRenderer(ModdedEnchants.TAINTED_TRANSMUTER_BE.get(), RemnantHeadRenderer::new);
         }
     }
 
@@ -143,6 +183,37 @@ public class ModdedEnchantsClient {
         PacketDistributor.sendToServer(new SpectralSlashSwingPayload());
         // Mining fires this event every tick without resetting the charge, so it has to be spent here
         minecraft.player.resetAttackStrengthTicker();
+    }
+
+    // Blocks aimed at with a larger, invisible box still outline just themselves, drawn the way vanilla draws block
+    // outlines (see LevelRenderer#renderHitOutline)
+    @SubscribeEvent
+    static void onRenderHighlight(RenderHighlightEvent.Block event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) return;
+        BlockPos pos = event.getTarget().getBlockPos();
+        BlockState state = minecraft.level.getBlockState(pos);
+        if (!(state.getBlock() instanceof LargeHitbox block)) return;
+        event.setCanceled(true);
+        Vec3 camera = event.getCamera().getPosition();
+        double x = pos.getX() - camera.x;
+        double y = pos.getY() - camera.y;
+        double z = pos.getZ() - camera.z;
+        VertexConsumer lines = event.getMultiBufferSource().getBuffer(RenderType.lines());
+        PoseStack.Pose pose = event.getPoseStack().last();
+        block.outlineShape(state).forAllEdges((minX, minY, minZ, maxX, maxY, maxZ) -> {
+            float dx = (float) (maxX - minX);
+            float dy = (float) (maxY - minY);
+            float dz = (float) (maxZ - minZ);
+            float length = Mth.sqrt(dx * dx + dy * dy + dz * dz);
+            dx /= length;
+            dy /= length;
+            dz /= length;
+            lines.addVertex(pose, (float) (minX + x), (float) (minY + y), (float) (minZ + z))
+                    .setColor(0.0F, 0.0F, 0.0F, 0.4F).setNormal(pose, dx, dy, dz);
+            lines.addVertex(pose, (float) (maxX + x), (float) (maxY + y), (float) (maxZ + z))
+                    .setColor(0.0F, 0.0F, 0.0F, 0.4F).setNormal(pose, dx, dy, dz);
+        });
     }
 
     // Lives here because the event's heart type is a client-only class
