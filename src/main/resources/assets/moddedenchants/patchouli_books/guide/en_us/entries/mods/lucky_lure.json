@@ -2,7 +2,7 @@
   "name": "item.moddedenchants.special_mod.lucky_lure",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:lure'},moddedenchants:special_mod='LUCKY_LURE']",
   "category": "moddedenchants:mods",
-  "sortnum": 18,
+  "sortnum": 19,
   "pages": [
     { "type": "patchouli:text", "text": "" }
   ]

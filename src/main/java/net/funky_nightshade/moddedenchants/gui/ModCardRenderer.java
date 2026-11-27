@@ -34,10 +34,18 @@ public final class ModCardRenderer {
             ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/mod_level_indicator_full.png");
     private static final ResourceLocation LEGENDARY_LEVEL_FULL =
             ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/legendary_level_indicator.png");
+    private static final ResourceLocation EPIC_LEVEL_FULL =
+            ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/epic_level_indicator.png");
+    private static final ResourceLocation EPIC_LEVEL_EMPTY =
+            ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "textures/gui/epic_indicator_empty.png");
 
     private static final int TEXT_COLOR = 0x404040;
     private static final int ICON_SIZE = 9;
     private static final int ICON_SPACING = 10;
+    // The pip textures are 16x16, drawn at ICON_SIZE; their drawing is pixels 2..14, so its middle is at 8.5
+    private static final int ICON_TEX = 16;
+    private static final float ICON_SCALE = (float) ICON_SIZE / ICON_TEX;
+    private static final float ICON_ART_CENTER = 8.5F;
     private static final int PER_ROW = 15;
 
     // Positions on the regular card art (relative to the area's top-left, so they include PAD)
@@ -91,17 +99,25 @@ public final class ModCardRenderer {
         int max = card.maxLevel();
         int filled = Math.min(card.level(), max);
         int iconsY = layout != null ? CardLayout.ICONS_Y : ICONS_Y;
-        // Legendary cards fill their levels with emeralds
-        ResourceLocation full = card.art() == CardArt.LEGENDARY ? LEGENDARY_LEVEL_FULL : LEVEL_FULL;
+        // Epic and legendary cards fill their levels with their own pips
+        ResourceLocation full = switch (card.art()) {
+            case EPIC -> EPIC_LEVEL_FULL;
+            case LEGENDARY -> LEGENDARY_LEVEL_FULL;
+            default -> LEVEL_FULL;
+        };
+        ResourceLocation empty = card.art() == CardArt.EPIC ? EPIC_LEVEL_EMPTY : LEVEL_EMPTY;
         for (int i = 0; i < max; i++) {
             int row = i / PER_ROW;
             int col = i % PER_ROW;
             int inThisRow = Math.min(PER_ROW, max - row * PER_ROW);
-            int rowWidth = inThisRow * ICON_SPACING - (ICON_SPACING - ICON_SIZE);
-            int iconX = x + CENTER_X - rowWidth / 2 + col * ICON_SPACING;
-            int iconY = y + iconsY + row * ICON_SPACING;
-            g.blit(i < filled ? full : LEVEL_EMPTY, iconX, iconY,
-                    0f, 0f, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
+            // Centered exactly, even between pixels: the row on the card's middle, each pip's drawing on its spot
+            float centerX = x + CENTER_X + (col - (inThisRow - 1) / 2.0F) * ICON_SPACING;
+            float centerY = y + iconsY + ICON_SIZE / 2.0F + row * ICON_SPACING;
+            g.pose().pushPose();
+            g.pose().translate(centerX - ICON_ART_CENTER * ICON_SCALE, centerY - ICON_ART_CENTER * ICON_SCALE, 0);
+            g.pose().scale(ICON_SCALE, ICON_SCALE, 1);
+            g.blit(i < filled ? full : empty, 0, 0, 0f, 0f, ICON_TEX, ICON_TEX, ICON_TEX, ICON_TEX);
+            g.pose().popPose();
         }
 
         // Description: tainted trait lines left-aligned, otherwise the mod's description centered

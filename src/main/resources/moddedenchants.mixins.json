@@ -27,6 +27,7 @@
     "PlayerMixin",
     "PowderSnowBlockMixin",
     "RepairItemRecipeMixin",
+    "ServerLevelMixin",
     "SlotMixin",
     "TamingMixins$CatMixin",
     "TamingMixins$OcelotMixin",
@@ -34,6 +35,7 @@
     "TamingMixins$RideTamingMixin",
     "TamingMixins$WolfMixin",
     "TemptGoalMixin",
+    "VillagerMixin",
     "ThrownTridentAccessor",
     "WitchMixin"
   ],

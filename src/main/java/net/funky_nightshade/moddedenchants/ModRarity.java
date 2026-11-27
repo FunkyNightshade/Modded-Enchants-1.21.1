@@ -45,7 +45,8 @@ public enum ModRarity {
             mod("sacrificial_pawn"), EPIC,
             mod("reaping"), COMMON,
             mod("light_footed"), COMMON,
-            mod("tree_feller"), EPIC);
+            mod("tree_feller"), EPIC,
+            mod("stowing"), EPIC);
 
     private static ResourceLocation mod(String path) {
         return ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, path);

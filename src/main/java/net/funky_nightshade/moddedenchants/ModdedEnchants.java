@@ -459,6 +459,7 @@ public class ModdedEnchants {
         NeoForge.EVENT_BUS.register(new ReapingEffect());
         NeoForge.EVENT_BUS.register(new LightFootedEffect());
         NeoForge.EVENT_BUS.register(new TreeFellerEffect());
+        NeoForge.EVENT_BUS.register(new StowingEffect());
         NeoForge.EVENT_BUS.register(new ConditionalModDrops());
         NeoForge.EVENT_BUS.register(new NeatFreakEffect());
         NeoForge.EVENT_BUS.register(new ExperiencedHunterEffect());

@@ -30,15 +30,17 @@ public final class CardLayout {
             0x404040, 51);
 
     /**
-     * epic_card_gui.png (134x182): purple, trimmed with gold. Its corner gems stick out 6px past the card's body,
-     * which is otherwise the same size as the common card's, so it's drawn 6px up and left.
+     * epic_card_gui.png: purple, trimmed with gold and amethyst, drawn from where it sits in its texture (x 43..182,
+     * y 17..204). Its gold-framed body is pixels x 53..172, y 28..193 (120x166), and it's drawn centered on the
+     * common card's body, so its corner crystals stick out past it.
      */
-    public static final CardLayout EPIC = new CardLayout("epic_card_gui", 0, 0, -6, -6, 134, 182,
-            // The plate's light inside, edge highlight and all, is pixels x 22..111, y 22..51 of the art
-            16, 16, 90, 30,
-            // The gold slot's light inside is pixels x 60..73, y 56..64 of the art
-            61.0F, 54.5F, 0xDA8CFF, 0x7A00A9,
-            0xFFEE8F, 47);
+    public static final CardLayout EPIC = new CardLayout("epic_card_gui", 43, 17, -9, -9, 140, 188,
+            // The plate's purple inside is pixels x 69..156, y 46..70 of the texture
+            17, 20, 88, 25,
+            // The gold slot's light inside is pixels x 105..119, y 75..84 of the texture
+            60.5F, 54.0F, 0xDA8CFF, 0x7A00A9,
+            // Bright gold; the plate's frame ends at y 75
+            0xFFF04D, 50);
 
     /**
      * legendary_card_gui.png: brown, trimmed with emeralds, drawn from where it sits in its texture (x 46..169,

@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.punch",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:punch'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 24,
+  "sortnum": 25,
   "pages": [
     { "type": "patchouli:text", "text": "" }
   ]

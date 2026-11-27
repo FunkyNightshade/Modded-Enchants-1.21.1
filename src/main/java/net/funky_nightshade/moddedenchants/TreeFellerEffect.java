@@ -2,9 +2,13 @@ package net.funky_nightshade.moddedenchants;
 
 import net.funky_nightshade.moddedenchants.block.entity.ModdedGear;
 import net.minecraft.core.BlockPos;
+import javax.annotation.Nullable;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -22,16 +26,17 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 /**
  * Axe mod. Chopping a log of a tree fells everything above the cut: every log joined to it at or above the cut's
@@ -41,7 +46,7 @@ import java.util.Set;
  * It only fells trees: the logs must have natural leaves (not ones a player placed) touching them, or for a huge
  * crimson or warped fungus, wart blocks (felled along with the shroomlights among them). A tree with a
  * wider trunk, like a dark oak's 2x2, stands on the rest of its trunk until every log at the cut's height is chopped,
- * so only the last of those chops fells it. Each log felled costs durability, as if chopped by hand (the leaves cost
+ * so only the last of those chops fells it. It comes down from the bottom up, a layer of logs and leaves every tick. Each log felled costs durability, as if chopped by hand (the leaves cost
  * nothing); with too little durability left for the whole tree, or while sneaking, only the one log is chopped.
  * <p>
  * Works with other mods' trees: logs are anything in {@code #minecraft:logs}, leaves anything in
@@ -76,6 +81,8 @@ public final class TreeFellerEffect {
         if (player.isShiftKeyDown()) return;
         BlockPos cut = event.getPos();
         if (!event.getState().is(BlockTags.LOGS)) return;
+        // Already coming down
+        if (FELLING.stream().anyMatch(tree -> tree.has(cut))) return;
         ItemStack axe = player.getMainHandItem();
         if (ModdedGear.netLevel(axe, KEY) <= 0) return;
 
@@ -89,23 +96,91 @@ public final class TreeFellerEffect {
         // Enough durability for every log, the cut one included
         if (axe.isDamageableItem() && axe.getMaxDamage() - axe.getDamageValue() < logs.size() + 1) return;
 
-        Set<BlockPos> leaves = leaves(level, tree);
-        // Top down, so nothing above a log is left hanging on it as it goes
-        List<BlockPos> order = new ArrayList<>(logs);
-        order.sort(Comparator.comparingInt((BlockPos pos) -> pos.getY()).reversed());
+        // Comes down a layer a tick, from the bottom up: logs and leaves alike, each where it stood
+        TreeMap<Integer, Layer> layers = new TreeMap<>();
+        for (BlockPos pos : logs) layers.computeIfAbsent(pos.getY(), y -> new Layer()).logs.add(pos);
+        for (BlockPos pos : leaves(level, tree)) layers.computeIfAbsent(pos.getY(), y -> new Layer()).leaves.add(pos);
+        Set<SoundType> sounds = new HashSet<>();
+        // The chopped log already sounds its break, as a block broken by hand
+        sounds.add(event.getState().getSoundType(level, cut, player));
+        FELLING.add(new Felling(level, player, axe, layers, sounds));
+    }
+
+    /** One height of a tree being felled. */
+    private static final class Layer {
+        final List<BlockPos> logs = new ArrayList<>();
+        final List<BlockPos> leaves = new ArrayList<>();
+    }
+
+    /** A tree coming down, the layers it has left from the bottom up. */
+    private record Felling(ServerLevel level, ServerPlayer player, ItemStack axe, TreeMap<Integer, Layer> layers,
+                           Set<SoundType> sounds) {
+        /** Whether this log is still to come down with it. */
+        boolean has(BlockPos pos) {
+            Layer layer = layers.get(pos.getY());
+            return layer != null && layer.logs.contains(pos);
+        }
+
+        /** Fells its next layer up; false once it's done, or has to stop. */
+        boolean fellNext() {
+            Map.Entry<Integer, Layer> next = layers.pollFirstEntry();
+            if (next == null || player.isRemoved() || player.level() != level) return false;
+            Layer layer = next.getValue();
+            for (BlockPos pos : layer.logs) {
+                // The axe broke, or something swapped it out: the rest stands
+                if (axe.isEmpty() || player.getMainHandItem() != axe) return false;
+                BlockState state = level.getBlockState(pos);
+                // Gone already, chopped by hand meanwhile
+                if (!state.is(BlockTags.LOGS)) continue;
+                // As if chopped by hand: break events, the axe's own durability use, drops, stats and all
+                player.gameMode.destroyBlock(pos);
+            }
+            for (BlockPos pos : layer.leaves) {
+                if (isNaturalLeaves(level.getBlockState(pos))) fellLeaves(level, pos, player, axe);
+            }
+            return !layers.isEmpty();
+        }
+    }
+
+    /** Trees coming down, each felled a layer every tick. */
+    private static final List<Felling> FELLING = new ArrayList<>();
+
+    @SubscribeEvent
+    public void onServerTick(ServerTickEvent.Post event) {
+        if (FELLING.isEmpty()) return;
         felling = true;
         try {
-            for (BlockPos pos : order) {
-                // The axe broke, or something swapped it out
-                if (axe.isEmpty() || player.getMainHandItem() != axe) return;
-                BlockState state = level.getBlockState(pos);
-                // As if chopped by hand: break events, the axe's own durability use, drops, stats and all
-                if (player.gameMode.destroyBlock(pos)) showBreak(player, pos, state);
-            }
-            for (BlockPos pos : leaves) fellLeaves(level, pos, player, axe);
+            FELLING.removeIf(tree -> {
+                current = tree;
+                return !tree.fellNext();
+            });
         } finally {
             felling = false;
+            current = null;
         }
+    }
+
+    /** The tree coming down right now, while its layer is felled. */
+    @Nullable
+    private static Felling current;
+
+    /**
+     * A block of the tree being felled breaking (level event 2001, which plays its break sound with its particles,
+     * from ServerLevelMixin): its particles, but its break sound only if none like it has played for this tree yet,
+     * so a tree sounds once for each kind of block in it rather than once a block. Returns whether it was one.
+     */
+    public static boolean quietBreak(ServerLevel level, BlockPos pos, int stateId) {
+        if (current == null || current.level() != level) return false;
+        BlockState state = Block.stateById(stateId);
+        if (state.isAir()) return true;
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state),
+                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.25, 0.25, 0.25, 0.05);
+        SoundType sound = state.getSoundType(level, pos, current.player());
+        if (current.sounds().add(sound)) {
+            level.playSound(null, pos, sound.getBreakSound(), SoundSource.BLOCKS,
+                    (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+        }
+        return true;
     }
 
     /**
@@ -209,14 +284,5 @@ public final class TreeFellerEffect {
         if (!broken.onDestroyedByPlayer(level, pos, player, harvest, level.getFluidState(pos))) return;
         broken.getBlock().destroy(level, pos, broken);
         if (harvest) Block.dropResources(broken, level, pos, blockEntity, player, axe);
-        showBreak(player, pos, state);
-    }
-
-    /**
-     * The break particles and sound, for the player felling: everyone else gets them from the break itself, but the
-     * player's own client only makes them for blocks it broke itself.
-     */
-    private static void showBreak(ServerPlayer player, BlockPos pos, BlockState state) {
-        player.connection.send(new ClientboundLevelEventPacket(2001, pos, Block.getId(state), false));
     }
 }

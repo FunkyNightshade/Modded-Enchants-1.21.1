@@ -2,7 +2,7 @@
   "name": "enchantment.moddedenchants.neat_freak",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:neat_freak'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 20,
+  "sortnum": 21,
   "pages": [
     { "type": "patchouli:text", "text": "" }
   ]

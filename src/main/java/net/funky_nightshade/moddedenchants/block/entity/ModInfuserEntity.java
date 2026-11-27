@@ -445,10 +445,10 @@ public class ModInfuserEntity extends BlockEntity {
                 .orElse(1);
     }
 
-    /** 4 levels to reach level 2, doubling each level after. */
+    /** 8 levels to reach level 2, doubling each level after. */
     private static long upgradeCost(EnchantMod mod) {
-        if (mod.level() >= 62) return Long.MAX_VALUE;
-        return 4L << (mod.level() - 1);
+        if (mod.level() >= 61) return Long.MAX_VALUE;
+        return 8L << (mod.level() - 1);
     }
 
     /** Total experience points a player at this level and bar progress has, the way vanilla counts them. */

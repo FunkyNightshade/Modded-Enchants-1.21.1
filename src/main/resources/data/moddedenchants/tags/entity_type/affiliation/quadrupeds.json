@@ -1,0 +1,31 @@
+{
+  "values": [
+    "minecraft:armadillo",
+    "minecraft:axolotl",
+    "minecraft:camel",
+    "minecraft:cat",
+    "minecraft:cow",
+    "minecraft:creeper",
+    "minecraft:donkey",
+    "minecraft:fox",
+    "minecraft:frog",
+    "minecraft:goat",
+    "minecraft:hoglin",
+    "minecraft:horse",
+    "minecraft:llama",
+    "minecraft:mooshroom",
+    "minecraft:mule",
+    "minecraft:ocelot",
+    "minecraft:panda",
+    "minecraft:pig",
+    "minecraft:polar_bear",
+    "minecraft:ravager",
+    "minecraft:sheep",
+    "minecraft:skeleton_horse",
+    "minecraft:trader_llama",
+    "minecraft:turtle",
+    "minecraft:wolf",
+    "minecraft:zoglin",
+    "minecraft:zombie_horse"
+  ]
+}

@@ -77,9 +77,11 @@ public final class ConditionalModDrops {
     // Trades: emerald price, uses before restocking, villager xp
     private static final int GAMBLER_PRICE = 32;
     private static final int VILLAGER_MOD_PRICE = 20;
-    private static final int VILLAGER_MOD_LEVEL = 3; // Journeyman
-    private static final int VILLAGER_MOD_USES = 3;
+    /** The levels a villager rolls for a mod trade on reaching: Journeyman and Master. */
+    private static final java.util.Set<Integer> VILLAGER_MOD_LEVELS = java.util.Set.of(3, 5);
+    private static final int VILLAGER_MOD_USES = 1;
     private static final int VILLAGER_MOD_XP = 10;
+    private static final float VILLAGER_MOD_CHANCE = 0.20F;
 
     private static final ResourceKey<Enchantment> RAYCAST = key("raycast");
     private static final ResourceKey<Enchantment> ENDER_EYES = key("ender_eyes");
@@ -101,10 +103,13 @@ public final class ConditionalModDrops {
 
     private static final ResourceKey<Enchantment> RECONSTRUCTION = key("reconstruction");
 
-    /** Mods villagers sell at {@link #VILLAGER_MOD_LEVEL}, by profession. */
+    /** Mods villagers can sell from {@link #VILLAGER_MOD_LEVELS}, by profession. */
     private static final Map<VillagerProfession, List<ResourceKey<Enchantment>>> VILLAGER_MODS = Map.of(
-            VillagerProfession.LEATHERWORKER,
-            List.of(LOYAL_RETRIEVER, SACRIFICIAL_PAWN, EQUINE_TETHER, PROTECTIVE_STEED, LightFootedEffect.KEY),
+            VillagerProfession.LEATHERWORKER, List.of(LightFootedEffect.KEY),
+            VillagerProfession.SHEPHERD, List.of(EQUINE_TETHER, PROTECTIVE_STEED, LOYAL_RETRIEVER),
+            VillagerProfession.LIBRARIAN, List.of(SACRIFICIAL_PAWN, StowingEffect.KEY),
+            VillagerProfession.CLERIC, List.of(IMBIBITION),
+            VillagerProfession.FISHERMAN, List.of(Enchantments.LURE),
             VillagerProfession.FARMER, List.of(ReapingEffect.KEY),
             VillagerProfession.MASON, List.of(BRIDGING),
             VillagerProfession.FLETCHER, List.of(RESIDUAL_HARM),
@@ -278,12 +283,31 @@ public final class ConditionalModDrops {
         event.getRareTrades().add(new BasicItemListing(GAMBLER_PRICE, ModdedGear.modFor(GAMBLER, 1), 1, 1));
     }
 
-    @SubscribeEvent
-    public void onVillagerTrades(VillagerTradesEvent event) {
-        for (ResourceKey<Enchantment> sold : VILLAGER_MODS.getOrDefault(event.getType(), List.of())) {
-            event.getTrades().get(VILLAGER_MOD_LEVEL).add(new BasicItemListing(VILLAGER_MOD_PRICE,
-                    ModdedGear.modFor(sold, 1), VILLAGER_MOD_USES, VILLAGER_MOD_XP));
-        }
+    /**
+     * Called after a villager picks its trades for a new level. On reaching each of {@link #VILLAGER_MOD_LEVELS}, one that
+     * sells mods has a {@link #VILLAGER_MOD_CHANCE} chance that one of the two trades it just picked is one of its
+     * mods instead (whichever mod, at random). They aren't in the level's trade pool, where a big pool like the
+     * shepherd's would make them far rarer than a small one like the toolsmith's. A villager never sells the same mod
+     * twice: it only rolls the mods it doesn't sell yet. A master's trades are often just one, so there the mod is
+     * an extra trade rather than taking one's place.
+     */
+    public static void rollModTrade(net.minecraft.world.entity.npc.Villager villager) {
+        int level = villager.getVillagerData().getLevel();
+        if (!VILLAGER_MOD_LEVELS.contains(level)) return;
+        net.minecraft.world.item.trading.MerchantOffers offers = villager.getOffers();
+        List<ItemStack> unsold = VILLAGER_MODS.getOrDefault(villager.getVillagerData().getProfession(), List.of())
+                .stream().map(mod -> ModdedGear.modFor(mod, 1))
+                .filter(mod -> offers.stream()
+                        .noneMatch(offer -> ItemStack.isSameItemSameComponents(offer.getResult(), mod)))
+                .toList();
+        if (unsold.isEmpty() || villager.getRandom().nextFloat() >= VILLAGER_MOD_CHANCE) return;
+        ItemStack mod = unsold.get(villager.getRandom().nextInt(unsold.size()));
+        net.minecraft.world.item.trading.MerchantOffer offer = new BasicItemListing(VILLAGER_MOD_PRICE, mod,
+                VILLAGER_MOD_USES, VILLAGER_MOD_XP).getOffer(villager, villager.getRandom());
+        if (offer == null) return;
+        // The level's trades were just added at the end: at journeyman the last one gives way to the mod
+        if (level == 3 && !offers.isEmpty()) offers.remove(offers.size() - 1);
+        offers.add(offer);
     }
 
     /** These drops as JEI's Mod Drops shows them. Trades are left to JEI's villager trade view. */

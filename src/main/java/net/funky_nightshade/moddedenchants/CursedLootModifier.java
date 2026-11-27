@@ -52,7 +52,8 @@ public final class CursedLootModifier extends LootModifier {
         var existing = ModdedGear.modKeys(gear);
         List<Holder.Reference<Enchantment>> pool = new ArrayList<>();
         for (ResourceKey<Enchantment> key : ModdedGear.CURSES) {
-            if (existing.contains(key)) continue;
+            // Curse of Affiliation can go on more than once, each time against something new
+            if (existing.contains(key) && !(CurseOfAffiliationEffect.isCurse(key) && CurseOfAffiliationEffect.hasRoomFor(gear))) continue;
             lookup.get(key).filter(holder -> ModdedGear.supports(holder, gear)).ifPresent(pool::add);
         }
         Util.shuffle(pool, random);
@@ -69,7 +70,9 @@ public final class CursedLootModifier extends LootModifier {
         if (count == 0) return;
         List<ItemStack> after = new ArrayList<>(before);
         for (int i = 0; i < count; i++) {
-            after.set(slots.get(i), ModdedGear.curseMod(pool.get(i).key()));
+            ResourceKey<Enchantment> curseKey = pool.get(i).key();
+            after.set(slots.get(i), CurseOfAffiliationEffect.isCurse(curseKey)
+                    ? CurseOfAffiliationEffect.curseModFor(gear, random) : ModdedGear.curseMod(curseKey));
         }
         ModdingBenchMenu.applyMods(gear, before, after, lookup);
         for (int i = 0; i < count; i++) {

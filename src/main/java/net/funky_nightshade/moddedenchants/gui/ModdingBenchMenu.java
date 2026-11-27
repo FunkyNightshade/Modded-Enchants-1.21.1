@@ -1,5 +1,6 @@
 package net.funky_nightshade.moddedenchants.gui;
 
+import net.funky_nightshade.moddedenchants.CurseOfAffiliationEffect;
 import net.funky_nightshade.moddedenchants.EnchantMod;
 import net.funky_nightshade.moddedenchants.BridgingEffect;
 import net.funky_nightshade.moddedenchants.HomingEffect;
@@ -224,12 +225,22 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             ItemStack otherStack = modContainer.getItem(i);
             EnchantMod other = otherStack.get(ModdedEnchants.ENCHANT_MOD.get());
             if (other != null) {
-                if (other.enchantment().equals(mod.enchantment())) return false;             // no duplicates
+                // No duplicates, except Curse of Affiliation (checked below)
+                if (other.enchantment().equals(mod.enchantment())
+                        && !CurseOfAffiliationEffect.isCurse(mod.enchantment())) return false;
+                // (the game counts every enchantment incompatible with itself)
+                if (other.enchantment().equals(mod.enchantment())) continue;
                 boolean incompatible = areEnchantmentsIncompatible(mod.enchantment(), other.enchantment());
                 if (incompatible) return false;
             }
 
         }
+        // Up to CurseOfAffiliationEffect.MAX_PER_GEAR of those, each against something different
+        List<ItemStack> others = new java.util.ArrayList<>();
+        for (int i = 0; i < MOD_SLOTS; i++) {
+            if (i != slotIndex) others.add(modContainer.getItem(i));
+        }
+        if (!CurseOfAffiliationEffect.fitsAlongside(token, others)) return false;
         return fitsPointCapacity(token, slotIndex, gear);
     }
 

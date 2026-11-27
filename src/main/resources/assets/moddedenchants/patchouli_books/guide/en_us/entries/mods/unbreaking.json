@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.unbreaking",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:unbreaking'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 33,
+  "sortnum": 35,
   "pages": [
     { "type": "patchouli:text", "text": "" }
   ]

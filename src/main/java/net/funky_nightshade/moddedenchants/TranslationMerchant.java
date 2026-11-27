@@ -188,24 +188,24 @@ public final class TranslationMerchant implements Merchant {
     }
 
     private static final List<Trade> PIGLIN_POOL = List.of(
-            new Trade(Rarity.COMMON, Items.GOLD_INGOT, 2, () -> new ItemStack(Items.GRAVEL, 8)),
-            new Trade(Rarity.COMMON, Items.GOLD_INGOT, 1, () -> new ItemStack(Items.LEATHER, 2)),
-            new Trade(Rarity.COMMON, Items.GOLD_INGOT, 1, () -> new ItemStack(Items.NETHER_BRICK, 2)),
-            new Trade(Rarity.COMMON, Items.GOLD_INGOT, 1, () -> new ItemStack(Items.QUARTZ, 5)),
-            new Trade(Rarity.COMMON, Items.GOLD_INGOT, 1, () -> new ItemStack(Items.STRING, 3)),
-            new Trade(Rarity.COMMON, Items.GOLD_INGOT, 1, () -> new ItemStack(Items.SOUL_SAND, 2)),
-            new Trade(Rarity.COMMON, Items.GOLD_INGOT, 1, () -> new ItemStack(Items.BLACKSTONE, 8)),
-            new Trade(Rarity.UNCOMMON, Items.GOLD_INGOT, 2, () -> new ItemStack(Items.GLOWSTONE_DUST, 5)),
-            new Trade(Rarity.UNCOMMON, Items.GOLD_INGOT, 2, () -> new ItemStack(Items.OBSIDIAN, 1)),
-            new Trade(Rarity.UNCOMMON, Items.GOLD_INGOT, 1, () -> new ItemStack(Items.FIRE_CHARGE, 1)),
-            new Trade(Rarity.UNCOMMON, Items.GOLD_INGOT, 2, () -> new ItemStack(Items.MAGMA_CREAM, 2)),
-            new Trade(Rarity.UNCOMMON, Items.GOLD_INGOT, 2, () -> new ItemStack(Items.SPECTRAL_ARROW, 6)),
-            new Trade(Rarity.UNCOMMON, Items.GOLD_INGOT, 1, () -> potion(Items.POTION, Potions.WATER)),
-            new Trade(Rarity.RARE, Items.GOLD_INGOT, 2, () -> new ItemStack(Items.CRYING_OBSIDIAN, 1)),
-            new Trade(Rarity.RARE, Items.GOLD_INGOT, 3, () -> new ItemStack(Items.ENDER_PEARL, 2)),
-            new Trade(Rarity.RARE, Items.GOLD_INGOT, 2, () -> potion(Items.POTION, Potions.FIRE_RESISTANCE)),
-            new Trade(Rarity.RARE, Items.GOLD_INGOT, 2, () -> potion(Items.SPLASH_POTION, Potions.FIRE_RESISTANCE)),
-            new Trade(Rarity.EPIC, Items.GOLD_INGOT, 8, () -> enchantMod("looting")));
+            new Trade(Rarity.COMMON, Items.GOLD_INGOT, 4, () -> new ItemStack(Items.GRAVEL, 8)),
+            new Trade(Rarity.COMMON, Items.GOLD_INGOT, 2, () -> new ItemStack(Items.LEATHER, 2)),
+            new Trade(Rarity.COMMON, Items.GOLD_INGOT, 2, () -> new ItemStack(Items.NETHER_BRICK, 2)),
+            new Trade(Rarity.COMMON, Items.GOLD_INGOT, 2, () -> new ItemStack(Items.QUARTZ, 5)),
+            new Trade(Rarity.COMMON, Items.GOLD_INGOT, 2, () -> new ItemStack(Items.STRING, 3)),
+            new Trade(Rarity.COMMON, Items.GOLD_INGOT, 2, () -> new ItemStack(Items.SOUL_SAND, 2)),
+            new Trade(Rarity.COMMON, Items.GOLD_INGOT, 2, () -> new ItemStack(Items.BLACKSTONE, 8)),
+            new Trade(Rarity.UNCOMMON, Items.GOLD_INGOT, 4, () -> new ItemStack(Items.GLOWSTONE_DUST, 5)),
+            new Trade(Rarity.UNCOMMON, Items.GOLD_INGOT, 4, () -> new ItemStack(Items.OBSIDIAN, 1)),
+            new Trade(Rarity.UNCOMMON, Items.GOLD_INGOT, 2, () -> new ItemStack(Items.FIRE_CHARGE, 1)),
+            new Trade(Rarity.UNCOMMON, Items.GOLD_INGOT, 4, () -> new ItemStack(Items.MAGMA_CREAM, 2)),
+            new Trade(Rarity.UNCOMMON, Items.GOLD_INGOT, 4, () -> new ItemStack(Items.SPECTRAL_ARROW, 6)),
+            new Trade(Rarity.UNCOMMON, Items.GOLD_INGOT, 2, () -> potion(Items.POTION, Potions.WATER)),
+            new Trade(Rarity.RARE, Items.GOLD_INGOT, 4, () -> new ItemStack(Items.CRYING_OBSIDIAN, 1)),
+            new Trade(Rarity.RARE, Items.GOLD_INGOT, 6, () -> new ItemStack(Items.ENDER_PEARL, 2)),
+            new Trade(Rarity.RARE, Items.GOLD_INGOT, 4, () -> potion(Items.POTION, Potions.FIRE_RESISTANCE)),
+            new Trade(Rarity.RARE, Items.GOLD_INGOT, 4, () -> potion(Items.SPLASH_POTION, Potions.FIRE_RESISTANCE)),
+            new Trade(Rarity.EPIC, Items.GOLD_INGOT, 16, () -> enchantMod("looting")));
 
     private static final List<Trade> WITCH_POOL = List.of(
             new Trade(Rarity.COMMON, Items.EMERALD, 1, () -> new ItemStack(Items.NETHER_WART, 3)),

@@ -2,7 +2,7 @@
   "name": "enchantment.moddedenchants.tree_feller",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:tree_feller'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 112,
+  "sortnum": 130,
   "pages": [
     { "type": "patchouli:text", "text": "" }
   ]

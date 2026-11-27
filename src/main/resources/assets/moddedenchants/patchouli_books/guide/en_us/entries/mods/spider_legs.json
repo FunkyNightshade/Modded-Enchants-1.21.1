@@ -2,7 +2,7 @@
   "name": "enchantment.moddedenchants.spider_legs",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:spider_legs'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 29,
+  "sortnum": 31,
   "pages": [
     { "type": "patchouli:text", "text": "" }
   ]

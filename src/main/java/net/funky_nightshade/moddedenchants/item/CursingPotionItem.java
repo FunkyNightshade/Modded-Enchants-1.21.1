@@ -1,5 +1,6 @@
 package net.funky_nightshade.moddedenchants.item;
 
+import net.funky_nightshade.moddedenchants.CurseOfAffiliationEffect;
 import net.funky_nightshade.moddedenchants.ModAdvancements;
 import net.funky_nightshade.moddedenchants.block.entity.ModdedGear;
 import net.funky_nightshade.moddedenchants.gui.ModdingBenchMenu;
@@ -50,7 +51,8 @@ public class CursingPotionItem extends Item {
         var existing = ModdedGear.modKeys(gear);
         List<Holder<Enchantment>> curses = new ArrayList<>();
         for (ResourceKey<Enchantment> key : ModdedGear.CURSES) {
-            if (existing.contains(key)) continue;
+            // Curse of Affiliation can go on more than once, each time against something new
+            if (existing.contains(key) && !(CurseOfAffiliationEffect.isCurse(key) && CurseOfAffiliationEffect.hasRoomFor(gear))) continue;
             lookup.get(key).filter(holder -> ModdedGear.supports(holder, gear)).ifPresent(curses::add);
         }
         return curses;
@@ -96,7 +98,9 @@ public class CursingPotionItem extends Item {
         int slot = Util.getRandom(emptySlots.isEmpty() ? unboundSlots : emptySlots, random);
 
         List<ItemStack> after = new ArrayList<>(before);
-        after.set(slot, ModdedGear.curseMod(curse.unwrapKey().orElseThrow()));
+        ResourceKey<Enchantment> curseKey = curse.unwrapKey().orElseThrow();
+        after.set(slot, CurseOfAffiliationEffect.isCurse(curseKey)
+                ? CurseOfAffiliationEffect.curseModFor(gear, random) : ModdedGear.curseMod(curseKey));
         ModdingBenchMenu.applyMods(gear, before, after,
                 level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT));
         ModdedGear.setSlotBound(gear, slot, true);

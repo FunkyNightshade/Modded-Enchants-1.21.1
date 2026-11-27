@@ -2,7 +2,7 @@
   "name": "enchantment.moddedenchants.swift_reload",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:swift_reload'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 128,
+  "sortnum": 129,
   "pages": [
     { "type": "patchouli:text", "text": "" }
   ]

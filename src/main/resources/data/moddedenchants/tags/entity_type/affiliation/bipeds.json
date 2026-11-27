@@ -1,0 +1,30 @@
+{
+  "values": [
+    "minecraft:player",
+    "minecraft:chicken",
+    "minecraft:parrot",
+    "minecraft:strider",
+    "minecraft:zombie",
+    "minecraft:husk",
+    "minecraft:drowned",
+    "minecraft:zombie_villager",
+    "minecraft:skeleton",
+    "minecraft:stray",
+    "minecraft:wither_skeleton",
+    "minecraft:bogged",
+    "minecraft:enderman",
+    "minecraft:piglin",
+    "minecraft:piglin_brute",
+    "minecraft:zombified_piglin",
+    "minecraft:villager",
+    "minecraft:wandering_trader",
+    "minecraft:witch",
+    "minecraft:pillager",
+    "minecraft:vindicator",
+    "minecraft:evoker",
+    "minecraft:illusioner",
+    "minecraft:iron_golem",
+    "minecraft:warden",
+    "minecraft:giant"
+  ]
+}
