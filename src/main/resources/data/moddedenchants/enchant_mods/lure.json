@@ -6,5 +6,6 @@
   "incompatible": [],
   "description": [
     "Reduces the time it takes for a fish to bite."
-  ]
+  ],
+  "per_level": "-5s fishing wait"
 }

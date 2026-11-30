@@ -1,7 +1,7 @@
 package net.funky_nightshade.moddedenchants.compat.jade;
 
 import net.funky_nightshade.moddedenchants.ModdedEnchants;
-import net.funky_nightshade.moddedenchants.block.entity.ModInfuserEntity;
+import net.funky_nightshade.moddedenchants.block.entity.InfuserBaseEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -30,7 +30,7 @@ public enum ModInfuserProvider implements IBlockComponentProvider, IServerDataPr
 
     @Override
     public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-        if (accessor.getBlockEntity() instanceof ModInfuserEntity infuser) infuser.writeStatus(data);
+        if (accessor.getBlockEntity() instanceof InfuserBaseEntity infuser) infuser.writeStatus(data);
     }
 
     @Override

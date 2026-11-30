@@ -44,7 +44,10 @@ public record ModCard(Component title, CardArt art, int level, int maxLevel, int
                     mod.level(),
                     maxLevel(mod, special, settings, registries),
                     ModPointSystem.drain(stack),
-                    CurseOfAffiliationEffect.describe(stack, settings.description()),
+                    // What each level adds, except on special mods that borrow a vanilla enchantment's settings
+                    special == null || special.hasCustomEnchantment()
+                            ? settings.withPerLevel(CurseOfAffiliationEffect.describe(stack, settings.description()))
+                            : CurseOfAffiliationEffect.describe(stack, settings.description()),
                     settings.overlays(),
                     List.of(),
                     "");

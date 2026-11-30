@@ -2,8 +2,39 @@
   "name": "enchantment.moddedenchants.reconstruction",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:reconstruction'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 121,
+  "sortnum": 124,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:reconstruction",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Repairs itself with its repair material from your inventory|Each material restores a quarter of its max durability|Works while worn or held",
+      "items": "minecraft:diamond_helmet,minecraft:diamond_chestplate,minecraft:diamond_leggings,minecraft:diamond_boots,minecraft:elytra"
+    },
+    {
+      "type": "moddedenchants:equips_13",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots",
+      "item4": "minecraft:elytra",
+      "item5": "minecraft:diamond_sword",
+      "item6": "minecraft:diamond_axe",
+      "item7": "minecraft:mace",
+      "item8": "minecraft:diamond_pickaxe",
+      "item9": "minecraft:diamond_shovel",
+      "item10": "minecraft:diamond_hoe",
+      "item11": "minecraft:shield",
+      "item12": "minecraft:wolf_armor"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Iron Golems killed by a player who repaired it with an iron ingot"
+    }
   ]
 }

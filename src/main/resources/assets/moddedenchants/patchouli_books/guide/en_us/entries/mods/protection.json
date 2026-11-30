@@ -2,8 +2,32 @@
   "name": "enchantment.minecraft.protection",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:protection'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 209,
+  "sortnum": 122,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "minecraft:protection",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "-4% damage per level from most sources|All protection together caps at -80%",
+      "items": "minecraft:diamond_helmet,minecraft:diamond_chestplate,minecraft:diamond_leggings,minecraft:diamond_boots,minecraft:wolf_armor,minecraft:diamond_horse_armor"
+    },
+    {
+      "type": "moddedenchants:equips_6",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots",
+      "item4": "minecraft:wolf_armor",
+      "item5": "minecraft:diamond_horse_armor"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Killing Iron Golems"
+    }
   ]
 }

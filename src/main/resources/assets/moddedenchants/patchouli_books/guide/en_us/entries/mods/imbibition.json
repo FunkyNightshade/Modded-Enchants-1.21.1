@@ -2,8 +2,33 @@
   "name": "enchantment.moddedenchants.imbibition",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:imbibition'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 111,
+  "sortnum": 112,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:imbibition",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Drinks Instant Health or Regeneration from your inventory once you're missing that much health|Refreshes beneficial effects about to run out|Takes the usual time to drink; taking damage restarts it",
+      "items": ""
+    },
+    {
+      "type": "moddedenchants:equips_1",
+      "item0": "minecraft:diamond_helmet"
+    },
+    {
+      "type": "moddedenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:cleric\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Cleric",
+      "workstation": "minecraft:brewing_stand"
+    },
+    {
+      "type": "moddedenchants:acquisition_continued",
+      "text": "Witches hurt by a player's thrown potion"
+    }
   ]
 }

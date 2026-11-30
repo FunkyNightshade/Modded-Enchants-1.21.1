@@ -3,6 +3,11 @@
   "max_level": 3,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": ["minecraft:silk_touch"],
-  "description": ["Increases the yield from tools."]
+  "incompatible": [
+    "minecraft:silk_touch"
+  ],
+  "description": [
+    "Increases the yield from tools."
+  ],
+  "per_level": "+1 max bonus drop"
 }

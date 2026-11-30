@@ -1,8 +1,8 @@
 package net.funky_nightshade.moddedenchants.compat.jade;
 
-import net.funky_nightshade.moddedenchants.block.ModInfuserBlock;
+import net.funky_nightshade.moddedenchants.block.InfuserBaseBlock;
 import net.funky_nightshade.moddedenchants.block.TaintedTransmuterBlock;
-import net.funky_nightshade.moddedenchants.block.entity.ModInfuserEntity;
+import net.funky_nightshade.moddedenchants.block.entity.InfuserBaseEntity;
 import net.funky_nightshade.moddedenchants.block.entity.TaintedTransmuterEntity;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -15,12 +15,12 @@ public class ModdedEnchantsJadePlugin implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(TransmuterStatusProvider.INSTANCE, TaintedTransmuterEntity.class);
-        registration.registerBlockDataProvider(ModInfuserProvider.INSTANCE, ModInfuserEntity.class);
+        registration.registerBlockDataProvider(ModInfuserProvider.INSTANCE, InfuserBaseEntity.class);
     }
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(TransmuterStatusProvider.INSTANCE, TaintedTransmuterBlock.class);
-        registration.registerBlockComponent(ModInfuserProvider.INSTANCE, ModInfuserBlock.class);
+        registration.registerBlockComponent(ModInfuserProvider.INSTANCE, InfuserBaseBlock.class);
     }
 }

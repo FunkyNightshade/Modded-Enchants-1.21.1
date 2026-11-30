@@ -1,0 +1,35 @@
+{
+  "components": [
+    {
+      "type": "patchouli:header",
+      "text": "Acquisition",
+      "x": -1,
+      "y": 0
+    },
+    {
+      "type": "patchouli:separator",
+      "x": -1,
+      "y": 12
+    },
+    {
+      "type": "patchouli:custom",
+      "class": "net.funky_nightshade.moddedenchants.compat.patchouli.RandomPiglinComponent",
+      "x": 5,
+      "y": 17
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Piglin Bartering$()",
+      "x": 11,
+      "y": 127,
+      "max_width": 61
+    },
+    {
+      "type": "patchouli:item",
+      "item": "minecraft:gold_ingot",
+      "framed": true,
+      "x": 89,
+      "y": 128
+    }
+  ]
+}

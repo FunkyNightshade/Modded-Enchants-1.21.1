@@ -4,5 +4,8 @@
   "drain": 8,
   "drainPerLevel": 2,
   "incompatible": [],
-  "description": ["Engulf your enemies in flames."]
+  "description": [
+    "Engulf your enemies in flames."
+  ],
+  "per_level": "+4s of burning"
 }

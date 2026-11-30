@@ -4,5 +4,8 @@
   "drain": 8,
   "drainPerLevel": 2,
   "incompatible": [],
-  "description": ["Increased speed when on soul sand or soul soil."]
+  "description": [
+    "Increased speed when on soul sand or soul soil."
+  ],
+  "per_level": "faster on soul blocks"
 }

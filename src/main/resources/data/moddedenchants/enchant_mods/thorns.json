@@ -4,5 +4,8 @@
   "drain": 8,
   "drainPerLevel": 2,
   "incompatible": [],
-  "description": ["Damage is reflected back to the attacker."]
+  "description": [
+    "Damage is reflected back to the attacker."
+  ],
+  "per_level": "+15% chance to reflect damage"
 }

@@ -3,7 +3,35 @@
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:curse_of_duplication'}]",
   "category": "moddedenchants:curses",
   "sortnum": 6,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:curse_of_duplication",
+      "special": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "    This curse’s function came as an unwelcome surprise. While returning from a mining expedition I was ambushed by an errant zombie. Having lost my usual weapon to another foe, I reached for a sword I had found earlier and struck the zombie. I was astonished to be met with a second zombie who looked identical to the one I had just struck."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Recovering from the initial shock, I swung at this new enemy. In a puff of smoke it vanished. After this encounter I tested this weapon extensively, and discovered that an exact replica of the mob struck by the cursed blade is created through magic, however it is an unstable copy who eventually expires."
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Summary",
+      "text": "Hits that leave a hostile mob under half health may copy it, gear and all|10%, +5% per heart below half, up to 30%|Copies vanish after 30 seconds or when killed, and drop nothing|Bosses are never copied",
+      "items": ""
+    },
+    {
+      "type": "moddedenchants:equips_6",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace",
+      "item3": "minecraft:trident",
+      "item4": "minecraft:wolf_armor",
+      "item5": "minecraft:diamond_horse_armor"
+    }
   ]
 }

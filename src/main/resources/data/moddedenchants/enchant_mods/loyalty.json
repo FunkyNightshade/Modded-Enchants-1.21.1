@@ -3,6 +3,11 @@
   "max_level": 3,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": ["minecraft:riptide"],
-  "description": ["Tridents return after being thrown."]
+  "incompatible": [
+    "minecraft:riptide"
+  ],
+  "description": [
+    "Tridents return after being thrown."
+  ],
+  "per_level": "faster trident return"
 }

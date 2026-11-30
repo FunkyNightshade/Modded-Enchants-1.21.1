@@ -96,6 +96,7 @@ public final class ConditionalModDrops {
     private static final ResourceKey<Enchantment> LOYAL_RETRIEVER = key("loyal_retriever");
     private static final ResourceKey<Enchantment> BRIDGING = key("bridging");
     private static final ResourceKey<Enchantment> RESIDUAL_HARM = key("residual_harm");
+    private static final ResourceKey<Enchantment> NEAT_FREAK = key("neat_freak");
     private static final ResourceKey<Enchantment> SACRIFICIAL_PAWN = key("sacrificial_pawn");
     private static final ResourceKey<Enchantment> EQUINE_TETHER = key("equine_tether");
     private static final ResourceKey<Enchantment> PROTECTIVE_STEED = key("protective_steed");
@@ -104,17 +105,19 @@ public final class ConditionalModDrops {
     private static final ResourceKey<Enchantment> RECONSTRUCTION = key("reconstruction");
 
     /** Mods villagers can sell from {@link #VILLAGER_MOD_LEVELS}, by profession. */
-    private static final Map<VillagerProfession, List<ResourceKey<Enchantment>>> VILLAGER_MODS = Map.of(
-            VillagerProfession.LEATHERWORKER, List.of(LightFootedEffect.KEY),
-            VillagerProfession.SHEPHERD, List.of(EQUINE_TETHER, PROTECTIVE_STEED, LOYAL_RETRIEVER),
-            VillagerProfession.LIBRARIAN, List.of(SACRIFICIAL_PAWN, StowingEffect.KEY),
-            VillagerProfession.CLERIC, List.of(IMBIBITION),
-            VillagerProfession.FISHERMAN, List.of(Enchantments.LURE),
-            VillagerProfession.FARMER, List.of(ReapingEffect.KEY),
-            VillagerProfession.MASON, List.of(BRIDGING),
-            VillagerProfession.FLETCHER, List.of(RESIDUAL_HARM),
-            VillagerProfession.ARMORER, List.of(Enchantments.THORNS, Enchantments.PROJECTILE_PROTECTION),
-            VillagerProfession.TOOLSMITH, List.of(Enchantments.UNBREAKING, TreeFellerEffect.KEY));
+    private static final Map<VillagerProfession, List<ResourceKey<Enchantment>>> VILLAGER_MODS = Map.ofEntries(
+            Map.entry(VillagerProfession.LEATHERWORKER, List.of(LightFootedEffect.KEY)),
+            Map.entry(VillagerProfession.SHEPHERD, List.of(EQUINE_TETHER, PROTECTIVE_STEED, LOYAL_RETRIEVER)),
+            Map.entry(VillagerProfession.LIBRARIAN, List.of(SACRIFICIAL_PAWN, StowingEffect.KEY)),
+            Map.entry(VillagerProfession.CLERIC, List.of(IMBIBITION, NEAT_FREAK)),
+            Map.entry(VillagerProfession.FISHERMAN, List.of(Enchantments.LURE)),
+            Map.entry(VillagerProfession.FARMER, List.of(ReapingEffect.KEY)),
+            Map.entry(VillagerProfession.MASON, List.of(BRIDGING)),
+            Map.entry(VillagerProfession.FLETCHER, List.of(RESIDUAL_HARM)),
+            Map.entry(VillagerProfession.ARMORER, List.of(Enchantments.THORNS, Enchantments.PROJECTILE_PROTECTION, HeatingEffect.KEY)),
+            Map.entry(VillagerProfession.TOOLSMITH, List.of(Enchantments.UNBREAKING, TreeFellerEffect.KEY)),
+            Map.entry(VillagerProfession.WEAPONSMITH, List.of(LaundryDayEffect.KEY)),
+            Map.entry(VillagerProfession.BUTCHER, List.of(DismembermentEffect.KEY)));
 
     static final float RECONSTRUCTION_CHANCE = 0.10F;
     /** On an iron golem: the players who have healed it with an iron ingot. */

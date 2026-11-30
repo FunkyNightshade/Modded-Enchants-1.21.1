@@ -28,7 +28,6 @@ final class CommonMod extends ModDropTier {
                 mob("husk", "sweeping_edge"),
                 mob("cat", "swift_sneak"),
                 mob("ocelot", "swift_sneak"),
-                mobLooting("pufferfish", "thorns", 0.10F),
                 mob("iron_golem", "unbreaking"),
                 loot("trial_chambers", "wind_burst"),
                 specialMobMod("spider", "moddedenchants:spider_legs", SpecialModType.SPIDER_LEGS, -1.0F),

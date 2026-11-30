@@ -41,9 +41,6 @@ import java.util.Set;
 
 public class ModdingBenchMenu extends AbstractContainerMenu {
     // Tainted mods can grant the enchantments these conflict with, and the normal install check doesn't see their traits
-    private static final Set<net.minecraft.resources.ResourceKey<Enchantment>> TAINTED_TRAIT_CONFLICTS =
-            Set.of(SpectralSlashEffect.SPECTRAL_SLASH_KEY, HomingEffect.HOMING_KEY, BridgingEffect.BRIDGING_KEY);
-
     public static final int MOD_SLOTS = 6;
     // Layout, shared with the screen (relative to the card's top-left)
     public static final int GEAR_X = 80, GEAR_Y = 20;
@@ -214,11 +211,6 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         });
         if (!fromMod && gear.getEnchantments().getLevel(holder.get()) > 0) return false;
 
-        if (TAINTED_TRAIT_CONFLICTS.contains(mod.enchantment())
-                && !isCompatibleWithInstalled(mod.enchantment(), gear, slotIndex)) {
-            return false;
-        }
-
         // Compare against the other installed mods
         for (int i = 0; i < MOD_SLOTS; i++) {
             if (i == slotIndex) continue;
@@ -244,7 +236,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         return fitsPointCapacity(token, slotIndex, gear);
     }
 
-    /** Unlike the check in the install loop, this also covers traits of an installed tainted mod. */
+    /** Against the installed mods and the gear's own enchantments; a tainted mod's traits never conflict. */
     private boolean isCompatibleWithInstalled(
             net.minecraft.resources.ResourceKey<Enchantment> enchantment,
             ItemStack gear,
@@ -254,18 +246,13 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         for (net.minecraft.resources.ResourceKey<Enchantment> incompatible
                 : ModSettingsManager.get(enchantment).incompatible()) {
             var holder = lookup.get(incompatible);
-            if (holder.isPresent() && gear.getEnchantments().getLevel(holder.get()) > 0) return false;
+            if (holder.isPresent() && gear.getEnchantments().getLevel(holder.get()) > 0
+                    && !fromTaintedTrait(incompatible, slotIndex)) return false;
             for (int i = 0; i < MOD_SLOTS; i++) {
                 if (i == slotIndex) continue;
                 ItemStack installed = modContainer.getItem(i);
                 EnchantMod installedMod = installed.get(ModdedEnchants.ENCHANT_MOD.get());
                 if (installedMod != null && installedMod.enchantment().equals(incompatible)) return false;
-                TaintedMod tainted = installed.get(ModdedEnchants.TAINTED_MOD.get());
-                if (tainted != null && java.util.stream.Stream.concat(
-                        tainted.positiveTraits().stream(), tainted.negativeTraits().stream())
-                        .anyMatch(trait -> trait.enchantment().equals(incompatible))) {
-                    return false;
-                }
             }
         }
         return true;
@@ -290,14 +277,6 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             if (installed != null) installedEnchantments.add(installed.enchantment());
         }
 
-        for (net.minecraft.resources.ResourceKey<Enchantment> checked : TAINTED_TRAIT_CONFLICTS) {
-            if (installedEnchantments.contains(checked) && java.util.stream.Stream.concat(
-                            taintedMod.positiveTraits().stream(), taintedMod.negativeTraits().stream())
-                    .anyMatch(trait -> ModSettingsManager.areIncompatible(checked, trait.enchantment()))) {
-                return false;
-            }
-        }
-
         for (TaintedMod.Trait trait : taintedMod.positiveTraits()) {
             var holder = lookup.get(trait.enchantment());
             if (holder.isEmpty() || holder.get().is(EnchantmentTags.CURSE)
@@ -312,6 +291,18 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             }
         }
         return fitsPointCapacity(token, slotIndex, gear);
+    }
+
+    /** Whether an installed tainted mod (other than in this slot) is what puts this enchantment on the gear. */
+    private boolean fromTaintedTrait(net.minecraft.resources.ResourceKey<Enchantment> enchantment, int slotIndex) {
+        for (int i = 0; i < MOD_SLOTS; i++) {
+            if (i == slotIndex) continue;
+            TaintedMod tainted = modContainer.getItem(i).get(ModdedEnchants.TAINTED_MOD.get());
+            if (tainted != null && java.util.stream.Stream.concat(
+                    tainted.positiveTraits().stream(), tainted.negativeTraits().stream())
+                    .anyMatch(trait -> trait.enchantment().equals(enchantment))) return true;
+        }
+        return false;
     }
 
     private boolean areEnchantmentsIncompatible(

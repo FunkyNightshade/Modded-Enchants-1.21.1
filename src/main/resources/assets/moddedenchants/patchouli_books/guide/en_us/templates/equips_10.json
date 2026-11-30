@@ -1,0 +1,85 @@
+{
+  "components": [
+    {
+      "type": "patchouli:header",
+      "text": "Equips To",
+      "x": -1,
+      "y": 0
+    },
+    {
+      "type": "patchouli:separator",
+      "x": -1,
+      "y": 12
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#item0#",
+      "framed": true,
+      "x": 2,
+      "y": 22
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#item1#",
+      "framed": true,
+      "x": 26,
+      "y": 22
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#item2#",
+      "framed": true,
+      "x": 50,
+      "y": 22
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#item3#",
+      "framed": true,
+      "x": 74,
+      "y": 22
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#item4#",
+      "framed": true,
+      "x": 98,
+      "y": 22
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#item5#",
+      "framed": true,
+      "x": 2,
+      "y": 46
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#item6#",
+      "framed": true,
+      "x": 26,
+      "y": 46
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#item7#",
+      "framed": true,
+      "x": 50,
+      "y": 46
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#item8#",
+      "framed": true,
+      "x": 74,
+      "y": 46
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#item9#",
+      "framed": true,
+      "x": 98,
+      "y": 46
+    }
+  ]
+}

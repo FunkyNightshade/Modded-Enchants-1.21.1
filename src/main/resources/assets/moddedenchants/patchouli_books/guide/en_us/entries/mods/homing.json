@@ -2,8 +2,28 @@
   "name": "enchantment.moddedenchants.homing",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:homing'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 110,
+  "sortnum": 111,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:homing",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Arrows and thrown tridents curve toward the target nearest their flight path, within 32 blocks|They turn in an arc rather than snapping on|Gravity still pulls them down",
+      "items": "minecraft:trident,minecraft:bow"
+    },
+    {
+      "type": "moddedenchants:equips_2",
+      "item0": "minecraft:trident",
+      "item1": "minecraft:bow"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Killing Shulkers"
+    }
   ]
 }

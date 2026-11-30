@@ -2,8 +2,39 @@
   "name": "enchantment.moddedenchants.resurrection",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:resurrection'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 211,
+  "sortnum": 212,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:resurrection",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "On death, respawn where you fell with your items and XP|Come back at half a heart, with Regeneration to heal|Used up on respawn; also works on pet armor",
+      "items": "minecraft:diamond_chestplate,minecraft:wolf_armor,minecraft:diamond_horse_armor"
+    },
+    {
+      "type": "moddedenchants:equips_3",
+      "item0": "minecraft:diamond_chestplate",
+      "item1": "minecraft:wolf_armor",
+      "item2": "minecraft:diamond_horse_armor"
+    },
+    {
+      "type": "moddedenchants:crafting_recipe",
+      "slot1": "minecraft:nether_star",
+      "slot3": "minecraft:dragon_breath",
+      "slot4": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:phoenix'}]",
+      "slot5": "minecraft:dragon_breath",
+      "slot7": "minecraft:totem_of_undying",
+      "result": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:resurrection'}]",
+      "slot0": "minecraft:air",
+      "slot2": "minecraft:air",
+      "slot6": "minecraft:air",
+      "slot8": "minecraft:air",
+      "moddedenchants_recipe": true
+    }
   ]
 }

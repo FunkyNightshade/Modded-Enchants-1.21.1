@@ -4,5 +4,8 @@
   "drain": 8,
   "drainPerLevel": 2,
   "incompatible": [],
-  "description": ["Fall damage is reduced."]
+  "description": [
+    "Fall damage is reduced."
+  ],
+  "per_level": "+12% fall protection"
 }

@@ -16,9 +16,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Deletes items enchanted outside the mod system. Enchantments other mods put on gear are kept first, installed as
- * bound mods, so only items still left with vanilla enchantments outside the mod system are deleted. Creative
- * players keep what they hold, for testing.
+ * Turns enchantments outside the mod system (vanilla or any mod's) into bound mods, which a Bound Compound can unbind
+ * at a modding bench. Only items that can't take mods and still carry enchantments (like enchanted books) are deleted. Creative
+ * players keep what they hold, for testing. Mobs keep their enchanted gear, all of it turned into bound mods.
  */
 public class UnmoddedEnchantmentRemover {
     private static final int INVENTORY_SWEEP_INTERVAL_TICKS = 20;
@@ -46,7 +46,7 @@ public class UnmoddedEnchantmentRemover {
             if (!keepsForeignEnchantments(item.getItem(), event.getLevel())) event.setCanceled(true);
         } else if (event.getEntity() instanceof Mob mob) {
             for (EquipmentSlot slot : EquipmentSlot.values()) {
-                if (!keepsForeignEnchantments(mob.getItemBySlot(slot), event.getLevel())) {
+                if (!keepsMobEnchantments(mob.getItemBySlot(slot), event.getLevel())) {
                     mob.setItemSlot(slot, ItemStack.EMPTY);
                 }
             }
@@ -62,6 +62,19 @@ public class UnmoddedEnchantmentRemover {
     }
 
     /**
+     * A mob's equipment keeps all its enchantments, vanilla ones included, installed as bound mods, so enchanted armor
+     * and weapons still spawn on mobs (and drop from them) playing by the mod rules. Only what can't take mods goes.
+     */
+    static boolean keepsMobEnchantments(ItemStack stack, Level level) {
+        if (!ModdedGear.hasUnmoddedEnchantments(stack)) return true;
+        if (ModdedGear.isModdable(stack)) {
+            ModdedGear.installUnmoddedEnchantments(stack, level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT),
+                    true, key -> true);
+        }
+        return !ModdedGear.hasUnmoddedEnchantments(stack);
+    }
+
+    /**
      * Installs the enchantments other mods put on this gear as bound mods, then says whether the stack may stay:
      * false if it still has enchantments outside the mod system (vanilla ones, or an enchanted book).
      */
@@ -69,7 +82,7 @@ public class UnmoddedEnchantmentRemover {
         if (!ModdedGear.hasUnmoddedEnchantments(stack)) return true;
         if (ModdedGear.isModdable(stack)) {
             ModdedGear.installUnmoddedEnchantments(stack, level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT),
-                    true, ModdedGear::isForeign);
+                    true, key -> true);
         }
         return !ModdedGear.hasUnmoddedEnchantments(stack);
     }

@@ -105,8 +105,36 @@ public class ModdedEnchantsClient {
                     ModdedEnchants.TRANSMUTER_CAGE_BLOCK.get(), ModdedEnchants.TAINTED_TRANSMUTER_BLOCK.get());
         }
 
+        /** A status effect drawn as an item, in the inventory panel and on the HUD, instead of its texture. */
+        private static net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions itemIcon(
+                net.minecraft.world.item.ItemStack icon) {
+            return new net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions() {
+                @Override
+                public boolean renderInventoryIcon(net.minecraft.world.effect.MobEffectInstance instance,
+                                                   net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen<?> screen,
+                                                   net.minecraft.client.gui.GuiGraphics guiGraphics, int x, int y, int blitOffset) {
+                    // Where the 18x18 texture would go (y + 7), the 16x16 item centred in it
+                    guiGraphics.renderItem(icon, x + 1, y + 8);
+                    return true;
+                }
+
+                @Override
+                public boolean renderGuiIcon(net.minecraft.world.effect.MobEffectInstance instance,
+                                             net.minecraft.client.gui.Gui gui, net.minecraft.client.gui.GuiGraphics guiGraphics,
+                                             int x, int y, float z, float alpha) {
+                    guiGraphics.renderItem(icon, x + 4, y + 4);
+                    return true;
+                }
+            };
+        }
+
         @SubscribeEvent
         public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+            // Stacking mods' status effects show an item as their icon (Lucky Lure keeps its clover texture)
+            event.registerMobEffect(itemIcon(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE)),
+                    ModdedEnchants.AUGMENTING_PROTECTION_STACKS.get());
+            event.registerMobEffect(itemIcon(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_AXE)),
+                    ModdedEnchants.BERSERKERS_EDGE_STACKS.get());
             // The transmuter item is drawn with its skull in the cage, rather than as a plain block model
             event.registerItem(new IClientItemExtensions() {
                 // Made on first use: this event fires before the game's own renderers exist

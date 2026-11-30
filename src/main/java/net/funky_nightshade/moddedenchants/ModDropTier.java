@@ -93,6 +93,12 @@ abstract class ModDropTier {
         return new Drop(entity, SourceType.MOB, ResourceLocation.withDefaultNamespace(enchantment), chance, specialMod);
     }
 
+    /** A special mod from a loot table, at the tier's chance. */
+    protected static Drop specialLoot(String tablePath, String enchantment, SpecialModType specialMod) {
+        return new Drop(tablePath, SourceType.LOOT_TABLE, ResourceLocation.withDefaultNamespace(enchantment), -1.0F,
+                specialMod);
+    }
+
     protected static Drop specialMobMod(
             String entity,
             String enchantment,

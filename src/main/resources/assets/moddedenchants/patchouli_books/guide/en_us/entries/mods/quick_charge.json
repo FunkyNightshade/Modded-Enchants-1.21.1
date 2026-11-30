@@ -2,8 +2,27 @@
   "name": "enchantment.minecraft.quick_charge",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:quick_charge'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 210,
+  "sortnum": 211,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "minecraft:quick_charge",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Loading takes 1.25 - 0.25 × level seconds|0.5 seconds at level III",
+      "items": "minecraft:crossbow"
+    },
+    {
+      "type": "moddedenchants:equips_1",
+      "item0": "minecraft:crossbow"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Killing Pillagers"
+    }
   ]
 }

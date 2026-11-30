@@ -2,8 +2,27 @@
   "name": "enchantment.moddedenchants.summoner",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:summoner'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 213,
+  "sortnum": 214,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:summoner",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Killing a mob stores a copy, which charges for a minute|Summon it to fight beside you for a minute|30 second cooldown between summons",
+      "items": "minecraft:diamond_chestplate"
+    },
+    {
+      "type": "moddedenchants:equips_1",
+      "item0": "minecraft:diamond_chestplate"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Killing Evokers"
+    }
   ]
 }

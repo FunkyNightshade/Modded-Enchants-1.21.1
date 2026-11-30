@@ -3,7 +3,26 @@
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:disarming'}]",
   "category": "moddedenchants:mods",
   "sortnum": 9,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:disarming",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Blocking a melee hit has a 5% × level chance to knock the attacker's weapon away|15% at level III",
+      "items": "minecraft:shield"
+    },
+    {
+      "type": "moddedenchants:equips_1",
+      "item0": "minecraft:shield"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Killing Iron Golems|Killing Vindicators"
+    }
   ]
 }

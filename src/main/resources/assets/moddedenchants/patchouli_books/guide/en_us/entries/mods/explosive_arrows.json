@@ -2,8 +2,27 @@
   "name": "enchantment.moddedenchants.explosive_arrows",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:explosive_arrows'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 106,
+  "sortnum": 107,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:explosive_arrows",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Plain arrows explode on impact, breaking no blocks|Tipped and spectral arrows burst their effect over 2 blocks, then fly on as plain arrows",
+      "items": "minecraft:bow"
+    },
+    {
+      "type": "moddedenchants:equips_1",
+      "item0": "minecraft:bow"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Any mob killed by TNT lit with a flaming arrow"
+    }
   ]
 }

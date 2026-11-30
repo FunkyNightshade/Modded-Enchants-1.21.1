@@ -1,0 +1,27 @@
+{
+  "name": "enchantment.moddedenchants.curse_of_inquisition",
+  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:curse_of_inquisition'}]",
+  "category": "moddedenchants:curses",
+  "sortnum": 10,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:curse_of_inquisition",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Summary",
+      "text": "A hunting party comes for you every 7 to 20 minutes|Overworld: pillagers, sometimes vindicators, rarely an evoker|Nether: piglins that stay hostile, gold or not|The End: endermen that attack on sight",
+      "items": ""
+    },
+    {
+      "type": "moddedenchants:equips_4",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots"
+    }
+  ]
+}

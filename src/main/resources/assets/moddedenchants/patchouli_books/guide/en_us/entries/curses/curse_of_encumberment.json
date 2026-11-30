@@ -3,7 +3,25 @@
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:curse_of_encumberment'}]",
   "category": "moddedenchants:curses",
   "sortnum": 7,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:curse_of_encumberment",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Summary",
+      "text": "Slows you more the fuller your inventory is|One level of Slowness per 9 filled slots|Slowness IV with a full inventory",
+      "items": "minecraft:diamond_helmet,minecraft:diamond_chestplate,minecraft:diamond_leggings,minecraft:diamond_boots"
+    },
+    {
+      "type": "moddedenchants:equips_4",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots"
+    }
   ]
 }

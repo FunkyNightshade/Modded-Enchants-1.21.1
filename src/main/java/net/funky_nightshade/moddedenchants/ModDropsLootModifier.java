@@ -31,7 +31,8 @@ public final class ModDropsLootModifier extends LootModifier {
      */
     static final float MOB_ESSENCE_CHEST_CHANCE = 0.01F;
     static final List<String> MOB_ESSENCE_CHESTS = List.of(
-            "chests/buried_treasure", "chests/end_city_treasure", "chests/bastion_", "chests/nether_bridge");
+            "chests/buried_treasure", "chests/end_city_treasure", "chests/bastion_", "chests/nether_bridge",
+            "chests/stronghold_");
     /** Spectral Slash is a treasure mod too, at the same odds, from end city, end ship and nether fortress chests. */
     static final float SPECTRAL_SLASH_CHANCE = MOB_ESSENCE_CHEST_CHANCE;
     static final List<String> SPECTRAL_SLASH_CHESTS = List.of("chests/end_city_treasure", "chests/nether_bridge");
@@ -39,6 +40,8 @@ public final class ModDropsLootModifier extends LootModifier {
             ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "spectral_slash"));
     /** Chance of a Mod Capacity Upgrade from each boss kill. Looting doesn't change it. */
     static final float CAPACITY_UPGRADE_BOSS_CHANCE = 0.333F;
+    /** Per catch, on a rod with Lure III and Luck of the Sea III: Lucky Lure. */
+    static final float LUCKY_LURE_CHANCE = 0.01F;
     static final List<String> BOSSES = List.of("ender_dragon", "wither", "elder_guardian", "warden");
 
     public ModDropsLootModifier(LootItemCondition[] conditions) {
@@ -47,11 +50,26 @@ public final class ModDropsLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
+        int before = generatedLoot.size();
         for (ModDropTier tier : ModDropTiers.ALL) {
             generatedLoot.addAll(tier.roll(context));
         }
         ModDropTiers.rollFallback(context).ifPresent(generatedLoot::add);
         generatedLoot.addAll(TaintedModDrops.roll(context));
+        // Lucky Lure: only fished up with a rod that has both Lure and Luck of the Sea at their max level
+        if (context.getQueriedLootTableId().getPath().startsWith("gameplay/fishing")
+                && context.getRandom().nextFloat() < LUCKY_LURE_CHANCE && maxedFishingRod(context)) {
+            ItemStack luckyLure = ModdedGear.modFor(net.minecraft.world.item.enchantment.Enchantments.LURE, 1);
+            luckyLure.set(ModdedEnchants.SPECIAL_MOD.get(), SpecialModType.LUCKY_LURE);
+            generatedLoot.add(luckyLure);
+        }
+        // A fished mod is the whole catch: it replaces the fish (or junk, or treasure) rather than coming with it
+        if (generatedLoot.size() > before && context.getQueriedLootTableId().getPath().startsWith("gameplay/fishing")) {
+            ItemStack mod = generatedLoot.get(before);
+            generatedLoot.clear();
+            generatedLoot.add(mod);
+            return generatedLoot;
+        }
         String path = context.getQueriedLootTableId().getPath();
         if (MOB_ESSENCE_CHESTS.stream().anyMatch(path::startsWith)
                 && context.getRandom().nextFloat() < MOB_ESSENCE_CHEST_CHANCE) {
@@ -69,6 +87,14 @@ public final class ModDropsLootModifier extends LootModifier {
             generatedLoot.add(new ItemStack(ModdedEnchants.MOD_POINT_UPGRADE_ITEM.get()));
         }
         return generatedLoot;
+    }
+
+    /** Lure III and Luck of the Sea III on the rod that made this catch. */
+    private static boolean maxedFishingRod(LootContext context) {
+        ItemStack rod = context.getParamOrNull(LootContextParams.TOOL);
+        if (rod == null || rod.isEmpty()) return false;
+        return ModdedGear.netLevel(rod, net.minecraft.world.item.enchantment.Enchantments.LURE) >= 3
+                && ModdedGear.netLevel(rod, net.minecraft.world.item.enchantment.Enchantments.LUCK_OF_THE_SEA) >= 3;
     }
 
     /** A boss's own death loot, not blocks or other tables it rolls with itself as the entity. */

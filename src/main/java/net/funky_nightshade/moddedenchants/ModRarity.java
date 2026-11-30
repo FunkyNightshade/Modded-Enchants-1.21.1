@@ -37,16 +37,22 @@ public enum ModRarity {
     }
 
     /** Mods that no drop table lists (they come from trades, capture or elsewhere), with their rarity set by hand. */
-    private static final Map<ResourceLocation, ModRarity> FIXED = Map.of(
-            mod("mob_essence"), LEGENDARY,
-            mod("phoenix"), LEGENDARY,
-            mod("resurrection"), LEGENDARY,
-            mod("icarus"), LEGENDARY,
-            mod("sacrificial_pawn"), EPIC,
-            mod("reaping"), COMMON,
-            mod("light_footed"), COMMON,
-            mod("tree_feller"), EPIC,
-            mod("stowing"), EPIC);
+    private static final Map<ResourceLocation, ModRarity> FIXED = Map.ofEntries(
+            Map.entry(mod("mob_essence"), LEGENDARY),
+            Map.entry(mod("phoenix"), LEGENDARY),
+            Map.entry(mod("resurrection"), LEGENDARY),
+            Map.entry(mod("icarus"), LEGENDARY),
+            Map.entry(mod("sacrificial_pawn"), EPIC),
+            Map.entry(mod("reaping"), COMMON),
+            Map.entry(mod("light_footed"), COMMON),
+            Map.entry(mod("tree_feller"), EPIC),
+            Map.entry(mod("stowing"), EPIC),
+            // Special mods, epic whichever way they were made
+            Map.entry(mod("cat_aura"), EPIC),
+            Map.entry(mod("spectral_stride"), EPIC),
+            Map.entry(mod("ender_eyes"), EPIC),
+            Map.entry(mod("laundry_day"), EPIC),
+            Map.entry(mod("dismemberment"), EPIC));
 
     private static ResourceLocation mod(String path) {
         return ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, path);

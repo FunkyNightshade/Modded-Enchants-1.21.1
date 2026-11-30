@@ -13,7 +13,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.List;
 
-public record ModSettings(ResourceKey<Enchantment> enchantment, int maxLevel, int drain, int drainPerLevel, List<ResourceKey<Enchantment>> incompatible, List<String> description, List<Overlay> overlays) {
+public record ModSettings(ResourceKey<Enchantment> enchantment, int maxLevel, int drain, int drainPerLevel, List<ResourceKey<Enchantment>> incompatible, List<String> description, List<Overlay> overlays, String perLevel) {
     /** Point drain for a mod whose settings file leaves it out, or that has no settings file at all. */
     public static final int DEFAULT_DRAIN = 8;
     public static final int DEFAULT_DRAIN_PER_LEVEL = 2;
@@ -25,10 +25,20 @@ public record ModSettings(ResourceKey<Enchantment> enchantment, int maxLevel, in
             Codec.INT.optionalFieldOf("drainPerLevel", DEFAULT_DRAIN_PER_LEVEL).forGetter(ModSettings::drainPerLevel),
             ResourceKey.codec(Registries.ENCHANTMENT).listOf().optionalFieldOf("incompatible", List.of()).forGetter(ModSettings::incompatible),
             Codec.STRING.listOf().optionalFieldOf("description", List.of()).forGetter(ModSettings::description),
-            Overlay.CODEC.listOf().optionalFieldOf("overlays", List.of()).forGetter(ModSettings::overlays)
+            Overlay.CODEC.listOf().optionalFieldOf("overlays", List.of()).forGetter(ModSettings::overlays),
+            // A curt line on what each level adds, shown on the card (e.g. "+1 max loot item")
+            Codec.STRING.optionalFieldOf("per_level", "").forGetter(ModSettings::perLevel)
     ).apply(i, ModSettings::new));
 
     public static final StreamCodec<ByteBuf, ModSettings> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+
+    /** The card's description: {@code description}, then what each level adds, if the mod has more than one. */
+    public List<String> withPerLevel(List<String> description) {
+        if (perLevel.isEmpty() || maxLevel <= 1) return description;
+        List<String> lines = new java.util.ArrayList<>(description);
+        lines.add("Per level: " + perLevel);
+        return lines;
+    }
 
     public record Overlay(ResourceLocation texture, int minLevel, int x, int y, int width, int height) {
         public static final Codec<Overlay> CODEC = RecordCodecBuilder.create(i -> i.group(

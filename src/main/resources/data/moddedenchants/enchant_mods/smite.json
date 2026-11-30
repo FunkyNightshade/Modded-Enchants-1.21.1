@@ -3,6 +3,15 @@
   "max_level": 5,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": ["minecraft:sharpness", "minecraft:bane_of_arthropods", "minecraft:impaling", "minecraft:density", "minecraft:breach"],
-  "description": ["Increase damage to the undead"]
+  "incompatible": [
+    "minecraft:sharpness",
+    "minecraft:bane_of_arthropods",
+    "minecraft:impaling",
+    "minecraft:density",
+    "minecraft:breach"
+  ],
+  "description": [
+    "Increase damage to the undead"
+  ],
+  "per_level": "+2.5 damage to undead"
 }

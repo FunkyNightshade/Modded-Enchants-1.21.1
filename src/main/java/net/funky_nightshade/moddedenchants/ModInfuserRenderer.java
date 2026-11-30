@@ -2,332 +2,440 @@ package net.funky_nightshade.moddedenchants;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import net.funky_nightshade.moddedenchants.block.entity.ModInfuserEntity;
+import net.funky_nightshade.moddedenchants.block.entity.InfuserBaseEntity;
 import net.minecraft.client.Camera;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import static net.funky_nightshade.moddedenchants.block.entity.ModInfuserEntity.*;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
- * Floats the infuser's mod above it, bobbing and turning like the enchanting table's book, with a ring of runes
- * orbiting it in the mod's rarity color. While infusing, experience orbs fly from the player into the spinning mod,
- * then the runes explode out of their ring and rush back into the mod as it finishes.
+ * The allay infuser: the infuser's runes and orbs, centred on the mod in the allay's hands rather than over the
+ * stand, plus the allay itself and the purple tether crackling between it and the tip of the amethyst shaft.
  */
-public class ModInfuserRenderer implements BlockEntityRenderer<ModInfuserEntity> {
-    // High enough above the prongs (13/16) that the rune ring clears them even when it rolls upright
-    private static final float MOD_HEIGHT = 0.8125F + 0.375F;
+public class ModInfuserRenderer extends InfuserBaseRenderer {
+    /** The tip of the amethyst shaft, relative to the block. */
+    private static final Vector3f TETHER_START = new Vector3f(0.5F, 14.0F / 16.0F, 0.5F);
+    /** Where the tether meets the allay, and the runes centre on its mod: this far above its feet. */
+    private static final float ALLAY_MIDDLE = 0.3F;
+    /** While infusing, the mod floats this far above the allay's feet: over its raised hands. */
+    private static final float OVER_HEAD = 1.0F;
+    /** How long the mod takes to rise from its hands to over its head, and to sink back. */
+    private static final float LIFT_TICKS = 12.0F;
+    /** The tether's kinks: one every this many blocks of its length, each up to TETHER_JITTER off the straight line. */
+    private static final float TETHER_STEP = 0.18F;
+    private static final float TETHER_JITTER = 0.07F;
+    /** It re-forms (new kinks) this often, in ticks. */
+    private static final int TETHER_FLICKER = 2;
+    /** The glow around the core, widest last, with how see-through each layer is. */
+    private static final float[] TETHER_WIDTHS = {0.012F, 0.03F, 0.055F};
+    private static final float[] TETHER_ALPHAS = {0.9F, 0.4F, 0.18F};
+    private static final float TETHER_RED = 0.62F, TETHER_GREEN = 0.25F, TETHER_BLUE = 0.95F;
+    /** While infusing, the allay leans back this far (degrees) as it lifts the mod over its head, to keep clear of it. */
+    private static final float LEAN_BACK = 30.0F;
+    /** How fast the mod is already turning (radians a tick) as it rises over the allay's head. */
+    private static final float START_SPIN = 0.05F;
+    /** The rune ring turns at this share of the mod's spin (the other way). */
+    private static final float RING_SPIN_SHARE = 0.5F;
+    /** Half the height of the mod as it floats over the allay's head: its base is this far below its middle. */
+    private static final float MOD_HALF_HEIGHT = 0.2F;
+    /** Where the allay's raised hands are (out to each side, and up from its feet). */
+    private static final float HAND_OUT = 0.25F, HAND_UP = 0.5F;
+    /** The tendrils from its hands: half the bolts' thickness, finer kinks, running right into the mod. */
+    private static final float[] TENDRIL_WIDTHS = {0.006F, 0.015F, 0.0275F};
+    private static final float TENDRIL_STEP = 0.12F, TENDRIL_JITTER = 0.03F, MOD_CLEARANCE = 0.0F;
+    /** The tendrils' colour for a common mod: the allay's pale sky blue. */
+    private static final float TENDRIL_RED = 0.55F, TENDRIL_GREEN = 0.85F, TENDRIL_BLUE = 1.0F;
+    /** The experience bolts: as thick as the tether, but kinked more. */
+    private static final float BOLT_STEP = 0.3F, BOLT_JITTER = 0.06F;
 
-    // The enchanting table's Standard Galactic Alphabet
-    private static final Style RUNE_STYLE = Style.EMPTY.withFont(ResourceLocation.withDefaultNamespace("alt"));
-    // Any extra rings are the same size, each tumbling and orbiting the opposite way to the one before
-    private static final int RING_COUNT = 1;
-    private static final float RING_RADIUS = 0.39F;
-    private static final float ORBIT_SPEED = 0.04F;
-    private static final float RUNE_SCALE = 0.015F;
-    // How often (in ticks) each rune changes to a different glyph
-    private static final int RUNE_CHANGE_TICKS = 40;
-    // Each ring rocks back and forth up to MAX_TILT from level, once every 10 seconds...
-    private static final float MAX_TILT = 30.0F * Mth.DEG_TO_RAD;
-    private static final float TUMBLE_SPEED = Mth.TWO_PI / 200.0F;
-    // ...while the axis it rocks around turns once every 20 seconds, so it never repeats the same path
-    private static final float SWEEP_SPEED = Mth.TWO_PI / 400.0F;
-    // At the peak of a lock-on burst the ring is this many times its normal size, growing in step with its speed
-    private static final float BURST_EXPANSION = 1.5F;
-
-    // ---- infusion ----
-    // The mod spins up to this fast (radians per tick) over SPIN_RAMP_TICKS
-    private static final float MAX_SPIN = 0.6F;
-    private static final float SPIN_RAMP_TICKS = 40.0F;
-    // The runes burst out between these distances from the mod, each its own way, and drift out to BURST_DRIFT times
-    // that while they hang there
-    private static final float BURST_MIN_DISTANCE = 0.825F;
-    private static final float BURST_MAX_DISTANCE = 1.2F;
-    private static final float BURST_DRIFT = 1.1F;
-    // None bursts further downward than this (as a share of its distance), so they stay clear of the floor
-    private static final float BURST_MIN_Y = -0.15F;
-    // They grow to this many times their size as they burst out, then shrink to nothing as they strike the mod
-    private static final float BURST_GROWTH = 1.6F;
-
-    private static final ResourceLocation XP_ORB_TEXTURE =
-            ResourceLocation.withDefaultNamespace("textures/entity/experience_orb.png");
-    private static final RenderType XP_ORB_RENDER_TYPE = RenderType.itemEntityTranslucentCull(XP_ORB_TEXTURE);
-    private static final float ORB_SIZE = 0.3F;
-    // Orbs sag this far below a straight line at the middle of their flight, plus up to ORB_SAG_RANGE more
-    private static final float ORB_SAG_MIN = 0.3F;
-    private static final float ORB_SAG_RANGE = 0.4F;
-
-    private static final int COMMON_COLOR = 0xAAAAAA;
-    private static final int EPIC_COLOR = 0xA020F0;
-    private static final int LEGENDARY_COLOR = 0x17DD62;
-    private static final int CURSE_COLOR = 0x800000;
-    private static final int TAINTED_COLOR = 0x258474;
-
-    private final ItemRenderer itemRenderer;
-    private final Font font;
-    private final BlockEntityRenderDispatcher dispatcher;
+    /** The allay drawn for each infuser: never in the world, just posed and drawn. */
+    private final Map<ModInfuserEntity, Allay> allays = new WeakHashMap<>();
+    /** Made on first use, once the game's entity models are loaded. */
+    private InfuserAllayRenderer allayRenderer;
 
     public ModInfuserRenderer(BlockEntityRendererProvider.Context context) {
-        this.itemRenderer = context.getItemRenderer();
-        this.font = context.getFont();
-        this.dispatcher = context.getBlockEntityRenderDispatcher();
+        super(context);
     }
 
     @Override
-    public void render(ModInfuserEntity bench, float partialTick, PoseStack poseStack, MultiBufferSource buffer,
+    public void render(InfuserBaseEntity bench, float partialTick, PoseStack poseStack, MultiBufferSource buffer,
                        int packedLight, int packedOverlay) {
-        ItemStack mod = bench.getMod();
-        if (mod.isEmpty()) return;
-        Level level = bench.getLevel();
-
-        float time = bench.time + partialTick;
-        float rot = bench.oRot + Mth.wrapDegrees((bench.rot - bench.oRot) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD * partialTick;
-        float modY = MOD_HEIGHT + Mth.sin(time * 0.1F) * 0.03F;
-        // Ticks since the infusion started, or -1 when there isn't one
-        float elapsed = bench.isInfusing() && level != null
-                ? Math.max(0.0F, level.getGameTime() - bench.getInfuseStart() + partialTick)
-                : -1.0F;
-
-        poseStack.pushPose();
-        poseStack.translate(0.5F, modY, 0.5F);
-        // Turns the face of the mod toward the angle the bench is tracking, spinning on top of that while infusing
-        poseStack.mulPose(Axis.YP.rotation(Mth.HALF_PI - rot + (elapsed >= 0 ? spinAngle(elapsed) : 0.0F)));
-        poseStack.scale(0.6F, 0.6F, 0.6F);
-        itemRenderer.renderStatic(mod, ItemDisplayContext.FIXED, packedLight, OverlayTexture.NO_OVERLAY,
-                poseStack, buffer, level, (int) bench.getBlockPos().asLong());
-        poseStack.popPose();
-
-        // The runes run on their own clock, which races ahead for a moment whenever the mod locks on to a player
-        float runeTime = Mth.lerp(partialTick, bench.oRuneTime, bench.runeTime);
-        float ringTime = Mth.lerp(partialTick, bench.oRingTime, bench.ringTime);
-        // Grows with the burst's speed and shrinks back as it winds down
-        float burst = Mth.lerp(partialTick, bench.oBurst, bench.burst);
-        float radius = RING_RADIUS * (1.0F + (BURST_EXPANSION - 1.0F) * burst);
-        int color = 0xFF000000 | runeColor(mod, level);
-
-        for (int ring = 0; ring < RING_COUNT; ring++) {
-            // Every ring rocks and orbits the opposite way to the one before it
-            long seed = bench.getBlockPos().asLong() + ring * 0x5DEECE66DL;
-            float direction = ring % 2 == 0 ? 1.0F : -1.0F;
-            Quaternionf tilt = rockingTilt(seed, direction, ringTime);
-            for (int i = 0; i < RUNE_COUNT; i++) {
-                Vector3f ringPos = ringPosition(i, direction, tilt, radius, runeTime);
-                char glyph = glyph(seed, i, bench.time);
-                if (elapsed >= RUNES_START) {
-                    renderBurstRune(seed, i, ringPos, elapsed - RUNES_START, glyph, color, modY, poseStack, buffer);
-                } else {
-                    drawRune(ringPos.x, modY + ringPos.y, ringPos.z, RUNE_SCALE, glyph, color, poseStack, buffer);
-                }
+        // While the block's being mined the game wraps this buffer to draw the cracks over everything at it; drawing
+        // to the level's own buffer instead keeps them on the stand, off the allay, its tether and the runes (as the
+        // tainted transmuter does for its skull). Away from mining it's the same buffer anyway.
+        buffer = Minecraft.getInstance().renderBuffers().bufferSource();
+        if (bench instanceof ModInfuserEntity infuser && bench.getLevel() != null) {
+            if (infuser.hasAllay()) {
+                Vec3 at = infuser.oAllayPos.lerp(infuser.allayPos, partialTick);
+                renderAllay(infuser, at, partialTick, poseStack, buffer);
+                renderTether(infuser, at, poseStack, buffer);
+                renderExperienceBolts(infuser, at, partialTick, poseStack, buffer);
+                // The guardian's laser under the first stage
+                AllayBeamSound.keepPlaying(infuser);
+            } else if (infuser.getPulling() >= 0
+                    && bench.getLevel().getEntity(infuser.getPulling()) instanceof Allay caught) {
+                // Reeling one in: the tether reaches out to it
+                Vec3 at = caught.getPosition(partialTick).subtract(Vec3.atLowerCornerOf(bench.getBlockPos()));
+                renderTether(infuser, at, poseStack, buffer);
             }
         }
+        super.render(bench, partialTick, poseStack, buffer, packedLight, packedOverlay);
+    }
 
-        if (elapsed >= 0 && elapsed < RUNES_START) {
-            renderOrbs(bench, elapsed, partialTick, modY, poseStack, buffer);
+    /** The runes orbit the allay, round the mod it holds. */
+    @Override
+    protected Vector3f center(InfuserBaseEntity bench, float partialTick, float modY) {
+        if (!(bench instanceof ModInfuserEntity infuser) || !infuser.hasAllay()) {
+            return super.center(bench, partialTick, modY);
         }
-    }
-
-    /** How far the mod has spun, speeding up smoothly from still to {@link #MAX_SPIN}. */
-    private static float spinAngle(float elapsed) {
-        if (elapsed < SPIN_RAMP_TICKS) return MAX_SPIN * elapsed * elapsed / (2.0F * SPIN_RAMP_TICKS);
-        return MAX_SPIN * SPIN_RAMP_TICKS / 2.0F + MAX_SPIN * (elapsed - SPIN_RAMP_TICKS);
-    }
-
-    /** Where rune {@code i} sits in the ring, relative to the mod. */
-    private static Vector3f ringPosition(int i, float direction, Quaternionf tilt, float radius, float time) {
-        float angle = orbitAngle(i, direction, time);
-        // Each rune rises and falls a little out of step with its neighbours
-        float bob = Mth.sin(time * 0.08F + i * 1.7F) * 0.06F;
-        return new Vector3f(Mth.cos(angle) * radius, bob, Mth.sin(angle) * radius).rotate(tilt);
-    }
-
-    private static float orbitAngle(int i, float direction, float time) {
-        return direction * time * ORBIT_SPEED + i * Mth.TWO_PI / RUNE_COUNT;
+        Vec3 at = infuser.oAllayPos.lerp(infuser.allayPos, partialTick);
+        // Infusing, it floats over the allay's head (rising there from its hands, and sinking back after); otherwise
+        // it's in its hands
+        float lift = lift(infuser, partialTick);
+        float overHead = OVER_HEAD + Mth.sin((infuser.time + partialTick) * 0.1F) * 0.03F;
+        float height = Mth.lerp(lift, ALLAY_MIDDLE, overHead);
+        return new Vector3f((float) at.x, (float) at.y + height, (float) at.z);
     }
 
     /**
-     * The end of an infusion, {@code t} ticks after the last orb landed. The runes explode out of their ring, each its
-     * own way, fast at first then slowing; hang there a moment, drifting outward; then rush back in, faster and
-     * faster, all striking the mod at once just as it finishes.
+     * How far the mod is from the allay's hands (0) to over its head (1): it rises over LIFT_TICKS as an infusion
+     * starts, and sinks back the same way once it's done, while the allay holds it before handing it over.
      */
-    private void renderBurstRune(long seed, int i, Vector3f ringPos, float t, char glyph, int color, float modY,
-                                 PoseStack poseStack, MultiBufferSource buffer) {
-        float rushStart = RUNE_BURST_TICKS + RUNE_HANG_TICKS;
-        float rush = (t - rushStart) / RUNE_RUSH_TICKS;
-        if (rush >= 1.0F) return;
+    private static float lift(ModInfuserEntity infuser, float partialTick) {
+        Level level = infuser.getLevel();
+        if (level == null || infuser.getMod().isEmpty()) return 0.0F;
+        if (infuser.isInfusing()) {
+            float t = (level.getGameTime() - infuser.getChargeStart() + partialTick) / LIFT_TICKS;
+            return InfuserBaseEntity.ease(t);
+        }
+        if (infuser.getGiveStart() > 0) {
+            float t = (level.getGameTime() - infuser.getGiveStart() + partialTick) / LIFT_TICKS;
+            return 1.0F - InfuserBaseEntity.ease(t);
+        }
+        return 0.0F;
+    }
 
-        Vector3f out = burstPoint(seed, i);
-        Vector3f pos;
-        float scale;
-        if (t < RUNE_BURST_TICKS) {
-            // Bursting out of the ring, flung hard then slowing
-            float burst = 1.0F - t / RUNE_BURST_TICKS;
-            burst = 1.0F - burst * burst * burst;
-            pos = new Vector3f(ringPos).lerp(out, burst);
-            scale = RUNE_SCALE * Mth.lerp(burst, 1.0F, BURST_GROWTH);
-        } else {
-            // Drifting a little further out while it hangs, then pulled back in from wherever it got to
-            float drift = Math.min((t - RUNE_BURST_TICKS) / RUNE_HANG_TICKS, 1.0F);
-            Vector3f hung = new Vector3f(out).mul(Mth.lerp(ModInfuserEntity.ease(drift), 1.0F, BURST_DRIFT));
-            if (rush <= 0.0F) {
-                pos = hung;
-                scale = RUNE_SCALE * BURST_GROWTH;
-            } else {
-                float pull = rush * rush;
-                pos = hung.lerp(new Vector3f(), pull);
-                scale = RUNE_SCALE * BURST_GROWTH * (1.0F - pull);
+    /**
+     * With its allay, the runes only appear for an infusion: they come out of the mod and spread into their ring as it
+     * rises over the allay's head, then carry on as the plain infuser's do.
+     */
+    @Override
+    protected float runeEmergence(InfuserBaseEntity bench, float partialTick) {
+        if (!(bench instanceof ModInfuserEntity infuser) || !infuser.hasAllay()) return 1.0F;
+        if (!infuser.isInfusing() || infuser.getLevel() == null) return 0.0F;
+        float t = infuser.getLevel().getGameTime() - infuser.getChargeStart() + partialTick;
+        return InfuserBaseEntity.ease(t / LIFT_TICKS);
+    }
+
+    /**
+     * With an allay, the mod is already turning slowly as it rises over the allay's head, and speeds up steadily from
+     * there until the runes burst out, ending twice as fast as the plain infuser's.
+     */
+    @Override
+    protected float modSpin(InfuserBaseEntity bench, float elapsed, float partialTick) {
+        if (!(bench instanceof ModInfuserEntity infuser) || !infuser.hasAllay() || infuser.getLevel() == null) {
+            return super.modSpin(bench, elapsed, partialTick);
+        }
+        if (!infuser.isInfusing()) return 0.0F;
+        float t = Math.max(0.0F, infuser.getLevel().getGameTime() - infuser.getChargeStart() + partialTick);
+        float ramp = ModInfuserEntity.BURST_AT;
+        float top = MAX_SPIN * 2.0F;
+        // Its speed climbs evenly from START_SPIN to top over the ramp, then holds: this is how far that turns it
+        if (t < ramp) return START_SPIN * t + (top - START_SPIN) * t * t / (2.0F * ramp);
+        return START_SPIN * ramp + (top - START_SPIN) * ramp / 2.0F + top * (t - ramp);
+    }
+
+    /**
+     * With an allay, the ring turns with the mod's spin, at RING_SPIN_SHARE of its speed and speeding up the same way,
+     * but the other way round
+     * (a turn of the mod one way is a turn of the ring's angle the other, in how each is drawn).
+     */
+    @Override
+    protected float runeOrbitTime(InfuserBaseEntity bench, float runeTime, float elapsed, float partialTick) {
+        if (!(bench instanceof ModInfuserEntity infuser) || !infuser.hasAllay() || !infuser.isInfusing()) {
+            return runeTime;
+        }
+        return modSpin(bench, elapsed, partialTick) * RING_SPIN_SHARE / ORBIT_SPEED;
+    }
+
+    /** With an allay, the experience comes as lightning through it instead of orbs. */
+    @Override
+    protected boolean drawsOrbs(InfuserBaseEntity bench) {
+        return !(bench instanceof ModInfuserEntity infuser) || !infuser.hasAllay();
+    }
+
+    /** Only while infusing, floating over its head (the rest of the time the allay holds it), or with no allay. */
+    @Override
+    protected boolean drawsModItem(InfuserBaseEntity bench) {
+        if (!(bench instanceof ModInfuserEntity infuser) || !infuser.hasAllay()) return true;
+        return lift(infuser, net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)) > 0.0F;
+    }
+
+    private void renderAllay(ModInfuserEntity infuser, Vec3 at, float partialTick, PoseStack poseStack,
+                             MultiBufferSource buffer) {
+        Level level = infuser.getLevel();
+        Allay allay = allays.get(infuser);
+        if (allay == null || allay.level() != level) {
+            allay = EntityType.ALLAY.create(level);
+            if (allay == null) return;
+            allays.put(infuser, allay);
+        }
+        // Holding the mod, arms out, as an allay carrying an item; while infusing, hands up with it floating over them
+        boolean floating = lift(infuser, partialTick) > 0.0F;
+        ItemStack mod = floating ? ItemStack.EMPTY : infuser.getMod();
+        // With no mod in its hands, the treasure it's keeping
+        if (mod.isEmpty() && !floating) mod = infuser.getTreasure();
+        if (!ItemStack.matches(allay.getMainHandItem(), mod)) allay.setItemInHand(InteractionHand.MAIN_HAND, mod.copy());
+        float holding = mod.isEmpty() ? 0.0F : 5.0F;
+        ObfuscationReflectionHelper.setPrivateValue(Allay.class, allay, holding, "holdingItemAnimationTicks");
+        ObfuscationReflectionHelper.setPrivateValue(Allay.class, allay, holding, "holdingItemAnimationTicks0");
+        allay.tickCount = infuser.time;
+        allay.yBodyRotO = allay.yHeadRotO = allay.yRotO = infuser.oAllayYaw;
+        allay.yBodyRot = allay.yHeadRot = infuser.allayYaw;
+        // Shaking its head at a mod it won't infuse: quick side to side, settling as it goes
+        if (infuser.getRefuseStart() > 0) {
+            float t = level.getGameTime() - infuser.getRefuseStart() + partialTick;
+            if (t < ModInfuserEntity.SHAKE_TICKS) {
+                float shake = Mth.sin(t * 1.3F) * 40.0F * (1.0F - t / ModInfuserEntity.SHAKE_TICKS);
+                float yaw = Mth.lerp(partialTick, infuser.oAllayYaw, infuser.allayYaw);
+                allay.yBodyRotO = allay.yBodyRot = yaw;
+                allay.yHeadRotO = allay.yHeadRot = yaw + shake;
             }
         }
-        drawRune(pos.x, modY + pos.y, pos.z, scale, glyph, color, poseStack, buffer);
-    }
+        allay.setYRot(infuser.allayYaw);
+        allay.xRotO = infuser.oAllayPitch;
+        allay.setXRot(infuser.allayPitch);
+        Vec3 world = Vec3.atLowerCornerOf(infuser.getBlockPos()).add(at);
+        allay.setPos(world);
+        allay.xo = allay.xOld = world.x;
+        allay.yo = allay.yOld = world.y;
+        allay.zo = allay.zOld = world.z;
 
-    /** Where rune {@code i} bursts out to, relative to the mod: its own direction and distance, never far below. */
-    private static Vector3f burstPoint(long seed, int i) {
-        RandomSource random = RandomSource.create(seed * 31L + i * 0x9E3779B97F4A7C15L);
-        // Spread evenly round the mod, give or take, at a random height
-        float angle = (i + random.nextFloat() * 0.6F) * Mth.TWO_PI / RUNE_COUNT;
-        float y = Mth.lerp(random.nextFloat(), BURST_MIN_Y, 0.85F);
-        float flat = Mth.sqrt(1.0F - y * y);
-        float distance = Mth.lerp(random.nextFloat(), BURST_MIN_DISTANCE, BURST_MAX_DISTANCE);
-        return new Vector3f(Mth.cos(angle) * flat, y, Mth.sin(angle) * flat).mul(distance);
-    }
-
-    /** Draws a rune at a spot relative to the mod's centre (x and z) and the block (y), facing the viewer. */
-    private void drawRune(float x, float y, float z, float scale, char glyph, int color, PoseStack poseStack,
-                          MultiBufferSource buffer) {
-        Camera camera = dispatcher.camera;
+        int light = LevelRenderer.getLightColor(level, BlockPos.containing(world.add(0.0, ALLAY_MIDDLE, 0.0)));
+        if (allayRenderer == null) allayRenderer = InfuserAllayRenderer.create();
+        allayRenderer.setArmsRaised(floating);
         poseStack.pushPose();
-        poseStack.translate(0.5F + x, y, 0.5F + z);
-        // Always faces the viewer, like a name tag
-        if (camera != null) poseStack.mulPose(camera.rotation());
-        poseStack.scale(scale, -scale, scale);
-
-        Component rune = Component.literal(String.valueOf(glyph)).withStyle(RUNE_STYLE);
-        font.drawInBatch(rune, -font.width(rune) / 2.0F, -font.lineHeight / 2.0F, color, false,
-                poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+        poseStack.translate(at.x, at.y, at.z);
+        // Leaning back about its middle as it lifts the mod, so the mod clears its head
+        float lean = LEAN_BACK * lift(infuser, partialTick);
+        if (lean > 0.0F) {
+            float yawRadians = Mth.lerp(partialTick, infuser.oAllayYaw, infuser.allayYaw) * Mth.DEG_TO_RAD;
+            // Its right-hand side: turning about it tips the head backward
+            Vector3f right = new Vector3f(-Mth.cos(yawRadians), 0.0F, -Mth.sin(yawRadians));
+            poseStack.translate(0.0F, ALLAY_MIDDLE, 0.0F);
+            poseStack.mulPose(com.mojang.math.Axis.of(right).rotationDegrees(lean));
+            poseStack.translate(0.0F, -ALLAY_MIDDLE, 0.0F);
+        }
+        allayRenderer.render(allay, Mth.lerp(partialTick, infuser.oAllayYaw, infuser.allayYaw), partialTick,
+                poseStack, buffer, light);
         poseStack.popPose();
     }
 
-    /** Experience orbs leaving the player every {@link ModInfuserEntity#ORB_INTERVAL} ticks and arcing into the mod. */
-    private void renderOrbs(ModInfuserEntity bench, float elapsed, float partialTick, float modY, PoseStack poseStack,
+    /**
+     * The tether: a crackling purple line, drawn like a lightning bolt (bright core, fading glow) but a single
+     * unbroken strand from the shaft's tip to the allay, kinking anew every couple of ticks.
+     */
+    private void renderTether(ModInfuserEntity infuser, Vec3 at, PoseStack poseStack, MultiBufferSource buffer) {
+        Vector3f end = new Vector3f((float) at.x, (float) at.y + ALLAY_MIDDLE, (float) at.z);
+        renderBolt(infuser, TETHER_START, end, 0, TETHER_STEP, TETHER_JITTER, TETHER_WIDTHS,
+                TETHER_RED, TETHER_GREEN, TETHER_BLUE, poseStack, buffer);
+    }
+
+    /**
+     * An infusion's two stages: first a bolt of experience-coloured lightning from the paying player into the allay,
+     * while it draws their experience in with the mod still in its hands; then a single column of it from the allay
+     * up into the base of the mod over its head, until the runes strike it. It shimmers between
+     * green and yellow like an experience orb.
+     */
+    private void renderExperienceBolts(ModInfuserEntity infuser, Vec3 at, float partialTick, PoseStack poseStack,
+                                       MultiBufferSource buffer) {
+        Level level = infuser.getLevel();
+        if (level == null) return;
+        // First the player's experience into the allay, then (infusing) on up from the allay into the mod
+        boolean gathering = infuser.getGatherStart() > 0;
+        if (!gathering) {
+            if (!infuser.isInfusing()) return;
+            float elapsed = level.getGameTime() - infuser.getInfuseStart() + partialTick;
+            // Runs right up to the moment the runes strike the mod
+            // (from the start of the stage, which begins a little before the infusion's own timeline)
+            if (elapsed >= infuser.infuseTicks()) return;
+        }
+        float shimmer = (Mth.sin((infuser.time + partialTick) * 0.5F) + 1.0F) * 0.5F;
+        float red = 0.45F + 0.55F * shimmer, green = 1.0F, blue = 0.1F + 0.15F * shimmer;
+        Vector3f allayMiddle = new Vector3f((float) at.x, (float) at.y + ALLAY_MIDDLE, (float) at.z);
+        Vector3f modAt = center(infuser, partialTick, 0.0F);
+        Player player = gathering ? infuser.getGatherPlayer() : null;
+        if (player != null) {
+            Vec3 chest = player.getPosition(partialTick).add(0.0, player.getBbHeight() * 0.55, 0.0)
+                    .subtract(Vec3.atLowerCornerOf(infuser.getBlockPos()));
+            renderBolt(infuser, chest.toVector3f(), allayMiddle, 1, BOLT_STEP, BOLT_JITTER, TETHER_WIDTHS,
+                    red, green, blue, poseStack, buffer);
+        }
+        if (!gathering) {
+            // Two half-size tendrils, one from each raised hand, bowing out a little and stopping just short of the mod
+            float yaw = Mth.lerp(partialTick, infuser.oAllayYaw, infuser.allayYaw) * Mth.DEG_TO_RAD;
+            float lean = LEAN_BACK * lift(infuser, partialTick) * Mth.DEG_TO_RAD;
+            // The allay's pale blue for a common mod; any other, the colour of its rarity, as its runes are
+            float tendrilRed = TENDRIL_RED, tendrilGreen = TENDRIL_GREEN, tendrilBlue = TENDRIL_BLUE;
+            ItemStack infusing = infuser.getMod();
+            if (!infusing.is(ModdedEnchants.ENCHANT_MOD_ITEM.get())
+                    || ModRarity.of(infusing, level.registryAccess()) != ModRarity.COMMON) {
+                int rgb = runeColor(infusing, level);
+                tendrilRed = (rgb >> 16 & 0xFF) / 255.0F;
+                tendrilGreen = (rgb >> 8 & 0xFF) / 255.0F;
+                tendrilBlue = (rgb & 0xFF) / 255.0F;
+            }
+            for (int side = -1; side <= 1; side += 2) {
+                // The very end of the arm, wherever its sway has it
+                Vector3f hand = armTip(infuser, at, partialTick, side > 0);
+                Vector3f toHand = new Vector3f(hand).sub(modAt);
+                if (toHand.lengthSquared() < 1.0E-6F) continue;
+                // Runs right into the mod
+                Vector3f end = MOD_CLEARANCE <= 0.0F ? new Vector3f(modAt)
+                        : new Vector3f(modAt).add(new Vector3f(toHand).normalize(MOD_CLEARANCE));
+                // Bowing outward on its way up
+                Vector3f bend = new Vector3f(hand).lerp(end, 0.5F)
+                        .add(new Vector3f(onAllay(at, yaw, lean, side * HAND_OUT * 2.0F, HAND_UP)).sub(hand).mul(0.6F));
+                renderBolt(infuser, hand, bend, end, 2 + side, TENDRIL_STEP, TENDRIL_JITTER, TENDRIL_WIDTHS,
+                        tendrilRed, tendrilGreen, tendrilBlue, poseStack, buffer);
+            }
+        }
+    }
+
+    /**
+     * Where the tip of one of the allay's raised arms is, relative to the block: worked out from the allay model's own
+     * measurements and the raised arms' pose (with its sway), put through the same turns the allay is drawn with
+     * (its facing, then its lean back about its middle).
+     */
+    private static Vector3f armTip(ModInfuserEntity infuser, Vec3 feet, float partialTick, boolean right) {
+        // In the model, in pixels: the arm hangs from its shoulder on the body (the body 4 up from the root, which is
+        // 23.5 down from the model's origin), the tip 3.5 along it, in the middle of its width
+        float shoulderX = right ? -1.75F : 1.75F;
+        Vector3f tip = new Vector3f(right ? -0.25F : 0.25F, 3.5F, 0.0F);
+        float age = infuser.time + partialTick;
+        float sway = Mth.cos(age * 0.6662F) * 0.25F;
+        float raise = right ? Mth.PI * 3.0F / 4.0F : -Mth.PI * 3.0F / 4.0F;
+        new org.joml.Quaternionf().rotationZYX(raise, 0.0F, sway).transform(tip);
+        tip.add(shoulderX, 23.5F - 4.0F + 0.5F, 0.0F);
+        // Into blocks, as LivingEntityRenderer draws a model: flipped, lowered by 1.501, turned to face its way
+        Vector3f point = new Vector3f(-tip.x / 16.0F, -(tip.y / 16.0F - 1.501F), tip.z / 16.0F);
+        float yawDegrees = Mth.lerp(partialTick, infuser.oAllayYaw, infuser.allayYaw);
+        point.rotateY((180.0F - yawDegrees) * Mth.DEG_TO_RAD);
+        // Leaning back, about its middle, as it's drawn
+        float lean = LEAN_BACK * lift(infuser, partialTick);
+        if (lean > 0.0F) {
+            float yawRadians = yawDegrees * Mth.DEG_TO_RAD;
+            Vector3f axis = new Vector3f(-Mth.cos(yawRadians), 0.0F, -Mth.sin(yawRadians));
+            point.sub(0.0F, ALLAY_MIDDLE, 0.0F)
+                    .rotate(new org.joml.Quaternionf().rotationAxis(lean * Mth.DEG_TO_RAD, axis))
+                    .add(0.0F, ALLAY_MIDDLE, 0.0F);
+        }
+        return point.add((float) feet.x, (float) feet.y, (float) feet.z);
+    }
+
+    /**
+     * A point on the allay, given {@code across} (to its right) and {@code up} from its feet, as it stands: turned to
+     * {@code yaw} and leaning back by {@code lean} (radians) about its middle. Relative to the block.
+     */
+    private static Vector3f onAllay(Vec3 feet, float yaw, float lean, float across, float up) {
+        float height = up - ALLAY_MIDDLE;
+        float forward = -height * Mth.sin(lean);
+        float lifted = height * Mth.cos(lean) + ALLAY_MIDDLE;
+        float rightX = -Mth.cos(yaw), rightZ = -Mth.sin(yaw);
+        float forwardX = -Mth.sin(yaw), forwardZ = Mth.cos(yaw);
+        return new Vector3f((float) feet.x + rightX * across + forwardX * forward, (float) feet.y + lifted,
+                (float) feet.z + rightZ * across + forwardZ * forward);
+    }
+
+
+    /**
+     * A single unbroken strand of lightning from {@code start} to {@code end} (relative to the block): a bright core
+     * in a fading glow, kinked off the straight line, re-forming every couple of ticks.
+     */
+    private void renderBolt(ModInfuserEntity infuser, Vector3f start, Vector3f end, int salt, float step,
+                            float jitter, float[] widths, float red, float green, float blue, PoseStack poseStack,
                             MultiBufferSource buffer) {
-        Player player = bench.getInfusingPlayer();
-        if (player == null) return;
-        BlockPos blockPos = bench.getBlockPos();
-        Vec3 playerPos = player.getPosition(partialTick);
-        Vector3f from = new Vector3f((float) (playerPos.x - blockPos.getX()),
-                (float) (playerPos.y - blockPos.getY() + player.getBbHeight() * 0.55F),
-                (float) (playerPos.z - blockPos.getZ()));
-        Vector3f to = new Vector3f(0.5F, modY, 0.5F);
-        // Sideways, for the orbs to swing out along
-        Vector3f side = new Vector3f(to).sub(from).cross(0.0F, 1.0F, 0.0F);
-        if (side.lengthSquared() > 1.0E-4F) side.normalize();
+        renderBolt(infuser, start, null, end, salt, step, jitter, widths, red, green, blue, poseStack, buffer);
+    }
 
-        VertexConsumer consumer = buffer.getBuffer(XP_ORB_RENDER_TYPE);
-        Camera camera = dispatcher.camera;
-        int orbs = DRAIN_TICKS / ORB_INTERVAL;
-        for (int k = 0; k < orbs; k++) {
-            float flight = (elapsed - k * ORB_INTERVAL) / ORB_FLIGHT_TICKS;
-            if (flight < 0.0F || flight >= 1.0F) continue;
+    /** As above, bowing out toward {@code control} on the way (a curve), when there is one. */
+    private void renderBolt(ModInfuserEntity infuser, Vector3f start, @javax.annotation.Nullable Vector3f control,
+                            Vector3f end, int salt, float step, float jitter, float[] widths, float red, float green,
+                            float blue, PoseStack poseStack, MultiBufferSource buffer) {
+        float length = new Vector3f(end).sub(start).length()
+                + (control == null ? 0.0F : new Vector3f(control).sub(start).length() * 0.5F);
+        if (length < 0.05F) return;
+        int segments = Math.max(2, Mth.ceil(length / step));
 
-            RandomSource random = RandomSource.create(blockPos.asLong() * 31L + k);
-            float arc = Mth.sin(Mth.PI * flight);
-            // Slow to leave the player, then pulled into the mod, sagging down on the way rather than rising, so it
-            // stays out of the player's face
-            Vector3f pos = new Vector3f(from).lerp(to, flight * flight)
-                    .add(0.0F, -arc * (ORB_SAG_MIN + random.nextFloat() * ORB_SAG_RANGE), 0.0F)
-                    .add(new Vector3f(side).mul(arc * (random.nextFloat() - 0.5F) * 1.2F));
-
-            poseStack.pushPose();
-            poseStack.translate(pos.x, pos.y, pos.z);
-            if (camera != null) poseStack.mulPose(camera.rotation());
-            float size = ORB_SIZE * (1.0F - 0.6F * flight);
-            poseStack.scale(size, size, size);
-            renderOrb(poseStack.last(), consumer, random.nextInt(4), bench.time + partialTick + k * 5);
-            poseStack.popPose();
+        // The points along it, the ends fixed and the rest kinked off the line, the same for all the layers
+        RandomSource random = RandomSource.create(infuser.getBlockPos().asLong() * 31L + salt * 0x9E3779B97F4A7C15L
+                + infuser.time / TETHER_FLICKER);
+        Vector3f[] points = new Vector3f[segments + 1];
+        for (int i = 0; i <= segments; i++) {
+            float along = i / (float) segments;
+            Vector3f point = control == null ? new Vector3f(start).lerp(end, along)
+                    : new Vector3f(start).lerp(control, along).lerp(new Vector3f(control).lerp(end, along), along);
+            if (i > 0 && i < segments) {
+                point.add((random.nextFloat() - 0.5F) * 2 * jitter, (random.nextFloat() - 0.5F) * 2 * jitter,
+                        (random.nextFloat() - 0.5F) * 2 * jitter);
+            }
+            points[i] = point;
         }
-    }
 
-    /** One orb, drawn like vanilla's: a camera-facing sprite that shimmers between green and yellow. */
-    private static void renderOrb(PoseStack.Pose pose, VertexConsumer consumer, int icon, float time) {
-        float u0 = (icon % 4 * 16) / 64.0F;
-        float u1 = (icon % 4 * 16 + 16) / 64.0F;
-        float v0 = (icon / 4 * 16) / 64.0F;
-        float v1 = (icon / 4 * 16 + 16) / 64.0F;
-        float shimmer = time / 2.0F;
-        int r = (int) ((Mth.sin(shimmer) + 1.0F) * 0.5F * 255.0F);
-        int b = (int) ((Mth.sin(shimmer + 4.1887903F) + 1.0F) * 0.1F * 255.0F);
-        orbVertex(consumer, pose, -0.5F, -0.25F, r, b, u0, v1);
-        orbVertex(consumer, pose, 0.5F, -0.25F, r, b, u1, v1);
-        orbVertex(consumer, pose, 0.5F, 0.75F, r, b, u1, v0);
-        orbVertex(consumer, pose, -0.5F, 0.75F, r, b, u0, v0);
-    }
-
-    private static void orbVertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, int r, int b,
-                                  float u, float v) {
-        consumer.addVertex(pose, x, y, 0.0F)
-                .setColor(r, 255, b, 128)
-                .setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_BRIGHT)
-                .setNormal(pose, 0.0F, 1.0F, 0.0F);
-    }
-
-    /**
-     * Rocks the ring smoothly between leaning {@link #MAX_TILT} one way and the other around a level axis, while that
-     * axis slowly turns so the ring leans a different way over time. A negative direction runs it all backwards.
-     */
-    private static Quaternionf rockingTilt(long seed, float direction, float time) {
-        // Each bench and ring starts at a different point in its rocking
-        RandomSource random = RandomSource.create(seed);
-        float axis = random.nextFloat() * Mth.TWO_PI + direction * time * SWEEP_SPEED;
-        float angle = MAX_TILT * Mth.sin(random.nextFloat() * Mth.TWO_PI + direction * time * TUMBLE_SPEED);
-        return new Quaternionf().rotationAxis(angle, Mth.cos(axis), 0.0F, Mth.sin(axis));
-    }
-
-    /** A letter for rune {@code index}, changing every {@link #RUNE_CHANGE_TICKS} at a different moment per rune. */
-    private static char glyph(long seed, int index, int ticks) {
-        long step = (ticks + index * 7L) / RUNE_CHANGE_TICKS;
-        long hash = seed * 31L + index * 0x9E3779B97F4A7C15L + step * 0xC2B2AE3D27D4EB4FL;
-        hash ^= hash >>> 29;
-        return (char) ('a' + Math.floorMod(hash, 26));
-    }
-
-    private static int runeColor(ItemStack mod, Level level) {
-        if (mod.is(ModdedEnchants.TAINTED_MOD_ITEM.get())) return TAINTED_COLOR;
-        return switch (ModRarity.of(mod, level != null ? level.registryAccess() : null)) {
-            case COMMON -> COMMON_COLOR;
-            case EPIC -> EPIC_COLOR;
-            case LEGENDARY -> LEGENDARY_COLOR;
-            case CURSE -> CURSE_COLOR;
-        };
+        // A flat strip facing the camera, its edges worked out at each point (not per segment) so neighbouring
+        // segments share their corners and the strip never breaks apart where it kinks
+        Camera camera = dispatcher.camera;
+        Vector3f eye = camera == null ? new Vector3f(0.5F, 2.0F, 0.5F) : camera.getPosition()
+                .subtract(Vec3.atLowerCornerOf(infuser.getBlockPos())).toVector3f();
+        Vector3f[] sides = new Vector3f[segments + 1];
+        for (int i = 0; i <= segments; i++) {
+            // Along the strip here: the direction through this point, from the point before to the point after
+            Vector3f along = new Vector3f(points[Math.min(i + 1, segments)]).sub(points[Math.max(i - 1, 0)]);
+            Vector3f side = along.cross(new Vector3f(eye).sub(points[i]));
+            sides[i] = side.lengthSquared() < 1.0E-8F ? null : side.normalize();
+        }
+        VertexConsumer consumer = buffer.getBuffer(RenderType.lightning());
+        Matrix4f pose = poseStack.last().pose();
+        for (int layer = 0; layer < widths.length; layer++) {
+            float width = widths[layer], alpha = TETHER_ALPHAS[Math.min(layer, TETHER_ALPHAS.length - 1)];
+            for (int i = 0; i < segments; i++) {
+                if (sides[i] == null || sides[i + 1] == null) continue;
+                Vector3f a = points[i], b = points[i + 1];
+                Vector3f sa = new Vector3f(sides[i]).mul(width), sb = new Vector3f(sides[i + 1]).mul(width);
+                consumer.addVertex(pose, a.x - sa.x, a.y - sa.y, a.z - sa.z).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, a.x + sa.x, a.y + sa.y, a.z + sa.z).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, b.x + sb.x, b.y + sb.y, b.z + sb.z).setColor(red, green, blue, alpha);
+                consumer.addVertex(pose, b.x - sb.x, b.y - sb.y, b.z - sb.z).setColor(red, green, blue, alpha);
+            }
+        }
     }
 
     @Override
-    public AABB getRenderBoundingBox(ModInfuserEntity bench) {
-        // While infusing, the orbs start at the player and the runes climb well above the block
-        if (bench.isInfusing()) return new AABB(bench.getBlockPos()).inflate(34.0);
-        return new AABB(bench.getBlockPos()).expandTowards(0, 1.0, 0).inflate(0.25, 0, 0.25);
+    public AABB getRenderBoundingBox(InfuserBaseEntity bench) {
+        // The allay can fly out a few blocks to fetch a mod; the lightning reaches out to the player
+        if (bench.isInfusing() || bench instanceof ModInfuserEntity infuser && infuser.getGatherStart() > 0) {
+            return new AABB(bench.getBlockPos()).inflate(34.0);
+        }
+        return new AABB(bench.getBlockPos()).inflate(ModInfuserEntity.FETCH_RANGE + 1.5);
     }
 }

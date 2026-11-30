@@ -2,8 +2,29 @@
   "name": "enchantment.moddedenchants.residual_harm",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:residual_harm'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 27,
+  "sortnum": 28,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:residual_harm",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Arrows leave a trail that lingers for 3 seconds|Touching it deals 1 damage, every half second|A tipped arrow's effect goes into the trail",
+      "items": "minecraft:bow"
+    },
+    {
+      "type": "moddedenchants:equips_1",
+      "item0": "minecraft:bow"
+    },
+    {
+      "type": "moddedenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:fletcher\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Fletcher",
+      "workstation": "minecraft:fletching_table"
+    }
   ]
 }

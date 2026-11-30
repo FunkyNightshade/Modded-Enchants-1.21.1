@@ -3,7 +3,11 @@
   "icon": "moddedenchants:mod_point_upgrade",
   "category": "moddedenchants:misc",
   "sortnum": 2,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "patchouli:text",
+      "text": ""
+    }
   ]
 }

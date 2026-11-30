@@ -99,6 +99,26 @@ public final class ModdedEnchantsJeiPlugin implements IModPlugin {
                     .filter(stack -> !MobEssence.isBlank(stack))
                     .toList();
             registration.addItemStackInfo(mods, Component.translatable("jei.moddedenchants.info.enchant_mod"));
+
+            // Anvil: a totem of undying and any mod make Phoenix; an elytra and any legendary mod make Icarus
+            var factory = registration.getVanillaRecipeFactory();
+            List<ItemStack> anyMod = new ArrayList<>(mods);
+            anyMod.add(new ItemStack(ModdedEnchants.TAINTED_MOD_ITEM.get()));
+            ItemStack phoenix = new ItemStack(ModdedEnchants.ENCHANT_MOD_ITEM.get());
+            phoenix.set(ModdedEnchants.ENCHANT_MOD.get(), new EnchantMod(net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.ENCHANTMENT,
+                    ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "phoenix")), 1));
+            List<ItemStack> legendary = mods.stream()
+                    .filter(stack -> ModdedEnchants.isLegendaryMod(stack, connection.registryAccess()))
+                    .toList();
+            ItemStack icarus = new ItemStack(ModdedEnchants.ENCHANT_MOD_ITEM.get());
+            icarus.set(ModdedEnchants.ENCHANT_MOD.get(), new EnchantMod(SpecialModType.ICARUS.enchantmentKey(), 1));
+            icarus.set(ModdedEnchants.SPECIAL_MOD.get(), SpecialModType.ICARUS);
+            registration.addRecipes(RecipeTypes.ANVIL, List.of(
+                    factory.createAnvilRecipe(new ItemStack(Items.TOTEM_OF_UNDYING), anyMod, List.of(phoenix),
+                            ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "phoenix_anvil")),
+                    factory.createAnvilRecipe(new ItemStack(Items.ELYTRA), legendary, List.of(icarus),
+                            ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "icarus_anvil"))));
         }
     }
 

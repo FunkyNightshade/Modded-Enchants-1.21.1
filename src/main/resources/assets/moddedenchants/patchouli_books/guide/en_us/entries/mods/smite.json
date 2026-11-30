@@ -2,8 +2,29 @@
   "name": "enchantment.minecraft.smite",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:smite'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 29,
+  "sortnum": 30,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "minecraft:smite",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "+2.5 × level damage to undead mobs",
+      "items": "minecraft:diamond_sword,minecraft:diamond_axe,minecraft:mace"
+    },
+    {
+      "type": "moddedenchants:equips_3",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Killing Husks"
+    }
   ]
 }

@@ -6,5 +6,6 @@
   "incompatible": [],
   "description": [
     "Increased damage when attacking from behind."
-  ]
+  ],
+  "per_level": "+5% damage from behind"
 }

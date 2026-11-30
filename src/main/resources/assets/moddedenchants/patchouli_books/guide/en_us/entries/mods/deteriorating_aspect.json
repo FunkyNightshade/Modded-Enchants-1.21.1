@@ -2,8 +2,29 @@
   "name": "enchantment.moddedenchants.deteriorating_aspect",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:deteriorating_aspect'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 201,
+  "sortnum": 203,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:deteriorating_aspect",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Hits have a 10% chance to inflict Deterioration|Deterioration stops all healing|Lasts until cured with milk or a totem",
+      "items": "minecraft:diamond_sword,minecraft:diamond_axe,minecraft:mace"
+    },
+    {
+      "type": "moddedenchants:equips_3",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Killing the Wither"
+    }
   ]
 }

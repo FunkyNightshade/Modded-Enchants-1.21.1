@@ -3,6 +3,11 @@
   "max_level": 4,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": ["minecraft:multishot"],
-  "description": ["Projectile can pass through mobs."]
+  "incompatible": [
+    "minecraft:multishot"
+  ],
+  "description": [
+    "Projectile can pass through mobs."
+  ],
+  "per_level": "+1 mob pierced"
 }

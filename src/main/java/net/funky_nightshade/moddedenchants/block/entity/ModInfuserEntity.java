@@ -1,465 +1,877 @@
 package net.funky_nightshade.moddedenchants.block.entity;
 
-import net.funky_nightshade.moddedenchants.EnchantMod;
-import net.funky_nightshade.moddedenchants.ModSettings;
-import net.funky_nightshade.moddedenchants.ModSettingsManager;
-import net.funky_nightshade.moddedenchants.ModRarity;
 import net.funky_nightshade.moddedenchants.ModdedEnchants;
-import net.funky_nightshade.moddedenchants.SpecialModType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.Containers;
-import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nullable;
-import java.util.UUID;
-
 /**
- * Holds a mod placed into the infuser, floating above it the way the book floats above an enchanting table.
- * Right-clicking starts an infusion: the player's experience flies into the mod as orbs while their XP bar drains,
- * then the rune ring spirals up and back down into the mod, which pops out one level higher.
+ * A mod infuser an allay can be tethered to. Empty, it works as the plain infuser, and pulls in any allay that comes
+ * within {@link #TETHER_RANGE} blocks along a tether; breaking it sets the allay free again. With its allay, the allay
+ * hovers over the infuser, bobbing gently, and faces anyone within {@link #WATCH_RANGE} blocks. A mod handed to it (right-clicking the infuser) or dropped within
+ * {@link #FETCH_RANGE} blocks, the same reach as the tainted transmuter's, is fetched and held; holding one, the
+ * allay comes to the middle right above the infuser and watches the nearest player, the runes orbiting it. Infusing
+ * works as the plain infuser's, with the allay's voice over the charge.
  */
-public class ModInfuserEntity extends BlockEntity {
-    private static final String MOD_TAG = "Mod";
-    private static final String INFUSING_TAG = "Infusing";
-    private static final String START_TAG = "InfuseStart";
-    private static final String PLAYER_TAG = "InfusePlayer";
-    private static final String TOTAL_XP_TAG = "InfuseTotalXp";
-    private static final String DRAINED_XP_TAG = "InfuseDrainedXp";
-
-    // ---- infusion timeline, in ticks from the start; shared with the renderer ----
+public class ModInfuserEntity extends InfuserBaseEntity {
+    /** Where the allay holds a mod, and the middle of where it drifts: its feet this far above the block. */
+    public static final double HOME_HEIGHT = 1.0;
+    public static final double FETCH_RANGE = 3.0;
+    /** While infusing, the mod floats this far above where the allay holds it (over its head). */
+    public static final double OVER_HEAD = 1.0;
+    /** Where the allay's raised hands are, from its feet: out to each side, up, and back as it leans. */
+    private static final double HAND_OUT = 0.25, HAND_UP = 0.5, HAND_BACK = 0.1;
+    /** An allay this close to an empty one is pulled in and tethered. */
+    public static final double TETHER_RANGE = 3.0;
+    /** Idle, the allay turns to face a player this close. */
+    private static final double WATCH_RANGE = 3.0;
+    private static final String ALLAY_TAG = "Allay";
+    private static final String PULLING_TAG = "Pulling";
+    private static final String GATHER_START_TAG = "GatherStart", GATHER_PLAYER_TAG = "GatherPlayer",
+            GATHER_TOTAL_TAG = "GatherTotal", GATHER_DRAINED_TAG = "GatherDrained";
     /**
-     * The beacon's power-up, played from the right-click, slowed and deepened to this pitch; the infusion's charge
-     * lasts as long as its audible part (2.27 seconds at normal pitch, before the silence at the end of the file), so
-     * it runs straight into the runes breaking out.
+     * The first stage of an infusion: the allay, mod in hand, draws the player's experience into itself down a bolt
+     * of lightning for this long. Then the infusion proper starts: the mod rises over its head and the experience
+     * runs on up into it.
      */
-    private static final float CHARGE_BEACON_PITCH = 0.75F;
-    /** The runes break out of their ring once the beacon's hum has risen... */
-    public static final int RUNES_START = Math.round(2.27F * 20.0F / CHARGE_BEACON_PITCH);
-    /** ...just as the last orb lands: each takes this long to fly from the player into the mod... */
-    public static final int ORB_FLIGHT_TICKS = 16;
-    /** ...a new one leaving the player this often... */
-    public static final int ORB_INTERVAL = 2;
-    /** ...for this long, draining their XP bar in step with the orbs leaving. */
-    public static final int DRAIN_TICKS = RUNES_START - ORB_FLIGHT_TICKS;
-    /** Runes in the ring around the mod. */
-    public static final int RUNE_COUNT = 14;
-    /** How long the runes take to burst out of their ring... */
-    public static final int RUNE_BURST_TICKS = 8;
-    /** ...how long they hang there, drifting outward... */
-    public static final int RUNE_HANG_TICKS = 6;
-    /** ...and how long they take to rush back in, all striking the mod at once. */
-    public static final int RUNE_RUSH_TICKS = 10;
-    /** The whole infusion: the mod drops out, with the enchanting sound, the moment the runes strike it. */
-    public static final int INFUSE_TICKS = RUNES_START + RUNE_BURST_TICKS + RUNE_HANG_TICKS + RUNE_RUSH_TICKS;
+    public static final int GATHER_TICKS = 40;
+    /** A player collects an experience orb at most this often (Player#takeXpDelay). */
+    private static final int ORB_PICKUP_TICKS = 2;
+    /**
+     * The conduit's zap through the first stage: once every ZAP_EVERY ticks, its volume swelling from ZAP_QUIET to
+     * ZAP_LOUD and back once every ZAP_WAVE_TICKS.
+     */
+    private static final int ZAP_EVERY = 3, ZAP_WAVE_TICKS = 20;
+    private static final float ZAP_QUIET = 0.05F, ZAP_LOUD = 0.6F;
+    /** The zaps' pitch, climbing from low to high over the stage. */
+    private static final float ZAP_PITCH_LOW = 1.4F, ZAP_PITCH_HIGH = 1.8F;
+    /** How long the zaps die away for once the first stage ends, the same as the laser's fade. */
+    private static final int ZAP_FADE_TICKS = 15;
+    /** The zaps fade in over this long at the start of the first stage. */
+    private static final int ZAP_FADE_IN_TICKS = 10;
+    /**
+     * The second stage, from its start: the mod rises over the allay's head and settles by SETTLE_TICKS, when the
+     * allay yearns; a second and a half after the yearn ends, with the beacon's charge rising into it, the runes burst
+     * out of the middle of the mod (with the power-select and chime), hang a moment drifting outward and rush back in
+     * as the plain infuser's do, striking the mod as the enchanting sound plays. Then the mod drops.
+     */
+    public static final int SETTLE_TICKS = 12;
+    /** The allay's yearn is heard for 2.2 to 2.4 seconds (each file trails off into silence): its middle. */
+    private static final int YEARN_TICKS = 47;
+    /** A second and a half of quiet after the yearn before the runes burst out. */
+    private static final int AFTER_YEARN_TICKS = 30;
+    public static final int BURST_AT = SETTLE_TICKS + YEARN_TICKS + AFTER_YEARN_TICKS;
+    /** The beacon's power-up is 2.27 seconds of sound at normal pitch: this stretches it over the stage to the burst. */
+    private static final float STAGE_BEACON_PITCH = 2.27F * 20.0F / BURST_AT;
+    private static final String CHARGE_START_TAG = "ChargeStart";
+    /**
+     * Fetching, it flies as the tainted transmuter's skull does: speeding up to FLY_SPEED blocks a tick, slowing as
+     * it closes in. The server works out from the same rule when it gets there.
+     */
+    private static final double FLY_SPEED = 0.15, FLY_ACCEL = 0.015;
+    /** Idle, it hovers this far above where it holds a mod (level with it). */
+    private static final double IDLE_RAISE = 0.0;
+    private static final String FETCH_TAG = "FetchTarget";
+    private static final String TREASURE_TAG = "Treasure";
+    /**
+     * The shiny things an allay picks up and keeps hold of, from least to most valuable: it only ever trades up, so
+     * with gold in hand it will still go for a diamond, but not for more gold or for coal.
+     */
+    private static final java.util.Map<net.minecraft.world.item.Item, Integer> TREASURE_VALUE = treasureValues();
 
-    /** By the time the runes burst out, they're orbiting this many times their usual speed. */
-    private static final float CHARGE_SPIN = 6.0F;
-    /** How many times the amethyst rings over it while charging... */
-    private static final int CHARGE_RINGS = 16;
-    /** ...speeding up as it goes: the lower this (below 1), the slower it starts and the faster it ends. */
-    private static final double CHARGE_BUILD_UP = 0.5;
+    private static java.util.Map<net.minecraft.world.item.Item, Integer> treasureValues() {
+        java.util.Map<net.minecraft.world.item.Item, Integer> values = new java.util.HashMap<>();
+        net.minecraft.world.item.Item[][] tiers = {
+                {net.minecraft.world.item.Items.COAL, net.minecraft.world.item.Items.CHARCOAL,
+                        net.minecraft.world.item.Items.REDSTONE, net.minecraft.world.item.Items.GLOWSTONE_DUST,
+                        net.minecraft.world.item.Items.IRON_NUGGET, net.minecraft.world.item.Items.RAW_COPPER},
+                {net.minecraft.world.item.Items.LAPIS_LAZULI, net.minecraft.world.item.Items.QUARTZ,
+                        net.minecraft.world.item.Items.AMETHYST_SHARD, net.minecraft.world.item.Items.GOLD_NUGGET,
+                        net.minecraft.world.item.Items.COPPER_INGOT},
+                {net.minecraft.world.item.Items.RAW_IRON, net.minecraft.world.item.Items.RAW_GOLD},
+                {net.minecraft.world.item.Items.IRON_INGOT},
+                {net.minecraft.world.item.Items.GOLD_INGOT},
+                {net.minecraft.world.item.Items.EMERALD},
+                {net.minecraft.world.item.Items.DIAMOND},
+                {net.minecraft.world.item.Items.NETHERITE_SCRAP},
+                {net.minecraft.world.item.Items.NETHERITE_INGOT}};
+        for (int value = 0; value < tiers.length; value++) {
+            for (net.minecraft.world.item.Item item : tiers[value]) values.put(item, value + 1);
+        }
+        return values;
+    }
 
-    /** The player stops paying (and gets back what they've paid) if they wander further than this. */
-    private static final double MAX_PLAYER_DISTANCE = 32.0;
+    /** How valuable a treasure is (0 for anything that isn't one). */
+    public static int treasureValue(ItemStack stack) {
+        return stack.isEmpty() ? 0 : TREASURE_VALUE.getOrDefault(stack.getItem(), 0);
+    }
+    private static final String FETCH_DUE_TAG = "FetchDue";
+    private static final String REFUSE_TAG = "RefuseStart";
+    /** How long the allay shakes its head at a mod it won't infuse, before dropping it. */
+    public static final int SHAKE_TICKS = 24;
+    /** How long the allay holds the infused mod before handing it over. */
+    private static final int GIVE_TICKS = 20;
+    private static final String GIVE_TAG = "GiveStart";
+    /** Idle, it hovers, bobbing this far up and down, once every BOB_TICKS; it eases back there after fetching. */
+    private static final double BOB_HEIGHT = 0.12;
+    private static final float BOB_TICKS = 60.0F;
+    private static final double HOVER_PULL = 0.03, HOVER_DRAG = 0.8;
+    /** Mods the infuser pops out once infused: never fetched straight back. */
+    public static final String POPPED_TAG = ModdedEnchants.MODID + ":allay_infused";
 
-    private ItemStack mod = ItemStack.EMPTY;
+    // The tethered allay, as saved by the entity, so it comes back as it was when the infuser is broken; empty when
+    // there's none. The client only needs to know whether there is one.
+    private CompoundTag allay = new CompoundTag();
+    private boolean hasAllay;
+    // An allay being pulled in (its entity id, -1 for none), and how fast; the id is synced for the tether
+    private int pulling = -1;
+    private double pullSpeed;
+    // The first stage: when it started (0 when it isn't under way) and whose experience it's drawing, both synced for
+    // the lightning; and how many points it's to take and has taken (server)
+    private long gatherStart;
+    @javax.annotation.Nullable
+    private java.util.UUID gatherPlayer;
+    private long gatherTotal, gatherDrained;
+    // When the second stage actually began (its timeline starts part way through); synced for the animations
+    private long chargeStart;
+    // The item the allay is flying to, and the game time it gets there; synced so the client flies it the same way
+    private int fetchTarget = -1;
+    // The shiny thing the allay has picked up and is keeping hold of (one), or empty; synced so it's drawn in its hands
+    private ItemStack treasure = ItemStack.EMPTY;
+    private long fetchDue;
+    // The game time the allay started shaking its head, or 0; synced so the client can draw it
+    private long refuseStart;
+    // Who asked, to throw the mod back to (server only)
+    @javax.annotation.Nullable
+    private java.util.UUID refusedPlayer;
+    // When it got the infused mod back, to hand over, and who to (server only; the time is saved)
+    private long giveStart;
+    @javax.annotation.Nullable
+    private java.util.UUID givePlayer;
 
-    // Infusion state; synced to the client so it can draw the orbs, the spin and the runes
-    private boolean infusing;
-    private long infuseStart;
-    @Nullable
-    private UUID infusingPlayer;
-    // Experience points to take from the player, and how many have been taken so far
-    private long totalXp;
-    private long drainedXp;
-
-    // Client-side animation state, the same as the enchanting table's book
-    public int time;
-    public float rot;
-    public float oRot;
-    private float tRot;
-
-    // How far the rune ring has turned, in ticks at normal speed; runs faster for a moment after a lock-on
-    public float runeTime;
-    public float oRuneTime;
-    // The same for the ring rolling around the mod, which only gets half the extra speed
-    public float ringTime;
-    public float oRingTime;
-    // How far into a lock-on burst the runes are, from 0 (normal speed) to 1 (full BURST_SPEED)
-    public float burst;
-    public float oBurst;
-    private float burstStart;
-    private boolean lockedOn;
-    private int cooldownTicks;
-    private int burstTicks = BURST_UP_TICKS + BURST_DOWN_TICKS;
-
-    // A lock-on speeds the runes up to BURST_SPEED times normal over BURST_UP_TICKS, then lets them wind back down
-    // over the longer BURST_DOWN_TICKS
-    private static final int BURST_UP_TICKS = 15;
-    private static final int BURST_DOWN_TICKS = 80;
-    public static final float BURST_SPEED = 4.0F;
-    // A new burst can't start until this long after the last one started
-    private static final int BURST_COOLDOWN_TICKS = 60;
+    // ---- client-side flight ----
+    public Vec3 allayPos = new Vec3(0.5, HOME_HEIGHT, 0.5);
+    public Vec3 oAllayPos = allayPos;
+    private Vec3 allayVelocity = Vec3.ZERO;
+    private double flySpeed;
+    /** How it looks about when it has nothing to do. */
+    private final IdleGaze gaze = new IdleGaze();
+    public float allayYaw, oAllayYaw, allayPitch, oAllayPitch;
 
     public ModInfuserEntity(BlockPos pos, BlockState blockState) {
         super(ModdedEnchants.MOD_INFUSER_BE.get(), pos, blockState);
     }
 
-    /** The mod in the infuser, or empty. */
-    public ItemStack getMod() {
-        return mod;
+    /** The game time the allay got the infused mod back, to hand over shortly, or 0. */
+    public long getGiveStart() {
+        return giveStart;
     }
 
-    public boolean isInfusing() {
-        return infusing;
+    /** The game time the allay started drawing a player's experience, before infusing, or 0. */
+    public long getGatherStart() {
+        return gatherStart;
     }
 
-    /** The game time the current infusion started at. */
-    public long getInfuseStart() {
-        return infuseStart;
+    /** The player whose experience the allay is drawing, if they're in this level. */
+    @javax.annotation.Nullable
+    public Player getGatherPlayer() {
+        return level != null && gatherPlayer != null ? level.getPlayerByUUID(gatherPlayer) : null;
     }
 
-    /** The player paying for the current infusion, if they're in this level. */
-    @Nullable
-    public Player getInfusingPlayer() {
-        return level != null && infusingPlayer != null ? level.getPlayerByUUID(infusingPlayer) : null;
+    /** The game time the second stage began (the mod starting to rise over its head). */
+    public long getChargeStart() {
+        return chargeStart;
     }
 
-    /** Any mod can sit in the infuser; tainted and cursed ones are only for show and can't be infused. */
-    public static boolean accepts(ItemStack stack) {
-        return stack.is(ModdedEnchants.ENCHANT_MOD_ITEM.get()) || stack.is(ModdedEnchants.TAINTED_MOD_ITEM.get());
+    /** Whether an allay is tethered to it. */
+    public boolean hasAllay() {
+        return hasAllay;
     }
 
-    /** Tainted and cursed mods can be displayed but never levelled up. */
-    private static boolean isCosmeticOnly(ItemStack stack, Level level) {
-        return stack.is(ModdedEnchants.TAINTED_MOD_ITEM.get())
-                || ModRarity.of(stack, level.registryAccess()) == ModRarity.CURSE;
+    /** The allay entity being pulled in, or -1. */
+    public int getPulling() {
+        return pulling;
     }
 
-    /**
-     * Whether the mod in it can be infused, for an info overlay (Jade): "Upgrade" with the levels the next level
-     * costs, "Maxed" at its max level, or "NotUpgradable" for a mod it can't infuse. Nothing with no mod in it.
-     */
-    public void writeStatus(CompoundTag tag) {
-        if (mod.isEmpty() || level == null) return;
-        EnchantMod enchantMod = mod.get(ModdedEnchants.ENCHANT_MOD.get());
-        if (enchantMod == null || isCosmeticOnly(mod, level)) {
-            tag.putString("Upgrade", "not_upgradable");
-        } else if (enchantMod.level() >= maxModLevel(mod, level)) {
-            tag.putString("Upgrade", "maxed");
-        } else {
-            tag.putString("Upgrade", "cost");
-            tag.putLong("Cost", upgradeCost(enchantMod));
-            tag.putInt("NextLevel", enchantMod.level() + 1);
-        }
+    /** The game time the allay started shaking its head at a mod it won't infuse, or 0. */
+    public long getRefuseStart() {
+        return refuseStart;
     }
 
-    // ---- interaction (server side) ----
-
-    /** Places one of {@code stack} into the empty infuser. */
-    public void insert(ItemStack stack) {
-        mod = stack.copyWithCount(1);
-        if (level != null) {
-            level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
-        }
-        sync();
+    /** The shiny thing the allay is keeping hold of, or empty. */
+    public ItemStack getTreasure() {
+        return treasure;
     }
 
-    /**
-     * Swaps the held mod with the one in the infuser, unless it's being infused. Returns what the player's hand should
-     * hold afterwards.
-     */
-    public ItemStack swap(Player player, ItemStack held) {
-        if (infusing) {
-            player.displayClientMessage(Component.translatable("message.moddedenchants.mod_infuser.locked"), true);
-            return held;
-        }
-        ItemStack old = mod;
-        mod = held.copyWithCount(1);
-        if (level != null) {
-            level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
-        }
-        sync();
-        // Takes one from the hand and puts the old mod there, or in the inventory if the hand still holds more
-        return ItemUtils.createFilledResult(held, player, old);
+    /** Its mod, or the treasure it keeps hold of. */
+    @Override
+    public boolean hasContents() {
+        return super.hasContents() || !treasure.isEmpty();
     }
 
-    /** Gives the mod back to the player, unless it's being infused. */
+    /** Given a mod, the allay swaps it for the treasure in its hands: the treasure goes back to the player. */
+    @Override
+    public ItemStack takeOther() {
+        ItemStack given = treasure;
+        treasure = ItemStack.EMPTY;
+        return given;
+    }
+
+    /** With no mod in it, a sneak-click with an empty hand takes back the treasure the allay is holding. */
+    @Override
     public void remove(Player player) {
-        if (mod.isEmpty()) return;
-        if (infusing) {
-            player.displayClientMessage(Component.translatable("message.moddedenchants.mod_infuser.locked"), true);
+        if (!getMod().isEmpty() || treasure.isEmpty() || level == null) {
+            super.remove(player);
             return;
         }
-        ItemStack stack = mod;
-        mod = ItemStack.EMPTY;
-        if (!player.getInventory().add(stack)) player.drop(stack, false);
-        if (level != null) {
-            level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.BLOCKS, 1.0F, 1.0F);
-        }
+        ItemStack given = treasure;
+        treasure = ItemStack.EMPTY;
+        if (!player.getInventory().add(given)) player.drop(given, false);
+        playRemoveSound();
         sync();
     }
 
-    /** Starts infusing the mod if it can go up a level and the player has the levels to pay for it. */
-    public void tryStart(Player player) {
-        if (mod.isEmpty() || infusing || level == null) return;
-
-        EnchantMod enchantMod = mod.get(ModdedEnchants.ENCHANT_MOD.get());
-        if (enchantMod == null || isCosmeticOnly(mod, level)) {
-            player.displayClientMessage(Component.translatable("message.moddedenchants.mod_infuser.not_upgradable"), true);
-            return;
-        }
-        if (enchantMod.level() >= maxModLevel(mod, level)) {
-            player.displayClientMessage(Component.translatable("message.moddedenchants.mod_infuser.max_level"), true);
-            return;
-        }
-        long cost = upgradeCost(enchantMod);
-        boolean free = player.hasInfiniteMaterials();
-        if (!free && player.experienceLevel < cost) {
-            player.displayClientMessage(
-                    Component.translatable("message.moddedenchants.mod_infuser.not_enough_levels", cost), true);
-            return;
-        }
-
-        infusing = true;
-        infuseStart = level.getGameTime();
-        infusingPlayer = player.getUUID();
-        // Creative players still get the show, but don't pay for it
-        totalXp = free ? 0 : pointsFor(player.experienceLevel, player.experienceProgress)
-                - pointsFor(player.experienceLevel - (int) cost, player.experienceProgress);
-        drainedXp = 0;
-        level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 2.0F, 1.0F);
-        // The beacon powering up, its hum rising until the runes break out
-        level.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0F, CHARGE_BEACON_PITCH);
-        sync();
+    /** The item entity the allay is flying to, or -1. */
+    public int getFetchTarget() {
+        return fetchTarget;
     }
 
-    /** Called when the infuser is broken: drops the mod and whatever experience had been paid in. */
-    public void dropContents() {
-        if (level == null || level.isClientSide) return;
-        if (!mod.isEmpty()) {
-            Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0,
-                    worldPosition.getZ() + 0.5, mod);
-            mod = ItemStack.EMPTY;
-        }
-        refundXp();
-        infusing = false;
+    /** Where the allay holds a mod, right above the infuser, relative to the block. */
+    public static Vec3 home() {
+        return new Vec3(0.5, HOME_HEIGHT, 0.5);
     }
 
-    // ---- ticking ----
+    /** Where the allay hovers when it has nothing to do. */
+    private static Vec3 idleCenter() {
+        return home().add(0.0, IDLE_RAISE, 0.0);
+    }
 
-    public static void serverTick(Level level, BlockPos pos, BlockState state, ModInfuserEntity infuser) {
-        if (!infuser.infusing || infuser.mod.isEmpty()) return;
-        long t = level.getGameTime() - infuser.infuseStart;
+    /** The next tick's speed, flying as the transmuter's skull does, {@code distance} blocks from where it's going. */
+    private static double nextSpeed(double speed, double distance) {
+        return Math.min(Math.min(speed + FLY_ACCEL, FLY_SPEED), Math.sqrt(2.0 * FLY_ACCEL * distance) + 0.02);
+    }
 
-        // Takes the player's experience in step with the orbs leaving them
-        if (infuser.drainedXp < infuser.totalXp) {
-            Player player = infuser.getInfusingPlayer();
-            if (player == null || !player.isAlive()
-                    || player.distanceToSqr(Vec3.atCenterOf(pos)) > MAX_PLAYER_DISTANCE * MAX_PLAYER_DISTANCE) {
-                infuser.interrupt(player);
+    /** How many ticks it takes to fly this far from a standstill. */
+    private static int ticksToFly(double distance) {
+        double speed = 0.0;
+        int ticks = 0;
+        while (distance > 0.05 && ticks < 200) {
+            speed = nextSpeed(speed, distance);
+            distance -= Math.min(speed, distance);
+            ticks++;
+        }
+        return ticks;
+    }
+
+    // ---- fetching (server side) ----
+
+    public static void serverTickAllay(Level level, BlockPos pos, BlockState state, ModInfuserEntity infuser) {
+        infuser.tickTether(level, pos);
+        infuser.tickGather(level, pos);
+        infuser.tickRefuse(level);
+        infuser.tickGive(level);
+        infuser.tickFetch(level, pos);
+        InfuserBaseEntity.serverTick(level, pos, state, infuser);
+    }
+
+    // ---- tethering (server side) ----
+
+    /** Empty, it reels in an allay that strays close enough, along the tether, and keeps it. */
+    private void tickTether(Level level, BlockPos pos) {
+        if (hasAllay) return;
+        Vec3 home = Vec3.atLowerCornerOf(pos).add(home());
+        if (pulling >= 0) {
+            if (!(level.getEntity(pulling) instanceof Allay caught) || !caught.isAlive()) {
+                pulling = -1;
+                sync();
                 return;
             }
-            long target = t >= DRAIN_TICKS ? infuser.totalXp : infuser.totalXp * Math.max(t, 0) / DRAIN_TICKS;
-            long amount = target - infuser.drainedXp;
-            if (amount > 0) {
-                // They spent their levels on something else partway through
-                if (pointsFor(player.experienceLevel, player.experienceProgress) < amount) {
-                    infuser.interrupt(player);
-                    return;
-                }
-                player.giveExperiencePoints((int) -amount);
-                infuser.drainedXp += amount;
-                infuser.setChanged();
+            // Drawn in at the transmuter skull's pace, its own flight overruled
+            Vec3 to = home.subtract(caught.position());
+            double distance = to.length();
+            pullSpeed = nextSpeed(pullSpeed, distance);
+            Vec3 step = distance < 1.0E-4 ? Vec3.ZERO : to.scale(Math.min(pullSpeed, distance) / distance);
+            caught.setDeltaMovement(Vec3.ZERO);
+            caught.setPos(caught.position().add(step));
+            if (distance - step.length() < 0.1) tether(level, caught);
+            return;
+        }
+        if (level.getGameTime() % 10 != 0) return;
+        for (Allay near : level.getEntitiesOfClass(Allay.class, new AABB(home, home).inflate(TETHER_RANGE))) {
+            if (near.isAlive() && !near.isPassenger() && near.position().distanceTo(home) <= TETHER_RANGE) {
+                pulling = near.getId();
+                pullSpeed = 0.0;
+                level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, 1.2F);
+                sync();
+                return;
             }
         }
+    }
 
-        // The orbs being soaked up by the mod
-        if (t >= ORB_FLIGHT_TICKS && t <= RUNES_START && t % 4 == 0) {
-            level.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.3F,
-                    0.6F + level.random.nextFloat() * 0.8F);
+    /** Takes the allay in: it's kept (as saved) and drawn as part of the infuser from now on. */
+    private void tether(Level level, Allay caught) {
+        // It lets go of whatever it was carrying for someone
+        ItemStack held = caught.getMainHandItem();
+        if (!held.isEmpty()) {
+            caught.spawnAtLocation(held.copy());
+            caught.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
-        // Charges up until the runes break out: the beacon's hum rising underneath (started in tryStart), with
-        // amethyst ringing over it, faster, louder and higher as it goes...
-        for (int ring = 0; ring < CHARGE_RINGS; ring++) {
-            if (ringTick(ring) == t) {
-                float progress = ring / (CHARGE_RINGS - 1.0F);
-                level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS,
-                        0.4F + 0.6F * progress, Mth.lerp(progress, 0.5F, 2.0F));
+        for (ItemStack stored : caught.getInventory().removeAllItems()) {
+            if (!stored.isEmpty()) caught.spawnAtLocation(stored);
+        }
+        allay = caught.saveWithoutId(new CompoundTag());
+        hasAllay = true;
+        pulling = -1;
+        caught.discard();
+        level.playSound(null, worldPosition, SoundEvents.ALLAY_ITEM_TAKEN, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 1.0F);
+        sync();
+    }
+
+    /** Broken: the mod drops as usual, and the allay goes free, as it was. */
+    @Override
+    public void dropContents() {
+        // The freed allay keeps hold of whatever was in its hands: the mod if it had one, otherwise its treasure (the
+        // other drops as usual)
+        ItemStack inHand = ItemStack.EMPTY;
+        if (hasAllay && level != null && !level.isClientSide) {
+            if (!getMod().isEmpty()) {
+                inHand = getMod();
+                clearMod();
+            } else {
+                inHand = treasure;
+                treasure = ItemStack.EMPTY;
             }
         }
-        // ...and let go as the runes fly out
-        if (t == RUNES_START) {
-            level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.0F, 1.2F);
-            level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 2.0F, 1.5F);
+        super.dropContents();
+        if (level != null && !level.isClientSide) dropTreasure(level);
+        if (gatherStart > 0) interruptGather(null);
+        if (!hasAllay || !(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) return;
+        Allay freed = EntityType.ALLAY.create(serverLevel);
+        if (freed != null) {
+            freed.load(allay);
+            Vec3 at = Vec3.atLowerCornerOf(worldPosition).add(home());
+            freed.moveTo(at.x, at.y, at.z, freed.getYRot(), freed.getXRot());
+            freed.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, inHand);
+            serverLevel.addFreshEntity(freed);
+        } else if (!inHand.isEmpty()) {
+            net.minecraft.world.Containers.dropItemStack(serverLevel, worldPosition.getX() + 0.5,
+                    worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, inHand);
         }
-        if (t >= INFUSE_TICKS) infuser.finish();
+        hasAllay = false;
+        allay = new CompoundTag();
+    }
+
+    // ---- the first stage: drawing the experience (server side) ----
+
+    /** With an allay, an infusion starts with the allay drawing the experience in, the mod still in its hands. */
+    @Override
+    protected void beginInfusion(Player player, long points) {
+        if (!hasAllay || level == null) {
+            super.beginInfusion(player, points);
+            return;
+        }
+        gatherStart = level.getGameTime();
+        gatherPlayer = player.getUUID();
+        gatherTotal = points;
+        gatherDrained = 0;
+        sync();
+    }
+
+    /** Only with an allay tethered to it: without one it does nothing (that's the plain mod infuser). */
+    @Override
+    public boolean canUse(Player player) {
+        return hasAllay;
+    }
+
+    /** Calls off either stage: the experience drawn so far comes back, and the allay keeps the mod. */
+    @Override
+    public void cancel(Player player) {
+        if (gatherStart > 0) {
+            refundGather();
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.moddedenchants.mod_infuser.cancelled"), true);
+            sync();
+            return;
+        }
+        super.cancel(player);
+    }
+
+    /** Busy from the moment it starts drawing experience. */
+    @Override
+    protected boolean isLocked() {
+        return super.isLocked() || gatherStart > 0;
+    }
+
+    private void tickGather(Level level, BlockPos pos) {
+        if (gatherStart <= 0) return;
+        long t = level.getGameTime() - gatherStart;
+        Player player = getGatherPlayer();
+        if (player == null || !player.isAlive()
+                || player.distanceToSqr(Vec3.atCenterOf(pos)) > MAX_GATHER_DISTANCE * MAX_GATHER_DISTANCE) {
+            interruptGather(player);
+            return;
+        }
+        // Takes their experience steadily over the stage
+        long target = t >= GATHER_TICKS ? gatherTotal : gatherTotal * Math.max(t, 0) / GATHER_TICKS;
+        long amount = target - gatherDrained;
+        if (amount > 0) {
+            if (pointsFor(player.experienceLevel, player.experienceProgress) < amount) {
+                interruptGather(player);
+                return;
+            }
+            player.giveExperiencePoints((int) -amount);
+            gatherDrained += amount;
+            setChanged();
+        }
+        // Under the guardian's laser (played on the client: see AllayBeamSound), the conduit's zap repeating, its
+        // volume rising and falling in waves so it fades in and out as the experience is harvested
+        // As if the player were standing in a pool of experience orbs: one picked up every two ticks, sounding just as
+        // vanilla's do (its volume and its pitch spread), at the player
+        if (t < GATHER_TICKS && t % ORB_PICKUP_TICKS == 0) {
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP,
+                    SoundSource.PLAYERS, 0.1F, (level.random.nextFloat() - level.random.nextFloat()) * 0.35F + 0.9F);
+        }
+        // The conduit's zaps: off for now (the guardian's laser plays instead)
+        // if (t < GATHER_TICKS) playZap(level, pos, t, 1.0F);
+        // All in: on to the infusion proper
+        if (t >= GATHER_TICKS) {
+            long paid = gatherDrained;
+            gatherStart = 0;
+            gatherPlayer = null;
+            gatherTotal = gatherDrained = 0;
+            chargeStart = level.getGameTime();
+            // Its timeline starts part way through, so the runes burst out at BURST_AT
+            // (it can start before its own zero, when BURST_AT is later than the plain infuser's charge)
+            beginPaidInfusion(player, paid, RUNES_START - BURST_AT);
+        }
     }
 
     /**
-     * The tick the amethyst rings for the {@code ring}th time while charging: the gaps shrink as it climbs, so it
-     * rings faster and faster until the last lands on {@link #RUNES_START}.
+     * The conduit's zap, {@code t} ticks into the first stage (or past its end, fading), if one is due: every
+     * ZAP_EVERY ticks, its volume swelling and falling in waves, scaled by {@code fade}.
      */
-    private static long ringTick(int ring) {
-        return Math.round(RUNES_START * Math.pow((ring + 1.0) / CHARGE_RINGS, CHARGE_BUILD_UP));
+    private static void playZap(Level level, BlockPos pos, long t, float fade) {
+        if (t % ZAP_EVERY != 0 || fade <= 0.0F) return;
+        // The waves are lined up so the stage ends on a peak: the fade out then starts from full, not from a lull
+        float wave = 0.5F - 0.5F * Mth.cos(Mth.TWO_PI * (t - GATHER_TICKS) / ZAP_WAVE_TICKS + Mth.PI);
+        float fadeIn = Math.min(1.0F, t / (float) ZAP_FADE_IN_TICKS);
+        level.playSound(null, pos, SoundEvents.CONDUIT_ATTACK_TARGET, SoundSource.BLOCKS,
+                (ZAP_QUIET + (ZAP_LOUD - ZAP_QUIET) * wave) * fade * fadeIn,
+                ZAP_PITCH_LOW + (ZAP_PITCH_HIGH - ZAP_PITCH_LOW) * Math.min(1.0F, t / (float) GATHER_TICKS));
     }
 
-    /** Levels the mod up and pops it out of the infuser. */
-    private void finish() {
-        if (level == null) return;
-        EnchantMod enchantMod = mod.get(ModdedEnchants.ENCHANT_MOD.get());
-        if (enchantMod != null) {
-            mod.set(ModdedEnchants.ENCHANT_MOD.get(), enchantMod.withLevel(enchantMod.level() + 1));
+    /** The allay's own infusion sounds, to be cut off too. */
+    @Override
+    protected java.util.List<net.minecraft.sounds.SoundEvent> infusionSounds() {
+        java.util.List<net.minecraft.sounds.SoundEvent> sounds = new java.util.ArrayList<>(super.infusionSounds());
+        sounds.add(SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM);
+        sounds.add(SoundEvents.ALLAY_ITEM_GIVEN);
+        sounds.add(SoundEvents.CONDUIT_ATTACK_TARGET);
+        sounds.add(SoundEvents.GUARDIAN_ATTACK);
+        return sounds;
+    }
+
+    /** Gives back the experience drawn so far in the first stage, and ends it (cutting its sounds off). */
+    private void refundGather() {
+        if (gatherStart > 0) stopInfusionSounds();
+        if (gatherDrained > 0 && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            net.minecraft.world.entity.ExperienceOrb.award(serverLevel, Vec3.atCenterOf(worldPosition).add(0.0, 0.5, 0.0),
+                    (int) Math.min(gatherDrained, Integer.MAX_VALUE));
         }
-        ItemEntity drop = new ItemEntity(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1,
-                worldPosition.getZ() + 0.5, mod);
-        drop.setDeltaMovement(0.0, 0.2, 0.0);
+        gatherStart = 0;
+        gatherPlayer = null;
+        gatherTotal = gatherDrained = 0;
+    }
+
+    /** The player wandered off, or spent their levels: they get back what was taken, and the mod stays put. */
+    private void interruptGather(@javax.annotation.Nullable Player player) {
+        refundGather();
+        if (player != null) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.moddedenchants.mod_infuser.interrupted"), true);
+        }
+        sync();
+    }
+
+    // ---- refusing (server side) ----
+
+    /** Not while it's shaking its head; it won't take a request until it's dropped the mod. */
+    @Override
+    public void tryStart(Player player) {
+        if (refuseStart > 0 || giveStart > 0) return;
+        super.tryStart(player);
+    }
+
+    /** Shakes its head at a mod that's maxed or a player who can't pay, then drops the mod. */
+    @Override
+    protected void onRefused(Player player) {
+        if (level == null || refuseStart > 0 || !hasAllay) return;
+        refuseStart = level.getGameTime();
+        refusedPlayer = player.getUUID();
+        level.playSound(null, worldPosition, SoundEvents.ALLAY_THROW, SoundSource.BLOCKS, 1.0F, 1.0F);
+        sync();
+    }
+
+    private void tickRefuse(Level level) {
+        if (refuseStart <= 0 || level.getGameTime() - refuseStart < SHAKE_TICKS) return;
+        refuseStart = 0;
+        ItemStack mod = getMod();
+        java.util.UUID askerId = refusedPlayer;
+        refusedPlayer = null;
+        if (!mod.isEmpty() && !isInfusing()) throwTo(level, askerId);
+        sync();
+    }
+
+    /** Holding the infused mod a moment before handing it over. */
+    private void tickGive(Level level) {
+        if (giveStart <= 0 || level.getGameTime() - giveStart < GIVE_TICKS) return;
+        giveStart = 0;
+        java.util.UUID to = givePlayer;
+        givePlayer = null;
+        if (!getMod().isEmpty() && !isInfusing()) throwTo(level, to);
+        sync();
+    }
+
+    /**
+     * Tosses the mod it holds over to a player, landing at their feet, or just drops it if they've gone. It's marked
+     * so it isn't fetched straight back.
+     */
+    private void throwTo(Level level, @javax.annotation.Nullable java.util.UUID playerId) {
+        throwFrom(level, popPosition(), playerId, true);
+    }
+
+    /** How long a dropped item takes to fall this far (as ItemEntity falls), or a short throw if it can't. */
+    private static int fallTicks(double height) {
+        if (height <= 0.2) return 8;
+        double y = 0.0, motion = 0.0;
+        int ticks = 0;
+        while (y < height && ticks < 100) {
+            motion = (motion + 0.04) * 0.98;
+            y += motion;
+            ticks++;
+        }
+        return Math.max(ticks, 4);
+    }
+
+    /**
+     * As {@link #throwTo}, from {@code at}: lobbed up and over ({@code lob}, as when it refuses a mod), or launched
+     * straight out with no lift (the infused mod, dropping from over its head).
+     */
+    private void throwFrom(Level level, Vec3 at, @javax.annotation.Nullable java.util.UUID playerId, boolean lob) {
+        ItemEntity drop = new ItemEntity(level, at.x, at.y, at.z, getMod().copy());
+        Player player = playerId == null ? null : level.getPlayerByUUID(playerId);
+        if (player != null && player.distanceToSqr(at) < 16.0 * 16.0) {
+            Vec3 to = player.position().subtract(at);
+            if (lob) {
+                drop.setDeltaMovement(to.x * 0.075, Mth.clamp(0.3 + to.y * 0.04, 0.15, 0.6), to.z * 0.075);
+            } else {
+                // Launched straight out with no lift, just fast enough sideways to fall at their feet
+                int ticks = fallTicks(-to.y);
+                double reach = (1.0 - Math.pow(0.98, ticks)) / 0.02; // how far one unit of speed carries, with drag
+                drop.setDeltaMovement(to.x / reach, 0.0, to.z / reach);
+            }
+        } else {
+            drop.setDeltaMovement(0.0, 0.05, 0.0);
+        }
+        onPopped(drop);
         level.addFreshEntity(drop);
-        level.playSound(null, worldPosition, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        clearMod();
+    }
 
-        mod = ItemStack.EMPTY;
-        clearInfusion();
+    /** Infused: straight from over the allay's head, down to the player who paid. */
+    @Override
+    protected void release(@javax.annotation.Nullable Player player) {
+        if (!hasAllay) {
+            super.release(player);
+            return;
+        }
+        if (level == null) return;
+        throwFrom(level, Vec3.atLowerCornerOf(worldPosition).add(home()).add(0.0, OVER_HEAD, 0.0),
+                player == null ? null : player.getUUID(), false);
+    }
+
+    private void tickFetch(Level level, BlockPos pos) {
+        if (fetchTarget >= 0) {
+            if (level.getGameTime() < fetchDue) return;
+            // There: takes one if it's still where it was
+            if (level.getEntity(fetchTarget) instanceof ItemEntity item && item.isAlive()) {
+                if (wantsMod(item) && getMod().isEmpty()) {
+                    // Swaps it for the treasure in its hands, leaving that where the mod lay
+                    Vec3 lay = item.position();
+                    ItemStack taken = item.getItem().split(1);
+                    if (item.getItem().isEmpty()) item.discard();
+                    if (!treasure.isEmpty()) {
+                        ItemEntity left = new ItemEntity(level, lay.x, lay.y, lay.z, treasure, 0.0, 0.0, 0.0);
+                        left.setDefaultPickUpDelay();
+                        level.addFreshEntity(left);
+                        treasure = ItemStack.EMPTY;
+                    }
+                    insert(taken);
+                } else if (wantsTreasure(item)) {
+                    // Trades up: leaves what it had right where this one lay, in its place
+                    Vec3 lay = item.position();
+                    ItemStack old = treasure;
+                    treasure = item.getItem().split(1);
+                    if (!old.isEmpty()) {
+                        ItemEntity left = new ItemEntity(level, lay.x, lay.y, lay.z, old, 0.0, 0.0, 0.0);
+                        left.setDefaultPickUpDelay();
+                        level.addFreshEntity(left);
+                    }
+                    if (item.getItem().isEmpty()) item.discard();
+                    level.playSound(null, worldPosition, SoundEvents.ALLAY_ITEM_TAKEN, SoundSource.BLOCKS, 1.0F, 1.0F);
+                }
+            }
+            fetchTarget = -1;
+            sync();
+            return;
+        }
+        if (!hasAllay || !getMod().isEmpty() || isLocked() || level.getGameTime() % 5 != 0) return;
+        // The nearest mod lying within reach; failing that, the most valuable treasure worth more than what it holds
+        // (the nearest of those)
+        Vec3 home = Vec3.atLowerCornerOf(pos).add(home());
+        ItemEntity nearest = null;
+        double best = Double.MAX_VALUE;
+        int bestValue = 0;
+        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new AABB(home, home).inflate(FETCH_RANGE))) {
+            double distance = item.position().distanceToSqr(home);
+            if (distance > FETCH_RANGE * FETCH_RANGE) continue;
+            int value = wantsMod(item) ? Integer.MAX_VALUE : wantsTreasure(item) ? treasureValue(item.getItem()) : 0;
+            if (value == 0) continue;
+            if (value > bestValue || value == bestValue && distance < best) {
+                best = distance;
+                bestValue = value;
+                nearest = item;
+            }
+        }
+        if (nearest == null) return;
+        fetchTarget = nearest.getId();
+        fetchDue = level.getGameTime() + 2 + ticksToFly(Math.sqrt(best));
+        level.playSound(null, pos, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, SoundSource.BLOCKS, 0.8F, 1.0F);
         sync();
     }
 
-    /** Stops the infusion part way, giving back what's been paid; the mod stays in the infuser. */
-    private void interrupt(@Nullable Player player) {
-        refundXp();
-        clearInfusion();
-        if (player != null) {
-            player.displayClientMessage(Component.translatable("message.moddedenchants.mod_infuser.interrupted"), true);
+    /** A mod lying about that it would fetch: not one it just threw out, and never a tainted or cursed one (those it
+     * only takes when handed them). */
+    private static boolean wantsMod(ItemEntity item) {
+        return accepts(item.getItem()) && !item.getPersistentData().getBoolean(POPPED_TAG)
+                && !isCosmeticOnly(item.getItem(), item.level());
+    }
+
+    /** A treasure worth more than the one it's holding (any, if it holds none). */
+    private boolean wantsTreasure(ItemEntity item) {
+        return treasureValue(item.getItem()) > treasureValue(treasure);
+    }
+
+    /** Lets go of its treasure, dropping it where the allay is. */
+    private void dropTreasure(Level level) {
+        if (treasure.isEmpty()) return;
+        Vec3 at = Vec3.atLowerCornerOf(worldPosition).add(home()).add(0.0, 0.3, 0.0);
+        ItemEntity drop = new ItemEntity(level, at.x, at.y, at.z, treasure);
+        drop.setDefaultPickUpDelay();
+        level.addFreshEntity(drop);
+        treasure = ItemStack.EMPTY;
+    }
+
+    // ---- the allay's sounds ----
+
+    @Override
+    protected void playInsertSound() {
+        if (!hasAllay) {
+            super.playInsertSound();
+        } else if (level != null) {
+            level.playSound(null, worldPosition, SoundEvents.ALLAY_ITEM_TAKEN, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
-        sync();
     }
 
-    private void refundXp() {
-        if (drainedXp > 0 && level instanceof ServerLevel serverLevel) {
-            ExperienceOrb.award(serverLevel, Vec3.atCenterOf(worldPosition).add(0.0, 0.5, 0.0),
-                    (int) Math.min(drainedXp, Integer.MAX_VALUE));
-        }
-        drainedXp = 0;
-    }
-
-    private void clearInfusion() {
-        infusing = false;
-        infusingPlayer = null;
-        totalXp = 0;
-        drainedXp = 0;
-    }
-
-    private void sync() {
-        setChanged();
-        if (level != null) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    /** The allay handing the mod back. */
+    @Override
+    protected void playRemoveSound() {
+        if (!hasAllay) {
+            super.playRemoveSound();
+        } else if (level != null) {
+            level.playSound(null, worldPosition, SoundEvents.ALLAY_ITEM_GIVEN, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 
-    /** Turns the mod toward the nearest player, or lets it drift round slowly when there is none. */
-    public static void animationTick(Level level, BlockPos pos, BlockState state, ModInfuserEntity bench) {
-        bench.oRot = bench.rot;
-        Player player = level.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 3.0, false);
-        if (player != null) {
-            bench.tRot = (float) Mth.atan2(player.getZ() - (pos.getZ() + 0.5), player.getX() - (pos.getX() + 0.5));
+    @Override
+    protected void playStartSounds() {
+        if (!hasAllay) {
+            super.playStartSounds();
+        } else if (level != null) {
+            level.playSound(null, worldPosition, SoundEvents.ALLAY_ITEM_GIVEN, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+    }
+
+    /** The first stage gives up if the player gets further away than this. */
+    private static final double MAX_GATHER_DISTANCE = 32.0;
+
+    /** The allay casting as it enchants the mod over its head. */
+    @Override
+    protected void playChargeSounds(Level level, BlockPos pos, long t) {
+        if (!hasAllay) {
+            super.playChargeSounds(level, pos, t);
+            return;
+        }
+        // The conduit's zaps carry on a moment into this stage, dying away with the laser rather than cutting off
+        long sinceCharge = level.getGameTime() - chargeStart;
+        // (off for now, with the zaps)
+        // if (sinceCharge < ZAP_FADE_TICKS) {
+        //     playZap(level, pos, GATHER_TICKS + sinceCharge, 1.0F - sinceCharge / (float) ZAP_FADE_TICKS);
+        // }
+        // The allay yearns once the mod has settled over its head
+        if (level.getGameTime() - chargeStart == SETTLE_TICKS) {
+            level.playSound(null, pos, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+        // The beacon powering up from the very start of the stage, pitched so its hum rises over the whole of it and
+        // peaks as the runes burst out
+        if (level.getGameTime() == chargeStart) {
+            level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0F, STAGE_BEACON_PITCH);
+        }
+    }
+
+    @Override
+    protected Vec3 popPosition() {
+        if (!hasAllay) return super.popPosition();
+        return Vec3.atLowerCornerOf(worldPosition).add(home()).add(0.0, 0.2, 0.0);
+    }
+
+    @Override
+    protected void onPopped(ItemEntity drop) {
+        drop.getPersistentData().putBoolean(POPPED_TAG, true);
+    }
+
+    // ---- the allay's flight (client side) ----
+
+    public static void animationTickAllay(Level level, BlockPos pos, BlockState state, ModInfuserEntity infuser) {
+        InfuserBaseEntity.animationTick(level, pos, state, infuser);
+        if (infuser.hasAllay) {
+            infuser.fly(level, pos);
+            // The soul fire flames in its hands while it infuses: off for now
+            // infuser.handParticles(level, pos);
+        }
+    }
+
+    /** While it infuses: a soul fire flame burning in each of the allay's raised hands. */
+    private void handParticles(Level level, BlockPos pos) {
+        if (!isInfusing() || level.getGameTime() - getInfuseStart() >= infuseTicks()) return;
+        double yaw = allayYaw * Mth.DEG_TO_RAD;
+        // Its right and the way it faces; its hands are up and out to each side, a little back as it leans
+        double rightX = -Math.cos(yaw), rightZ = -Math.sin(yaw);
+        double forwardX = -Math.sin(yaw), forwardZ = Math.cos(yaw);
+        Vec3 feet = Vec3.atLowerCornerOf(pos).add(allayPos);
+        RandomSource random = level.getRandom();
+        // (asked of a client-only class, so this one never touches the client's)
+        BlockPos viewer = net.funky_nightshade.moddedenchants.AllayClickClient.viewerBlockPos();
+        if (viewer == null) return;
+        for (int side = -1; side <= 1; side += 2) {
+            Vec3 hand = feet.add(rightX * side * HAND_OUT - forwardX * HAND_BACK, HAND_UP,
+                    rightZ * side * HAND_OUT - forwardZ * HAND_BACK);
+            // As often as a soul torch in the same spot would make one, and made the same way: still, left to rise
+            if (random.nextFloat() < torchFlameChance(viewer, BlockPos.containing(hand))) {
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, hand.x, hand.y, hand.z,
+                        0.0, 0.0, 0.0);
+            }
+        }
+    }
+
+    /**
+     * The chance a torch at {@code torch} makes a flame on a given tick, as the game decides it: each tick it tries
+     * 667 spots within 16 blocks of the player and 667 within 32 (ClientLevel#animateTick), each offset along each axis
+     * by one random number less another, so spots close to the player come up far more often than ones further off.
+     */
+    private static float torchFlameChance(BlockPos viewer, BlockPos torch) {
+        int dx = torch.getX() - viewer.getX(), dy = torch.getY() - viewer.getY(), dz = torch.getZ() - viewer.getZ();
+        double near = axisChance(dx, 16) * axisChance(dy, 16) * axisChance(dz, 16);
+        double far = axisChance(dx, 32) * axisChance(dy, 32) * axisChance(dz, 32);
+        return (float) Math.min(1.0, 667.0 * (near + far));
+    }
+
+    /** The chance nextInt(range) - nextInt(range) comes to {@code offset}. */
+    private static double axisChance(int offset, int range) {
+        int ways = range - Math.abs(offset);
+        return ways <= 0 ? 0.0 : ways / (double) (range * range);
+    }
+
+    private void fly(Level level, BlockPos pos) {
+        oAllayPos = allayPos;
+        oAllayYaw = allayYaw;
+        oAllayPitch = allayPitch;
+        Vec3 origin = Vec3.atLowerCornerOf(pos);
+        Vec3 target = null;
+        double pull = 0.0, drag = 0.0;
+        Player watched = null;
+        boolean idle = false;
+        if (fetchTarget >= 0 && level.getEntity(fetchTarget) instanceof ItemEntity item) {
+            // Off to the mod
+            flyTo(item.position().subtract(origin).add(0.0, 0.1, 0.0));
+        } else if (!getMod().isEmpty()) {
+            // Holding one: right above the middle of the infuser, watching whoever's near
+            flyTo(home());
+            watched = level.getNearestPlayer(origin.x + 0.5, origin.y + HOME_HEIGHT, origin.z + 0.5, 8.0, false);
         } else {
-            bench.tRot += 0.02F;
+            flySpeed = 0.0;
+            // Idle: hovering over the infuser, bobbing gently up and down, facing anyone close
+            target = idleCenter().add(0.0, BOB_HEIGHT * Mth.sin(time * Mth.TWO_PI / BOB_TICKS), 0.0);
+            pull = HOVER_PULL;
+            drag = HOVER_DRAG;
+            idle = true;
         }
-        bench.rot = Mth.wrapDegrees(bench.rot * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
-        bench.tRot = Mth.wrapDegrees(bench.tRot * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
-        bench.rot += Mth.wrapDegrees((bench.tRot - bench.rot) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD * 0.4F;
-        bench.time++;
+        if (target != null) {
+            allayVelocity = allayVelocity.add(target.subtract(allayPos).scale(pull)).scale(drag);
+            allayPos = allayPos.add(allayVelocity);
+        }
 
-        // A player coming into range starts a fresh burst
-        if (bench.cooldownTicks > 0) bench.cooldownTicks--;
-        // ...unless one started too recently
-        if (player != null && !bench.lockedOn && bench.cooldownTicks == 0) {
-            bench.cooldownTicks = BURST_COOLDOWN_TICKS;
-            bench.burstTicks = 0;
-            // Picks up from wherever a previous burst had wound down to, rather than dropping back to normal first
-            bench.burstStart = bench.burst;
+        // Idle, it looks about as the tainted transmuter's skull does (watching anyone close, glancing round at mobs,
+        // workstations and long views); otherwise it faces whoever it watches, or the way it's flying
+        if (idle) {
+            gaze.tick(level, origin.add(allayPos).add(0.0, 0.4, 0.0), pos);
+            // The gaze faces -Z at a yaw of 0 with pitch up positive; the allay +Z, with pitch down positive
+            float yaw = 180.0F - gaze.yaw * Mth.RAD_TO_DEG;
+            allayYaw = allayYaw + Mth.wrapDegrees(yaw - allayYaw);
+            allayPitch = -gaze.pitch * Mth.RAD_TO_DEG;
+            return;
         }
-        bench.lockedOn = player != null;
-
-        bench.oBurst = bench.burst;
-        if (bench.burstTicks < BURST_UP_TICKS) {
-            bench.burst = Mth.lerp(ease((bench.burstTicks + 1) / (float) BURST_UP_TICKS), bench.burstStart, 1.0F);
-            bench.burstTicks++;
-        } else if (bench.burstTicks < BURST_UP_TICKS + BURST_DOWN_TICKS) {
-            bench.burst = 1.0F - ease((bench.burstTicks + 1 - BURST_UP_TICKS) / (float) BURST_DOWN_TICKS);
-            bench.burstTicks++;
-        } else {
-            bench.burst = 0.0F;
+        gaze.takeOver((180.0F - allayYaw) * Mth.DEG_TO_RAD, -allayPitch * Mth.DEG_TO_RAD);
+        Vec3 look = null;
+        if (watched != null) {
+            look = watched.getEyePosition().subtract(origin.add(allayPos).add(0.0, 0.4, 0.0));
+        } else if (allayVelocity.horizontalDistanceSqr() > 1.0E-3) {
+            look = allayVelocity;
         }
-        float speed = 1.0F + (BURST_SPEED - 1.0F) * bench.burst;
-
-        bench.oRuneTime = bench.runeTime;
-        // While an infusion builds up, the runes whirl faster and faster until they burst out
-        float charge = 1.0F;
-        if (bench.infusing) {
-            float buildUp = Mth.clamp((level.getGameTime() - bench.infuseStart) / (float) RUNES_START, 0.0F, 1.0F);
-            charge += (CHARGE_SPIN - 1.0F) * buildUp * buildUp;
+        if (look != null) {
+            float yaw = (float) (Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG) - 90.0F;
+            allayYaw = allayYaw + Mth.wrapDegrees(yaw - allayYaw) * 0.3F;
+            float pitch = watched != null ? (float) -(Mth.atan2(look.y, look.horizontalDistance()) * Mth.RAD_TO_DEG) : 0.0F;
+            allayPitch = Mth.lerp(0.3F, allayPitch, pitch);
         }
-        bench.runeTime += speed * charge;
-        bench.oRingTime = bench.ringTime;
-        bench.ringTime += 1.0F + (speed - 1.0F) * 0.5F;
     }
 
-    /** Starts and ends gently, so the speed never changes with a jolt. */
-    public static float ease(float t) {
-        return (1.0F - Mth.cos(Mth.PI * Mth.clamp(t, 0.0F, 1.0F))) * 0.5F;
-    }
-
-    // ---- upgrade rules (the same as the old menu's) ----
-
-    private static int maxModLevel(ItemStack stack, Level level) {
-        SpecialModType special = stack.get(ModdedEnchants.SPECIAL_MOD.get());
-        if (special != null) return special.maxLevel();
-        EnchantMod mod = stack.get(ModdedEnchants.ENCHANT_MOD.get());
-        if (mod == null) return 0;
-
-        ModSettings settings = ModSettingsManager.get(mod.enchantment());
-        if (settings.maxLevel() > 0) return settings.maxLevel();
-
-        return level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
-                .get(mod.enchantment())
-                .map(holder -> holder.value().getMaxLevel())
-                .orElse(1);
-    }
-
-    /** 8 levels to reach level 2, doubling each level after. */
-    private static long upgradeCost(EnchantMod mod) {
-        if (mod.level() >= 61) return Long.MAX_VALUE;
-        return 8L << (mod.level() - 1);
-    }
-
-    /** Total experience points a player at this level and bar progress has, the way vanilla counts them. */
-    private static long pointsFor(int level, float progress) {
-        long l = Math.max(level, 0);
-        long atLevel;
-        if (l <= 16) atLevel = l * l + 6 * l;
-        else if (l <= 31) atLevel = (5 * l * l - 81 * l + 720) / 2;
-        else atLevel = (9 * l * l - 325 * l + 4440) / 2;
-        long needed = l >= 30 ? 112 + (l - 30) * 9 : l >= 15 ? 37 + (l - 15) * 5 : 7 + l * 2;
-        return atLevel + Math.round(progress * needed);
+    /** One tick's flight straight toward {@code target}, at the transmuter skull's pace. */
+    private void flyTo(Vec3 target) {
+        Vec3 to = target.subtract(allayPos);
+        double distance = to.length();
+        if (distance < 1.0E-4) {
+            allayVelocity = Vec3.ZERO;
+            flySpeed = 0.0;
+            return;
+        }
+        flySpeed = nextSpeed(flySpeed, distance);
+        allayVelocity = to.scale(Math.min(flySpeed, distance) / distance);
+        allayPos = allayPos.add(allayVelocity);
     }
 
     // ---- saving and syncing ----
@@ -467,39 +879,42 @@ public class ModInfuserEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        if (!mod.isEmpty()) {
-            tag.put(MOD_TAG, mod.save(registries));
-        }
-        // Always written, even when false: NeoForge ignores an empty update packet, so an emptied infuser would
-        // otherwise never tell the client its mod is gone
-        tag.putBoolean(INFUSING_TAG, infusing);
-        if (infusing) {
-            tag.putLong(START_TAG, infuseStart);
-            if (infusingPlayer != null) tag.putUUID(PLAYER_TAG, infusingPlayer);
-            tag.putLong(TOTAL_XP_TAG, totalXp);
-            tag.putLong(DRAINED_XP_TAG, drainedXp);
-        }
+        tag.putInt(FETCH_TAG, fetchTarget);
+        if (!treasure.isEmpty()) tag.put(TREASURE_TAG, treasure.save(registries));
+        tag.putLong(FETCH_DUE_TAG, fetchDue);
+        tag.putLong(REFUSE_TAG, refuseStart);
+        tag.putLong(GIVE_TAG, giveStart);
+        tag.putInt(PULLING_TAG, pulling);
+        tag.putLong(GATHER_START_TAG, gatherStart);
+        tag.putLong(CHARGE_START_TAG, chargeStart);
+        if (gatherPlayer != null) tag.putUUID(GATHER_PLAYER_TAG, gatherPlayer);
+        tag.putLong(GATHER_TOTAL_TAG, gatherTotal);
+        tag.putLong(GATHER_DRAINED_TAG, gatherDrained);
+        if (hasAllay) tag.put(ALLAY_TAG, allay);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        mod = tag.contains(MOD_TAG) ? ItemStack.parseOptional(registries, tag.getCompound(MOD_TAG)) : ItemStack.EMPTY;
-        infusing = tag.getBoolean(INFUSING_TAG);
-        infuseStart = tag.getLong(START_TAG);
-        infusingPlayer = tag.hasUUID(PLAYER_TAG) ? tag.getUUID(PLAYER_TAG) : null;
-        totalXp = tag.getLong(TOTAL_XP_TAG);
-        drainedXp = tag.getLong(DRAINED_XP_TAG);
-    }
-
-    // The client needs the mod and the infusion state to draw them
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveCustomOnly(registries);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
+        fetchTarget = tag.contains(FETCH_TAG) ? tag.getInt(FETCH_TAG) : -1;
+        treasure = tag.contains(TREASURE_TAG) ? ItemStack.parseOptional(registries, tag.getCompound(TREASURE_TAG))
+                : ItemStack.EMPTY;
+        fetchDue = tag.getLong(FETCH_DUE_TAG);
+        refuseStart = tag.getLong(REFUSE_TAG);
+        giveStart = tag.getLong(GIVE_TAG);
+        pulling = tag.contains(PULLING_TAG) ? tag.getInt(PULLING_TAG) : -1;
+        gatherStart = tag.getLong(GATHER_START_TAG);
+        chargeStart = tag.getLong(CHARGE_START_TAG);
+        gatherPlayer = tag.hasUUID(GATHER_PLAYER_TAG) ? tag.getUUID(GATHER_PLAYER_TAG) : null;
+        gatherTotal = tag.getLong(GATHER_TOTAL_TAG);
+        gatherDrained = tag.getLong(GATHER_DRAINED_TAG);
+        boolean had = hasAllay;
+        hasAllay = tag.contains(ALLAY_TAG);
+        allay = hasAllay ? tag.getCompound(ALLAY_TAG) : new CompoundTag();
+        // Just tethered: it starts where it was reeled in to
+        if (hasAllay && !had) {
+            allayPos = oAllayPos = home();
+            allayVelocity = Vec3.ZERO;
+        }
     }
 }

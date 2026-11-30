@@ -2,8 +2,28 @@
   "name": "enchantment.minecraft.sharpness",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:sharpness'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 124,
+  "sortnum": 127,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "minecraft:sharpness",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "+0.5 × level + 0.5 melee damage|+1 at level I, +3 at V",
+      "items": "minecraft:diamond_sword,minecraft:diamond_axe"
+    },
+    {
+      "type": "moddedenchants:equips_2",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Killing Piglin Brutes"
+    }
   ]
 }

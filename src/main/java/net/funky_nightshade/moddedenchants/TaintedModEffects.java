@@ -90,6 +90,9 @@ public final class TaintedModEffects {
         if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
         if (!ModdedGear.hasTranslation(helmet)
                 || (!(event.getTarget() instanceof Piglin) && !(event.getTarget() instanceof Witch))) return;
+        // Holding a Conscription helmet, the right-click is for putting it on the piglin (ConscriptionEffect)
+        if (ConscriptionEffect.hasMod(player.getMainHandItem())
+                && player.getMainHandItem().is(net.minecraft.tags.ItemTags.HEAD_ARMOR)) return;
         // Baby piglins don't trade; the interaction is left to vanilla
         if (event.getTarget() instanceof Piglin piglin && piglin.isBaby()) return;
         LivingEntity trader = (LivingEntity) event.getTarget();
@@ -351,6 +354,39 @@ public final class TaintedModEffects {
                 .ifPresent(enchantment -> EnchantmentHelper.updateEnchantments(gear, mutable ->
                         mutable.set(enchantment, Math.min(255,
                                 EnchantmentHelper.getEnchantmentsForCrafting(gear).getLevel(enchantment) + 1))));
+    }
+
+    /**
+     * Gear that's dropped (thrown, spilled on death, anything that puts it in the world as an item) loses all its
+     * stacks, and its owner's status effect goes at once if nothing else they carry still has stacks of that kind.
+     */
+    @SubscribeEvent
+    public void onItemDropped(EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() || event.getLevel().isClientSide()
+                || !(event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity item)) return;
+        ItemStack gear = item.getItem();
+        if (!gear.has(ModdedEnchants.TIMED_MOD_STACKS.get())) return;
+        tickTimedModStacks(gear, event.getLevel().registryAccess(), Long.MAX_VALUE);
+        item.setItem(gear);
+
+        if (!(item.getOwner() instanceof Player player)) return;
+        long gameTime = player.level().getGameTime();
+        if (!carriesTimedStacks(player, SpecialModType.COMBAT_SHARPENING, gameTime)) {
+            player.removeEffect(ModdedEnchants.BERSERKERS_EDGE_STACKS);
+        }
+        if (!carriesTimedStacks(player, SpecialModType.LUCKY_LURE, gameTime)) {
+            player.removeEffect(ModdedEnchants.LUCKY_LURE_STACKS);
+        }
+    }
+
+    private static boolean carriesTimedStacks(Player player, SpecialModType type, long gameTime) {
+        for (var list : List.of(player.getInventory().items, player.getInventory().armor, player.getInventory().offhand)) {
+            for (ItemStack stack : list) {
+                TimedModStacks stacks = stack.get(ModdedEnchants.TIMED_MOD_STACKS.get());
+                if (stacks != null && stacks.timers(type).stream().anyMatch(expiry -> expiry > gameTime)) return true;
+            }
+        }
+        return false;
     }
 
     private static void tickTimedModStacks(ItemStack gear, net.minecraft.core.RegistryAccess registryAccess, long gameTime) {

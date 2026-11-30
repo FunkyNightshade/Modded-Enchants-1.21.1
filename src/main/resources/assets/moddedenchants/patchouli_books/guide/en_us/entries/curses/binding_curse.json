@@ -3,7 +3,32 @@
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:binding_curse'}]",
   "category": "moddedenchants:curses",
   "sortnum": 0,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "minecraft:binding_curse",
+      "special": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "    I have found this curse to be a particularly nasty one. Any armor bearing this modification adheres to the body with an unseen force, rendering it impossible to remove. Having gone to great lengths to remove the armor, I was resigned to the futility of the task. Relief was only found once the equipment had broken, leaving a pile of tattered remains behind."
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Summary",
+      "text": "Can't be taken off once worn|Only comes off when it breaks, or on death|Also works on wolf and horse armor",
+      "items": "minecraft:diamond_helmet,minecraft:diamond_chestplate,minecraft:diamond_leggings,minecraft:diamond_boots,minecraft:elytra,minecraft:wolf_armor,minecraft:diamond_horse_armor"
+    },
+    {
+      "type": "moddedenchants:equips_7",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots",
+      "item4": "minecraft:elytra",
+      "item5": "minecraft:wolf_armor",
+      "item6": "minecraft:diamond_horse_armor"
+    }
   ]
 }

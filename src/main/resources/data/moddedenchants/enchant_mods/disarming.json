@@ -6,5 +6,6 @@
   "incompatible": [],
   "description": [
     "Blocking an enemy's blow has a chance to disarm the attacker."
-  ]
+  ],
+  "per_level": "+5% disarm chance"
 }

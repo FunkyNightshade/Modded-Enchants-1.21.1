@@ -2,8 +2,27 @@
   "name": "enchantment.moddedenchants.spectral_slash",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:spectral_slash'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 125,
+  "sortnum": 128,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:spectral_slash",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Fully charged swings send out a slash of spectral energy|It travels 5 × level blocks|Deals the weapon's melee damage",
+      "items": "minecraft:diamond_sword"
+    },
+    {
+      "type": "moddedenchants:equips_1",
+      "item0": "minecraft:diamond_sword"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "End City and Nether Fortress chests"
+    }
   ]
 }

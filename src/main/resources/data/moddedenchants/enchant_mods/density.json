@@ -3,6 +3,15 @@
   "max_level": 5,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": ["minecraft:sharpness", "minecraft:smite", "minecraft:bane_of_arthropods", "minecraft:impaling", "minecraft:breach"],
-  "description": ["Increases attack damage proportionally to blocks fallen."]
+  "incompatible": [
+    "minecraft:sharpness",
+    "minecraft:smite",
+    "minecraft:bane_of_arthropods",
+    "minecraft:impaling",
+    "minecraft:breach"
+  ],
+  "description": [
+    "Increases attack damage proportionally to blocks fallen."
+  ],
+  "per_level": "+0.5 damage per block fallen"
 }

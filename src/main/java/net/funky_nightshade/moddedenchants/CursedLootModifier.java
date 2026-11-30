@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
@@ -40,7 +41,9 @@ public final class CursedLootModifier extends LootModifier {
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
         RandomSource random = context.getRandom();
         for (ItemStack stack : generatedLoot) {
-            if (ModdedGear.isCursable(stack) && random.nextFloat() < CURSED_CHANCE) {
+            // Enchanted gear is always cursed; the rest only by chance
+            boolean enchanted = EnchantmentHelper.hasAnyEnchantments(stack);
+            if (ModdedGear.isCursable(stack) && (enchanted || random.nextFloat() < CURSED_CHANCE)) {
                 applyCurses(stack, context.getLevel().registryAccess(), random);
             }
         }

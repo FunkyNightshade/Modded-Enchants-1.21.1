@@ -1,0 +1,43 @@
+{
+  "components": [
+    {
+      "type": "patchouli:header",
+      "text": "Equips To",
+      "x": -1,
+      "y": 0
+    },
+    {
+      "type": "patchouli:separator",
+      "x": -1,
+      "y": 12
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#item0#",
+      "framed": true,
+      "x": 14,
+      "y": 22
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#item1#",
+      "framed": true,
+      "x": 38,
+      "y": 22
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#item2#",
+      "framed": true,
+      "x": 62,
+      "y": 22
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#item3#",
+      "framed": true,
+      "x": 86,
+      "y": 22
+    }
+  ]
+}

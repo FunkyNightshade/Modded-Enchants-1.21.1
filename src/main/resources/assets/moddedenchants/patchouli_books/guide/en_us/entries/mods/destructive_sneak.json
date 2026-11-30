@@ -3,7 +3,26 @@
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:destructive_sneak'}]",
   "category": "moddedenchants:mods",
   "sortnum": 103,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:destructive_sneak",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Hold sneak for 1.5 seconds to explode like a creeper|Blast radius 0.75, 1.5 or 3 blocks by level (level III = a creeper)|Costs 100 × level durability|15 second recharge",
+      "items": "minecraft:diamond_chestplate"
+    },
+    {
+      "type": "moddedenchants:equips_1",
+      "item0": "minecraft:diamond_chestplate"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Creepers killed by another creeper's explosion"
+    }
   ]
 }

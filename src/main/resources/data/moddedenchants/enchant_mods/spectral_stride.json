@@ -3,8 +3,16 @@
   "max_level": 3,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": ["minecraft:mending", "minecraft:unbreaking", "moddedenchants:bridging", "minecraft:frost_walker", "minecraft:depth_strider", "moddedenchants:light_footed"],
+  "incompatible": [
+    "minecraft:mending",
+    "minecraft:unbreaking",
+    "moddedenchants:bridging",
+    "minecraft:frost_walker",
+    "minecraft:depth_strider",
+    "moddedenchants:light_footed"
+  ],
   "description": [
     "Crouch off of an edge enables one to walk in the air."
-  ]
+  ],
+  "per_level": "+1 block over air"
 }

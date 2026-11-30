@@ -3,7 +3,27 @@
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:backstabber'}]",
   "category": "moddedenchants:mods",
   "sortnum": 1,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:backstabber",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Melee hits from behind deal x(1 + 0.05 × level) damage|+15% at level III",
+      "items": "minecraft:diamond_sword,minecraft:diamond_axe,minecraft:mace,minecraft:trident,minecraft:wolf_armor,minecraft:diamond_horse_armor"
+    },
+    {
+      "type": "moddedenchants:equips_6",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace",
+      "item3": "minecraft:trident",
+      "item4": "minecraft:wolf_armor",
+      "item5": "minecraft:diamond_horse_armor"
+    }
   ]
 }

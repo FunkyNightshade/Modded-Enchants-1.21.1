@@ -6,5 +6,6 @@
   "incompatible": [],
   "description": [
     "Arrows pass through walls."
-  ]
+  ],
+  "per_level": "+1 block phased through"
 }

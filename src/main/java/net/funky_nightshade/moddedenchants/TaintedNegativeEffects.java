@@ -326,4 +326,56 @@ public final class TaintedNegativeEffects {
                     new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
     }
+
+    // ---------------------------------------------------------------- Breach, Density, Multishot
+
+    /** Negative Breach: the target's armor works 15% better per level against your hits (Breach makes it 15% worse). */
+    @SubscribeEvent
+    public void onIncomingDamageBreach(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (!(event.getSource().getEntity() instanceof LivingEntity attacker)
+                || event.getSource().getDirectEntity() != attacker) return;
+        int breach = level(attacker.getMainHandItem(), "breach");
+        if (breach <= 0) return;
+        float factor = 1.0F + 0.15F * breach;
+        event.getContainer().addModifier(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ARMOR,
+                (container, reduction) -> Math.min(container.getNewDamage(), reduction * factor));
+    }
+
+    /**
+     * Negative Density: a smash attack does 0.5 less damage per block fallen per level (Density adds that much),
+     * taking at most the smash's own bonus away, never the mace's base damage.
+     */
+    @SubscribeEvent
+    public void onIncomingDamageDensity(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (!(event.getSource().getEntity() instanceof LivingEntity attacker)
+                || event.getSource().getDirectEntity() != attacker) return;
+        ItemStack mace = attacker.getMainHandItem();
+        if (!(mace.getItem() instanceof net.minecraft.world.item.MaceItem)
+                || !net.minecraft.world.item.MaceItem.canSmashAttack(attacker)) return;
+        int density = level(mace, "density");
+        if (density <= 0) return;
+        float fall = attacker.fallDistance;
+        // The smash's own bonus, as MaceItem works it out
+        float smashBonus = fall <= 3.0F ? 4.0F * fall : fall <= 8.0F ? 12.0F + 2.0F * (fall - 3.0F) : 22.0F + fall - 8.0F;
+        float lost = Math.min(smashBonus, 0.5F * density * fall);
+        event.setAmount(Math.max(0.0F, event.getAmount() - lost));
+    }
+
+    /** Negative Multishot: each arrow a crossbow fires has a 25% chance per level to misfire, wasting it. */
+    @SubscribeEvent
+    public void onArrowFired(EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() || event.getLevel().isClientSide()
+                || !(event.getEntity() instanceof AbstractArrow arrow)
+                || !(arrow.getOwner() instanceof LivingEntity shooter)) return;
+        ItemStack crossbow = arrow.getWeaponItem();
+        if (crossbow == null || !(crossbow.getItem() instanceof net.minecraft.world.item.CrossbowItem)) return;
+        if (!roll(shooter, level(crossbow, "multishot"))) return;
+        event.setCanceled(true);
+        event.getLevel().playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(),
+                SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.8F, 1.2F);
+        if (event.getLevel() instanceof ServerLevel level) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, arrow.getX(), arrow.getY(), arrow.getZ(),
+                    6, 0.1, 0.1, 0.1, 0.01);
+        }
+    }
 }

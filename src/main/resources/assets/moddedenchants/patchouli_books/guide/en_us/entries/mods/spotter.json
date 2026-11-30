@@ -2,8 +2,27 @@
   "name": "enchantment.moddedenchants.spotter",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:spotter'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 127,
+  "sortnum": 130,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:spotter",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Look at a creature through a spyglass for 3 seconds to mark it for 5|Marks reach 48 blocks|Arrows from this bow ignore gravity and curve toward the mark",
+      "items": "minecraft:bow"
+    },
+    {
+      "type": "moddedenchants:equips_1",
+      "item0": "minecraft:bow"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Bastion chests|Nether Fortress chests|End City chests|Woodland Mansion chests"
+    }
   ]
 }

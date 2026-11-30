@@ -119,13 +119,12 @@ public class EnchantModItem extends Item {
             ModSettings s = new ModSettings(base.enchantment(), base.maxLevel(), base.drain(), base.drainPerLevel(),
                     base.incompatible(),
                     net.funky_nightshade.moddedenchants.CurseOfAffiliationEffect.describe(stack, base.description()),
-                    base.overlays());
+                    base.overlays(), special == null || special.hasCustomEnchantment() ? base.perLevel() : "");
 
             int max = ModCard.maxLevel(t, special, s, level.registryAccess());
 
-            if ((special == null || special == SpecialModType.SPECTRAL_STRIDE)
-                    && player.isShiftKeyDown()
-                    && player.isCreative()) {
+            // Every mod with more than one level, special mods included
+            if (max > 1 && player.isShiftKeyDown() && player.isCreative()) {
                 stack.set(ModdedEnchants.ENCHANT_MOD.get(), t.withLevel(t.level() % max + 1));
             } else {
                 Component title = ModCard.title(t, special, level.registryAccess());

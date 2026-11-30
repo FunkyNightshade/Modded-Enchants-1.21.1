@@ -3,6 +3,15 @@
   "max_level": 5,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": ["minecraft:sharpness", "minecraft:smite", "minecraft:impaling", "minecraft:density", "minecraft:breach"],
-  "description": ["Increased damage to arthropods."]
+  "incompatible": [
+    "minecraft:sharpness",
+    "minecraft:smite",
+    "minecraft:impaling",
+    "minecraft:density",
+    "minecraft:breach"
+  ],
+  "description": [
+    "Increased damage to arthropods."
+  ],
+  "per_level": "+2.5 damage to arthropods"
 }

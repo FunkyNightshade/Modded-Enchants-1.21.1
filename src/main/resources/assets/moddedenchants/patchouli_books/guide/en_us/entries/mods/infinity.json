@@ -2,8 +2,27 @@
   "name": "enchantment.minecraft.infinity",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:infinity'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 114,
+  "sortnum": 115,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "minecraft:infinity",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Shooting needs one arrow, which is never used up|Tipped and spectral arrows are still used up",
+      "items": "minecraft:bow"
+    },
+    {
+      "type": "moddedenchants:equips_1",
+      "item0": "minecraft:bow"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Killing the Wither"
+    }
   ]
 }

@@ -1,8 +1,8 @@
 package net.funky_nightshade.moddedenchants;
 
-import net.funky_nightshade.moddedenchants.block.ModInfuserBlock;
+import net.funky_nightshade.moddedenchants.block.InfuserBaseBlock;
 import net.funky_nightshade.moddedenchants.block.ModdingBenchBlock;
-import net.funky_nightshade.moddedenchants.block.entity.ModInfuserEntity;
+import net.funky_nightshade.moddedenchants.block.entity.InfuserBaseEntity;
 import net.funky_nightshade.moddedenchants.block.TaintedTransmuterBlock;
 import net.funky_nightshade.moddedenchants.block.entity.ModdedGear;
 import net.funky_nightshade.moddedenchants.block.entity.ModdingBenchEntity;
@@ -186,13 +186,6 @@ public class ModdedEnchants {
             .requiresCorrectToolForDrops()
             .sound(SoundType.STONE)
             .mapColor(MapColor.STONE)));
-    public static final DeferredBlock<Block> MOD_INFUSER_BLOCK = BLOCKS.register("mod_infuser", () -> new ModInfuserBlock(BlockBehaviour.Properties.of()
-            .destroyTime(5.0f)
-            .strength(4.0f, 10.0f)
-            .noOcclusion()
-            .requiresCorrectToolForDrops()
-            .sound(SoundType.STONE)
-            .mapColor(MapColor.STONE)));
     public static final DeferredBlock<Block> TRANSMUTER_CAGE_BLOCK = BLOCKS.register("transmuter_cage", () -> new net.funky_nightshade.moddedenchants.block.TransmuterCageBlock(BlockBehaviour.Properties.of()
             .strength(2.0f, 6.0f)
             .noOcclusion()
@@ -210,6 +203,17 @@ public class ModdedEnchants {
             BLOCKS.register("spectral_stride_support", () -> new SpectralStrideBlock(
                     BlockBehaviour.Properties.of().noOcclusion().replaceable()));
     public static final DeferredItem<BlockItem> MODDING_BENCH_ITEM = ITEMS.registerSimpleBlockItem("modding_bench_block", MODDING_BENCH_BLOCK);
+    // The mod infuser, with an allay tethered to it: amethyst as it's placed and broken, stone otherwise
+    private static final SoundType MOD_INFUSER_SOUNDS = new SoundType(1.0F, 1.0F, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_BREAK,
+            net.minecraft.sounds.SoundEvents.STONE_STEP, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_PLACE,
+            net.minecraft.sounds.SoundEvents.STONE_HIT, net.minecraft.sounds.SoundEvents.STONE_FALL);
+    public static final DeferredBlock<Block> MOD_INFUSER_BLOCK = BLOCKS.register("mod_infuser", () -> new net.funky_nightshade.moddedenchants.block.ModInfuserBlock(BlockBehaviour.Properties.of()
+            .destroyTime(5.0f)
+            .strength(4.0f, 10.0f)
+            .noOcclusion()
+            .requiresCorrectToolForDrops()
+            .sound(MOD_INFUSER_SOUNDS)
+            .mapColor(MapColor.STONE)));
     public static final DeferredItem<BlockItem> MOD_INFUSER_ITEM = ITEMS.registerSimpleBlockItem("mod_infuser", MOD_INFUSER_BLOCK);
     public static final DeferredItem<net.funky_nightshade.moddedenchants.item.TransmuterCageItem> TRANSMUTER_CAGE_ITEM =
             ITEMS.register("transmuter_cage", () -> new net.funky_nightshade.moddedenchants.item.TransmuterCageItem(
@@ -281,6 +285,14 @@ public class ModdedEnchants {
     // Spotter: only tells a marked player they're marked, it does nothing itself
     public static final DeferredHolder<MobEffect, MobEffect> MARKED =
             MOB_EFFECTS.register("marked", () -> new MobEffect(MobEffectCategory.NEUTRAL, 0xD9481C) {});
+
+    // Stacking mods' stacks, shown as icon-only effects: see StackStatus
+    public static final DeferredHolder<MobEffect, StackStatus.StackEffect> AUGMENTING_PROTECTION_STACKS =
+            MOB_EFFECTS.register("augmenting_protection_stacks", StackStatus.effect(0x8FA8C8));
+    public static final DeferredHolder<MobEffect, StackStatus.StackEffect> BERSERKERS_EDGE_STACKS =
+            MOB_EFFECTS.register("berserkers_edge_stacks", StackStatus.effect(0xB22222));
+    public static final DeferredHolder<MobEffect, StackStatus.StackEffect> LUCKY_LURE_STACKS =
+            MOB_EFFECTS.register("lucky_lure_stacks", StackStatus.effect(0x3FA9D6));
 
     public static final DeferredItem<CursingArrowItem> CURSING_ARROW_ITEM =
             ITEMS.register("cursing_arrow", () -> new CursingArrowItem(new Item.Properties()));
@@ -382,7 +394,7 @@ public class ModdedEnchants {
     }
 
     public static final Supplier<BlockEntityType<ModdingBenchEntity>> MODDINGBENCH_BE = BLOCK_ENTITIES.register("moddingbench_be", () -> BlockEntityType.Builder.of(ModdingBenchEntity::new, MODDING_BENCH_BLOCK.get()).build(null));
-    public static final Supplier<BlockEntityType<ModInfuserEntity>> MOD_INFUSER_BE = BLOCK_ENTITIES.register("mod_infuser_be", () -> BlockEntityType.Builder.of(ModInfuserEntity::new, MOD_INFUSER_BLOCK.get()).build(null));
+    public static final Supplier<BlockEntityType<net.funky_nightshade.moddedenchants.block.entity.ModInfuserEntity>> MOD_INFUSER_BE = BLOCK_ENTITIES.register("mod_infuser_be", () -> BlockEntityType.Builder.of(net.funky_nightshade.moddedenchants.block.entity.ModInfuserEntity::new, MOD_INFUSER_BLOCK.get()).build(null));
     public static final Supplier<BlockEntityType<net.funky_nightshade.moddedenchants.block.entity.TaintedTransmuterEntity>> TAINTED_TRANSMUTER_BE =
             BLOCK_ENTITIES.register("tainted_transmuter_be", () -> BlockEntityType.Builder.of(
                     net.funky_nightshade.moddedenchants.block.entity.TaintedTransmuterEntity::new, TAINTED_TRANSMUTER_BLOCK.get()).build(null));
@@ -398,6 +410,9 @@ public class ModdedEnchants {
         modEventBus.addListener(LightningAspectPayload::register);
         modEventBus.addListener(ImprisonmentPayload::register);
         modEventBus.addListener(ResurrectionPayload::register);
+        modEventBus.addListener(DismembermentPayload::register);
+        modEventBus.addListener(AllayClick.Payload::register);
+        modEventBus.addListener(StackStatus.Payload::register);
         modEventBus.addListener(MobEssenceAbilities::register);
         modEventBus.addListener(EssenceCapturePayload::register);
         modEventBus.addListener(StriderHeatPayload::register);
@@ -454,6 +469,14 @@ public class ModdedEnchants {
         NeoForge.EVENT_BUS.register(new SquidCrawl());
         NeoForge.EVENT_BUS.register(new CurseOfClumsinessEffect());
         NeoForge.EVENT_BUS.register(new CurseOfHostilityEffect());
+        NeoForge.EVENT_BUS.register(new CurseOfInquisitionEffect());
+        NeoForge.EVENT_BUS.register(new LaundryDayEffect());
+        NeoForge.EVENT_BUS.register(new ConscriptionEffect());
+        NeoForge.EVENT_BUS.register(new DismembermentEffect());
+        NeoForge.EVENT_BUS.register(new AugmentingProtectionEffect());
+        NeoForge.EVENT_BUS.register(new StackStatus());
+        NeoForge.EVENT_BUS.register(new HeatingEffect());
+        NeoForge.EVENT_BUS.register(new ModdedGrindstone());
         NeoForge.EVENT_BUS.register(new UnmoddedEnchantmentRemover());
         NeoForge.EVENT_BUS.register(new AnimalHusbandryEffect());
         NeoForge.EVENT_BUS.register(new ReapingEffect());
@@ -618,7 +641,8 @@ public class ModdedEnchants {
     @SubscribeEvent
     public void onIcarusAnvilUpdate(AnvilUpdateEvent event) {
         ItemStack elytra = findElytra(event.getLeft(), event.getRight());
-        ItemStack legendaryMod = findLegendaryMod(event.getLeft(), event.getRight());
+        ItemStack legendaryMod = findLegendaryMod(event.getLeft(), event.getRight(),
+                event.getPlayer().level().registryAccess());
         if (elytra.isEmpty() || legendaryMod.isEmpty()) return;
 
         ItemStack result = new ItemStack(ENCHANT_MOD_ITEM.get());
@@ -653,24 +677,16 @@ public class ModdedEnchants {
         return ItemStack.EMPTY;
     }
 
-    private static ItemStack findLegendaryMod(ItemStack first, ItemStack second) {
-        if (isLegendaryMod(first)) return first;
-        if (isLegendaryMod(second)) return second;
+    private static ItemStack findLegendaryMod(ItemStack first, ItemStack second, HolderLookup.Provider registries) {
+        if (isLegendaryMod(first, registries)) return first;
+        if (isLegendaryMod(second, registries)) return second;
         return ItemStack.EMPTY;
     }
 
-    private static boolean isLegendaryMod(ItemStack stack) {
-        if (!stack.is(ENCHANT_MOD_ITEM.get())) return false;
-        EnchantMod mod = stack.get(ENCHANT_MOD.get());
-        if (mod == null) return false;
-        SpecialModType special = stack.get(SPECIAL_MOD.get());
-        if (special == SpecialModType.COMBAT_SHARPENING || special == SpecialModType.TRANSLATION) return true;
-        if (special != null) return false;
-        return switch (mod.enchantment().location().toString()) {
-            case "minecraft:fortune", "minecraft:mending", "minecraft:protection",
-                    "minecraft:silk_touch", "minecraft:looting" -> true;
-            default -> false;
-        };
+    /** Any mod of legendary rarity (the same rarity its item shows), but not an Icarus mod itself. */
+    public static boolean isLegendaryMod(ItemStack stack, HolderLookup.Provider registries) {
+        if (!stack.is(ENCHANT_MOD_ITEM.get()) || stack.get(SPECIAL_MOD.get()) == SpecialModType.ICARUS) return false;
+        return ModRarity.of(stack, registries) == ModRarity.LEGENDARY;
     }
 
     @SubscribeEvent
@@ -680,9 +696,29 @@ public class ModdedEnchants {
 
     @SubscribeEvent
     public void onVillagerTrades(VillagerTradesEvent event) {
-        event.getTrades().values().forEach(trades ->
-                trades.removeIf(trade -> trade instanceof VillagerTrades.EnchantBookForEmeralds
-                        || trade instanceof VillagerTrades.EnchantedItemForEmeralds));
+        event.getTrades().values().forEach(trades -> {
+            trades.removeIf(trade -> trade instanceof VillagerTrades.EnchantBookForEmeralds);
+            // Enchanted gear (an armorer's diamond armor, a toolsmith's tools...) is sold plain instead
+            trades.replaceAll(trade -> trade instanceof VillagerTrades.EnchantedItemForEmeralds enchanted
+                    ? plainVersion(enchanted) : trade);
+        });
+    }
+
+    /**
+     * The same trade with the item unenchanted, at vanilla's base price (without the markup it adds for the
+     * enchantments), with the same uses, villager XP and price multiplier.
+     */
+    private static VillagerTrades.ItemListing plainVersion(VillagerTrades.EnchantedItemForEmeralds enchanted) {
+        int baseCost = net.neoforged.fml.util.ObfuscationReflectionHelper.getPrivateValue(
+                VillagerTrades.EnchantedItemForEmeralds.class, enchanted, "baseEmeraldCost");
+        return (trader, random) -> {
+            net.minecraft.world.item.trading.MerchantOffer offer = enchanted.getOffer(trader, random);
+            if (offer == null) return null;
+            ItemStack plain = new ItemStack(offer.getResult().getItem());
+            return new net.minecraft.world.item.trading.MerchantOffer(
+                    new net.minecraft.world.item.trading.ItemCost(Items.EMERALD, Math.min(baseCost, 64)),
+                    plain, offer.getMaxUses(), offer.getXp(), offer.getPriceMultiplier());
+        };
     }
 
     public static java.util.Optional<TaintedMod> generateTaintedMod(net.minecraft.core.RegistryAccess registryAccess) {

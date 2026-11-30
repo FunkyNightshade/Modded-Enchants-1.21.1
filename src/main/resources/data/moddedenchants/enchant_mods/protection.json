@@ -3,8 +3,14 @@
   "max_level": 4,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": ["minecraft:fire_protection", "minecraft:blast_protection", "minecraft:projectile_protection"],
+  "incompatible": [
+    "minecraft:fire_protection",
+    "minecraft:blast_protection",
+    "minecraft:projectile_protection",
+    "moddedenchants:augmenting_protection"
+  ],
   "description": [
     "Reduces damage from all sources."
-  ]
+  ],
+  "per_level": "+4% protection"
 }

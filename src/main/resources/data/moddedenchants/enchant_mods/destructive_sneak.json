@@ -6,5 +6,6 @@
   "incompatible": [],
   "description": [
     "Sneaking turns the user into a destructive force"
-  ]
+  ],
+  "per_level": "2x blast size, +100 durability cost"
 }

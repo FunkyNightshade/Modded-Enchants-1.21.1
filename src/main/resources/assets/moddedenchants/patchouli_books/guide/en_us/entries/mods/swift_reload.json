@@ -2,8 +2,27 @@
   "name": "enchantment.moddedenchants.swift_reload",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'moddedenchants:swift_reload'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 129,
+  "sortnum": 132,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "moddedenchants:swift_reload",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Every 2 hits in a row halve your reload time|Down to an eighth after 6 hits|A miss resets the streak",
+      "items": "minecraft:crossbow"
+    },
+    {
+      "type": "moddedenchants:equips_1",
+      "item0": "minecraft:crossbow"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Killing Pillagers|Woodland Mansion chests"
+    }
   ]
 }

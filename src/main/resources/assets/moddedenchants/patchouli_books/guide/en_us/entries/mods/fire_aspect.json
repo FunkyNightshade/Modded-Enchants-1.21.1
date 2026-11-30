@@ -2,8 +2,28 @@
   "name": "enchantment.minecraft.fire_aspect",
   "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:fire_aspect'}]",
   "category": "moddedenchants:mods",
-  "sortnum": 108,
+  "sortnum": 109,
+  "read_by_default": true,
   "pages": [
-    { "type": "patchouli:text", "text": "" }
+    {
+      "type": "moddedenchants:mod_card",
+      "enchantment": "minecraft:fire_aspect",
+      "special": ""
+    },
+    {
+      "type": "moddedenchants:summary_equips",
+      "title": "Effects",
+      "text": "Sets targets on fire for 4 seconds × level|Burning mobs drop cooked meat",
+      "items": "minecraft:diamond_sword,minecraft:mace"
+    },
+    {
+      "type": "moddedenchants:equips_2",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:mace"
+    },
+    {
+      "type": "moddedenchants:acquisition",
+      "text": "Killing Blazes"
+    }
   ]
 }

@@ -26,6 +26,7 @@ public final class PhoenixEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(ModdedEnchants.MODID, "phoenix")
     );
+
     private static final int ANVIL_COST = 10;
 
     PhoenixEffect() {}

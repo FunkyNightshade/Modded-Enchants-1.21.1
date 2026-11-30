@@ -137,7 +137,9 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 
-    // Patchouli is optional: the guide book is plain data, so the full mod is only needed in the dev runs
+    // Patchouli is optional: the guide book is data, plus one custom page component (the Remnant's cycling
+    // variants) that only Patchouli ever loads, so compile against it, with the full mod only in the dev runs
+    compileOnly "vazkii.patchouli:Patchouli:${patchouli_version}"
     localRuntime "vazkii.patchouli:Patchouli:${patchouli_version}"
 
     // Jade is optional: its API ships in the mod itself, so compile against that, with it only in the dev runs

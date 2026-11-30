@@ -1,0 +1,14 @@
+{
+  "components": [
+    {
+      "type": "patchouli:custom",
+      "class": "net.funky_nightshade.moddedenchants.compat.patchouli.SummaryEquipsComponent",
+      "text": "",
+      "items": "#items#",
+      "acquisition": "#acquisition#",
+      "title": "false",
+      "x": 0,
+      "y": 4
+    }
+  ]
+}

@@ -107,6 +107,7 @@
     { "enchantment": "moddedenchants:curse_of_encumberment", "min_level": 1, "max_level": 1, "chance": 100 },
     { "enchantment": "moddedenchants:curse_of_gluttony", "min_level": 1, "max_level": 1, "chance": 100 },
     { "enchantment": "moddedenchants:curse_of_hostility", "min_level": 1, "max_level": 1, "chance": 100 },
+    { "enchantment": "moddedenchants:curse_of_inquisition", "min_level": 1, "max_level": 1, "chance": 100 },
     { "enchantment": "moddedenchants:curse_of_duplication", "min_level": 1, "max_level": 1, "chance": 100 },
     { "enchantment": "moddedenchants:curse_of_affiliation", "min_level": 1, "max_level": 1, "chance": 100 },
     { "enchantment": "moddedenchants:curse_of_buoyancy", "min_level": 1, "max_level": 1, "chance": 100 },
