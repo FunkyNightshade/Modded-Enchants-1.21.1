@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.conscription",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:conscription'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 202,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:conscription",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Right-click a zombie, skeleton or piglin with the helmet to make it yours|Right-click: follow or stay; sneak + right-click: neutral or hostile|It fights what you hit and what hits you|It never despawns, even in Peaceful|Drop armor, weapons or shields on it to equip it|The helmet loses 1 durability a second",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_helmet"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Woodland Mansion chests|Stronghold chests"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "color=white": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=orange": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=magenta": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=light_blue": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=yellow": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=lime": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=pink": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=gray": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=light_gray": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=cyan": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=purple": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=blue": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=brown": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=green": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=red": { "model": "funkysenchants:block/transmuter_cage" },
+    "color=black": { "model": "funkysenchants:block/transmuter_cage" }
+  }
+}

@@ -1,9 +1,9 @@
 {
   "replace": false,
   "values": [
-    "moddedenchants:modding_bench_block",
-    "moddedenchants:mod_infuser",
-    "moddedenchants:tainted_transmuter",
-    "moddedenchants:transmuter_cage"
+    "funkysenchants:modding_bench_block",
+    "funkysenchants:mod_infuser",
+    "funkysenchants:tainted_transmuter",
+    "funkysenchants:transmuter_cage"
   ]
 }

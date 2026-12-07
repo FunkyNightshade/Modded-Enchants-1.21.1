@@ -1,0 +1,6 @@
+{
+  "parent": "funkysenchants:block/transmuter_cage",
+  "overrides": [
+    { "predicate": { "funkysenchants:held_up": 1 }, "model": "funkysenchants:item/transmuter_cage_held_up" }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.power",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:power'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 123,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:power",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Arrow damage x(1 + 0.25 × (level + 1))|+50% at level I, +150% at V",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:bow"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Strays"
+    }
+  ]
+}

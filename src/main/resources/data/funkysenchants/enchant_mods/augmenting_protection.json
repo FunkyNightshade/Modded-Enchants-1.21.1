@@ -1,0 +1,16 @@
+{
+  "enchantment": "funkysenchants:augmenting_protection",
+  "max_level": 4,
+  "drain": 10,
+  "drainPerLevel": 2,
+  "incompatible": [
+    "minecraft:protection",
+    "minecraft:fire_protection",
+    "minecraft:blast_protection",
+    "minecraft:projectile_protection"
+  ],
+  "description": [
+    "Each hit makes you tougher against that kind of damage, up to 80% with a full set at level IV."
+  ],
+  "per_level": "+5% max protection per piece"
+}

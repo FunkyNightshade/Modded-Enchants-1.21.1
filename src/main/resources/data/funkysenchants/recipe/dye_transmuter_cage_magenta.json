@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "dye_transmuter_cage",
+  "ingredients": [
+    {
+      "type": "neoforge:difference",
+      "base": { "item": "funkysenchants:transmuter_cage" },
+      "subtracted": { "type": "neoforge:components", "items": "funkysenchants:transmuter_cage", "components": { "minecraft:block_state": { "color": "magenta" } } }
+    },
+    { "item": "minecraft:magenta_dye" }
+  ],
+  "result": {
+    "id": "funkysenchants:transmuter_cage",
+    "count": 1,
+    "components": { "minecraft:block_state": { "color": "magenta" } }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.summoner",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:summoner'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 215,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:summoner",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Killing a mob stores a copy, which charges for a minute|Summon it to fight beside you for a minute|30 second cooldown between summons",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_chestplate"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Evokers"
+    }
+  ]
+}

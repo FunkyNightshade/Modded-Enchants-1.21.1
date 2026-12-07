@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:conscription",
+  "max_level": 1,
+  "drain": 12,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Turns the mob wearing it into a loyal golem."
+  ]
+}

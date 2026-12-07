@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.cat_aura",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:cat_aura'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 102,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:cat_aura",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Creepers within 4 + 2 × level blocks flee from you|6 blocks at level I, 14 at V",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_chestplate"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Cats killed before they notice you|Ocelots killed before they notice you"
+    }
+  ]
+}

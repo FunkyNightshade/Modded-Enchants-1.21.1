@@ -1,0 +1,34 @@
+{
+  "name": "enchantment.funkysenchants.imbibition",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:imbibition'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 113,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:imbibition",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Drinks Instant Health or Regeneration from your inventory once you're missing that much health|Refreshes beneficial effects about to run out|Takes the usual time to drink; taking damage restarts it",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_helmet"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:cleric\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Cleric",
+      "workstation": "minecraft:brewing_stand"
+    },
+    {
+      "type": "funkysenchants:acquisition_continued",
+      "text": "Witches hurt by a player's thrown potion"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.soul_speed",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:soul_speed'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 31,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:soul_speed",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Move faster on soul sand and soul soil|Faster with each level; wears down the boots",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_boots"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Wither Skeletons"
+    }
+  ]
+}

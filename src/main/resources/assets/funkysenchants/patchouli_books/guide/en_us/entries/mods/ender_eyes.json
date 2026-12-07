@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.ender_eyes",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:ender_eyes'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 106,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:ender_eyes",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Endermen no longer anger when you look at them",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_helmet"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Endermen killed by water"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "net.funky_nightshade.funkysenchants.mixin.jade",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "JadeRayTracingMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "enchantment": "funkysenchants:imprisoning_aspect",
+  "max_level": 3,
+  "drain": 10,
+  "drainPerLevel": 2,
+  "incompatible": [
+    "minecraft:fire_aspect",
+    "funkysenchants:lightning_aspect",
+    "funkysenchants:deteriorating_aspect",
+    "funkysenchants:infecting_aspect"
+  ],
+  "description": [
+    "Binds enemies when struck."
+  ],
+  "per_level": "2x chain time"
+}

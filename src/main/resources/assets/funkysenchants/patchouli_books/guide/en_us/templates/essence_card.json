@@ -1,0 +1,13 @@
+{
+  "components": [
+    {
+      "type": "patchouli:custom",
+      "class": "net.funky_nightshade.funkysenchants.compat.patchouli.ModCardComponent",
+      "enchantment": "funkysenchants:mob_essence",
+      "special": "",
+      "essence": "#essence#",
+      "x": 6,
+      "y": -1
+    }
+  ]
+}

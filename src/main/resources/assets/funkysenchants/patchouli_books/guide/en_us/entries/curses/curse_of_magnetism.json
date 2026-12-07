@@ -1,0 +1,27 @@
+{
+  "name": "enchantment.funkysenchants.curse_of_magnetism",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:curse_of_magnetism'}]",
+  "category": "funkysenchants:curses",
+  "sortnum": 11,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:curse_of_magnetism",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Summary",
+      "text": "Dropped items within 16 blocks are pulled toward you|They speed up as they close in, and hurt when they hit|Arrows and tridents stuck nearby fly back at you|Only pulled along a clear path",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_4",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.impaling",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:impaling'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 15,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:impaling",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "+2.5 × level damage to aquatic mobs",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:trident"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Guardians"
+    }
+  ]
+}

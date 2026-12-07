@@ -1,0 +1,13 @@
+{
+  "enchantment": "funkysenchants:spectral_slash",
+  "max_level": 3,
+  "drain": 10,
+  "drainPerLevel": 2,
+  "incompatible": [
+    "minecraft:sweeping_edge"
+  ],
+  "description": [
+    "Each swing generates a slash of spectral energy."
+  ],
+  "per_level": "+5 blocks of slash range"
+}

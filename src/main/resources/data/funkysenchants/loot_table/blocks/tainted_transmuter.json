@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "funkysenchants:tainted_transmuter",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "funkysenchants:tainted_transmuter",
+              "properties": ["color"],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "funkysenchants:tainted_transmuter",
+                    "properties": { "color": "white" }
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": ["minecraft:trim", "funkysenchants:skull_skin", "minecraft:custom_name"]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "funkysenchants:blocks/tainted_transmuter"
+}

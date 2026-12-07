@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.breach",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:breach'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 101,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:breach",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Targets' armor is 15% less effective per level|-60% at level IV",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:mace"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Trial Chamber loot"
+    }
+  ]
+}

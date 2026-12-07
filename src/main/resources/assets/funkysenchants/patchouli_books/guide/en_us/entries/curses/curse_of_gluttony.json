@@ -1,0 +1,35 @@
+{
+  "name": "enchantment.funkysenchants.curse_of_gluttony",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:curse_of_gluttony'}]",
+  "category": "funkysenchants:curses",
+  "sortnum": 8,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:curse_of_gluttony",
+      "special": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "    On an expedition to a nether fortress, I had decided to try out a new piece of equipment I had previously found in a chest. Over time I felt an unprecedented gnawing hunger, one that was impossible to sate. I quickly burned through my supplies, which ended my expedition prematurely."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "This was later found to be tied to that equipment which held the curse of gluttony."
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Summary",
+      "text": "You grow hungry twice as fast",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_4",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots"
+    }
+  ]
+}

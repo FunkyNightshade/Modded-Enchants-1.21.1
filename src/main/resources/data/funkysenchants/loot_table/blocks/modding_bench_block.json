@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "funkysenchants:modding_bench_block",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "funkysenchants:modding_bench_block",
+              "properties": ["color"],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "funkysenchants:modding_bench_block",
+                    "properties": { "color": "none" }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "funkysenchants:blocks/modding_bench_block"
+}

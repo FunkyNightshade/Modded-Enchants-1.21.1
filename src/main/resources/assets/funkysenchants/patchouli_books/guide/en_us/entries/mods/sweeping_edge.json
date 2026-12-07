@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.sweeping_edge",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:sweeping_edge'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 33,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:sweeping_edge",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Sweep damage = 1 + attack × level / (level + 1)|50%, 67% and 75% of the attack by level",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_sword"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Husks"
+    }
+  ]
+}

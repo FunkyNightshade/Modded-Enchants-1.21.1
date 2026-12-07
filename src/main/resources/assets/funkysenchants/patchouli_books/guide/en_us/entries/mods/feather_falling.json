@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.feather_falling",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:feather_falling'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 109,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:feather_falling",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "-12% fall damage per level|-48% at level IV|Also reduces ender pearl damage",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_boots"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Phantoms"
+    }
+  ]
+}

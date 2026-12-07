@@ -1,4 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": { "layer0": "moddedenchants:item/nether_star_shard" }
-}

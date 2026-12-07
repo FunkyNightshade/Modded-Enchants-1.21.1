@@ -1,0 +1,30 @@
+{
+  "name": "enchantment.minecraft.bane_of_arthropods",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:bane_of_arthropods'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 2,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:bane_of_arthropods",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "+2.5 × level damage to spiders, cave spiders, bees, silverfish and endermites|Slows arthropods it hits for 1 to 1.5 seconds × level",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_3",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Abandoned Mineshaft chests"
+    }
+  ]
+}

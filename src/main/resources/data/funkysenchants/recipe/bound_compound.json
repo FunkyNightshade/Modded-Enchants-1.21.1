@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:nether_wart" },
+    { "item": "minecraft:fermented_spider_eye" },
+    { "item": "minecraft:blaze_powder" },
+    { "item": "minecraft:glow_ink_sac" },
+    { "item": "funkysenchants:cursing_potion" },
+    { "item": "minecraft:ghast_tear" },
+    { "item": "minecraft:glowstone_dust" },
+    { "item": "minecraft:rabbit_foot" },
+    { "item": "minecraft:phantom_membrane" }
+  ],
+  "result": {
+    "id": "funkysenchants:bound_compound",
+    "count": 1
+  }
+}

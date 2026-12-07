@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "funkysenchants:transmuter_cage",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "funkysenchants:transmuter_cage",
+              "properties": ["color"],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "funkysenchants:transmuter_cage",
+                    "properties": { "color": "white" }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "funkysenchants:blocks/transmuter_cage"
+}

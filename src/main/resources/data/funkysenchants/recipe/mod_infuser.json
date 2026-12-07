@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["IAI", "IAI", "OOO"],
+  "key": {
+    "I": { "item": "minecraft:iron_bars" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "O": { "item": "minecraft:obsidian" }
+  },
+  "result": {
+    "id": "funkysenchants:mod_infuser",
+    "count": 1
+  }
+}

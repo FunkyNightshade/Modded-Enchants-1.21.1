@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.respiration",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:respiration'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 127,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:respiration",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "+15 seconds of breath per level|Clearer vision underwater",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_helmet"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing the Elder Guardian"
+    }
+  ]
+}

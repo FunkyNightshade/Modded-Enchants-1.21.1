@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "dye_modding_bench",
+  "ingredients": [
+    {
+      "type": "neoforge:compound",
+      "children": [
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "white" } } },
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "orange" } } },
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "magenta" } } },
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "light_blue" } } },
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "yellow" } } },
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "lime" } } },
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "pink" } } },
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "gray" } } },
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "light_gray" } } },
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "cyan" } } },
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "purple" } } },
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "blue" } } },
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "brown" } } },
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "green" } } },
+        { "type": "neoforge:components", "items": "funkysenchants:modding_bench_block", "components": { "minecraft:block_state": { "color": "black" } } }
+      ]
+    },
+    { "item": "minecraft:red_dye" }
+  ],
+  "result": {
+    "id": "funkysenchants:modding_bench_block",
+    "count": 1
+  }
+}

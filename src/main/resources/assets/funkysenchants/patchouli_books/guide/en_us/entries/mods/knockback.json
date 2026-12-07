@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.knockback",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:knockback'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 16,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:knockback",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Melee hits push targets about 3 blocks farther per level",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_sword"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Hoglins"
+    }
+  ]
+}

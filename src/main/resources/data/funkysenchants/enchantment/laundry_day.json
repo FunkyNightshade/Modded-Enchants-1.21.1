@@ -1,0 +1,22 @@
+{
+  "description": {
+    "translate": "enchantment.funkysenchants.laundry_day"
+  },
+  "supported_items": "#funkysenchants:melee_weapons",
+  "primary_items": "#funkysenchants:melee_weapons",
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 5,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 1,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {}
+}

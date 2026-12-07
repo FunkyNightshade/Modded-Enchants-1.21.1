@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:gambler",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Gamble the amount of damage that each strike delivers."
+  ]
+}

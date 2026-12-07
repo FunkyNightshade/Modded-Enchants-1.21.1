@@ -1,0 +1,33 @@
+{
+  "name": "enchantment.funkysenchants.laundry_day",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:laundry_day'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 117,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:laundry_day",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Melee hits have a 10% chance to knock a piece of the target's armor off|The piece drops at their feet|Armor with Curse of Binding stays on",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_4",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace",
+      "item3": "minecraft:trident"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:weaponsmith\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Weaponsmith",
+      "workstation": "minecraft:grindstone"
+    }
+  ]
+}

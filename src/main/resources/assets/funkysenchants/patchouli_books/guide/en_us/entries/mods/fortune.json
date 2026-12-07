@@ -1,0 +1,31 @@
+{
+  "name": "enchantment.minecraft.fortune",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:fortune'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 206,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:fortune",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Ores: a 2 / (level + 2) chance of a normal drop, otherwise x2 to x(level + 1)|Averages x1.33, x1.75 and x2.2 by level|Crops and other blocks: up to +level items",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_4",
+      "item0": "minecraft:diamond_axe",
+      "item1": "minecraft:diamond_pickaxe",
+      "item2": "minecraft:diamond_shovel",
+      "item3": "minecraft:diamond_hoe"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing the Elder Guardian|End City chests|Nether Fortress chests"
+    }
+  ]
+}

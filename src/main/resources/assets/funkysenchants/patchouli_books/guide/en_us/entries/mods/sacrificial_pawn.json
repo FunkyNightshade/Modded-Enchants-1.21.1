@@ -1,0 +1,31 @@
+{
+  "name": "enchantment.funkysenchants.sacrificial_pawn",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:sacrificial_pawn'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 128,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:sacrificial_pawn",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Your nearest armored pet within 32 blocks takes a killing blow in your place|The pet dies instead (unless its own Phoenix or Resurrection saves it)|The mod isn't used up",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_2",
+      "item0": "minecraft:wolf_armor",
+      "item1": "minecraft:diamond_horse_armor"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:librarian\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Librarian",
+      "workstation": "minecraft:lectern"
+    }
+  ]
+}

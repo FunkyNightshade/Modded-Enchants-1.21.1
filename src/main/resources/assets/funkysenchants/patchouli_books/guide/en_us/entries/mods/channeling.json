@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.channeling",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:channeling'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 5,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:channeling",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "A thrown trident calls lightning on what it hits|Only in a thunderstorm, with the target under open sky",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:trident"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Drowneds|Shipwreck chests|Underwater Ruin chests"
+    }
+  ]
+}

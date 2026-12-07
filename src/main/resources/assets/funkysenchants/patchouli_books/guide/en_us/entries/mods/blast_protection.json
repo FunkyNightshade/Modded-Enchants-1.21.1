@@ -1,0 +1,31 @@
+{
+  "name": "enchantment.minecraft.blast_protection",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:blast_protection'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 3,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:blast_protection",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "-8% explosion damage per level|-15% explosion knockback per level|All protection together caps at -80%",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_4",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Abandoned Mineshaft chests"
+    }
+  ]
+}

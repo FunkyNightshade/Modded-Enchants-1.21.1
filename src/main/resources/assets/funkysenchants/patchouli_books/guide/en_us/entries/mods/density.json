@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.density",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:density'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 7,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:density",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Smash attacks deal +0.5 × level damage per block fallen",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:mace"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Trial Chamber loot"
+    }
+  ]
+}

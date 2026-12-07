@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.punch",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:punch'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 26,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:punch",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Arrows push targets about 3 blocks farther per level",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:bow"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Hoglins"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "display": {
+    "icon": { "id": "funkysenchants:enchant_mod" },
+    "title": { "translate": "advancements.funkysenchants.modded_enchants.title" },
+    "description": { "translate": "advancements.funkysenchants.modded_enchants.description" },
+    "frame": "task",
+    "background": "minecraft:textures/block/deepslate_tiles.png",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_mod": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": [ "funkysenchants:enchant_mod", "funkysenchants:tainted_mod" ] } ] }
+    }
+  }
+}

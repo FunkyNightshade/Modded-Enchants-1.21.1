@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["AAA", "APA", "AAA"],
+  "key": {
+    "A": { "item": "minecraft:arrow" },
+    "P": { "item": "funkysenchants:cursing_splash_potion" }
+  },
+  "result": {
+    "id": "funkysenchants:cursing_arrow",
+    "count": 8
+  }
+}

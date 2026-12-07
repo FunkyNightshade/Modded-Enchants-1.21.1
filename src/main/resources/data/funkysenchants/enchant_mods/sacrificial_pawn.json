@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:sacrificial_pawn",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Pets take a killing blow in your place."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["NSN", "BCB", "NSN"],
+  "key": {
+    "N": { "item": "funkysenchants:nether_star_shard" },
+    "S": { "item": "minecraft:netherite_scrap" },
+    "B": { "item": "minecraft:netherite_ingot" },
+    "C": { "item": "funkysenchants:drain_reducer" }
+  },
+  "result": {
+    "id": "funkysenchants:reducing_catalyst",
+    "count": 1
+  }
+}

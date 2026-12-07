@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.destructive_sneak",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:destructive_sneak'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 103,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:destructive_sneak",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Hold sneak for 1.5 seconds to explode like a creeper|Blast radius 0.75, 1.5 or 3 blocks by level (level III = a creeper)|Costs 100 × level durability|15 second recharge",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_chestplate"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Creepers killed by another creeper's explosion"
+    }
+  ]
+}

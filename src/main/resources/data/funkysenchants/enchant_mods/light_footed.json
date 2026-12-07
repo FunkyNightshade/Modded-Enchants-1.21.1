@@ -1,0 +1,11 @@
+{
+  "enchantment": "funkysenchants:light_footed",
+  "max_level": 1,
+  "drain": 6,
+  "drainPerLevel": 0,
+  "incompatible": ["minecraft:frost_walker", "funkysenchants:spectral_stride"],
+  "description": [
+    "Never trample farmland.",
+    "Walk on powder snow."
+  ]
+}

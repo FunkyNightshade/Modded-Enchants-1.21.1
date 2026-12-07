@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:residual_harm",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": ["funkysenchants:explosive_arrows"],
+  "description": [
+    "Arrows leave a lingering trail."
+  ]
+}

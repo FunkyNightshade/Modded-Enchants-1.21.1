@@ -1,0 +1,33 @@
+{
+  "name": "enchantment.funkysenchants.gambler",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:gambler'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 13,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:gambler",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Each hit deals x0.25 to x1.75 damage, in steps of 0.25|Averages out to normal damage|Shows the roll above the target",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_6",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace",
+      "item3": "minecraft:trident",
+      "item4": "minecraft:bow",
+      "item5": "minecraft:crossbow"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Wandering Traders: a rare trade for 32 emeralds"
+    }
+  ]
+}

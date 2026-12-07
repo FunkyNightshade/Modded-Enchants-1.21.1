@@ -1,0 +1,29 @@
+{
+  "name": "enchantment.minecraft.fire_aspect",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:fire_aspect'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 110,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:fire_aspect",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Sets targets on fire for 4 seconds × level|Burning mobs drop cooked meat",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_2",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:mace"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Blazes"
+    }
+  ]
+}

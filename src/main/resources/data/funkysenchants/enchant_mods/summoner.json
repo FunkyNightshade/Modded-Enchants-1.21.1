@@ -1,0 +1,11 @@
+{
+  "enchantment": "funkysenchants:summoner",
+  "max_level": 1,
+  "drain": 20,
+  "drainPerLevel": 0,
+  "incompatible": ["funkysenchants:icarus", "funkysenchants:mob_essence"],
+  "description": [
+    "Store a copy of an enemy you have killed.",
+    "Release this copy to aid you in combat."
+  ]
+}

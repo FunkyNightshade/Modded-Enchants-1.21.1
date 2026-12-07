@@ -1,0 +1,6 @@
+{
+  "parent": "funkysenchants:block/modding_bench_block",
+  "overrides": [
+    { "predicate": { "funkysenchants:dyed": 1 }, "model": "funkysenchants:block/modding_bench_dyed" }
+  ]
+}

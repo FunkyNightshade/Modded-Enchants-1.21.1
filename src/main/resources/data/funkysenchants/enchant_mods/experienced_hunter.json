@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:experienced_hunter",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "For every tenfold of a mob killed, experience gain and looting are increased for that mob."
+  ]
+}

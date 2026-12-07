@@ -1,0 +1,32 @@
+{
+  "name": "enchantment.minecraft.efficiency",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:efficiency'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 105,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:efficiency",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Mining speed + (level² + 1) with the right tool|+26 at level V",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_5",
+      "item0": "minecraft:diamond_axe",
+      "item1": "minecraft:diamond_pickaxe",
+      "item2": "minecraft:diamond_shovel",
+      "item3": "minecraft:diamond_hoe",
+      "item4": "minecraft:shears"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Ravagers"
+    }
+  ]
+}

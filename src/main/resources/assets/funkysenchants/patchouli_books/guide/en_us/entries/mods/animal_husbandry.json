@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.animal_husbandry",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:animal_husbandry'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 100,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:animal_husbandry",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Nearby animals stay calm around you|Taming rolls 3 times and takes the best|Breeding has a 5% chance of twins|Horses gain 3x the usual temper each time you try to tame them",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_helmet"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Breeding animals"
+    }
+  ]
+}

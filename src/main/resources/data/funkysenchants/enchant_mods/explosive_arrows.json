@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:explosive_arrows",
+  "max_level": 1,
+  "drain": 12,
+  "drainPerLevel": 0,
+  "incompatible": ["minecraft:infinity", "funkysenchants:homing", "funkysenchants:residual_harm"],
+  "description": [
+    "Arrows now explode."
+  ]
+}

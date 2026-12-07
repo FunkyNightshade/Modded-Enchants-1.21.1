@@ -1,0 +1,30 @@
+{
+  "name": "enchantment.minecraft.frost_walker",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:frost_walker'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 12,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:frost_walker",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Freezes water within 2 + level blocks as you walk|The ice melts back over time|Immune to magma block damage",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_3",
+      "item0": "minecraft:diamond_boots",
+      "item1": "minecraft:wolf_armor",
+      "item2": "minecraft:diamond_horse_armor"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Polar Bears"
+    }
+  ]
+}

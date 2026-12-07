@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:protective_steed",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Horses fight for the sake of their owner."
+  ]
+}

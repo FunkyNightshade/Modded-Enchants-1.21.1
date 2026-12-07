@@ -1,0 +1,6 @@
+{
+  "name": "book.funkysenchants.guide.category.mods",
+  "description": "book.funkysenchants.guide.category.mods.description",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:sharpness'}]",
+  "sortnum": 0
+}

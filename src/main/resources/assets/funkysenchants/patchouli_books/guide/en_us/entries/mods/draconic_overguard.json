@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.draconic_overguard",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:draconic_overguard'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 204,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:draconic_overguard",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "A row of dragon hearts, two per level (10 at level V), that takes damage before your health|A hit bigger than the dragon hearts stops at them: none of it reaches your health|The hearts start empty. Once they're used up, being at full health for 15 seconds starts filling them|Drink Dragon's Breath while wearing it to start filling them any time|Draconic Overguard drains your health like Poison, turning what you lose into dragon hearts, until they're full, you're down to half a heart or you take damage|The hearts are kept in the chestplate; taking the mod out loses them",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_chestplate"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing the Ender Dragon: 10% chance"
+    }
+  ]
+}

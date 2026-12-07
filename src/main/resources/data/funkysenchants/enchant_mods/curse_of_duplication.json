@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:curse_of_duplication",
+  "max_level": 1,
+  "drain": 5,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "A curse that multiplies your foes."
+  ]
+}

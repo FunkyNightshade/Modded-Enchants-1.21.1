@@ -1,0 +1,30 @@
+{
+  "name": "enchantment.funkysenchants.deteriorating_aspect",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:deteriorating_aspect'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 203,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:deteriorating_aspect",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Hits have a 10% chance to inflict Deterioration|Deterioration stops all healing|Lasts until cured with milk or a totem",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_3",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing the Wither"
+    }
+  ]
+}

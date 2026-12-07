@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.wind_burst",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:wind_burst'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 38,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:wind_burst",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Smash attacks launch you back up into the air|Higher with each level",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:mace"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Trial Chamber loot"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "book.funkysenchants.guide.category.curses",
+  "description": "book.funkysenchants.guide.category.curses.description",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:binding_curse'}]",
+  "sortnum": 1
+}

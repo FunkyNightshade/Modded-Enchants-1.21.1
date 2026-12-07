@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:tracer",
+  "max_level": 1,
+  "drain": 6,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "A thrown trident glows through walls and traces its flight."
+  ]
+}

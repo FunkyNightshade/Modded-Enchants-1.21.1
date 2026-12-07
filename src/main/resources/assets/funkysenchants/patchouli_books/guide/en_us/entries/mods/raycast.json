@@ -1,0 +1,29 @@
+{
+  "name": "enchantment.funkysenchants.raycast",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:raycast'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 125,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:raycast",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Arrows and thrown tridents fly in a straight line, ignoring gravity|A trident that hits nothing drops once it slows down, so it isn't left hanging in the air|Can't be combined with Homing",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_2",
+      "item0": "minecraft:bow",
+      "item1": "minecraft:trident"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Skeletons shot by a player 50+ blocks away"
+    }
+  ]
+}

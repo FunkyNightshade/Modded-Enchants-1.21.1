@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.overguard",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:overguard'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 121,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:overguard",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "A row of extra hearts, one per level (5 at level V), that takes damage before your health|Damage the hearts can't hold goes on to your health|Regeneration and Instant Health fill them with whatever they'd heal past full health|With Imbibition, empty extra hearts count as missing health, so potions are drunk to fill them without wasting any|The hearts are kept in the chestplate; taking the mod out loses them|Can't be combined with Draconic Overguard or Mob Essence",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_chestplate"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Witches"
+    }
+  ]
+}

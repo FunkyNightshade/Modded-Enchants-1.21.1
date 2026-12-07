@@ -1,0 +1,30 @@
+{
+  "name": "enchantment.funkysenchants.bridging",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:bridging'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 4,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:bridging",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Sneaking out over a drop, water or lava places a block under you|Takes blocks from your offhand first, then main hand|Each block costs 1 durability|The drop must be at least 2 blocks deep",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_boots"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:mason\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Mason",
+      "workstation": "minecraft:stonecutter"
+    }
+  ]
+}

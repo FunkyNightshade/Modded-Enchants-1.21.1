@@ -1,0 +1,29 @@
+{
+  "name": "enchantment.funkysenchants.backstabber",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:backstabber'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:backstabber",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Melee hits from behind deal x(1 + 0.05 × level) damage|+15% at level III",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_6",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace",
+      "item3": "minecraft:trident",
+      "item4": "minecraft:wolf_armor",
+      "item5": "minecraft:diamond_horse_armor"
+    }
+  ]
+}

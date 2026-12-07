@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:neat_freak",
+  "max_level": 1,
+  "drain": 8,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Upon dying, items drop in an orderly pile."
+  ]
+}

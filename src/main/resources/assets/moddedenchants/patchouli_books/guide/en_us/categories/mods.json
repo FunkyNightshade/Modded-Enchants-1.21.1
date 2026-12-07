@@ -1,6 +1,0 @@
-{
-  "name": "book.moddedenchants.guide.category.mods",
-  "description": "book.moddedenchants.guide.category.mods.description",
-  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:sharpness'}]",
-  "sortnum": 0
-}

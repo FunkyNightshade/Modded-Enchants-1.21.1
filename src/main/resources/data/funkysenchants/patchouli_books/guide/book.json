@@ -1,0 +1,11 @@
+{
+  "name": "book.funkysenchants.guide.name",
+  "landing_text": "book.funkysenchants.guide.landing_text",
+  "subtitle": "book.funkysenchants.guide.subtitle",
+  "creative_tab": "funkysenchants:example_tab",
+  "use_resource_pack": true,
+  "i18n": true,
+  "show_progress": false,
+  "book_texture": "funkysenchants:textures/gui/book_maroon.png",
+  "model": "funkysenchants:book_maroon"
+}

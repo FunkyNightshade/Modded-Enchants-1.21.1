@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:homing",
+  "max_level": 1,
+  "drain": 12,
+  "drainPerLevel": 0,
+  "incompatible": ["minecraft:loyalty", "funkysenchants:raycast"],
+  "description": [
+    "Arrows and thrown tridents curve towards enemies."
+  ]
+}

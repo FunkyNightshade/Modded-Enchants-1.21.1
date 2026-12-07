@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.spectral_stride",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:spectral_stride'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 131,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:spectral_stride",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Sneak off an edge to walk on air|Up to level blocks out from solid ground",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_boots"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Phantoms burned to death"
+    }
+  ]
+}

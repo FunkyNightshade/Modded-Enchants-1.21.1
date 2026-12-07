@@ -1,0 +1,35 @@
+{
+  "name": "enchantment.minecraft.thorns",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:thorns'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 35,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:thorns",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "15% × level chance to deal 1-4 damage back to attackers|Costs extra durability when it triggers",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_6",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots",
+      "item4": "minecraft:wolf_armor",
+      "item5": "minecraft:diamond_horse_armor"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:armorer\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Armorer",
+      "workstation": "minecraft:blast_furnace"
+    }
+  ]
+}

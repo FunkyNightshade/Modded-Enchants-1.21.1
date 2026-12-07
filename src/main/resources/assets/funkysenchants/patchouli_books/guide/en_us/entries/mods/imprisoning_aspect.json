@@ -1,0 +1,31 @@
+{
+  "name": "enchantment.funkysenchants.imprisoning_aspect",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:imprisoning_aspect'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 114,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:imprisoning_aspect",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Hits have a 25% chance to chain the target to the ground|Chained for 1, 2 or 4 seconds by level",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_4",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace",
+      "item3": "minecraft:trident"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Any mob killed while caught in cobwebs"
+    }
+  ]
+}

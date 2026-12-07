@@ -1,6 +1,0 @@
-{
-  "name": "book.moddedenchants.guide.category.curses",
-  "description": "book.moddedenchants.guide.category.curses.description",
-  "icon": "moddedenchants:enchant_mod[moddedenchants:enchant_mod={enchantment:'minecraft:binding_curse'}]",
-  "sortnum": 1
-}

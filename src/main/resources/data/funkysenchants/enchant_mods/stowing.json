@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:stowing",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Drops go straight to your inventory."
+  ]
+}

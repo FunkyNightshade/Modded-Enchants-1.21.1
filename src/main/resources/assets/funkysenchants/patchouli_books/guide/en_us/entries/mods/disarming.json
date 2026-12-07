@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.disarming",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:disarming'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 9,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:disarming",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Blocking a melee hit has a 5% × level chance to knock the attacker's weapon away|15% at level III",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:shield"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Iron Golems|Killing Vindicators"
+    }
+  ]
+}

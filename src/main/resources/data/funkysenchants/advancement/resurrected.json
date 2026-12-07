@@ -1,0 +1,12 @@
+{
+  "parent": "funkysenchants:modded_enchants",
+  "display": {
+    "icon": { "id": "minecraft:totem_of_undying" },
+    "title": { "translate": "advancements.funkysenchants.resurrected.title" },
+    "description": { "translate": "advancements.funkysenchants.resurrected.description" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": { "done": { "trigger": "minecraft:impossible" } }
+}

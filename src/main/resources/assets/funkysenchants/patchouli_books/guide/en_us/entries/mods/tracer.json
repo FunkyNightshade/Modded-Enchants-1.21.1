@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.tracer",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:tracer'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 36,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:tracer",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Your thrown trident glows through walls|Its flight is traced with a trail of particles, from where you threw it to where it lands|Each part of the trail fades 2 seconds after the trident passes|Only you see the glow and the trail",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:trident"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Drowned"
+    }
+  ]
+}

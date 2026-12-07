@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:icarus",
+  "max_level": 1,
+  "drain": 8,
+  "drainPerLevel": 0,
+  "incompatible": ["funkysenchants:mob_essence", "funkysenchants:summoner"],
+  "description": [
+    "Allows this chestplate and the stored elytra to be worn together."
+  ]
+}

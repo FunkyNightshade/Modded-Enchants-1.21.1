@@ -1,0 +1,12 @@
+{
+  "parent": "funkysenchants:reroll_tainted",
+  "display": {
+    "icon": { "id": "minecraft:wither_rose" },
+    "title": { "translate": "advancements.funkysenchants.tainted_death.title" },
+    "description": { "translate": "advancements.funkysenchants.tainted_death.description" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": { "done": { "trigger": "minecraft:impossible" } }
+}

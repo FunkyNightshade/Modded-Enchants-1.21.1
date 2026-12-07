@@ -1,0 +1,52 @@
+{
+  "name": "enchantment.funkysenchants.curse_of_deconstruction",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:curse_of_deconstruction'}]",
+  "category": "funkysenchants:curses",
+  "sortnum": 4,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:curse_of_deconstruction",
+      "special": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "    The discovery of this curse was an unpleasant experience. As I was cataloguing the loot from a recent expedition, I unwittingly knocked a few items off of the table I was using. Among these items was an axe I had found in a dungeon’s chest. Upon striking the ground, the axe flew upwards from the force of a tiny explosion."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "After recovering from the resulting rush of adrenaline, I inspected the axe closely and found that it had lost a large portion of its durability. After further testing I confirmed the curse triggers a tiny explosion when a sufficiently powerful shock is felt by the cursed equipment."
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Summary",
+      "text": "Thrown or dropped gear explodes about 2 seconds after it lands|Costs 50 durability, destroying it if it has 50 or less|Breaks no blocks; gear knocked away by Disarming is safe",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_21",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots",
+      "item4": "minecraft:elytra",
+      "item5": "minecraft:diamond_sword",
+      "item6": "minecraft:diamond_axe",
+      "item7": "minecraft:mace",
+      "item8": "minecraft:trident",
+      "item9": "minecraft:bow",
+      "item10": "minecraft:crossbow",
+      "item11": "minecraft:diamond_pickaxe",
+      "item12": "minecraft:diamond_shovel",
+      "item13": "minecraft:diamond_hoe",
+      "item14": "minecraft:shears",
+      "item15": "minecraft:fishing_rod",
+      "item16": "minecraft:shield",
+      "item17": "minecraft:flint_and_steel",
+      "item18": "minecraft:brush",
+      "item19": "minecraft:carrot_on_a_stick",
+      "item20": "minecraft:warped_fungus_on_a_stick"
+    }
+  ]
+}

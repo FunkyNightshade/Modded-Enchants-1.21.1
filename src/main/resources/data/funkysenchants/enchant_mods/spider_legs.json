@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:spider_legs",
+  "max_level": 1,
+  "drain": 8,
+  "drainPerLevel": 0,
+  "incompatible": ["minecraft:mending"],
+  "description": [
+    "Grants the ability to climb walls."
+  ]
+}

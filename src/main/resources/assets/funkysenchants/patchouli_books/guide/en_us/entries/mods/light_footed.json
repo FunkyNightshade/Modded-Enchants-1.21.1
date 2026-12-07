@@ -1,0 +1,30 @@
+{
+  "name": "enchantment.funkysenchants.light_footed",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:light_footed'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 17,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:light_footed",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Never trample farmland|Walk on powder snow as if in leather boots",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_boots"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:leatherworker\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Leatherworker",
+      "workstation": "minecraft:cauldron"
+    }
+  ]
+}

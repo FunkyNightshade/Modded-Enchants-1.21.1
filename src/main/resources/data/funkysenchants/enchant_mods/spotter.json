@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:spotter",
+  "max_level": 1,
+  "drain": 12,
+  "drainPerLevel": 0,
+  "incompatible": ["minecraft:infinity", "funkysenchants:homing", "funkysenchants:raycast"],
+  "description": [
+    "Guide arrows towards enemies marked by a spyglass."
+  ]
+}

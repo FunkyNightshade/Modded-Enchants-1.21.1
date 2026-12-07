@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "funkysenchants:item/tainted_mod_item" },
+  "overrides": [
+    { "predicate": { "funkysenchants:unveiled": 1 }, "model": "funkysenchants:item/tainted_mod_unveiled" }
+  ]
+}

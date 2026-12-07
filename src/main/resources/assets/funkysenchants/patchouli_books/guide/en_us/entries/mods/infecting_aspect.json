@@ -1,0 +1,31 @@
+{
+  "name": "enchantment.funkysenchants.infecting_aspect",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:infecting_aspect'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 115,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:infecting_aspect",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Hits have a 10% chance to inflict Sepsis|Sepsis takes half a heart of max health every 30 seconds|Cured by milk, a totem or Instant Health",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_4",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace",
+      "item3": "minecraft:trident"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Zombies"
+    }
+  ]
+}

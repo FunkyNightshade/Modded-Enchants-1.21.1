@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:mob_essence",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": ["funkysenchants:icarus", "funkysenchants:summoner", "funkysenchants:overguard", "funkysenchants:draconic_overguard"],
+  "description": [
+    "Grants the traits of a slain creature when worn."
+  ]
+}

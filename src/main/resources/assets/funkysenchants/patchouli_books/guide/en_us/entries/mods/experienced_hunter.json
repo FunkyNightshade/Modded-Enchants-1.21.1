@@ -1,0 +1,33 @@
+{
+  "name": "enchantment.funkysenchants.experienced_hunter",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:experienced_hunter'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 205,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:experienced_hunter",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Extra Looting and XP from a mob type the more of it you've killed|+25% at 10 kills, doubling every tenfold (+50% at 100, +100% at 1,000)|Counts your kill statistics",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_6",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace",
+      "item3": "minecraft:trident",
+      "item4": "minecraft:bow",
+      "item5": "minecraft:crossbow"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Your 100th, 1,000th, 10,000th... kill of any mob type: guaranteed"
+    }
+  ]
+}

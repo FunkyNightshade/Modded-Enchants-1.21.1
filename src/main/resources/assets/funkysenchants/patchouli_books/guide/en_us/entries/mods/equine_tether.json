@@ -1,0 +1,30 @@
+{
+  "name": "enchantment.funkysenchants.equine_tether",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:equine_tether'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 10,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:equine_tether",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Your horse follows you like a wolf, staying 2 to 10 blocks away|Teleports to you when left too far behind",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_horse_armor"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:shepherd\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Shepherd",
+      "workstation": "minecraft:loom"
+    }
+  ]
+}

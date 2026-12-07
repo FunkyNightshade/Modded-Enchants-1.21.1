@@ -1,0 +1,30 @@
+{
+  "name": "enchantment.funkysenchants.reaping",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:reaping'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 27,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:reaping",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Harvesting a grown crop replants it|Young crops aren't broken unless you sneak|Works with other mods' crops",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_hoe"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:farmer\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Farmer",
+      "workstation": "minecraft:composter"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.swift_reload",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:swift_reload'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 134,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:swift_reload",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Every 2 hits in a row halve your reload time|Down to an eighth after 6 hits|A miss resets the streak",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:crossbow"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Pillagers|Woodland Mansion chests"
+    }
+  ]
+}

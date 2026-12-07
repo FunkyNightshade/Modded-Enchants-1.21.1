@@ -1,0 +1,87 @@
+package net.funky_nightshade.funkysenchants;
+
+import net.funky_nightshade.funkysenchants.block.entity.ModdedGear;
+import net.funky_nightshade.funkysenchants.gui.ModdingBenchMenu;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.event.GrindstoneEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * The grindstone on modded gear: it grinds off the mods in unbound slots (and any stray enchantment no mod accounts
+ * for, except curses), and never touches bound slots, which keep their mods and enchantments. The XP it gives is
+ * worked out from what actually came off. Two pieces of modded gear can't be combined on it, since the result would
+ * lose their mods.
+ */
+public final class ModdedGrindstone {
+    ModdedGrindstone() {}
+
+    @SubscribeEvent
+    public void onPlaceItem(GrindstoneEvent.OnPlaceItem event) {
+        ItemStack top = event.getTopItem();
+        ItemStack bottom = event.getBottomItem();
+        if (!hasMods(top) && !hasMods(bottom)) return;
+        if (!top.isEmpty() && !bottom.isEmpty()) {
+            event.setCanceled(true);
+            return;
+        }
+        ItemStack gear = top.isEmpty() ? bottom : top;
+        var lookup = CommonHooks.resolveLookup(Registries.ENCHANTMENT);
+        if (lookup == null) {
+            event.setCanceled(true);
+            return;
+        }
+
+        // Unbound slots are emptied; bound ones stay exactly as they are
+        List<ItemStack> before = ModdedGear.installedMods(gear);
+        List<ItemStack> after = new ArrayList<>(before);
+        for (int slot = 0; slot < before.size(); slot++) {
+            if (!before.get(slot).isEmpty() && !ModdedGear.isSlotBound(gear, slot)) after.set(slot, ItemStack.EMPTY);
+        }
+        Set<Holder<Enchantment>> stray = ModdedGear.unmoddedEnchantments(gear).keySet().stream()
+                .filter(holder -> !holder.is(EnchantmentTags.CURSE))
+                .collect(Collectors.toSet());
+        if (after.equals(before) && stray.isEmpty()) {
+            // Nothing it's allowed to take off
+            event.setCanceled(true);
+            return;
+        }
+
+        ItemStack output = gear.copyWithCount(1);
+        ModdingBenchMenu.applyMods(output, before, after, lookup);
+        if (!stray.isEmpty()) EnchantmentHelper.updateEnchantments(output, enchantments -> enchantments.removeIf(stray::contains));
+        output.set(DataComponents.REPAIR_COST, 0);
+        event.setOutput(output);
+        event.setXp(experience(gear, output));
+    }
+
+    private static boolean hasMods(ItemStack stack) {
+        return !stack.isEmpty() && ModdedGear.installedMods(stack).stream().anyMatch(mod -> !mod.isEmpty());
+    }
+
+    /** As vanilla works it out, but only for the levels that came off: half their enchanting cost, rounded up. */
+    private static int experience(ItemStack before, ItemStack after) {
+        ItemEnchantments was = EnchantmentHelper.getEnchantmentsForCrafting(before);
+        ItemEnchantments now = EnchantmentHelper.getEnchantmentsForCrafting(after);
+        int cost = 0;
+        for (var entry : was.entrySet()) {
+            Holder<Enchantment> holder = entry.getKey();
+            if (holder.is(EnchantmentTags.CURSE)) continue;
+            int removed = entry.getIntValue() - now.getLevel(holder);
+            if (removed > 0) cost += holder.value().getMinCost(removed);
+        }
+        return cost <= 0 ? 0 : (int) Math.ceil(cost / 2.0);
+    }
+}

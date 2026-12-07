@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.luck_of_the_sea",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:luck_of_the_sea'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 119,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:luck_of_the_sea",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "+1 fishing luck per level|Treasure chance 5% → 7%, 9%, 11%|Junk chance 10% → 8%, 6%, 4%",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:fishing_rod"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Fishing"
+    }
+  ]
+}

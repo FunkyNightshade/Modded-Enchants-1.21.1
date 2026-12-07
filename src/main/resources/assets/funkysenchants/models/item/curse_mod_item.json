@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "funkysenchants:item/curse_mod_item" }
+}

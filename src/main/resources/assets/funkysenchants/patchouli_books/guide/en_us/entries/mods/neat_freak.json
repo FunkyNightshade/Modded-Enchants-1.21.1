@@ -1,0 +1,30 @@
+{
+  "name": "enchantment.funkysenchants.neat_freak",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:neat_freak'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 22,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:neat_freak",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Everything dropped on death lands in one neat pile where you died",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_boots"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:cleric\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Cleric",
+      "workstation": "minecraft:brewing_stand"
+    }
+  ]
+}

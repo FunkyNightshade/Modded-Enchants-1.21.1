@@ -1,0 +1,29 @@
+{
+  "name": "enchantment.funkysenchants.curse_of_disorientation",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:curse_of_disorientation'}]",
+  "category": "funkysenchants:curses",
+  "sortnum": 5,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:curse_of_disorientation",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Summary",
+      "text": "Taking damage teleports you like chorus fruit, at most every 3 seconds|Also teleports you every 5 to 10 minutes|Works on wolf and horse armor too",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_6",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots",
+      "item4": "minecraft:wolf_armor",
+      "item5": "minecraft:diamond_horse_armor"
+    }
+  ]
+}

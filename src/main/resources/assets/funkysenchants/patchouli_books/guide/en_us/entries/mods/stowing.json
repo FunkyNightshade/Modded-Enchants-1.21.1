@@ -1,0 +1,39 @@
+{
+  "name": "enchantment.funkysenchants.stowing",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:stowing'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 133,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:stowing",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Drops go straight into your inventory|Ranged kills cost an ender pearl per stack, with a teleport sound|A thrown trident teleports back after 5 seconds for an ender pearl|Whatever doesn't fit drops as normal",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_10",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace",
+      "item3": "minecraft:trident",
+      "item4": "minecraft:bow",
+      "item5": "minecraft:crossbow",
+      "item6": "minecraft:diamond_pickaxe",
+      "item7": "minecraft:diamond_shovel",
+      "item8": "minecraft:diamond_hoe",
+      "item9": "minecraft:shears"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:librarian\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Librarian",
+      "workstation": "minecraft:lectern"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "enchantment.funkysenchants.augmenting_protection",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:augmenting_protection'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 200,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:augmenting_protection",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Each hit gives a stack against its kind of damage (projectile, blast, mob...), up to 9|A full set at level IV gives up to 80% at 9 stacks; each piece adds a quarter of that, scaled by its level|Each stack lasts 30 seconds; a new one can come every 3 seconds per kind of damage; taking a piece off loses them all|Stacks protect from the next hit on, not the one that adds them|Can't be combined with other Protection mods; tainted protection traits add on top, up to 90% per damage type",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_4",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Wardens"
+    }
+  ]
+}

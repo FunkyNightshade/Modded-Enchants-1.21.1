@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.multishot",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:multishot'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 120,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:multishot",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Fires 3 arrows for the cost of 1|The extra arrows can't be picked up|Uses 3 durability per shot",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:crossbow"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Pillagers"
+    }
+  ]
+}

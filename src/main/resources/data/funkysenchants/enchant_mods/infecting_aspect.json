@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:infecting_aspect",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Infect enemies."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "enchantment.minecraft.lure",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:lure'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 21,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:lure",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Fish bite 5 seconds sooner per level|Normal wait is 5 to 30 seconds",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:fishing_rod"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:fisherman\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Fisherman",
+      "workstation": "minecraft:barrel"
+    },
+    {
+      "type": "funkysenchants:acquisition_continued",
+      "text": "Fishing"
+    }
+  ]
+}

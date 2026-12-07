@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "funkysenchants:item/common_mod_item" },
+  "overrides": [
+    { "predicate": { "funkysenchants:rarity": 0.1 }, "model": "funkysenchants:item/epic_mod_item" },
+    { "predicate": { "funkysenchants:rarity": 0.2 }, "model": "funkysenchants:item/legendary_mod_item" },
+    { "predicate": { "funkysenchants:rarity": 0.3 }, "model": "funkysenchants:item/curse_mod_item" }
+  ]
+}

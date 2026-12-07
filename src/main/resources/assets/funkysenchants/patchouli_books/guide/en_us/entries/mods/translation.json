@@ -1,0 +1,27 @@
+{
+  "name": "enchantment.funkysenchants.translation",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:translation'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 216,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:translation",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Trade with piglins and witches|Each has 5 trades, with stock that never restocks|Remnants no longer flee from you",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_helmet"
+    },
+    {
+      "type": "funkysenchants:acquisition_piglin"
+    }
+  ]
+}

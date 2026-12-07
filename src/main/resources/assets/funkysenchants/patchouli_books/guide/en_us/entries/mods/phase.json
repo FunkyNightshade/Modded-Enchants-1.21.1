@@ -1,0 +1,29 @@
+{
+  "name": "enchantment.funkysenchants.phase",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:phase'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 122,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:phase",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Arrows pass through up to level blocks|Blocks that can't be broken still stop them|They leave with most of their speed",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_2",
+      "item0": "minecraft:bow",
+      "item1": "minecraft:crossbow"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Any mob a player kills through a block not with a Phase arrow"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "book.funkysenchants.guide.misc.workstations",
+  "icon": "funkysenchants:modding_bench_block",
+  "category": "funkysenchants:misc",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": ""
+    }
+  ]
+}

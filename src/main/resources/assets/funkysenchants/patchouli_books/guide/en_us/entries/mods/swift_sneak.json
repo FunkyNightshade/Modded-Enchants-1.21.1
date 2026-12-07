@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.swift_sneak",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:swift_sneak'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 34,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:swift_sneak",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Sneaking speed = 30% + 15% × level of walking speed|75% at level III",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_leggings"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Cats|Killing Ocelots"
+    }
+  ]
+}

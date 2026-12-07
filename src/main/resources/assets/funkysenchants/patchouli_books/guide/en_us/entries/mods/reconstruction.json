@@ -1,0 +1,44 @@
+{
+  "name": "enchantment.funkysenchants.reconstruction",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:reconstruction'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 126,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:reconstruction",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Repairs itself with its repair material from your inventory|Bows, crossbows and fishing rods use string; tridents use prismarine shards|Each material restores a quarter of its max durability|Works while worn or held",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_17",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots",
+      "item4": "minecraft:elytra",
+      "item5": "minecraft:diamond_sword",
+      "item6": "minecraft:diamond_axe",
+      "item7": "minecraft:mace",
+      "item8": "minecraft:trident",
+      "item9": "minecraft:bow",
+      "item10": "minecraft:crossbow",
+      "item11": "minecraft:diamond_pickaxe",
+      "item12": "minecraft:diamond_shovel",
+      "item13": "minecraft:diamond_hoe",
+      "item14": "minecraft:fishing_rod",
+      "item15": "minecraft:shield",
+      "item16": "minecraft:wolf_armor"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Iron Golems killed by a player who repaired it with an iron ingot"
+    }
+  ]
+}

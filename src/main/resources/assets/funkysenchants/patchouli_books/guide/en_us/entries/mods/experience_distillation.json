@@ -1,0 +1,33 @@
+{
+  "name": "enchantment.funkysenchants.experience_distillation",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:experience_distillation'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 107,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:experience_distillation",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Each item a mob you kill would drop becomes 1 experience instead|Rare drops, like a zombie's iron ingot, become 2|Dismemberment's extra drops are distilled too|The mob's own experience still drops as normal|Mods are distilled too, counting as rare|Bosses are never distilled|Incompatible with Mending",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_6",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace",
+      "item3": "minecraft:trident",
+      "item4": "minecraft:bow",
+      "item5": "minecraft:crossbow"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Witches"
+    }
+  ]
+}

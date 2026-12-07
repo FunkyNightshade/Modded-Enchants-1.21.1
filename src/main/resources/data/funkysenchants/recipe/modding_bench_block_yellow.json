@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "modding_bench",
+  "pattern": ["WWW", "SMS", "SGS"],
+  "key": {
+    "W": { "item": "minecraft:yellow_wool" },
+    "S": { "item": "minecraft:stone_bricks" },
+    "M": [
+      { "item": "funkysenchants:enchant_mod" },
+      { "item": "funkysenchants:tainted_mod" }
+    ],
+    "G": { "item": "minecraft:gold_block" }
+  },
+  "result": {
+    "id": "funkysenchants:modding_bench_block",
+    "count": 1,
+    "components": { "minecraft:block_state": { "color": "yellow" } }
+  }
+}

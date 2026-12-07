@@ -50,7 +50,15 @@ Overhauling the enchantment system by creating a leveling system for tools, weap
 '''
 
 [[mixins]]
-config="moddedenchants.mixins.json"
+config="funkysenchants.mixins.json"
+
+# Only does anything with Jade installed (its mixin is @Pseudo, and the config isn't required)
+[[mixins]]
+config="funkysenchants.jade.mixins.json"
+
+# Only does anything with Patchouli installed: old guide books from before the rename (its mixin is @Pseudo)
+[[mixins]]
+config="funkysenchants.patchouli.mixins.json"
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
 #[[mixins]]

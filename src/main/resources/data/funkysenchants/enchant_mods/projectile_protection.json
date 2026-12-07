@@ -1,0 +1,16 @@
+{
+  "enchantment": "minecraft:projectile_protection",
+  "max_level": 4,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": [
+    "minecraft:protection",
+    "minecraft:blast_protection",
+    "minecraft:fire_protection",
+    "funkysenchants:augmenting_protection"
+  ],
+  "description": [
+    "Reduced damage from projectiles."
+  ],
+  "per_level": "+8% projectile protection"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "enchantment.funkysenchants.lightning_aspect",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:lightning_aspect'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 118,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:lightning_aspect",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Fully charged hits call down lightning on the target|It chains up to 4 blocks to nearby enemies, up to 3 at a time and 5 deep|Each chained target takes 2 damage",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_4",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace",
+      "item3": "minecraft:trident"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Any mob struck by lightning"
+    }
+  ]
+}

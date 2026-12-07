@@ -1,0 +1,11 @@
+{
+  "enchantment": "funkysenchants:dismemberment",
+  "max_level": 4,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": [],
+  "description": [
+    "Kills can tear foes apart, each piece dropping more loot."
+  ],
+  "per_level": "+5% chance per body part"
+}

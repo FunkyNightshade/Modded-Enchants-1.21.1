@@ -1,0 +1,29 @@
+{
+  "name": "item.funkysenchants.special_mod.berserkers_edge",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:sharpness'},funkysenchants:special_mod='COMBAT_SHARPENING']",
+  "category": "funkysenchants:mods",
+  "sortnum": 201,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:sharpness",
+      "special": "COMBAT_SHARPENING"
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Each kill adds a stack of Sharpness I for 45 seconds|Holds 2 + level stacks (3 at level I, 6 at IV)|Kills with a bow count for that bow",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_2",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Wardens|Nether Fortress chests|Trial Chamber loot|Bastion chests"
+    }
+  ]
+}

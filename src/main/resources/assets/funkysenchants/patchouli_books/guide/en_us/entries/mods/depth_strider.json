@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.depth_strider",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:depth_strider'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 8,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:depth_strider",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Water slows you 1/3 less per level|At level III you move as fast as on land",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_boots"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Drowneds|Fishing"
+    }
+  ]
+}

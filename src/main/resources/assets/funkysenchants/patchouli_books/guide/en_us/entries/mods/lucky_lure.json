@@ -1,0 +1,28 @@
+{
+  "name": "item.funkysenchants.special_mod.lucky_lure",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:lure'},funkysenchants:special_mod='LUCKY_LURE']",
+  "category": "funkysenchants:mods",
+  "sortnum": 20,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:lure",
+      "special": "LUCKY_LURE"
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Each catch adds a stack of Lure I for 60 seconds|Holds 2 + level stacks (3 at level I, 5 at III)",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:fishing_rod"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Fishing with a rod that has Lure III and Luck of the Sea III"
+    }
+  ]
+}

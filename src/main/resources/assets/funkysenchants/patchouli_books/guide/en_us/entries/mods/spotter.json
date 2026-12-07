@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.spotter",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:spotter'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 132,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:spotter",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Look at a creature through a spyglass for 3 seconds to mark it for 5|Marks reach 60 blocks|Arrows from this bow ignore gravity and curve toward the mark|Can't be combined with Homing or Raycast",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:bow"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Bastion chests|Nether Fortress chests|End City chests|Woodland Mansion chests"
+    }
+  ]
+}

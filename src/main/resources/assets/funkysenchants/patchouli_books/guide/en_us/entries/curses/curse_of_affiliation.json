@@ -1,0 +1,43 @@
+{
+  "name": "enchantment.funkysenchants.curse_of_affiliation",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:curse_of_affiliation'}]",
+  "category": "funkysenchants:curses",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:curse_of_affiliation",
+      "special": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "    This curse piqued my interest in how selective it is in regards to who it targets. Out of curiosity I had modified a sword with this curse to see what effects it may grant. Disappointingly, however, it seemed to have little to no effect."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "    After a few weeks of experimentation yielded no results, I turned my attention to other studies, and the curse quickly became forgotten. This unfortunately landed me in a most perilous situation. A few months later I had taken this same sword on a quick excursion to the nether only to find myself faced with an aggressive piglin."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "This creature bore no armor, yet I was unable to pierce its porcine skin. This led me to the realization that the curse of affiliation renders one unable to inflict damage upon a designated creature chosen by the curse itself. I later confirmed that each curse chooses a unique creature, though the reasons for which creatures are chosen remain a mystery."
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Summary",
+      "text": "The weapon can't damage one chosen creature|Half the time it's a whole group instead (Undead, Netherborn, Hostile Creatures...)|Covers melee, fired arrows and tridents, and Spectral Slash|Up to 3 on one weapon, each against something different",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_8",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace",
+      "item3": "minecraft:trident",
+      "item4": "minecraft:bow",
+      "item5": "minecraft:crossbow",
+      "item6": "minecraft:wolf_armor",
+      "item7": "minecraft:diamond_horse_armor"
+    }
+  ]
+}

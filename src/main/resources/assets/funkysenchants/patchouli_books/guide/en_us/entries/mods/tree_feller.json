@@ -1,0 +1,30 @@
+{
+  "name": "enchantment.funkysenchants.tree_feller",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:tree_feller'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 135,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:tree_feller",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Chopping a log fells the whole tree, bottom to top|Up to 512 logs, with its leaves|Each log costs durability; sneak to chop just one",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_axe"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:toolsmith\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Toolsmith",
+      "workstation": "minecraft:smithing_table"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "enchantment.funkysenchants.heating",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:heating'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 14,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:heating",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "You never freeze: powder snow doesn't chill, slow or hurt you|Blocks all freezing damage|A piglin wearing it stays warm in the Overworld, never zombifies and never despawns|Piglins pick up chestplates, so you can drop one for them",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_chestplate"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:armorer\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Armorer",
+      "workstation": "minecraft:blast_furnace"
+    }
+  ]
+}

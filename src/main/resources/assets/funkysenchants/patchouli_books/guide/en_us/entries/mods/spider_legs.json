@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.spider_legs",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:spider_legs'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 32,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:spider_legs",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Climb walls like a spider",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_leggings"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Spiders|Killing Cave Spiders"
+    }
+  ]
+}

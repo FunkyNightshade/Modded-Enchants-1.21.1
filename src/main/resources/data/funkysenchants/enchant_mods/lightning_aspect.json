@@ -1,0 +1,16 @@
+{
+  "enchantment": "funkysenchants:lightning_aspect",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [
+    "minecraft:fire_aspect",
+    "minecraft:sweeping_edge",
+    "funkysenchants:deteriorating_aspect",
+    "funkysenchants:infecting_aspect"
+  ],
+  "description": [
+    "Enemies are struck with lightning.",
+    "Lightning chains between enemies."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "enchantment": "funkysenchants:experience_distillation",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [
+    "minecraft:mending"
+  ],
+  "description": [
+    "Mobs you kill drop experience instead of items."
+  ]
+}

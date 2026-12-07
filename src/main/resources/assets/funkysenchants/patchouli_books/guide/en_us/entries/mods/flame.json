@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.minecraft.flame",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:flame'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 111,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:flame",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Arrows set targets on fire for 5 seconds|Arrows light TNT they hit",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:bow"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Ghasts"
+    }
+  ]
+}

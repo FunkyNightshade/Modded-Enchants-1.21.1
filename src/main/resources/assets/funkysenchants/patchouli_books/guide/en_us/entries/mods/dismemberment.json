@@ -1,0 +1,30 @@
+{
+  "name": "enchantment.funkysenchants.dismemberment",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:dismemberment'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 104,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:dismemberment",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Every kill blows the mob apart, away from you|Each body part has a 5% × level chance to be severed: another roll of loot|A head severed by a killing blow to the head drops the mob's head instead|Can't be combined with Looting|Bosses are never dismembered",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_axe"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:butcher\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Butcher",
+      "workstation": "minecraft:smoker"
+    }
+  ]
+}

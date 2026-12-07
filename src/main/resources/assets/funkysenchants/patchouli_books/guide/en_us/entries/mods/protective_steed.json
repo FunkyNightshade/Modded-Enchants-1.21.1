@@ -1,0 +1,30 @@
+{
+  "name": "enchantment.funkysenchants.protective_steed",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:protective_steed'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 25,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:protective_steed",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Your horse attacks whatever hurts you, and whatever you attack|Leaves creepers alone and backs away from them",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_horse_armor"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:shepherd\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Shepherd",
+      "workstation": "minecraft:loom"
+    }
+  ]
+}

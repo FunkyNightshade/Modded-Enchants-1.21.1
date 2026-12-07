@@ -1,0 +1,27 @@
+{
+  "name": "enchantment.minecraft.looting",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:looting'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 208,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "minecraft:looting",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Each mob drop can have up to +level extra items|+1% chance of rare drops per level",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_sword"
+    },
+    {
+      "type": "funkysenchants:acquisition_piglin"
+    }
+  ]
+}

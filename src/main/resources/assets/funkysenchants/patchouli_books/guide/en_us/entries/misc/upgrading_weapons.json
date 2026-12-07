@@ -1,0 +1,13 @@
+{
+  "name": "book.funkysenchants.guide.misc.upgrading_weapons",
+  "icon": "funkysenchants:mod_point_upgrade",
+  "category": "funkysenchants:misc",
+  "sortnum": 2,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": ""
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:imbibition",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Replenishes health and active effects by drinking available potions."
+  ]
+}

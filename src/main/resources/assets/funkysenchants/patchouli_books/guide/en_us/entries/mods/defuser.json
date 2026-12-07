@@ -1,0 +1,31 @@
+{
+  "name": "enchantment.funkysenchants.defuser",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:defuser'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 6,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:defuser",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Hitting a hissing creeper has a 25% × level chance to reset its fuse|Always works at level IV",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_4",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:diamond_axe",
+      "item2": "minecraft:mace",
+      "item3": "minecraft:trident"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Creepers"
+    }
+  ]
+}
