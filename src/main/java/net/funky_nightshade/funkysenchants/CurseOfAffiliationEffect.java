@@ -67,8 +67,6 @@ public final class CurseOfAffiliationEffect {
     private static final String AFFILIATION_TAG = FunkysEnchants.MODID + ":affiliation";
     private static final String GROUP_PREFIX = "#";
     private static final int INVENTORY_CHECK_INTERVAL = 20;
-    /** How often a curse lands on a whole group rather than one kind of mob. */
-    private static final float GROUP_CHANCE = 0.5F;
 
     /** A group of creatures a weapon can be affiliated with as a whole. */
     private enum Group {
@@ -181,7 +179,7 @@ public final class CurseOfAffiliationEffect {
         List<Affiliation> groups = open.stream().filter(candidate -> candidate instanceof OfGroup).toList();
         List<Affiliation> singles = open.stream().filter(candidate -> candidate instanceof Single).toList();
         // Half the time a group, half the time one kind of mob (whichever has any left, if one has run out)
-        boolean group = singles.isEmpty() || !groups.isEmpty() && random.nextFloat() < GROUP_CHANCE;
+        boolean group = singles.isEmpty() || !groups.isEmpty() && random.nextFloat() < FunkysConfig.TUNING_CURSE_OF_AFFILIATION_GROUP_CHANCE.get();
         List<Affiliation> pool = group ? groups : singles;
         if (pool.isEmpty()) return;
         Affiliation chosen = pool.get(random.nextInt(pool.size()));

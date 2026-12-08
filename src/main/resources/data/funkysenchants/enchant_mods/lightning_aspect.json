@@ -1,8 +1,8 @@
 {
   "enchantment": "funkysenchants:lightning_aspect",
-  "max_level": 1,
+  "max_level": 2,
   "drain": 10,
-  "drainPerLevel": 0,
+  "drainPerLevel": 4,
   "incompatible": [
     "minecraft:fire_aspect",
     "minecraft:sweeping_edge",
@@ -12,5 +12,6 @@
   "description": [
     "Enemies are struck with lightning.",
     "Lightning chains between enemies."
-  ]
+  ],
+  "per_level": "lightning branches out to 2 more enemies"
 }

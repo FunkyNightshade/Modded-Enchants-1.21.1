@@ -35,14 +35,12 @@ import java.util.WeakHashMap;
  * </ul>
  */
 public final class WolfArmorEffects {
-    public static final double RANGE = 32.0;
     private static final ResourceKey<Enchantment> PROTECTION_KEY = ResourceKey.create(
             Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace("protection"));
     private static final ResourceKey<Enchantment> MENDING_KEY = ResourceKey.create(
             Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace("mending"));
     private static final ResourceKey<Enchantment> FROST_WALKER_KEY = ResourceKey.create(
             Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace("frost_walker"));
-    private static final float PROTECTION_PER_LEVEL = 0.04F;
     private static final int MAX_PROTECTION = 20; // vanilla's cap on protection points
 
     // Game time of each player's latest orb pickup, so only orb experience mends wolf armor, not /xp or smelting
@@ -52,9 +50,9 @@ public final class WolfArmorEffects {
 
     /** Living, tamed wolves owned by this player within {@link #RANGE} blocks that wear armor, nearest first. */
     public static List<Wolf> armoredWolvesNear(Player owner) {
-        return owner.level().getEntitiesOfClass(Wolf.class, owner.getBoundingBox().inflate(RANGE),
+        return owner.level().getEntitiesOfClass(Wolf.class, owner.getBoundingBox().inflate(FunkysConfig.TUNING_WOLF_ARMOR_RANGE.get()),
                         wolf -> wolf.isAlive() && wolf.isOwnedBy(owner) && wolf.hasArmor()
-                                && wolf.distanceToSqr(owner) <= RANGE * RANGE)
+                                && wolf.distanceToSqr(owner) <= FunkysConfig.TUNING_WOLF_ARMOR_RANGE.get() * FunkysConfig.TUNING_WOLF_ARMOR_RANGE.get())
                 .stream()
                 .sorted(Comparator.comparingDouble(wolf -> wolf.distanceToSqr(owner)))
                 .toList();
@@ -77,7 +75,7 @@ public final class WolfArmorEffects {
 
         int level = ModdedGear.netLevel(armor, PROTECTION_KEY);
         if (level > 0) {
-            event.setAmount(event.getAmount() * (1.0F - Math.min(level, MAX_PROTECTION) * PROTECTION_PER_LEVEL));
+            event.setAmount(event.getAmount() * (1.0F - Math.min(level, MAX_PROTECTION) * FunkysConfig.TUNING_WOLF_ARMOR_PROTECTION_PER_LEVEL.get()));
         }
     }
 

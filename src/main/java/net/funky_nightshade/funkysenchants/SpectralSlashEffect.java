@@ -25,7 +25,6 @@ public final class SpectralSlashEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "spectral_slash")
     );
-    private static final double RANGE_PER_LEVEL = 5.0;
     // Upright, like an overhead chop. Each slash then varies from this by up to MAX_TILT_RADIANS either way.
     private static final float BASE_TILT_RADIANS = 90.0F * Mth.DEG_TO_RAD;
     private static final float MAX_TILT_RADIANS = 35.0F * Mth.DEG_TO_RAD;
@@ -62,7 +61,7 @@ public final class SpectralSlashEffect {
         float tilt = BASE_TILT_RADIANS + (player.getRandom().nextFloat() * 2.0F - 1.0F) * MAX_TILT_RADIANS;
         level.addFreshEntity(new SpectralSlash(level, player, weapon,
                 (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE),
-                level(weapon) * RANGE_PER_LEVEL, center, direction, tilt, meleeTarget));
+                level(weapon) * FunkysConfig.TUNING_SPECTRAL_SLASH_RANGE_PER_LEVEL.get(), center, direction, tilt, meleeTarget));
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 0.7F, 1.4F);
     }

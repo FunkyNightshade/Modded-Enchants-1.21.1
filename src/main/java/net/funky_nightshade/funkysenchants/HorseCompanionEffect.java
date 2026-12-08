@@ -50,18 +50,13 @@ public final class HorseCompanionEffect {
     // A wolf's follow distances
     private static final double START_FOLLOW_DISTANCE = 10.0;
     private static final double STOP_FOLLOW_DISTANCE = 2.0;
-    private static final double TELEPORT_DISTANCE = 12.0;
     // A brisk trot, faster than a horse's usual amble, so it keeps up with a walking or sprinting owner
     private static final double FOLLOW_SPEED = 1.8;
     // Idle animations like grazing only happen this close to the owner
     private static final double IDLE_DISTANCE = 4.0;
 
     private static final double CHASE_SPEED = 1.2;
-    private static final float KICK_DAMAGE = 6.0F;
     private static final float KICK_KNOCKBACK = 0.8F;
-    private static final int KICK_COOLDOWN_TICKS = 20;
-    // Gives up on a target this far away
-    private static final double MAX_CHASE_DISTANCE = 24.0;
     private static final float CREEPER_AVOID_DISTANCE = 6.0F;
 
     HorseCompanionEffect() {}
@@ -164,7 +159,7 @@ public final class HorseCompanionEffect {
             horse.getLookControl().setLookAt(owner, 10.0F, horse.getMaxHeadXRot());
             if (--repathDelay > 0) return;
             repathDelay = adjustedTickDelay(10);
-            if (horse.distanceToSqr(owner) >= TELEPORT_DISTANCE * TELEPORT_DISTANCE) {
+            if (horse.distanceToSqr(owner) >= FunkysConfig.TUNING_HORSE_COMPANIONS_TELEPORT_DISTANCE.get() * FunkysConfig.TUNING_HORSE_COMPANIONS_TELEPORT_DISTANCE.get()) {
                 teleportNear(horse, owner);
             } else {
                 horse.getNavigation().moveTo(owner, FOLLOW_SPEED);
@@ -279,7 +274,7 @@ public final class HorseCompanionEffect {
         public boolean canContinueToUse() {
             LivingEntity target = horse.getTarget();
             return canUse() && target != null
-                    && horse.distanceToSqr(target) < MAX_CHASE_DISTANCE * MAX_CHASE_DISTANCE;
+                    && horse.distanceToSqr(target) < FunkysConfig.TUNING_HORSE_COMPANIONS_MAX_CHASE_DISTANCE.get() * FunkysConfig.TUNING_HORSE_COMPANIONS_MAX_CHASE_DISTANCE.get();
         }
 
         @Override
@@ -292,7 +287,7 @@ public final class HorseCompanionEffect {
             LivingEntity target = horse.getTarget();
             // Lost track of it or it's gone: stop chasing, the same way a wolf gives up
             if (target == null || !target.isAlive()
-                    || horse.distanceToSqr(target) >= MAX_CHASE_DISTANCE * MAX_CHASE_DISTANCE) {
+                    || horse.distanceToSqr(target) >= FunkysConfig.TUNING_HORSE_COMPANIONS_MAX_CHASE_DISTANCE.get() * FunkysConfig.TUNING_HORSE_COMPANIONS_MAX_CHASE_DISTANCE.get()) {
                 horse.setTarget(null);
             }
             horse.getNavigation().stop();
@@ -315,14 +310,14 @@ public final class HorseCompanionEffect {
             if (cooldown > 0) cooldown--;
             if (cooldown <= 0 && horse.isWithinMeleeAttackRange(target) && horse.hasLineOfSight(target)) {
                 kick(target);
-                cooldown = adjustedTickDelay(KICK_COOLDOWN_TICKS);
+                cooldown = adjustedTickDelay(FunkysConfig.TUNING_HORSE_COMPANIONS_KICK_COOLDOWN.get());
             }
         }
 
         private void kick(LivingEntity target) {
             // Rears up with an angry whinny, the same as when it throws off a rider
             horse.makeMad();
-            if (target.hurt(horse.damageSources().mobAttack(horse), KICK_DAMAGE)) {
+            if (target.hurt(horse.damageSources().mobAttack(horse), FunkysConfig.TUNING_HORSE_COMPANIONS_KICK_DAMAGE.get())) {
                 target.knockback(KICK_KNOCKBACK, horse.getX() - target.getX(), horse.getZ() - target.getZ());
                 horse.setLastHurtMob(target);
             }

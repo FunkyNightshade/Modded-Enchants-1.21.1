@@ -22,8 +22,6 @@ public final class DeteriorationEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "deteriorating_aspect")
     );
-    private static final float ASPECT_CHANCE = 0.10F;
-    private static final float WITHER_SKULL_CHANCE = 0.05F;
 
     DeteriorationEffect() {}
 
@@ -51,11 +49,11 @@ public final class DeteriorationEffect {
     private static float chanceFrom(DamageSource source) {
         // Covers direct hits and the skull's blast, which is most of the damage a skull does in a real fight
         if (source.getDirectEntity() instanceof WitherSkull) {
-            return source.getEntity() instanceof WitherBoss ? WITHER_SKULL_CHANCE : 0.0F;
+            return source.getEntity() instanceof WitherBoss ? FunkysConfig.TUNING_DETERIORATING_ASPECT_WITHER_SKULL_CHANCE.get() : 0.0F;
         }
         boolean melee = source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK);
         return melee && source.getEntity() instanceof LivingEntity attacker
                 && ModdedGear.netLevel(attacker.getMainHandItem(), DETERIORATING_ASPECT_KEY) > 0
-                ? ASPECT_CHANCE : 0.0F;
+                ? FunkysConfig.TUNING_DETERIORATING_ASPECT_CHANCE.get() : 0.0F;
     }
 }

@@ -19,7 +19,6 @@ final class BarterRewards {
     private static final ModDropTier COMMON = ModDropTiers.COMMON;
     private static final ModDropTier EPIC = ModDropTiers.EPIC;
     private static final ModDropTier LEGENDARY = ModDropTiers.LEGENDARY;
-    private static final float TAINTED_WEIGHT = 0.005F;
 
     private record Candidate(ItemStack mod, float weight) {}
 
@@ -36,16 +35,17 @@ final class BarterRewards {
         }
         List<Candidate> candidates = new ArrayList<>();
         for (ItemStack mod : FunkysEnchants.allMods(registries)) {
-            if (!isSameMod(mod, offered) && !isCraftedOnly(mod)) {
-                candidates.add(new Candidate(mod, tierOf(mod).chance()));
-            }
+            if (isSameMod(mod, offered) || isExcluded(mod)) continue;
+            float weight = weight(mod);
+            if (weight > 0.0F) candidates.add(new Candidate(mod, weight));
         }
-        if (!offered.is(FunkysEnchants.TAINTED_MOD_ITEM.get())) {
-            // Unrolled too, as above
-            if (FunkysEnchants.generateTaintedMod(registries).isPresent()) {
-                candidates.add(new Candidate(new ItemStack(FunkysEnchants.TAINTED_MOD_ITEM.get()), TAINTED_WEIGHT));
-            }
+        // Unrolled too, as above
+        float taintedWeight = FunkysConfig.REMNANT_TAINTED_WEIGHT.get();
+        if (taintedWeight > 0.0F && FunkysEnchants.generateTaintedMod(registries).isPresent()) {
+            candidates.add(new Candidate(new ItemStack(FunkysEnchants.TAINTED_MOD_ITEM.get()), taintedWeight));
         }
+        // The config left nothing to trade: the offer is handed back
+        if (candidates.isEmpty()) return offered.copyWithCount(1);
 
         float total = 0.0F;
         for (Candidate candidate : candidates) total += candidate.weight();
@@ -83,13 +83,27 @@ final class BarterRewards {
         return CRAFTED_ONLY.contains(enchantment.location().getPath()) ? LEGENDARY : EPIC;
     }
 
-    /** Mods that can only be crafted, which the remnant never hands out. */
+    /** Mods that can only be crafted: legendary, for ranking. Which ones the Remnant never hands out is configured. */
     private static final Set<String> CRAFTED_ONLY = Set.of("icarus", "phoenix", "resurrection");
 
-    private static boolean isCraftedOnly(ItemStack mod) {
+    /** Switched off, or one the config keeps out of the Remnant's pool. */
+    private static boolean isExcluded(ItemStack mod) {
         ResourceKey<Enchantment> enchantment = mod.get(FunkysEnchants.ENCHANT_MOD.get()).enchantment();
-        return enchantment.location().getNamespace().equals(FunkysEnchants.MODID)
-                && CRAFTED_ONLY.contains(enchantment.location().getPath());
+        return !FunkysConfig.isModEnabled(enchantment) || FunkysConfig.REMNANT_EXCLUDED.get().contains(enchantment);
+    }
+
+    /** The mod's own configured weight if it has one, otherwise its tier's. */
+    private static float weight(ItemStack mod) {
+        ResourceKey<Enchantment> enchantment = mod.get(FunkysEnchants.ENCHANT_MOD.get()).enchantment();
+        for (FunkysConfig.ModWeight override : FunkysConfig.REMNANT_MOD_WEIGHTS.get()) {
+            if (override.mod().equals(enchantment)) return override.weight();
+        }
+        // The configured rarity first (other mods' enchantments always have one), otherwise its drop tier
+        ModRarity rarity = ModdedGear.CURSES.contains(enchantment) ? null : ModRarity.configured(enchantment);
+        ModDropTier tier = tierOf(mod);
+        if (rarity == ModRarity.LEGENDARY || rarity == null && tier == LEGENDARY) return FunkysConfig.REMNANT_LEGENDARY_WEIGHT.get();
+        if (rarity == ModRarity.EPIC || rarity == null && tier == EPIC) return FunkysConfig.REMNANT_EPIC_WEIGHT.get();
+        return FunkysConfig.REMNANT_COMMON_WEIGHT.get();
     }
 
     private static boolean isSameMod(ItemStack mod, ItemStack offered) {

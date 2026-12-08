@@ -46,7 +46,18 @@ public final class SpotterClient {
     private static int pendingGap;
     private static int nextDingIn;
     /** Which lock-on progress ticks ring a chime. Worked out backwards from the lock, so the end is exact. */
-    private static final boolean[] CHIME_AT = chimeSchedule();
+    /** The chimes' schedule, rebuilt whenever the configured lock-on time changes. */
+    private static boolean[] chimeAt = new boolean[0];
+    private static int chimeAtLock = -1;
+
+    private static boolean[] chimeAt() {
+        int lock = FunkysConfig.TUNING_SPOTTER_LOCK_ON_TIME.get();
+        if (lock != chimeAtLock) {
+            chimeAt = chimeSchedule();
+            chimeAtLock = lock;
+        }
+        return chimeAt;
+    }
 
     private static int progress;
     private static int markedId = -1;
@@ -55,7 +66,7 @@ public final class SpotterClient {
     private SpotterClient() {}
 
     private static boolean[] chimeSchedule() {
-        int lock = SpotterEffect.LOCK_TICKS;
+        int lock = FunkysConfig.TUNING_SPOTTER_LOCK_ON_TIME.get();
         boolean[] at = new boolean[lock + 1];
         int tick = lock;
         while (true) {
@@ -85,7 +96,7 @@ public final class SpotterClient {
             // Lost part way: the build-up's ding, then a lower one
             dings(FAIL_GAP_TICKS, TONE_PITCH, FAIL_PITCH);
             ticks = 0;
-        } else if (ticks > 0 && ticks < CHIME_AT.length && CHIME_AT[ticks]) {
+        } else if (ticks > 0 && ticks < chimeAt().length && chimeAt()[ticks]) {
             // A ding, quickening as the lock-on closes in
             play(TONE, TONE_PITCH);
         }
@@ -155,8 +166,8 @@ public final class SpotterClient {
 
         event.setCanceled(true);
         if (bar) {
-            EnderTeleportBarClient.render(event.getGuiGraphics(), SpotterEffect.LOCK_TICKS - progress,
-                    SpotterEffect.LOCK_TICKS, DARK_COPPER, LIGHT_COPPER);
+            EnderTeleportBarClient.render(event.getGuiGraphics(), FunkysConfig.TUNING_SPOTTER_LOCK_ON_TIME.get() - progress,
+                    FunkysConfig.TUNING_SPOTTER_LOCK_ON_TIME.get(), DARK_COPPER, LIGHT_COPPER);
         }
     }
 }

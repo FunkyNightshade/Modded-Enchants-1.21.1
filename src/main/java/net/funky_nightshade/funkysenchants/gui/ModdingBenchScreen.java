@@ -1,6 +1,10 @@
 package net.funky_nightshade.funkysenchants.gui;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
+import net.minecraft.Util;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.funky_nightshade.funkysenchants.FunkysEnchants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -32,6 +36,16 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
     // The smallest orb: the 8x8 pixels at the middle of the sheet's first 16x16 frame, drawn as wide as the lock
     private static final int ORB_U = 4, ORB_V = 4, ORB_PIXELS = 8;
     private static final int ORB_SIZE = 5;
+
+    // A mod that can't go in the slot it was clicked into flashes red, with any installed mods it clashes with
+    private static final int FLASHES = 3;
+    private static final long FLASH_MS = 450; // each flash fades in and back out over this long
+    /** How much green and blue are left at the height of a flash. */
+    private static final float FLASH_GREEN_BLUE = 0.25F;
+    // Slot items are drawn 100 up (and the item itself 150 more); the red copy goes just over them, under the chains
+    private static final float SLOT_RED_Z = 110.0F;
+    private long flashStart = -1;
+    private java.util.List<Integer> flashSlots = java.util.List.of();
 
     public ModdingBenchScreen(ModdingBenchMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -138,8 +152,65 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
     }
 
     @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        // Clicking a mod into a slot it can't go in: flash it, and the installed mods it clashes with
+        Slot slot = hoveredSlot;
+        ItemStack carried = menu.getCarried();
+        // Only for mods: other items (a Drain Reducer, say, which is used by clicking a slot) are left alone
+        boolean isMod = carried.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) || carried.is(FunkysEnchants.TAINTED_MOD_ITEM.get());
+        if (slot != null && isMod && slot.isActive()) {
+            int modSlot = menu.modSlotIndex(slot);
+            // Not enough points isn't flashed: the points counter already shows that
+            if (modSlot >= 0 && !menu.canInstallAt(carried, modSlot) && !menu.blockedOnlyByPoints(carried, modSlot)) {
+                flashSlots = menu.conflictingSlots(carried, modSlot);
+                flashStart = Util.getMillis();
+                // A villager's "hm-mm", heard only by this player
+                net.minecraft.client.Minecraft.getInstance().getSoundManager().play(
+                        net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                                net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0F, 0.6F));
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    /** How red the flash is right now, from 0 to 1: each flash eases in and back out. */
+    private float flashRedness() {
+        if (flashStart < 0) return 0.0F;
+        long elapsed = Util.getMillis() - flashStart;
+        if (elapsed >= FLASH_MS * FLASHES) {
+            flashStart = -1;
+            return 0.0F;
+        }
+        float phase = (float) (elapsed % FLASH_MS) / FLASH_MS;
+        return Mth.sin(phase * Mth.PI);
+    }
+
+    /** The item drawn again over itself, tinted red by {@code redness}. */
+    private static void drawRed(GuiGraphics g, ItemStack stack, int x, int y, float z, float redness) {
+        float greenBlue = 1.0F - redness * (1.0F - FLASH_GREEN_BLUE);
+        g.flush();
+        RenderSystem.setShaderColor(1.0F, greenBlue, greenBlue, 1.0F);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, z);
+        g.renderItem(stack, x, y);
+        g.flush();
+        g.pose().popPose();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
+        float redness = flashRedness();
+        boolean red = redness > 0.0F;
+        if (red && menu.hasGear()) {
+            // The installed mods it clashes with, under any chains
+            for (Slot slot : menu.slots) {
+                if (flashSlots.contains(menu.modSlotIndex(slot)) && slot.hasItem()) {
+                    drawRed(g, slot.getItem(), leftPos + slot.x, topPos + slot.y, SLOT_RED_Z, redness);
+                }
+            }
+        }
         if (menu.hasGear()) {
             for (int i = 0; i < ModdingBenchMenu.MOD_SLOTS; i++) {
                 if (menu.isSlotBound(i)) {
@@ -154,6 +225,10 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
                     g.pose().popPose();
                 }
             }
+        }
+        // The mod in hand, over where the game draws it under the cursor
+        if (red && !menu.getCarried().isEmpty()) {
+            drawRed(g, menu.getCarried(), mouseX - 8, mouseY - 8, 240.0F, redness);
         }
         renderTooltip(g, mouseX, mouseY);
     }

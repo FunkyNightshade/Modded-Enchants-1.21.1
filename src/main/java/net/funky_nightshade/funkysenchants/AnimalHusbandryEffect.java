@@ -26,16 +26,11 @@ public final class AnimalHusbandryEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "animal_husbandry")
     );
-    /** Chance per player-caused breeding of dropping an Animal Husbandry mod. */
-    public static final float BREEDING_DROP_CHANCE = 0.01F;
-    private static final float TWINS_CHANCE = 0.05F;
-    private static final int TAMING_ROLLS = 3;
     public static final int HORSE_TEMPER_GAIN = 15; // vanilla adds 5 each time you're thrown off
     /** Horse taming tries happen this many times as often: about every half second instead of every 2.5. */
     public static final int HORSE_ATTEMPT_SPEEDUP = 5;
     /** Added to the horse's temper (out of 100) for the taming check: 50% on the first try, then 65%, 80%, 95%. */
     public static final int HORSE_TAME_BONUS = 50;
-    private static final double COOLDOWN_RADIUS = 16.0;
     private static final int COOLDOWN_INTERVAL_TICKS = 20;
 
     AnimalHusbandryEffect() {}
@@ -46,7 +41,7 @@ public final class AnimalHusbandryEffect {
 
     /** Replaces vanilla's {@code nextInt(bound) == 0} taming roll, giving a wearer several attempts. */
     public static int tamingRoll(RandomSource random, int bound, Player player) {
-        int rolls = isWearing(player) ? TAMING_ROLLS : 1;
+        int rolls = isWearing(player) ? FunkysConfig.TUNING_ANIMAL_HUSBANDRY_TAMING_ROLLS.get() : 1;
         for (int i = 0; i < rolls; i++) {
             if (random.nextInt(bound) == 0) return 0;
         }
@@ -61,10 +56,10 @@ public final class AnimalHusbandryEffect {
         Player breeder = event.getCausedByPlayer();
         if (breeder == null) return;
         // The only way to get this mod: a player breeding any two animals
-        if (parent.getRandom().nextFloat() < BREEDING_DROP_CHANCE) {
+        if (parent.getRandom().nextFloat() < FunkysConfig.DROPS_CONDITIONAL_ANIMAL_HUSBANDRY_CHANCE.get()) {
             parent.spawnAtLocation(ModdedGear.modFor(KEY, 1));
         }
-        if (!isWearing(breeder) || parent.getRandom().nextFloat() >= TWINS_CHANCE) return;
+        if (!isWearing(breeder) || parent.getRandom().nextFloat() >= FunkysConfig.TUNING_ANIMAL_HUSBANDRY_TWINS_CHANCE.get()) return;
 
         AgeableMob twin = parent.getBreedOffspring(level, mate);
         if (twin == null) return;
@@ -83,9 +78,9 @@ public final class AnimalHusbandryEffect {
             Set<Animal> animals = new HashSet<>();
             for (ServerPlayer player : level.players()) {
                 if (!isWearing(player)) continue;
-                animals.addAll(level.getEntitiesOfClass(Animal.class, player.getBoundingBox().inflate(COOLDOWN_RADIUS),
+                animals.addAll(level.getEntitiesOfClass(Animal.class, player.getBoundingBox().inflate(FunkysConfig.TUNING_ANIMAL_HUSBANDRY_RADIUS.get()),
                         animal -> animal.getAge() > 0
-                                && animal.distanceToSqr(player) <= COOLDOWN_RADIUS * COOLDOWN_RADIUS));
+                                && animal.distanceToSqr(player) <= FunkysConfig.TUNING_ANIMAL_HUSBANDRY_RADIUS.get() * FunkysConfig.TUNING_ANIMAL_HUSBANDRY_RADIUS.get()));
             }
             for (Animal animal : animals) {
                 animal.setAge(Math.max(0, animal.getAge() - COOLDOWN_INTERVAL_TICKS));

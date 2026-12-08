@@ -42,8 +42,6 @@ public final class PhaseEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "phase")
     );
-    /** Blocks per tick while inside blocks. */
-    private static final double PHASE_SPEED = 0.35;
     /** Fraction of its speed the arrow keeps for each block it phases through. */
     private static final double SPEED_KEPT_PER_BLOCK = 0.85;
     // How far past the block face the arrow is put on the tick it starts phasing, so the next tick sees it inside
@@ -120,7 +118,7 @@ public final class PhaseEffect {
             }
         }
 
-        Vec3 motion = state.direction.scale(PHASE_SPEED);
+        Vec3 motion = state.direction.scale(FunkysConfig.TUNING_PHASE_SPEED.get());
         Vec3 next = position.add(motion);
         BlockHitResult ahead = clipIgnoring(level, position, next, arrow, state.phased);
         if (ahead != null) {
@@ -156,7 +154,7 @@ public final class PhaseEffect {
         if (!arrow.level().isClientSide) {
             State state = states.get(arrow);
             // The tick slowed it by drag, so put the phasing speed back before it's sent to the client
-            if (state != null && state.phasing) arrow.setDeltaMovement(state.direction.scale(PHASE_SPEED));
+            if (state != null && state.phasing) arrow.setDeltaMovement(state.direction.scale(FunkysConfig.TUNING_PHASE_SPEED.get()));
         }
     }
 
@@ -174,7 +172,7 @@ public final class PhaseEffect {
         state.phasing = false;
         arrow.setNoPhysics(false);
         if (restoreSpeed) {
-            arrow.setDeltaMovement(state.direction.scale(Math.max(state.exitSpeed, PHASE_SPEED)));
+            arrow.setDeltaMovement(state.direction.scale(Math.max(state.exitSpeed, FunkysConfig.TUNING_PHASE_SPEED.get())));
         }
         markForSync(arrow);
     }

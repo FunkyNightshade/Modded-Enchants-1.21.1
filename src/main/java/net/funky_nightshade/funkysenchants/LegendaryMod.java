@@ -20,7 +20,7 @@ final class LegendaryMod extends ModDropTier {
                 lootMod("piglin_bartering", "funkysenchants:translation"),
                 mobMod("wither", "funkysenchants:deteriorating_aspect", 0.10F),
                 mobMod("ender_dragon", "funkysenchants:draconic_overguard", 0.10F),
-                mobMod("evoker", "funkysenchants:summoner", SummonerEffect.EVOKER_DROP_CHANCE),
+                mobMod("evoker", "funkysenchants:summoner", 0.10F),
                 lootMod("woodland_mansion", "funkysenchants:conscription"),
                 lootMod("stronghold", "funkysenchants:conscription")
         ));

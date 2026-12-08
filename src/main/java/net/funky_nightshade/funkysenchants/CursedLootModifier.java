@@ -30,8 +30,6 @@ public final class CursedLootModifier extends LootModifier {
             RecordCodecBuilder.mapCodec(instance ->
                     codecStart(instance).apply(instance, CursedLootModifier::new));
 
-    private static final float CURSED_CHANCE = 0.50F;
-    private static final float SECOND_CURSE_CHANCE = 0.05F; // of the gear that is already cursed
 
     public CursedLootModifier(LootItemCondition[] conditions) {
         super(conditions);
@@ -43,7 +41,7 @@ public final class CursedLootModifier extends LootModifier {
         for (ItemStack stack : generatedLoot) {
             // Enchanted gear is always cursed; the rest only by chance
             boolean enchanted = EnchantmentHelper.hasAnyEnchantments(stack);
-            if (ModdedGear.isCursable(stack) && (enchanted || random.nextFloat() < CURSED_CHANCE)) {
+            if (ModdedGear.isCursable(stack) && (enchanted || random.nextFloat() < FunkysConfig.CURSING_LOOT_GEAR_CHANCE.get())) {
                 applyCurses(stack, context.getLevel().registryAccess(), random);
             }
         }
@@ -55,6 +53,7 @@ public final class CursedLootModifier extends LootModifier {
         var existing = ModdedGear.modKeys(gear);
         List<Holder.Reference<Enchantment>> pool = new ArrayList<>();
         for (ResourceKey<Enchantment> key : ModdedGear.CURSES) {
+            if (!net.funky_nightshade.funkysenchants.FunkysConfig.isModEnabled(key)) continue;
             // Curse of Affiliation can go on more than once, each time against something new
             if (existing.contains(key) && !(CurseOfAffiliationEffect.isCurse(key) && CurseOfAffiliationEffect.hasRoomFor(gear))) continue;
             lookup.get(key).filter(holder -> ModdedGear.supports(holder, gear)).ifPresent(pool::add);
@@ -69,7 +68,7 @@ public final class CursedLootModifier extends LootModifier {
         slots.removeIf(slot -> !before.get(slot).isEmpty() && ModdedGear.isSlotBound(gear, slot));
         slots.sort(Comparator.comparing(slot -> !before.get(slot).isEmpty())); // stable, so still random within each group
 
-        int count = Math.min(Math.min(pool.size(), slots.size()), random.nextFloat() < SECOND_CURSE_CHANCE ? 2 : 1);
+        int count = Math.min(Math.min(pool.size(), slots.size()), random.nextFloat() < FunkysConfig.CURSING_LOOT_GEAR_SECOND_CURSE_CHANCE.get() ? 2 : 1);
         if (count == 0) return;
         List<ItemStack> after = new ArrayList<>(before);
         for (int i = 0; i < count; i++) {
@@ -78,6 +77,7 @@ public final class CursedLootModifier extends LootModifier {
                     ? CurseOfAffiliationEffect.curseModFor(gear, random) : ModdedGear.curseMod(curseKey));
         }
         ModdingBenchMenu.applyMods(gear, before, after, lookup);
+        if (!FunkysConfig.BIND_FOUND_CURSES.get()) return;
         for (int i = 0; i < count; i++) {
             ModdedGear.setSlotBound(gear, slots.get(i), true);
         }

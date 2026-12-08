@@ -44,8 +44,8 @@ public final class DisarmingEffect {
         int disarmingLevel = getDisarmingLevel(gear);
         if (disarmingLevel <= 0) return;
 
-        // 5% chance per level (up to 15% at level 3)
-        double chance = disarmingLevel * 0.05;
+        // A chance per level (5% by default, so 15% at level 3)
+        double chance = disarmingLevel * FunkysConfig.TUNING_DISARMING_CHANCE_PER_LEVEL.get();
         if (victim.getRandom().nextDouble() >= chance) return;
 
         // Disarm the attacker: drop the item in their main hand

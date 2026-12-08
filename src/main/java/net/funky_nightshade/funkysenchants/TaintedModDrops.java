@@ -12,23 +12,14 @@ import java.util.List;
 import java.util.Optional;
 
 final class TaintedModDrops {
-    // Covers trial chamber chests, vault rewards and decorated pots (the pots are why this is kept low)
-    static final float TRIAL_CHAMBER_CHANCE = 0.01F;
-    static final float OMINOUS_VAULT_CHANCE = 0.15F;
-    static final float END_CITY_CHANCE = 0.10F;
-    static final float FORTRESS_CHANCE = 0.05F;
-    // The dragon's drops, rolled once for each player at the fight: one each, then a chance of a second and a third
-    static final float DRAGON_SECOND_CHANCE = 0.50F, DRAGON_THIRD_CHANCE = 0.05F;
-    /** How near the dragon a player must be when it dies to count as at the fight (as vanilla's own fight tracks). */
-    static final double DRAGON_FIGHT_RANGE = 192.0;
 
     private TaintedModDrops() {}
 
     static List<ItemStack> roll(LootContext context) {
         String path = context.getQueriedLootTableId().getPath();
         if (path.contains("trial_chambers")) return rollTrialChamber(context, path);
-        if (path.equals("chests/end_city_treasure")) return rollChance(context, END_CITY_CHANCE);
-        if (path.equals("chests/nether_bridge")) return rollChance(context, FORTRESS_CHANCE);
+        if (path.equals("chests/end_city_treasure")) return rollChance(context, FunkysConfig.DROPS_TAINTED_END_CITIES_CHANCE.get());
+        if (path.equals("chests/nether_bridge")) return rollChance(context, FunkysConfig.DROPS_TAINTED_NETHER_FORTRESSES_CHANCE.get());
 
         var entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
         if (entity == null || entity.getType() != EntityType.ENDER_DRAGON || !path.equals("entities/ender_dragon")) {
@@ -39,16 +30,16 @@ final class TaintedModDrops {
         int players = Math.max(1, playersAtFight(context, entity));
         List<ItemStack> drops = new ArrayList<>(players * 3);
         for (int i = 0; i < players; i++) {
-            addTaintedMod(context, drops);
-            if (context.getRandom().nextFloat() < DRAGON_SECOND_CHANCE) addTaintedMod(context, drops);
-            if (context.getRandom().nextFloat() < DRAGON_THIRD_CHANCE) addTaintedMod(context, drops);
+            if (FunkysConfig.DRAGON_GUARANTEED_TAINTED.get()) addTaintedMod(context, drops);
+            if (context.getRandom().nextFloat() < FunkysConfig.DROPS_TAINTED_ENDER_DRAGON_SECOND_CHANCE.get()) addTaintedMod(context, drops);
+            if (context.getRandom().nextFloat() < FunkysConfig.DROPS_TAINTED_ENDER_DRAGON_THIRD_CHANCE.get()) addTaintedMod(context, drops);
         }
         return drops;
     }
 
     /** Living, non-spectator players near the dragon. */
     private static int playersAtFight(LootContext context, Entity dragon) {
-        double rangeSqr = DRAGON_FIGHT_RANGE * DRAGON_FIGHT_RANGE;
+        double rangeSqr = FunkysConfig.DROPS_TAINTED_ENDER_DRAGON_FIGHT_RANGE.get() * FunkysConfig.DROPS_TAINTED_ENDER_DRAGON_FIGHT_RANGE.get();
         int count = 0;
         for (Player player : context.getLevel().players()) {
             if (player.isAlive() && !player.isSpectator() && player.distanceToSqr(dragon) <= rangeSqr) count++;
@@ -57,7 +48,7 @@ final class TaintedModDrops {
     }
 
     private static List<ItemStack> rollTrialChamber(LootContext context, String path) {
-        return rollChance(context, path.contains("reward_ominous") ? OMINOUS_VAULT_CHANCE : TRIAL_CHAMBER_CHANCE);
+        return rollChance(context, path.contains("reward_ominous") ? FunkysConfig.DROPS_TAINTED_OMINOUS_VAULTS_CHANCE.get() : FunkysConfig.DROPS_TAINTED_TRIAL_CHAMBERS_CHANCE.get());
     }
 
     private static List<ItemStack> rollChance(LootContext context, float chance) {

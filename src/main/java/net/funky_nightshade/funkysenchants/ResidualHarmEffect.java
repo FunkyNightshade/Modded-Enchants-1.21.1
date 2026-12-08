@@ -48,8 +48,6 @@ public final class ResidualHarmEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "residual_harm")
     );
-    private static final int TRAIL_TICKS = 60;
-    private static final float TOUCH_DAMAGE = 1.0F;
     /** How often the same entity can be hurt by trails. */
     private static final int HIT_COOLDOWN_TICKS = 10;
     private static final double TOUCH_MARGIN = 0.2;
@@ -100,7 +98,7 @@ public final class ResidualHarmEffect {
         Vec3 impact = impacts.remove(arrow);
         Vec3 to = impact != null && arrow.isRemoved() ? impact : arrow.position();
         if (from.distanceToSqr(to) > 1.0E-4) {
-            segments.add(new Segment(level, from, to, level.getGameTime() + TRAIL_TICKS, trail));
+            segments.add(new Segment(level, from, to, level.getGameTime() + FunkysConfig.TUNING_RESIDUAL_HARM_TRAIL_DURATION.get(), trail));
         }
         if (arrow.isRemoved() || ((AbstractArrowAccessor) arrow).funkysenchants$isInGround()) {
             flyingArrows.remove(arrow);
@@ -159,7 +157,7 @@ public final class ResidualHarmEffect {
             DamageSource source = owner != null
                     ? level.damageSources().indirectMagic(owner, owner)
                     : level.damageSources().magic();
-            target.hurt(source, TOUCH_DAMAGE);
+            target.hurt(source, FunkysConfig.TUNING_RESIDUAL_HARM_DAMAGE.get());
             if (target.isAffectedByPotions()) {
                 for (MobEffectInstance effect : ExplosiveArrowsEffect.arrowEffects(segment.trail().coating())) {
                     target.addEffect(effect, owner);

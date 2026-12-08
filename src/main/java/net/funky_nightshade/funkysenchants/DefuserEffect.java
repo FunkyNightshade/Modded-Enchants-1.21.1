@@ -24,7 +24,6 @@ public final class DefuserEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "defuser")
     );
-    private static final double CHANCE_PER_LEVEL = 0.25;
 
     DefuserEffect() {}
 
@@ -39,7 +38,7 @@ public final class DefuserEffect {
                 || source.getDirectEntity() != attacker) return;
 
         int level = getDefuserLevel(ModdedGear.attackGear(attacker));
-        if (level <= 0 || creeper.getRandom().nextDouble() >= level * CHANCE_PER_LEVEL) return;
+        if (level <= 0 || creeper.getRandom().nextDouble() >= level * FunkysConfig.TUNING_DEFUSER_CHANCE_PER_LEVEL.get()) return;
 
         resetFuse(creeper);
     }

@@ -14,8 +14,9 @@ import java.util.Map;
 
 /**
  * A mod's rarity, used for its item texture and its order in the creative tab. Curses are always {@link #CURSE};
- * everything else takes the highest tier any of its drops is listed under (the same drops JEI shows), and mods that
- * no drop lists count as {@link #COMMON}.
+ * a mod the config lists (and any other mod's enchantment) takes the configured rarity; everything else takes the
+ * highest tier any of its drops is listed under (the same drops JEI shows), and mods that no drop lists count as
+ * {@link #COMMON}.
  */
 public enum ModRarity {
     COMMON("common", 0.0F),
@@ -36,26 +37,19 @@ public enum ModRarity {
         return modelValue;
     }
 
-    /** Mods that no drop table lists (they come from trades, capture or elsewhere), with their rarity set by hand. */
-    private static final Map<ResourceLocation, ModRarity> FIXED = Map.ofEntries(
-            Map.entry(mod("mob_essence"), LEGENDARY),
-            Map.entry(mod("phoenix"), LEGENDARY),
-            Map.entry(mod("resurrection"), LEGENDARY),
-            Map.entry(mod("icarus"), LEGENDARY),
-            Map.entry(mod("sacrificial_pawn"), EPIC),
-            Map.entry(mod("reaping"), COMMON),
-            Map.entry(mod("light_footed"), COMMON),
-            Map.entry(mod("tree_feller"), EPIC),
-            Map.entry(mod("stowing"), EPIC),
-            // Special mods, epic whichever way they were made
-            Map.entry(mod("cat_aura"), EPIC),
-            Map.entry(mod("spectral_stride"), EPIC),
-            Map.entry(mod("ender_eyes"), EPIC),
-            Map.entry(mod("laundry_day"), EPIC),
-            Map.entry(mod("dismemberment"), EPIC));
+    public String id() {
+        return id;
+    }
 
-    private static ResourceLocation mod(String path) {
-        return ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, path);
+    /**
+     * The rarity the config sets for this enchantment's mod: its entry in the rarity list, or for another mod's
+     * enchantment, the rarity set for those. Null for this mod's own mods that aren't listed (their drops decide).
+     */
+    @Nullable
+    public static ModRarity configured(ResourceKey<Enchantment> enchantment) {
+        ModRarity override = FunkysConfig.rarityOverride(enchantment);
+        if (override != null) return override;
+        return ModdedGear.isForeign(enchantment) ? FunkysConfig.otherModsRarity() : null;
     }
 
     private record Key(ResourceKey<Enchantment> enchantment, @Nullable SpecialModType special) {}
@@ -63,13 +57,14 @@ public enum ModRarity {
     // Rebuilt whenever the registries change (joining a different world or server)
     private static Map<Key, ModRarity> table = Map.of();
     private static Object tableRegistries;
+    private static int tableConfigVersion = -1;
 
     public static ModRarity of(ItemStack stack, @Nullable HolderLookup.Provider registries) {
         EnchantMod mod = stack.get(FunkysEnchants.ENCHANT_MOD.get());
         if (mod == null) return COMMON;
         if (ModdedGear.CURSES.contains(mod.enchantment())) return CURSE;
-        ModRarity fixed = FIXED.get(mod.enchantment().location());
-        if (fixed != null) return fixed;
+        ModRarity configured = configured(mod.enchantment());
+        if (configured != null) return configured;
 
         Map<Key, ModRarity> rarities = table(registries);
         SpecialModType special = stack.get(FunkysEnchants.SPECIAL_MOD.get());
@@ -87,14 +82,15 @@ public enum ModRarity {
     static synchronized void invalidate() {
         table = Map.of();
         tableRegistries = null;
+        tableConfigVersion = -1;
     }
 
     private static synchronized Map<Key, ModRarity> table(@Nullable HolderLookup.Provider registries) {
         if (registries == null) return table;
-        if (registries == tableRegistries) return table;
+        if (registries == tableRegistries && tableConfigVersion == FunkysConfig.version()) return table;
 
         Map<Key, ModRarity> built = new HashMap<>();
-        List<ModDropInfo> drops = ModDropInfo.all(registries);
+        List<ModDropInfo> drops = ModDropInfo.everyDrop(registries);
         for (ModDropInfo drop : drops) {
             ModRarity rarity = fromTier(drop.tier());
             if (rarity == null) continue;
@@ -105,6 +101,7 @@ public enum ModRarity {
         }
         table = built;
         tableRegistries = registries;
+        tableConfigVersion = FunkysConfig.version();
         return table;
     }
 

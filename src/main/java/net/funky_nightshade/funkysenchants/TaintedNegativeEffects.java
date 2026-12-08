@@ -62,9 +62,8 @@ public final class TaintedNegativeEffects {
     private static final String PULLED_TAG = FunkysEnchants.MODID + ":negative_loyalty_done";
     /** Tridents with negative Loyalty whose thrower is on the way to them. */
     private static final Map<ThrownTrident, Pull> PULLS = new WeakHashMap<>();
-    /** Average flight speed in blocks per tick: this plus {@link #PULL_SPEED_PER_LEVEL} per Loyalty level. */
+    /** Average flight speed in blocks per tick at level 0; each level adds the configured speed per level. */
     private static final double PULL_BASE_SPEED = 0.5;
-    private static final double PULL_SPEED_PER_LEVEL = 0.25;
     /** Flight time limits in ticks: short hops still arc a little, long throws don't go sky-high. */
     private static final int PULL_MIN_TICKS = 10;
     private static final int PULL_MAX_TICKS = 30;
@@ -80,10 +79,6 @@ public final class TaintedNegativeEffects {
     static final double PULL_HOP_SPEED = 0.42;
     /** Ticks to wait for the hop to leave the ground before pushing anyway. */
     static final int PULL_HOP_WAIT_TICKS = 3;
-    /** How far the thrower can be pulled from, with NegativeLoyaltyFlight's uncapped launch. */
-    private static final double PULL_MAX_DISTANCE = 80.0;
-    /** About as far as the largest push vanilla's velocity packet allows can carry a player through the air's drag. */
-    private static final double PULL_MAX_DISTANCE_VANILLA = 40.0;
 
     // A player's own air physics each tick (LivingEntity.travel): move, then lose speed to drag and gain gravity
     private static final double AIR_DRAG_HORIZONTAL = 0.91;
@@ -99,8 +94,6 @@ public final class TaintedNegativeEffects {
         }
     }
 
-    /** Chance per level for negative Piercing, Fortune and Looting. */
-    private static final float CHANCE_PER_LEVEL = 0.25F;
 
     /** How far negative tainted traits of this vanilla enchantment outweigh its positive levels on the gear. */
     static int level(@Nullable ItemStack gear, String vanillaEnchantment) {
@@ -112,8 +105,8 @@ public final class TaintedNegativeEffects {
         return ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace(path));
     }
 
-    private static boolean roll(Entity entity, int level) {
-        return level > 0 && entity.getRandom().nextFloat() < Math.min(1.0F, CHANCE_PER_LEVEL * level);
+    private static boolean roll(Entity entity, int level, float chancePerLevel) {
+        return level > 0 && entity.getRandom().nextFloat() < Math.min(1.0F, chancePerLevel * level);
     }
 
     // ---------------------------------------------------------------- crossbows
@@ -126,7 +119,8 @@ public final class TaintedNegativeEffects {
         int quickCharge = level(crossbow, "quick_charge");
         int swiftReload = ModdedGear.negativeExcess(crossbow, SwiftReloadEffect.SWIFT_RELOAD_KEY);
         if (quickCharge == 0 && swiftReload == 0) return duration;
-        return Math.round((duration + 5 * quickCharge) * (1.0F + 0.25F * swiftReload));
+        return Math.round((duration + FunkysConfig.NEG_QUICK_CHARGE_TIME.get() * quickCharge)
+                * (1.0F + FunkysConfig.NEG_SWIFT_RELOAD_SLOWDOWN.get() * swiftReload));
     }
 
     // ---------------------------------------------------------------- durability
@@ -135,7 +129,7 @@ public final class TaintedNegativeEffects {
     public static int extraDurabilityDamage(ItemStack stack, int damage) {
         if (damage <= 0) return damage;
         int unbreaking = level(stack, "unbreaking");
-        return unbreaking > 0 ? damage * (1 + unbreaking) : damage;
+        return unbreaking > 0 ? damage * (1 + FunkysConfig.NEG_UNBREAKING_EXTRA.get() * unbreaking) : damage;
     }
 
     // ---------------------------------------------------------------- projectiles
@@ -148,8 +142,8 @@ public final class TaintedNegativeEffects {
         if (event.getProjectile() instanceof ThrownTrident trident) {
             strikeThrower(trident);
         } else if (event.getProjectile() instanceof AbstractArrow arrow && hit.getEntity() instanceof LivingEntity target
-                && roll(arrow, level(arrow.getWeaponItem(), "piercing"))) {
-            // Negative Piercing: a 25% chance per level to glance off, the way an arrow bounces off a blocking target
+                && roll(arrow, level(arrow.getWeaponItem(), "piercing"), FunkysConfig.NEG_PIERCING_CHANCE.get())) {
+            // Negative Piercing: a chance per level (25% by default) to glance off, the way an arrow bounces off a blocking target
             event.setCanceled(true);
             arrow.deflect(ProjectileDeflection.REVERSE, target, arrow.getOwner(), false);
             arrow.setDeltaMovement(arrow.getDeltaMovement().scale(0.2));
@@ -175,7 +169,7 @@ public final class TaintedNegativeEffects {
      * arc comes down on the trident. Higher levels fly faster. After the push the game's physics does the rest (so
      * it's smooth on the player's screen). Landing hard still hurts, and so does flying into a wall, like an elytra
      * (see NegativeLoyaltyFlight, which also sends the push past vanilla's speed cap). Nothing happens if the thrower
-     * is more than 80 blocks away (40 for a client without this mod's launch message), gone or in another dimension.
+     * is farther away than the configured range (40 blocks per level, and at most 40 for a client without this mod's launch message), gone or in another dimension.
      */
     @SubscribeEvent
     public void onEntityTick(EntityTickEvent.Pre event) {
@@ -188,7 +182,7 @@ public final class TaintedNegativeEffects {
             if (!((ThrownTridentAccessor) trident).funkysenchants$hasDealtDamage()) return;
             int loyalty = level(trident.getWeaponItem(), "loyalty");
             if (loyalty <= 0) return;
-            if (owner == null || !canPull(owner, trident)) {
+            if (owner == null || !canPull(owner, trident, loyalty)) {
                 trident.getPersistentData().putBoolean(PULLED_TAG, true);
                 return;
             }
@@ -219,7 +213,7 @@ public final class TaintedNegativeEffects {
 
     /** Average flight speed in blocks per tick for this Loyalty level. */
     private static double pullSpeed(int loyalty) {
-        return PULL_BASE_SPEED + PULL_SPEED_PER_LEVEL * loyalty;
+        return PULL_BASE_SPEED + FunkysConfig.NEG_LOYALTY_SPEED_PER_LEVEL.get() * loyalty;
     }
 
     /** The old way, for a client without the launch message: pushed by the server, capped by vanilla's packet. */
@@ -294,9 +288,11 @@ public final class TaintedNegativeEffects {
         return new Vec3(offset.x / horizontalReach, (offset.y + fallen) / verticalReach, offset.z / horizontalReach);
     }
 
-    private static boolean canPull(Player owner, ThrownTrident trident) {
-        double reach = owner instanceof ServerPlayer player && NegativeLoyaltyFlight.canLaunch(player)
-                ? PULL_MAX_DISTANCE : PULL_MAX_DISTANCE_VANILLA;
+    private static boolean canPull(Player owner, ThrownTrident trident, int loyalty) {
+        double reach = FunkysConfig.NEG_LOYALTY_RANGE.get() * loyalty;
+        if (!(owner instanceof ServerPlayer player && NegativeLoyaltyFlight.canLaunch(player))) {
+            reach = Math.min(reach, FunkysConfig.NEG_LOYALTY_RANGE_UNMODDED_CLIENT.get());
+        }
         return owner.isAlive() && !owner.isSpectator() && owner.level() == trident.level()
                 && owner.distanceToSqr(trident) <= reach * reach;
     }
@@ -315,7 +311,7 @@ public final class TaintedNegativeEffects {
         event.setCanceled(true);
         if (player.level().isClientSide) return;
 
-        float strength = 1.5F + 0.75F * (riptide - 1);
+        double strength = FunkysConfig.NEG_RIPTIDE_STRENGTH.get() + FunkysConfig.NEG_RIPTIDE_STRENGTH_PER_LEVEL.get() * (riptide - 1);
         player.push(player.getLookAngle().scale(-strength));
         // The client moves its own player, so the new speed has to be sent to it
         player.hurtMarked = true;
@@ -336,8 +332,8 @@ public final class TaintedNegativeEffects {
         int lure = level(rod, "lure");
         int luck = level(rod, "luck_of_the_sea");
         FishingHookAccessor accessor = (FishingHookAccessor) hook;
-        if (lure > 0) accessor.funkysenchants$setLureSpeed(accessor.funkysenchants$getLureSpeed() - 100 * lure);
-        if (luck > 0) accessor.funkysenchants$setLuck(accessor.funkysenchants$getLuck() - luck);
+        if (lure > 0) accessor.funkysenchants$setLureSpeed(accessor.funkysenchants$getLureSpeed() - FunkysConfig.NEG_LURE_WAIT.get() * lure);
+        if (luck > 0) accessor.funkysenchants$setLuck(accessor.funkysenchants$getLuck() - FunkysConfig.NEG_LUCK_OF_THE_SEA_LUCK.get() * luck);
     }
 
     // ---------------------------------------------------------------- drops
@@ -345,7 +341,7 @@ public final class TaintedNegativeEffects {
     /** Negative Fortune: a 25% chance per level that a mined block drops nothing. */
     @SubscribeEvent
     public void onBlockDrops(BlockDropsEvent event) {
-        if (event.getBreaker() instanceof Player player && roll(player, level(event.getTool(), "fortune"))) {
+        if (event.getBreaker() instanceof Player player && roll(player, level(event.getTool(), "fortune"), FunkysConfig.NEG_FORTUNE_CHANCE.get())) {
             event.getDrops().clear();
         }
     }
@@ -356,7 +352,7 @@ public final class TaintedNegativeEffects {
         if (!(event.getSource().getEntity() instanceof Player player)) return;
         ItemStack weapon = event.getSource().getDirectEntity() instanceof AbstractArrow arrow
                 ? arrow.getWeaponItem() : player.getMainHandItem();
-        if (roll(player, level(weapon, "looting"))) event.setCanceled(true);
+        if (roll(player, level(weapon, "looting"), FunkysConfig.NEG_LOOTING_CHANCE.get())) event.setCanceled(true);
     }
 
     // ---------------------------------------------------------------- armor
@@ -370,9 +366,9 @@ public final class TaintedNegativeEffects {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (slot.isArmor()) thorns += level(attacker.getItemBySlot(slot), "thorns");
         }
-        if (thorns > 0 && attacker.getRandom().nextFloat() < Math.min(1.0F, 0.15F * thorns)) {
+        if (thorns > 0 && attacker.getRandom().nextFloat() < Math.min(1.0F, FunkysConfig.NEG_THORNS_CHANCE.get() * thorns)) {
             ModAdvancements.markTaintedHarm(attacker);
-            attacker.hurt(attacker.damageSources().thorns(event.getEntity()), 1 + attacker.getRandom().nextInt(4));
+            attacker.hurt(attacker.damageSources().thorns(event.getEntity()), 1 + attacker.getRandom().nextInt(FunkysConfig.NEG_THORNS_MAX_DAMAGE.get()));
         }
     }
 
@@ -382,7 +378,7 @@ public final class TaintedNegativeEffects {
         Player player = event.getEntity();
         int aquaAffinity = level(player.getItemBySlot(EquipmentSlot.HEAD), "aqua_affinity");
         if (aquaAffinity > 0 && player.isEyeInFluid(FluidTags.WATER)) {
-            event.setNewSpeed(event.getNewSpeed() / (1 + aquaAffinity));
+            event.setNewSpeed(event.getNewSpeed() / (1 + FunkysConfig.NEG_AQUA_AFFINITY_SLOWDOWN.get() * aquaAffinity));
         }
     }
 
@@ -402,12 +398,12 @@ public final class TaintedNegativeEffects {
             // Holding jump in water adds 0.04 a tick against the water's drag, which settles at rising about
             // 0.135 - 4 * pull a tick. So 0.02 at level I still lets the player swim up slowly, and 0.05 at level II
             // sinks them even while swimming up.
-            double pull = 0.03 * frostWalker - 0.01;
+            double pull = Math.max(0.0, FunkysConfig.NEG_FROST_WALKER_SINK.get() * frostWalker - 0.01);
             player.setDeltaMovement(player.getDeltaMovement().add(0.0, -pull, 0.0));
         }
         int depthStrider = level(boots, "depth_strider");
         if (depthStrider > 0) {
-            double multiplier = 1.0 / (1.0 + 0.25 * depthStrider);
+            double multiplier = 1.0 / (1.0 + FunkysConfig.NEG_DEPTH_STRIDER_SLOWDOWN.get() * depthStrider);
             Vec3 velocity = player.getDeltaMovement();
             player.setDeltaMovement(velocity.x * multiplier, velocity.y, velocity.z * multiplier);
         }
@@ -424,14 +420,14 @@ public final class TaintedNegativeEffects {
 
         int swiftSneak = level(player.getItemBySlot(EquipmentSlot.LEGS), "swift_sneak");
         setModifier(player.getAttribute(Attributes.SNEAKING_SPEED), SNEAK_MODIFIER_ID,
-                swiftSneak > 0 ? -Math.min(0.9, 0.25 * swiftSneak) : 0.0);
+                swiftSneak > 0 ? -Math.min(0.9, FunkysConfig.NEG_SWIFT_SNEAK_SLOWDOWN.get() * swiftSneak) : 0.0);
 
         int soulSpeed = level(player.getItemBySlot(EquipmentSlot.FEET), "soul_speed");
         boolean onSoulBlock = soulSpeed > 0 && player.onGround()
                 && player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement())
                 .is(BlockTags.SOUL_SPEED_BLOCKS);
         setModifier(player.getAttribute(Attributes.MOVEMENT_SPEED), SOUL_SPEED_MODIFIER_ID,
-                onSoulBlock ? -Math.min(0.9, 0.2 * soulSpeed) : 0.0);
+                onSoulBlock ? -Math.min(0.9, FunkysConfig.NEG_SOUL_SPEED_SLOWDOWN.get() * soulSpeed) : 0.0);
     }
 
     /** Applies a multiplier to the attribute, or takes it off when it's 0. */
@@ -455,7 +451,7 @@ public final class TaintedNegativeEffects {
                 || event.getSource().getDirectEntity() != attacker) return;
         int breach = level(attacker.getMainHandItem(), "breach");
         if (breach <= 0) return;
-        float factor = 1.0F + 0.15F * breach;
+        float factor = 1.0F + FunkysConfig.NEG_BREACH_ARMOR.get() * breach;
         event.getContainer().addModifier(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.ARMOR,
                 (container, reduction) -> Math.min(container.getNewDamage(), reduction * factor));
     }
@@ -476,7 +472,7 @@ public final class TaintedNegativeEffects {
         float fall = attacker.fallDistance;
         // The smash's own bonus, as MaceItem works it out
         float smashBonus = fall <= 3.0F ? 4.0F * fall : fall <= 8.0F ? 12.0F + 2.0F * (fall - 3.0F) : 22.0F + fall - 8.0F;
-        float lost = Math.min(smashBonus, 0.5F * density * fall);
+        float lost = Math.min(smashBonus, FunkysConfig.NEG_DENSITY_DAMAGE.get() * density * fall);
         event.setAmount(Math.max(0.0F, event.getAmount() - lost));
     }
 
@@ -488,7 +484,7 @@ public final class TaintedNegativeEffects {
                 || !(arrow.getOwner() instanceof LivingEntity shooter)) return;
         ItemStack crossbow = arrow.getWeaponItem();
         if (crossbow == null || !(crossbow.getItem() instanceof net.minecraft.world.item.CrossbowItem)) return;
-        if (!roll(shooter, level(crossbow, "multishot"))) return;
+        if (!roll(shooter, level(crossbow, "multishot"), FunkysConfig.NEG_MULTISHOT_CHANCE.get())) return;
         event.setCanceled(true);
         event.getLevel().playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(),
                 SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.8F, 1.2F);

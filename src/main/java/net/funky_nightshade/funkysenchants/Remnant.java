@@ -330,7 +330,7 @@ public final class Remnant extends AbstractSkeleton {
         if (level().isClientSide || isInvulnerableTo(source) || !(source.getEntity() instanceof Player)) {
             return super.hurt(source, amount);
         }
-        throwDownCursingPotion();
+        if (FunkysConfig.REMNANT_HIT_CURSING_POTION.get()) throwDownCursingPotion();
         vanish();
         return true;
     }
@@ -518,7 +518,8 @@ public final class Remnant extends AbstractSkeleton {
      */
     private void breakFree() {
         Player captor = captorUuid != null ? level().getPlayerByUUID(captorUuid) : null;
-        if (captor != null && captor.isAlive() && !captor.isSpectator() && captor.isAffectedByPotions()) {
+        if (captor != null && captor.isAlive() && !captor.isSpectator() && captor.isAffectedByPotions()
+                && FunkysConfig.REMNANT_FAILED_CAPTURE_CURSES.get()) {
             CursingPotionItem.applyTo(captor);
             level().levelEvent(2002, captor.blockPosition(), FunkysEnchants.CURSING_POTION_COLOR);
         }

@@ -14,12 +14,11 @@ public final class CurseOfGluttonyEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "curse_of_gluttony")
     );
-    private static final float EXHAUSTION_MULTIPLIER = 2.0F;
 
     private CurseOfGluttonyEffect() {}
 
     public static float scaleExhaustion(Player player, float exhaustion) {
-        return hasCurse(player) ? exhaustion * EXHAUSTION_MULTIPLIER : exhaustion;
+        return hasCurse(player) ? exhaustion * FunkysConfig.TUNING_CURSE_OF_GLUTTONY_EXHAUSTION_MULTIPLIER.get() : exhaustion;
     }
 
     private static boolean hasCurse(Player player) {

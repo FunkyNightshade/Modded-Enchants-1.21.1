@@ -29,8 +29,6 @@ import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 public final class OverguardEffect {
     static final ResourceKey<Enchantment> KEY = ResourceKey.create(Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "overguard"));
-    /** One heart (two health) per level, so 5 at level V. */
-    static final float HEALTH_PER_LEVEL = 2.0F;
 
     /** Set while Regeneration or Instant Health heals, so only their overflow fills the hearts. */
     private static boolean potionHealing;
@@ -53,7 +51,7 @@ public final class OverguardEffect {
 
     /** How much health the chestplate's overguard hearts can hold. */
     public static float capacity(ItemStack chestplate) {
-        return level(chestplate) * HEALTH_PER_LEVEL;
+        return level(chestplate) * FunkysConfig.TUNING_OVERGUARD_HEALTH_PER_LEVEL.get();
     }
 
     /** How much health is stored in the chestplate's overguard hearts (none without the mod). */

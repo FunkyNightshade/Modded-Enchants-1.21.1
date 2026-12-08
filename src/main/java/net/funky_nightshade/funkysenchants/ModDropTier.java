@@ -35,11 +35,6 @@ abstract class ModDropTier {
     }
     private record ModDrop(ResourceLocation enchantment, SpecialModType specialMod) {}
 
-    /**
-     * Each level of Looting adds this share of the tier's base chance, like vanilla's rare zombie drops
-     * (2.5% + 1% per level). Drops with their own chance, such as bosses, don't get it.
-     */
-    static final float LOOTING_BONUS_PER_LEVEL = 0.4F;
 
     private final String id;
     private final List<Drop> drops;
@@ -108,8 +103,74 @@ abstract class ModDropTier {
         return new Drop(entity, SourceType.MOB, ResourceLocation.parse(enchantment), chance, specialMod);
     }
 
+    /** The tier's own chance, from the config. */
     float chance() {
-        return chance;
+        return switch (id) {
+            case "common" -> FunkysConfig.COMMON_CHANCE.get();
+            case "epic" -> FunkysConfig.EPIC_CHANCE.get();
+            case "legendary" -> FunkysConfig.LEGENDARY_CHANCE.get();
+            default -> chance;
+        };
+    }
+
+    /** The drop sources the config lists for this tier (its built-in ones until a config is loaded). */
+    private List<Drop> configuredDrops() {
+        return switch (id) {
+            case "common" -> FunkysConfig.COMMON_SOURCES.get();
+            case "epic" -> FunkysConfig.EPIC_SOURCES.get();
+            case "legendary" -> FunkysConfig.LEGENDARY_SOURCES.get();
+            default -> drops;
+        };
+    }
+
+    /** Which tier an extra source belongs to: its mod's configured rarity, or the other mods' default. */
+    private static String extraTier(Drop drop) {
+        ModRarity rarity = ModRarity.configured(net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT,
+                drop.enchantment()));
+        if (rarity == null) rarity = FunkysConfig.otherModsRarity();
+        return rarity == ModRarity.LEGENDARY ? "legendary" : rarity == ModRarity.EPIC ? "epic" : "common";
+    }
+
+    /** A tier's built-in drops as the config writes them, for its defaults. */
+    static List<String> configDefaults(ModDropTier tier) {
+        return tier.drops.stream().map(ModDropTier::writeDrop).toList();
+    }
+
+    /** "<mob|loot> <where> <mod> [chance] [looting|no_looting] [special=<type>]" */
+    static String writeDrop(Drop drop) {
+        StringBuilder out = new StringBuilder(drop.sourceType() == SourceType.MOB ? "mob " : "loot ")
+                .append(drop.source()).append(' ').append(drop.enchantment());
+        if (drop.chance() >= 0) out.append(' ').append(drop.chance());
+        // A tier-chance drop goes up with Looting unless it says otherwise, and its own chance doesn't unless it says so
+        if (drop.chance() >= 0 && drop.looting()) out.append(" looting");
+        if (drop.chance() < 0 && !drop.looting()) out.append(" no_looting");
+        if (drop.specialMod() != null) out.append(" special=").append(drop.specialMod().id());
+        return out.toString();
+    }
+
+    static Drop parseDrop(String text) {
+        String[] parts = text.split("\\s+");
+        if (parts.length < 3) throw new IllegalArgumentException("needs <mob|loot> <where> <mod>");
+        SourceType type = switch (parts[0]) {
+            case "mob" -> SourceType.MOB;
+            case "loot" -> SourceType.LOOT_TABLE;
+            default -> throw new IllegalArgumentException("starts with mob or loot, not " + parts[0]);
+        };
+        ResourceLocation enchantment = FunkysConfig.id(parts[2]);
+        float chance = -1.0F;
+        Boolean looting = null;
+        SpecialModType special = null;
+        for (int i = 3; i < parts.length; i++) {
+            String part = parts[i];
+            if (part.equals("looting")) looting = true;
+            else if (part.equals("no_looting")) looting = false;
+            else if (part.startsWith("special=")) {
+                String wanted = part.substring("special=".length());
+                special = java.util.Arrays.stream(SpecialModType.values()).filter(t -> t.id().equals(wanted)).findFirst()
+                        .orElseThrow(() -> new IllegalArgumentException("no special mod " + wanted));
+            } else chance = Float.parseFloat(part);
+        }
+        return new Drop(parts[1], type, enchantment, chance, special, looting != null ? looting : chance < 0);
     }
 
     /** The tier's name: common, epic or legendary, as data files and JEI refer to it. */
@@ -117,12 +178,16 @@ abstract class ModDropTier {
         return id;
     }
 
-    /** The drops built into this tier, plus any added by data packs (see {@link ModDropTableManager}). */
+    /** The drops the config gives this tier, plus any added by data packs (see {@link ModDropTableManager}). */
     List<Drop> drops() {
-        List<Drop> extra = ModDropTableManager.extraDrops(id);
-        if (extra.isEmpty()) return drops;
-        List<Drop> all = new ArrayList<>(drops);
-        all.addAll(extra);
+        List<Drop> all = new ArrayList<>(configuredDrops());
+        all.addAll(ModDropTableManager.extraDrops(id));
+        // The config's extra sources, each in the tier of its mod's rarity
+        for (Drop drop : FunkysConfig.EXTRA_SOURCES.get()) {
+            if (extraTier(drop).equals(id)) all.add(drop);
+        }
+        // Mods switched off in the config never drop
+        all.removeIf(drop -> !FunkysConfig.isModEnabled(drop.enchantment()));
         return all;
     }
 
@@ -140,7 +205,7 @@ abstract class ModDropTier {
             var key = net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT, drop.enchantment());
             stack.set(FunkysEnchants.ENCHANT_MOD.get(), new EnchantMod(key, 1));
             if (drop.specialMod() != null) stack.set(FunkysEnchants.SPECIAL_MOD.get(), drop.specialMod());
-            float dropChance = drop.chance() < 0 ? chance : drop.chance();
+            float dropChance = drop.chance() < 0 ? chance() : drop.chance();
             boolean mob = drop.sourceType() == SourceType.MOB;
             String note = mob && drop.looting() ? "looting" : null;
             ModDropInfo info = new ModDropInfo(mob, drop.source(), stack, dropChance, tier, note);
@@ -169,12 +234,12 @@ abstract class ModDropTier {
     }
 
     public List<ItemStack> roll(LootContext context) {
-        float lootingMultiplier = 1.0F + LOOTING_BONUS_PER_LEVEL * lootingLevel(context);
+        float lootingMultiplier = 1.0F + FunkysConfig.DROPS_LOOTING_BONUS_PER_LEVEL.get() * lootingLevel(context);
         var available = drops().stream()
                 .filter(drop -> matches(drop, context))
                 .collect(java.util.stream.Collectors.toMap(
                         drop -> new ModDrop(drop.enchantment(), drop.specialMod()),
-                        drop -> (drop.chance() < 0 ? chance : drop.chance())
+                        drop -> (drop.chance() < 0 ? chance() : drop.chance())
                                 * (drop.looting() ? lootingMultiplier : 1.0F),
                         Math::max));
 

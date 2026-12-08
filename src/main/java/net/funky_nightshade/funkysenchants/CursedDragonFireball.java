@@ -23,7 +23,6 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
  * splash Potion of Cursing over a much larger area.
  */
 public class CursedDragonFireball extends AbstractHurtingProjectile {
-    private static final float CURSED_CHANCE = 0.30F;
     private static final double SPLASH_RADIUS = 8.0;
     private static final double SPLASH_HEIGHT = 4.0;
     private static final int SPLASH_PARTICLES = 150;
@@ -79,7 +78,7 @@ public class CursedDragonFireball extends AbstractHurtingProjectile {
             if (!(event.getEntity() instanceof DragonFireball original)
                     || original.getType() != EntityType.DRAGON_FIREBALL
                     || !(original.getOwner() instanceof EnderDragon dragon)
-                    || dragon.getRandom().nextFloat() >= CURSED_CHANCE) return;
+                    || dragon.getRandom().nextFloat() >= FunkysConfig.CURSING_DRAGON_FIREBALLS_CHANCE.get()) return;
 
             CursedDragonFireball cursed = new CursedDragonFireball(FunkysEnchants.CURSED_DRAGON_FIREBALL.get(), event.getLevel());
             cursed.setOwner(dragon);

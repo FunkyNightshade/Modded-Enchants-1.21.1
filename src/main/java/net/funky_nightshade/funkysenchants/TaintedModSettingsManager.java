@@ -1,47 +1,32 @@
 package net.funky_nightshade.funkysenchants;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonElement;
-import com.mojang.serialization.JsonOps;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class TaintedModSettingsManager extends SimpleJsonResourceReloadListener {
-    private static List<TaintedModSettings> settings = List.of();
+/** Rolls tainted mods from the pool in the config (the tainted section of {@link FunkysConfig}). */
+public final class TaintedModSettingsManager {
+    private TaintedModSettingsManager() {}
 
-    public TaintedModSettingsManager() {
-        super(new Gson(), "tainted_mods");
-    }
-
-    @Override
-    protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
-        Map<ResourceLocation, TaintedModSettings> result = new HashMap<>();
-        files.forEach((id, json) ->
-                TaintedModSettings.CODEC.parse(JsonOps.INSTANCE, json)
-                        .resultOrPartial(error -> FunkysEnchants.LOGGER.error("Bad tainted_mods file {}: {}", id, error))
-                        .ifPresent(settings -> result.put(id, settings)));
-        settings = List.copyOf(result.values());
+    /** The pool as the config has it now. */
+    private static List<TaintedModSettings> settings() {
+        return List.of(new TaintedModSettings(FunkysConfig.TAINTED_TARGETS.get(), FunkysConfig.TAINTED_POSITIVE.get(),
+                FunkysConfig.TAINTED_NEGATIVE.get()));
     }
 
     public static Optional<TaintedMod> generate(RegistryAccess registryAccess) {
-        if (settings.isEmpty()) return Optional.empty();
+        List<TaintedModSettings> settings = settings();
 
         RandomSource random = RandomSource.create();
         List<ConfiguredTarget> targets = settings.stream()
@@ -57,7 +42,7 @@ public class TaintedModSettingsManager extends SimpleJsonResourceReloadListener 
     }
 
     public static Optional<TaintedMod> generate(RegistryAccess registryAccess, ResourceLocation targetTag) {
-        if (settings.isEmpty()) return Optional.empty();
+        List<TaintedModSettings> settings = settings();
 
         List<ConfiguredTarget> targets = settings.stream()
                 .flatMap(pool -> pool.targets().stream().map(target -> new ConfiguredTarget(pool, target)))
@@ -81,12 +66,12 @@ public class TaintedModSettingsManager extends SimpleJsonResourceReloadListener 
         ItemStack targetItem = new ItemStack(BuiltInRegistries.ITEM.get(configuredTarget.target().item()));
         var enchantments = registryAccess.lookupOrThrow(Registries.ENCHANTMENT);
         List<TaintedMod.Trait> positive = chooseTraits(
-                pool.positiveTraits(), 3, enchantments, random, targetItem, false, Set.of());
+                pool.positiveTraits(), FunkysConfig.TAINTED_MAX_POSITIVE.get(), enchantments, random, targetItem, false, Set.of());
         Set<net.minecraft.resources.ResourceKey<Enchantment>> positiveKeys = positive.stream()
                 .map(TaintedMod.Trait::enchantment)
                 .collect(Collectors.toSet());
         List<TaintedMod.Trait> negative = chooseTraits(
-                pool.negativeTraits(), 2, enchantments, random, targetItem, true, positiveKeys);
+                pool.negativeTraits(), FunkysConfig.TAINTED_MAX_NEGATIVE.get(), enchantments, random, targetItem, true, positiveKeys);
         if (positive.isEmpty() || negative.isEmpty()) {
             FunkysEnchants.LOGGER.error("Tainted mod config must provide at least one valid positive and negative trait");
             return Optional.empty();
@@ -108,7 +93,8 @@ public class TaintedModSettingsManager extends SimpleJsonResourceReloadListener 
         List<TaintedModSettings.TraitPoolEntry> eligible = new ArrayList<>();
         for (TaintedModSettings.TraitPoolEntry entry : pool) {
             var holder = enchantments.get(entry.enchantment());
-            if (holder.isEmpty() || excluded.contains(entry.enchantment())) continue;
+            if (holder.isEmpty() || excluded.contains(entry.enchantment())
+                    || !FunkysConfig.isModEnabled(entry.enchantment())) continue;
             if (!holder.get().value().isSupportedItem(targetItem)) continue;
             boolean curse = holder.get().is(EnchantmentTags.CURSE);
             if (!allowCurses && curse) continue;
@@ -121,6 +107,7 @@ public class TaintedModSettingsManager extends SimpleJsonResourceReloadListener 
             for (TaintedModSettings.TraitPoolEntry entry : pool) {
                 var holder = enchantments.get(entry.enchantment());
                 if (entry.chance() > 0 && !excluded.contains(entry.enchantment()) && holder.isPresent()
+                        && FunkysConfig.isModEnabled(entry.enchantment())
                         && holder.get().value().isSupportedItem(targetItem)
                         && (allowCurses || !holder.get().is(EnchantmentTags.CURSE))
                         && (allowCurses || holder.get().value().getMaxLevel() > 1)) {

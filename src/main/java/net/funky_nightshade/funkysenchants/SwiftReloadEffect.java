@@ -32,7 +32,6 @@ public final class SwiftReloadEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "swift_reload")
     );
-    public static final int MAX_STREAK = 6;
     private static final String SHOT_TAG = FunkysEnchants.MODID + ":swift_reload_shot";
 
     /**
@@ -45,7 +44,7 @@ public final class SwiftReloadEffect {
     public record State(int shot, int streak, boolean hit) {
         public static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.fieldOf("shot").forGetter(State::shot),
-                Codec.intRange(0, MAX_STREAK).fieldOf("streak").forGetter(State::streak),
+                Codec.intRange(0, FunkysConfig.TUNING_SWIFT_RELOAD_MAX_STREAK.get()).fieldOf("streak").forGetter(State::streak),
                 Codec.BOOL.fieldOf("hit").forGetter(State::hit)
         ).apply(i, State::new));
         public static final StreamCodec<ByteBuf, State> STREAM_CODEC = StreamCodec.composite(
@@ -103,7 +102,7 @@ public final class SwiftReloadEffect {
             // Multishot bolts all share one shot id, so a volley only adds one to the streak
             if (state != null && state.shot() == shot && !state.hit()) {
                 crossbow.set(FunkysEnchants.SWIFT_RELOAD_STATE.get(),
-                        new State(shot, Math.min(MAX_STREAK, state.streak() + 1), true));
+                        new State(shot, Math.min(FunkysConfig.TUNING_SWIFT_RELOAD_MAX_STREAK.get(), state.streak() + 1), true));
             }
         }
     }

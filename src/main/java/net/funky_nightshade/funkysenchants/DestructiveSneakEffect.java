@@ -43,16 +43,15 @@ public final class DestructiveSneakEffect {
     );
     private static final int MAX_LEVEL = 3;
     private static final int FUSE_TICKS = 30; // same as a creeper
-    private static final float CREEPER_RADIUS = 3.0F;
-    // Explosion power by level: 0.25x, 0.5x, 1x creeper
-    private static final float[] RADIUS_BY_LEVEL = {CREEPER_RADIUS * 0.25F, CREEPER_RADIUS * 0.5F, CREEPER_RADIUS};
-    private static final int DURABILITY_PER_LEVEL = 100;
+    /** The explosion's power at each level: a quarter, a half and all of a creeper's (or the configured power). */
+    private static float radiusByLevel(int level) {
+        float full = FunkysConfig.TUNING_DESTRUCTIVE_SNEAK_EXPLOSION_RADIUS.get();
+        return level <= 1 ? full * 0.25F : level == 2 ? full * 0.5F : full;
+    }
     private static final double STOP_SOUND_RANGE = 32.0;
     // Fuse value once exploded: stays here until the player lets go of sneak
     private static final int EXPLODED = -1;
 
-    /** Time between explosions: 15 seconds. */
-    private static final int COOLDOWN_TICKS = 15 * 20;
 
     private final Map<Player, Integer> fuses = new WeakHashMap<>();
     // Game time each player can explode again. By UUID, so leaving and rejoining doesn't skip the wait.
@@ -76,7 +75,7 @@ public final class DestructiveSneakEffect {
     public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         int left = cooldownLeft(player.serverLevel(), player);
-        if (left > 0) PacketDistributor.sendToPlayer(player, new CooldownPayload(left, COOLDOWN_TICKS));
+        if (left > 0) PacketDistributor.sendToPlayer(player, new CooldownPayload(left, FunkysConfig.TUNING_DESTRUCTIVE_SNEAK_COOLDOWN.get()));
     }
 
     /** Starts the Destructive Sneak recharge bar on the client, in ticks left out of the full cooldown. */
@@ -126,9 +125,9 @@ public final class DestructiveSneakEffect {
             if (fuse + 1 >= FUSE_TICKS) {
                 detonate(level, player, modLevel);
                 fuses.put(player, EXPLODED);
-                readyAt.put(player.getUUID(), level.getGameTime() + COOLDOWN_TICKS);
+                readyAt.put(player.getUUID(), level.getGameTime() + FunkysConfig.TUNING_DESTRUCTIVE_SNEAK_COOLDOWN.get());
                 if (player instanceof ServerPlayer serverPlayer) {
-                    PacketDistributor.sendToPlayer(serverPlayer, new CooldownPayload(COOLDOWN_TICKS, COOLDOWN_TICKS));
+                    PacketDistributor.sendToPlayer(serverPlayer, new CooldownPayload(FunkysConfig.TUNING_DESTRUCTIVE_SNEAK_COOLDOWN.get(), FunkysConfig.TUNING_DESTRUCTIVE_SNEAK_COOLDOWN.get()));
                 }
             } else {
                 fuses.put(player, fuse + 1);
@@ -138,7 +137,7 @@ public final class DestructiveSneakEffect {
 
     private static void detonate(ServerLevel level, Player player, int modLevel) {
         ItemStack chestplate = player.getItemBySlot(EquipmentSlot.CHEST);
-        int cost = modLevel * DURABILITY_PER_LEVEL;
+        int cost = modLevel * FunkysConfig.TUNING_DESTRUCTIVE_SNEAK_DURABILITY_PER_LEVEL.get();
         boolean takesDamage = chestplate.isDamageableItem() && !player.hasInfiniteMaterials()
                 && !hasDeathProtection(player, chestplate);
         boolean destroyed = takesDamage && cost >= chestplate.getMaxDamage() - chestplate.getDamageValue();
@@ -165,7 +164,7 @@ public final class DestructiveSneakEffect {
                 player.getX(),
                 player.getY(),
                 player.getZ(),
-                RADIUS_BY_LEVEL[modLevel - 1],
+                radiusByLevel(modLevel),
                 false,
                 Level.ExplosionInteraction.MOB
         );

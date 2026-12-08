@@ -40,8 +40,6 @@ public final class StowingEffect {
     );
 
     private static final java.util.Map<ServerPlayer, Long> LAST_SOUND = new java.util.WeakHashMap<>();
-    /** A thrown Stowing trident teleports back this long (5 s) after the throw... */
-    private static final int TRIDENT_RETURN_TICKS = 5 * 20;
     /** ...and, if it couldn't (no room or no pearl), tries again this often. */
     private static final int TRIDENT_RETRY_TICKS = 20;
 
@@ -119,8 +117,8 @@ public final class StowingEffect {
     @SubscribeEvent
     public void onTridentTick(EntityTickEvent.Pre event) {
         if (!(event.getEntity() instanceof ThrownTrident trident) || trident.level().isClientSide
-                || trident.tickCount < TRIDENT_RETURN_TICKS
-                || (trident.tickCount - TRIDENT_RETURN_TICKS) % TRIDENT_RETRY_TICKS != 0
+                || trident.tickCount < FunkysConfig.TUNING_STOWING_TRIDENT_RETURN_TIME.get()
+                || (trident.tickCount - FunkysConfig.TUNING_STOWING_TRIDENT_RETURN_TIME.get()) % TRIDENT_RETRY_TICKS != 0
                 || trident.pickup != AbstractArrow.Pickup.ALLOWED || trident.isNoPhysics()
                 || !(trident.getOwner() instanceof ServerPlayer player) || !player.isAlive()) return;
         ItemStack stack = trident.getPickupItemStackOrigin();

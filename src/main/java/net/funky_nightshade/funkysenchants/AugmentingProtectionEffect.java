@@ -38,11 +38,6 @@ public final class AugmentingProtectionEffect {
     private static final float FULL_SET_PER_STACK = 0.80F / 9; // 80% at the 9-stack cap
     private static final int FULL_SET = 4, MAX_LEVEL = 4;
     private static final int MAX_STACKS = 9;
-    /** Augmenting Protection and the armor's other protection together, at most. */
-    private static final float MAX_TOTAL_REDUCTION = 0.90F;
-    private static final long STACK_TICKS = 30 * 20;
-    /** How long after a stack another can be added for the same kind of damage. */
-    private static final long STACK_DELAY = 3 * 20;
 
     /** Per wearer, per damage group: when each live stack runs out (oldest first). */
     private static final Map<LivingEntity, Map<String, Deque<Long>>> stacks = new WeakHashMap<>();
@@ -74,16 +69,16 @@ public final class AugmentingProtectionEffect {
                 float protection = enchantmentReduction / beforeEnchantments;
                 float augmenting = FULL_SET_PER_STACK * levels / (FULL_SET * MAX_LEVEL) * timers.size();
                 // The two add together, up to 90% against any one type of damage
-                float total = Math.min(MAX_TOTAL_REDUCTION, augmenting + protection);
+                float total = Math.min(FunkysConfig.TUNING_AUGMENTING_PROTECTION_MAX_TOTAL_REDUCTION.get(), augmenting + protection);
                 event.setNewDamage(beforeEnchantments * (1.0F - total));
             }
         }
         // Then this hit adds a stack, if the last one for this kind of damage came at least 3 seconds ago (at the cap,
         // it replaces the oldest)
-        boolean ready = timers.isEmpty() || now - (timers.peekLast() - STACK_TICKS) >= STACK_DELAY;
+        boolean ready = timers.isEmpty() || now - (timers.peekLast() - FunkysConfig.TUNING_AUGMENTING_PROTECTION_STACK_DURATION.get()) >= FunkysConfig.TUNING_AUGMENTING_PROTECTION_STACK_DELAY.get();
         if (ready) {
             if (timers.size() >= MAX_STACKS) timers.pollFirst();
-            timers.addLast(now + STACK_TICKS);
+            timers.addLast(now + FunkysConfig.TUNING_AUGMENTING_PROTECTION_STACK_DURATION.get());
         }
     }
 
@@ -117,7 +112,7 @@ public final class AugmentingProtectionEffect {
     }
 
     static float maxTotalReduction() {
-        return MAX_TOTAL_REDUCTION;
+        return FunkysConfig.TUNING_AUGMENTING_PROTECTION_MAX_TOTAL_REDUCTION.get();
     }
 
     /**

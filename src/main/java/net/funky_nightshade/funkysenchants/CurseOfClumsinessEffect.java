@@ -30,7 +30,6 @@ public final class CurseOfClumsinessEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "curse_of_clumsiness")
     );
-    private static final float DROP_CHANCE = 0.2F;
     // Right-clicks that change the block, as opposed to clicks that do nothing or open a chest or door
     private static final List<ItemAbility> BLOCK_ACTIONS = List.of(
             ItemAbilities.AXE_STRIP,
@@ -116,7 +115,7 @@ public final class CurseOfClumsinessEffect {
     private static boolean dropOnChance(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!ModdedGear.modKeys(stack).contains(CURSE_KEY)) return false;
-        if (player.getRandom().nextFloat() >= DROP_CHANCE) return false;
+        if (player.getRandom().nextFloat() >= FunkysConfig.TUNING_CURSE_OF_CLUMSINESS_DROP_CHANCE.get()) return false;
 
         player.setItemInHand(hand, ItemStack.EMPTY);
         ItemEntity dropped = player.drop(stack, false, true);

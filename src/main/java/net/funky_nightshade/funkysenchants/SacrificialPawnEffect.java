@@ -55,8 +55,6 @@ public final class SacrificialPawnEffect {
     public static final ResourceKey<DamageType> DAMAGE_TYPE = ResourceKey.create(
             Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "sacrificial_pawn"));
 
-    /** How long after a sacrifice before the owner's wolves can take another blow. */
-    private static final int SACRIFICE_COOLDOWN_TICKS = 100;
     /** How long after one of the owner's wolves is brought back before any of them can take a blow. */
     private static final int REVIVAL_GRACE_TICKS = 40;
 
@@ -88,7 +86,7 @@ public final class SacrificialPawnEffect {
 
         UUID owner = player.getUUID();
         int now = player.server.getTickCount();
-        if (isCooling(lastSacrifice, owner, now, SACRIFICE_COOLDOWN_TICKS)
+        if (isCooling(lastSacrifice, owner, now, FunkysConfig.TUNING_SACRIFICIAL_PAWN_COOLDOWN.get())
                 || isCooling(lastRevival, owner, now, REVIVAL_GRACE_TICKS)) return false;
 
         for (Mob wolf : ArmoredPets.armoredPetsNear(player)) {

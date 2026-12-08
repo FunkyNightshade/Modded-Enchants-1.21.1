@@ -1,5 +1,6 @@
 package net.funky_nightshade.funkysenchants.block.entity;
 
+import net.funky_nightshade.funkysenchants.FunkysConfig;
 import net.funky_nightshade.funkysenchants.EnchantMod;
 import net.funky_nightshade.funkysenchants.FunkysEnchants;
 import net.funky_nightshade.funkysenchants.SpecialModType;
@@ -121,6 +122,7 @@ public final class ModdedGear {
     }
 
     public static CatAuraLevels catAuraLevels(ItemStack gear) {
+        if (!FunkysConfig.isModEnabled(SpecialModType.CAT_AURA.enchantmentKey())) return new CatAuraLevels(0, 0);
         int positiveLevel = 0;
         int negativeLevel = 0;
         for (ItemStack modStack : installedMods(gear)) {
@@ -151,6 +153,7 @@ public final class ModdedGear {
     public record CatAuraLevels(int positiveLevel, int negativeLevel) {}
 
     public static EnderEyesLevels enderEyesLevels(ItemStack gear) {
+        if (!FunkysConfig.isModEnabled(SpecialModType.ENDER_EYES.enchantmentKey())) return new EnderEyesLevels(0, 0);
         int positiveLevel = 0;
         int negativeLevel = 0;
         for (ItemStack modStack : installedMods(gear)) {
@@ -185,6 +188,7 @@ public final class ModdedGear {
     }
 
     public static TranslationLevels translationLevels(ItemStack gear) {
+        if (!FunkysConfig.isModEnabled(SpecialModType.TRANSLATION.enchantmentKey())) return new TranslationLevels(0, 0);
         int positiveLevel = 0;
         int negativeLevel = 0;
         for (ItemStack modStack : installedMods(gear)) {
@@ -243,6 +247,8 @@ public final class ModdedGear {
 
     /** {positive, negative} levels of an enchantment from regular mods and tainted traits. */
     private static int[] rawLevels(ItemStack gear, ResourceKey<Enchantment> enchantment) {
+        // A mod switched off in the config does nothing, wherever it sits
+        if (!FunkysConfig.isModEnabled(enchantment)) return new int[] {0, 0};
         int positiveLevel = 0;
         int negativeLevel = 0;
         for (ItemStack modStack : installedMods(gear)) {
@@ -277,6 +283,7 @@ public final class ModdedGear {
 
     /** Raw Imbibition levels from regular mods and tainted traits. Unlike the others, these don't cancel by level. */
     public static ImbibitionLevels imbibitionLevels(ItemStack gear) {
+        if (!FunkysConfig.isModEnabled(IMBIBITION_KEY)) return new ImbibitionLevels(0, 0);
         int positiveLevel = 0;
         int negativeLevel = 0;
         for (ItemStack modStack : installedMods(gear)) {
@@ -322,6 +329,7 @@ public final class ModdedGear {
                         .forEach(trait -> keys.add(trait.enchantment()));
             }
         }
+        keys.removeIf(key -> !FunkysConfig.isModEnabled(key));
         return keys;
     }
 
@@ -468,7 +476,7 @@ public final class ModdedGear {
             ResourceKey<Enchantment> key = holder.unwrapKey().orElse(null);
             if (key == null) return;
             boolean curse = CURSES.contains(key);
-            boolean bind = curse || bindAll;
+            boolean bind = curse ? FunkysConfig.BIND_FOUND_CURSES.get() : bindAll && FunkysConfig.BIND_FOUND_ENCHANTMENTS.get();
             int slot = -1;
             for (int i = 0; i < after.size() && slot < 0; i++) {
                 if (after.get(i).isEmpty() && (bind || !isSlotBound(gear, i))) slot = i;

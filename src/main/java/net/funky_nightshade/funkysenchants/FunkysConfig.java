@@ -1,0 +1,670 @@
+package net.funky_nightshade.funkysenchants;
+
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+
+/**
+ * The mod's settings: a server config (config/serverconfig/funkysenchants-server.toml in each world, synced to players
+ * as they join), which mods like Configured can edit in game. It covers turning each mod on or off, where mods drop
+ * and how often, cursing, the Remnant's trades, the tainted mod pool and each mod's main numbers.
+ * <p>
+ * Every value is read through a small wrapper that falls back to the built-in default while no config is loaded (on
+ * the title screen, say), so nothing reads a config that isn't there.
+ */
+public final class FunkysConfig {
+    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    private static ModConfigSpec spec;
+    /** Counts config loads and reloads, so parsed lists know when to parse again. */
+    private static int version;
+
+    private FunkysConfig() {}
+
+    static boolean loaded() {
+        return spec != null && spec.isLoaded();
+    }
+
+    /** Which load of the config this is; changes whenever it's loaded or edited. */
+    static int version() {
+        return version;
+    }
+
+    static void onConfigChanged(ModConfigEvent event) {
+        if (event.getConfig().getSpec() == spec) version++;
+    }
+
+    // ---------------------------------------------------------------- value wrappers
+
+    /** A decimal read as a float. With a toggle, it reads {@code off} while switched off. */
+    public static final class F {
+        private final ModConfigSpec.DoubleValue value;
+        private final ModConfigSpec.BooleanValue enabled;
+        private final float def;
+
+        private F(ModConfigSpec.DoubleValue value, ModConfigSpec.BooleanValue enabled, double def) {
+            this.value = value;
+            this.enabled = enabled;
+            this.def = (float) def;
+        }
+
+        public float get() {
+            if (!loaded()) return def;
+            if (enabled != null && !enabled.get()) return 0.0F;
+            return value.get().floatValue();
+        }
+    }
+
+    public static final class D {
+        private final ModConfigSpec.DoubleValue value;
+        private final ModConfigSpec.BooleanValue enabled;
+        private final double def;
+
+        private D(ModConfigSpec.DoubleValue value, ModConfigSpec.BooleanValue enabled, double def) {
+            this.value = value;
+            this.enabled = enabled;
+            this.def = def;
+        }
+
+        public double get() {
+            if (!loaded()) return def;
+            if (enabled != null && !enabled.get()) return 0.0;
+            return value.get();
+        }
+    }
+
+    /** A whole number, or a time set in seconds and read in ticks. */
+    public static final class I {
+        private final ModConfigSpec.IntValue value;
+        private final ModConfigSpec.DoubleValue seconds;
+        private final ModConfigSpec.BooleanValue enabled;
+        private final int def, off;
+
+        private I(ModConfigSpec.IntValue value, ModConfigSpec.DoubleValue seconds, ModConfigSpec.BooleanValue enabled,
+                  int def, int off) {
+            this.value = value;
+            this.seconds = seconds;
+            this.enabled = enabled;
+            this.def = def;
+            this.off = off;
+        }
+
+        public int get() {
+            if (!loaded()) return def;
+            if (enabled != null && !enabled.get()) return off;
+            return seconds != null ? (int) Math.round(seconds.get() * 20.0) : value.get();
+        }
+    }
+
+    public static final class B {
+        private final ModConfigSpec.BooleanValue value;
+        private final boolean def;
+
+        private B(ModConfigSpec.BooleanValue value, boolean def) {
+            this.value = value;
+            this.def = def;
+        }
+
+        public boolean get() {
+            return loaded() ? value.get() : def;
+        }
+    }
+
+    /** A list of text entries, parsed once per config load into {@code T}s; entries that don't parse are skipped. */
+    public static final class L<T> {
+        private final ModConfigSpec.ConfigValue<List<? extends String>> value;
+        private final List<String> def;
+        private final Function<String, T> parser;
+        private List<T> parsed;
+        private int parsedVersion = -1;
+        private boolean parsedLoaded;
+
+        private L(ModConfigSpec.ConfigValue<List<? extends String>> value, List<String> def, Function<String, T> parser) {
+            this.value = value;
+            this.def = def;
+            this.parser = parser;
+        }
+
+        public List<T> get() {
+            boolean isLoaded = loaded();
+            if (parsed == null || parsedVersion != version || parsedLoaded != isLoaded) {
+                List<T> result = new ArrayList<>();
+                for (String entry : isLoaded ? value.get() : def) {
+                    T item = parse(entry);
+                    if (item != null) result.add(item);
+                }
+                parsed = List.copyOf(result);
+                parsedVersion = version;
+                parsedLoaded = isLoaded;
+            }
+            return parsed;
+        }
+
+        private T parse(String entry) {
+            try {
+                return parser.apply(entry.trim());
+            } catch (RuntimeException e) {
+                FunkysEnchants.LOGGER.warn("Skipping config entry \"{}\": {}", entry, e.getMessage());
+                return null;
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- builders
+
+    private static List<String> path(String dotted) {
+        return Arrays.asList(dotted.split("\\."));
+    }
+
+    /** "drops.x.chance" with a toggle puts "drops.x.enabled" beside it. */
+    private static ModConfigSpec.BooleanValue toggle(String dotted, boolean toggled) {
+        if (!toggled) return null;
+        String section = dotted.substring(0, dotted.lastIndexOf('.'));
+        return BUILDER.comment("Whether this happens at all").define(path(section + ".enabled"), true);
+    }
+
+    static F f(String dotted, double def, double min, double max, String comment, boolean toggled) {
+        ModConfigSpec.BooleanValue enabled = toggle(dotted, toggled);
+        return new F(BUILDER.comment(comment).defineInRange(path(dotted), def, min, max), enabled, def);
+    }
+
+    static D d(String dotted, double def, double min, double max, String comment, boolean toggled) {
+        ModConfigSpec.BooleanValue enabled = toggle(dotted, toggled);
+        return new D(BUILDER.comment(comment).defineInRange(path(dotted), def, min, max), enabled, def);
+    }
+
+    static I i(String dotted, int def, int min, int max, String comment, boolean toggled, int off) {
+        ModConfigSpec.BooleanValue enabled = toggle(dotted, toggled);
+        return new I(BUILDER.comment(comment).defineInRange(path(dotted), def, min, max), null, enabled, def, off);
+    }
+
+    /** A time in ticks, set in seconds. */
+    static I ticks(String dotted, int defTicks, String comment) {
+        return new I(null, BUILDER.comment(comment + ", in seconds").defineInRange(path(dotted), defTicks / 20.0, 0.0, 86400.0),
+                null, defTicks, 0);
+    }
+
+    static B b(String dotted, boolean def, String comment) {
+        return new B(BUILDER.comment(comment).define(path(dotted), def), def);
+    }
+
+    static <T> L<T> list(String dotted, List<String> def, String comment, Function<String, T> parser) {
+        return new L<>(BUILDER.comment(comment).defineListAllowEmpty(path(dotted), def, () -> "",
+                entry -> entry instanceof String), def, parser);
+    }
+
+    /** A list with its own title key, for one whose name another setting shares. */
+    static <T> L<T> list(String dotted, String titleKey, List<String> def, String comment, Function<String, T> parser) {
+        return new L<>(BUILDER.comment(comment).translation(FunkysEnchants.MODID + ".configuration." + titleKey)
+                .defineListAllowEmpty(path(dotted), def, () -> "", entry -> entry instanceof String), def, parser);
+    }
+
+    static ResourceLocation id(String text) {
+        ResourceLocation id = ResourceLocation.tryParse(text);
+        if (id == null) throw new IllegalArgumentException("not an id: " + text);
+        return id;
+    }
+
+    // ---------------------------------------------------------------- mods on and off
+
+    private static final List<String> MOD_IDS = List.of(
+            "minecraft:aqua_affinity", "minecraft:bane_of_arthropods", "minecraft:binding_curse",
+            "minecraft:blast_protection", "minecraft:breach", "minecraft:channeling", "minecraft:density",
+            "minecraft:depth_strider", "minecraft:efficiency", "minecraft:feather_falling", "minecraft:fire_aspect",
+            "minecraft:fire_protection", "minecraft:flame", "minecraft:fortune", "minecraft:frost_walker",
+            "minecraft:impaling", "minecraft:infinity", "minecraft:knockback", "minecraft:looting",
+            "minecraft:loyalty", "minecraft:luck_of_the_sea", "minecraft:lure", "minecraft:mending",
+            "minecraft:multishot", "minecraft:piercing", "minecraft:power", "minecraft:projectile_protection",
+            "minecraft:protection", "minecraft:punch", "minecraft:quick_charge", "minecraft:respiration",
+            "minecraft:riptide", "minecraft:sharpness", "minecraft:silk_touch", "minecraft:smite",
+            "minecraft:soul_speed", "minecraft:sweeping_edge", "minecraft:swift_sneak", "minecraft:thorns",
+            "minecraft:unbreaking", "minecraft:vanishing_curse", "minecraft:wind_burst",
+
+            "funkysenchants:animal_husbandry", "funkysenchants:augmenting_protection", "funkysenchants:backstabber",
+            "funkysenchants:bridging", "funkysenchants:cat_aura", "funkysenchants:conscription",
+            "funkysenchants:curse_of_affiliation", "funkysenchants:curse_of_buoyancy",
+            "funkysenchants:curse_of_clumsiness", "funkysenchants:curse_of_deconstruction",
+            "funkysenchants:curse_of_disorientation", "funkysenchants:curse_of_duplication",
+            "funkysenchants:curse_of_encumberment", "funkysenchants:curse_of_gluttony",
+            "funkysenchants:curse_of_hostility", "funkysenchants:curse_of_magnetism", "funkysenchants:defuser",
+            "funkysenchants:destructive_sneak", "funkysenchants:deteriorating_aspect", "funkysenchants:disarming",
+            "funkysenchants:dismemberment", "funkysenchants:draconic_overguard", "funkysenchants:ender_eyes",
+            "funkysenchants:equine_tether", "funkysenchants:experience_distillation",
+            "funkysenchants:experienced_hunter", "funkysenchants:explosive_arrows", "funkysenchants:gambler",
+            "funkysenchants:heating", "funkysenchants:homing", "funkysenchants:icarus", "funkysenchants:imbibition",
+            "funkysenchants:imprisoning_aspect", "funkysenchants:infecting_aspect", "funkysenchants:laundry_day",
+            "funkysenchants:light_footed", "funkysenchants:lightning_aspect", "funkysenchants:loyal_retriever",
+            "funkysenchants:mob_essence", "funkysenchants:neat_freak", "funkysenchants:overguard",
+            "funkysenchants:phase", "funkysenchants:phoenix", "funkysenchants:protective_steed",
+            "funkysenchants:raycast", "funkysenchants:reaping", "funkysenchants:reconstruction",
+            "funkysenchants:residual_harm", "funkysenchants:resurrection", "funkysenchants:sacrificial_pawn",
+            "funkysenchants:spectral_slash", "funkysenchants:spectral_stride", "funkysenchants:spider_legs",
+            "funkysenchants:spotter", "funkysenchants:stowing", "funkysenchants:summoner",
+            "funkysenchants:swift_reload", "funkysenchants:tracer", "funkysenchants:translation",
+            "funkysenchants:tree_feller"
+    );
+
+    /** Each mod's on/off switch, by enchantment. */
+    private static final Map<ResourceLocation, B> MOD_ENABLED = new LinkedHashMap<>();
+
+    static {
+        for (String mod : MOD_IDS) {
+            ResourceLocation id = ResourceLocation.parse(mod);
+            MOD_ENABLED.put(id, b("mods." + id.getNamespace() + "." + id.getPath(), true,
+                    "Whether this mod exists. Switched off, it never drops or appears in any pool, can't be installed, "
+                            + "and gear that already has it acts as if it didn't (it comes back if switched on again)"));
+        }
+    }
+
+    /** Whether a mod is switched on. Other mods' enchantments, which have no switch, always are. */
+    public static boolean isModEnabled(ResourceLocation enchantment) {
+        B enabled = MOD_ENABLED.get(enchantment);
+        return enabled == null || enabled.get();
+    }
+
+    public static boolean isModEnabled(ResourceKey<Enchantment> enchantment) {
+        return isModEnabled(enchantment.location());
+    }
+
+    /**
+     * Gear with a switched-off mod acts as if it didn't have it: every enchantment lookup through vanilla or NeoForge
+     * reads it as 0. The enchantment stays on the item, so switching the mod back on brings it back.
+     */
+    static void onGetEnchantmentLevel(GetEnchantmentLevelEvent event) {
+        if (!loaded()) return;
+        ItemEnchantments.Mutable enchantments = event.getEnchantments();
+        for (Holder<Enchantment> holder : List.copyOf(enchantments.keySet())) {
+            if (holder.unwrapKey().isPresent() && !isModEnabled(holder.unwrapKey().get())) enchantments.set(holder, 0);
+        }
+    }
+
+    static ResourceKey<Enchantment> enchantment(String text) {
+        return ResourceKey.create(Registries.ENCHANTMENT, id(text));
+    }
+
+    // ---------------------------------------------------------------- mod drops
+
+    private static final String SOURCES_HELP = "Where this tier's mods come from, one source per entry: "
+            + "\"<mob|loot> <where> <mod> [chance] [looting|no_looting] [special=<type>]\". For mob, <where> is an "
+            + "entity (\"husk\", or \"othermod:beast\" for another mod's); for loot it's part of a loot table path "
+            + "(\"chests/simple_dungeon\" matches every table with that in its path). The chance is 0 to 1, and "
+            + "without one it's the tier's chance, which Looting raises for mobs. special= is one of: "
+            + "berserkers_edge, lucky_lure, cat_aura, ender_eyes, translation, spectral_stride, spider_legs, icarus";
+
+    public static final F COMMON_CHANCE = f("drops.common.chance", 0.025, 0, 1,
+            "Chance each common source drops its mod, unless the source gives its own", false);
+    public static final L<ModDropTier.Drop> COMMON_SOURCES = list("drops.common.sources",
+            ModDropTier.configDefaults(new CommonMod()), SOURCES_HELP, ModDropTier::parseDrop);
+    public static final F EPIC_CHANCE = f("drops.epic.chance", 0.015, 0, 1,
+            "Chance each epic source drops its mod, unless the source gives its own", false);
+    public static final L<ModDropTier.Drop> EPIC_SOURCES = list("drops.epic.sources",
+            ModDropTier.configDefaults(new EpicMod()), SOURCES_HELP, ModDropTier::parseDrop);
+    public static final F LEGENDARY_CHANCE = f("drops.legendary.chance", 0.005, 0, 1,
+            "Chance each legendary source drops its mod, unless the source gives its own", false);
+    public static final L<ModDropTier.Drop> LEGENDARY_SOURCES = list("drops.legendary.sources",
+            ModDropTier.configDefaults(new LegendaryMod()), SOURCES_HELP, ModDropTier::parseDrop);
+
+    public static final L<ModDropTier.Drop> EXTRA_SOURCES = list("drops.extra.sources", List.of(),
+            "More places mods drop, for any enchantment: vanilla ones, other mods' or this mod's own, in the same "
+                    + "form as the tiers' drop sources. Any loot table works, so besides chests and mobs: "
+                    + "\"loot gameplay/fishing othermod:frenzy 0.02\" (fishing), \"loot gameplay/piglin_bartering ...\", "
+                    + "\"loot archaeology/ ...\", \"loot gameplay/cat_morning_gift ...\", \"mob zombie minecraft:smite\". "
+                    + "Without a chance, a source uses the chance of the mod's rarity tier (see Mod Rarities; vanilla and "
+                    + "this mod's mods that aren't listed there count as the other mods' default). Another mod's "
+                    + "enchantment listed here no longer turns up in the fallback chests",
+            ModDropTier::parseDrop);
+
+    public static final L<String> FALLBACK_CHESTS = list("drops.fallback.chests",
+            List.of("chests/end_city_treasure", "chests/nether_bridge", "chests/bastion_treasure",
+                    "chests/ancient_city", "chests/stronghold_library", "chests/woodland_mansion"),
+            "Loot tables (exact paths) that can hold a mod for another mod's enchantment", s -> s);
+
+    public static final L<String> MOB_ESSENCE_CHESTS = list("drops.special.mob_essence.chests",
+            List.of("chests/buried_treasure", "chests/end_city_treasure", "chests/bastion_", "chests/nether_bridge",
+                    "chests/stronghold_"),
+            "Loot tables that can hold blank Mob Essence (the start of a path: \"chests/bastion_\" is every bastion chest)",
+            s -> s);
+    public static final L<String> SPECTRAL_SLASH_CHESTS = list("drops.special.spectral_slash.chests",
+            List.of("chests/end_city_treasure", "chests/nether_bridge"),
+            "Loot tables (exact paths) that can hold Spectral Slash", s -> s);
+    public static final L<String> CAPACITY_UPGRADE_BOSSES = list("drops.special.mod_capacity_upgrade.bosses",
+            List.of("ender_dragon", "wither", "elder_guardian", "warden"),
+            "Bosses (vanilla mob names) that can drop a Mod Capacity Upgrade", s -> s);
+
+    /** A villager profession and a mod it can sell. */
+    public record VillagerTrade(ResourceLocation profession, ResourceKey<Enchantment> mod) {}
+
+    public static final L<VillagerTrade> VILLAGER_TRADES = list("drops.trades.villagers.mods", "villager_mods",
+            List.of("leatherworker funkysenchants:light_footed", "shepherd funkysenchants:equine_tether",
+                    "shepherd funkysenchants:protective_steed", "shepherd funkysenchants:loyal_retriever",
+                    "librarian funkysenchants:sacrificial_pawn", "librarian funkysenchants:stowing",
+                    "cleric funkysenchants:imbibition", "cleric funkysenchants:neat_freak", "fisherman minecraft:lure",
+                    "farmer funkysenchants:reaping", "mason funkysenchants:bridging",
+                    "fletcher funkysenchants:residual_harm", "armorer minecraft:thorns",
+                    "armorer minecraft:projectile_protection", "armorer funkysenchants:heating",
+                    "toolsmith minecraft:unbreaking", "toolsmith funkysenchants:tree_feller",
+                    "weaponsmith funkysenchants:laundry_day", "butcher funkysenchants:dismemberment"),
+            "Mods villagers can sell: \"<profession> <mod>\"", s -> {
+                String[] parts = s.split("\\s+");
+                return new VillagerTrade(id(parts[0]), enchantment(parts[1]));
+            });
+
+    public static final B VILLAGERS_REMOVE_ENCHANTMENTS = b("drops.trades.villagers.remove_enchantments", true,
+            "Whether villagers sell their enchanted gear plain. Off, they sell it enchanted, and the enchantments become "
+                    + "bound mods like any other enchanted gear. Enchanted book trades are always removed, since this mod "
+                    + "has no enchanted books");
+
+    public static final B DRAGON_GUARANTEED_TAINTED = b("drops.tainted.ender_dragon.guaranteed", true,
+            "Whether each player at the fight is guaranteed one tainted mod from the Ender Dragon");
+
+    public static final B BIND_FOUND_ENCHANTMENTS = b("gear.bind_found_enchantments", true,
+            "Whether the enchantments on gear found already enchanted (loot, mobs, trades, commands) are installed as "
+                    + "bound mods, which take a Bound Compound to take off. Curses are set apart below");
+    public static final B BIND_FOUND_CURSES = b("gear.bind_found_curses", true,
+            "Whether curses on found gear are bound: the ones it was found with, and the ones loot gear is cursed "
+                    + "with. Off, they can be taken off at a modding bench like any mod. Potions of Cursing and cursed "
+                    + "dragon fireballs always bind theirs");
+
+    // ---------------------------------------------------------------- rarities
+
+    /** A mod and the rarity the config gives it. */
+    public record RarityOverride(ResourceKey<Enchantment> mod, ModRarity rarity) {}
+
+    public static final L<RarityOverride> RARITIES = list("rarity.overrides",
+            List.of("funkysenchants:mob_essence legendary", "funkysenchants:phoenix legendary",
+                    "funkysenchants:resurrection legendary", "funkysenchants:icarus legendary",
+                    "funkysenchants:sacrificial_pawn epic", "funkysenchants:reaping common",
+                    "funkysenchants:light_footed common", "funkysenchants:tree_feller epic", "funkysenchants:stowing epic",
+                    "funkysenchants:cat_aura epic", "funkysenchants:spectral_stride epic", "funkysenchants:ender_eyes epic",
+                    "funkysenchants:laundry_day epic", "funkysenchants:dismemberment epic"),
+            "Rarities for single mods: \"<mod> <common|epic|legendary>\". This is how other mods' enchantments are "
+                    + "ranked (\"othermod:frenzy legendary\"), and it overrides the rarity this mod's own mods get from "
+                    + "their drops. Rarity sets a mod's look, how likely the Remnant is to hand it out, and for other "
+                    + "mods' enchantments, how often structure chests hold it",
+            text -> {
+                String[] parts = text.split("\\s+");
+                return new RarityOverride(enchantment(parts[0]), rarity(parts[1]));
+            });
+    private static final ModConfigSpec.ConfigValue<String> OTHER_MODS_RARITY_VALUE = BUILDER
+            .comment("The rarity of other mods' enchantments not listed above: common, epic or legendary")
+            .define(path("rarity.other_mods"), "epic", value -> {
+                try {
+                    rarity(String.valueOf(value));
+                    return true;
+                } catch (RuntimeException e) {
+                    return false;
+                }
+            });
+
+    /** The configured rarity of other mods' enchantments that aren't listed. */
+    public static ModRarity otherModsRarity() {
+        return loaded() ? rarity(OTHER_MODS_RARITY_VALUE.get()) : ModRarity.EPIC;
+    }
+
+    /** The rarity the config lists this mod under, if it does. */
+    @javax.annotation.Nullable
+    public static ModRarity rarityOverride(ResourceKey<Enchantment> enchantment) {
+        for (RarityOverride override : RARITIES.get()) {
+            if (override.mod().equals(enchantment)) return override.rarity();
+        }
+        return null;
+    }
+
+    private static ModRarity rarity(String text) {
+        return switch (text.trim().toLowerCase(java.util.Locale.ROOT)) {
+            case "common" -> ModRarity.COMMON;
+            case "epic" -> ModRarity.EPIC;
+            case "legendary" -> ModRarity.LEGENDARY;
+            default -> throw new IllegalArgumentException("not common, epic or legendary: " + text);
+        };
+    }
+
+    // ---------------------------------------------------------------- cursing
+
+    public static final F WITCH_CURSING_THROW_CHANCE = f("cursing.witch_potion_throws.chance", 0.10, 0, 1,
+            "Chance a witch attacking a player throws a Potion of Cursing instead", true);
+    public static final B REMNANT_HIT_CURSING_POTION = b("cursing.remnant.hit_throws_potion", true,
+            "Whether a Remnant you hit throws down a Potion of Cursing");
+    public static final B REMNANT_FAILED_CAPTURE_CURSES = b("cursing.remnant.failed_capture_curses", true,
+            "Whether a Remnant that gets away from a capture splashes its captor with a Potion of Cursing");
+
+    // ---------------------------------------------------------------- the Remnant's trades
+
+    public static final F REMNANT_COMMON_WEIGHT = f("remnant.weights.common", 0.025, 0, 1000,
+            "How likely the Remnant is to hand out each common mod (weights are relative to each other)", false);
+    public static final F REMNANT_EPIC_WEIGHT = f("remnant.weights.epic", 0.015, 0, 1000,
+            "How likely the Remnant is to hand out each epic mod", false);
+    public static final F REMNANT_LEGENDARY_WEIGHT = f("remnant.weights.legendary", 0.005, 0, 1000,
+            "How likely the Remnant is to hand out each legendary mod", false);
+    public static final F REMNANT_TAINTED_WEIGHT = f("remnant.weights.tainted", 0.005, 0, 1000,
+            "How likely the Remnant is to hand out a tainted mod for any other mod", false);
+
+    /** A mod and its own weight in the Remnant's pool. */
+    public record ModWeight(ResourceKey<Enchantment> mod, float weight) {}
+
+    public static final L<ModWeight> REMNANT_MOD_WEIGHTS = list("remnant.mod_weights", List.of(),
+            "Weights for single mods, over their tier's: \"<mod> <weight>\" (0 keeps it out of the pool)", s -> {
+                String[] parts = s.split("\\s+");
+                return new ModWeight(enchantment(parts[0]), Float.parseFloat(parts[1]));
+            });
+    public static final L<ResourceKey<Enchantment>> REMNANT_EXCLUDED = list("remnant.excluded_mods",
+            List.of("funkysenchants:icarus", "funkysenchants:phoenix", "funkysenchants:resurrection"),
+            "Mods the Remnant never hands out", FunkysConfig::enchantment);
+
+    public static final F REMNANT_DAY_SPAWN_CHANCE = f("remnant.spawning.daytime.chance", 0.05, 0, 1,
+            "During the day, chance per player at each check that a Remnant spawns nearby (on the surface, in the Overworld)", true);
+    public static final I REMNANT_DAY_SPAWN_INTERVAL = ticks("remnant.spawning.daytime.check_interval", 1200,
+            "How often the daytime spawn chance is rolled");
+    public static final F REMNANT_NIGHT_SPAWN_CHANCE = f("remnant.spawning.nighttime.chance", 1.0, 0, 1,
+            "At night (and in the dark), the share of the normal monster spawner's Remnant spawns that are let through", true);
+
+    // ---------------------------------------------------------------- the tainted mod pool
+
+    public static final L<TaintedModSettings.Target> TAINTED_TARGETS = list("tainted.targets",
+            TaintedPoolDefaults.TARGETS,
+            "What tainted mods can be for: \"<id> <item to check traits against> <item tag the mod fits>\"", s -> {
+                String[] parts = s.split("\\s+");
+                return new TaintedModSettings.Target(parts[0], id(parts[1]), id(parts[2]));
+            });
+    private static final String TRAITS_HELP = ": \"<enchantment> <min level>-<max level> <chance %>\", the chance "
+            + "(0 to 100) being how often it's in the running for each tainted mod";
+    public static final L<TaintedModSettings.TraitPoolEntry> TAINTED_POSITIVE = list("tainted.positive_traits",
+            TaintedPoolDefaults.POSITIVE_TRAITS, "Traits a tainted mod can give" + TRAITS_HELP,
+            FunkysConfig::parseTrait);
+    public static final L<TaintedModSettings.TraitPoolEntry> TAINTED_NEGATIVE = list("tainted.negative_traits",
+            TaintedPoolDefaults.NEGATIVE_TRAITS, "Traits a tainted mod can take away, curses included" + TRAITS_HELP,
+            FunkysConfig::parseTrait);
+    public static final I TAINTED_MAX_POSITIVE = i("tainted.max_positive_traits", 3, 1, 5,
+            "Most positive traits a tainted mod rolls", false, 0);
+    public static final I TAINTED_MAX_NEGATIVE = i("tainted.max_negative_traits", 2, 1, 5,
+            "Most negative traits a tainted mod rolls", false, 0);
+
+    private static TaintedModSettings.TraitPoolEntry parseTrait(String text) {
+        String[] parts = text.split("\\s+");
+        String[] levels = parts.length > 1 ? parts[1].split("-") : new String[] {"1"};
+        int min = Integer.parseInt(levels[0]);
+        int max = levels.length > 1 ? Integer.parseInt(levels[1]) : min;
+        int chance = parts.length > 2 ? Integer.parseInt(parts[2]) : 100;
+        return new TaintedModSettings.TraitPoolEntry(enchantment(parts[0]), min, max, chance);
+    }
+
+    // ---------------------------------------------------------------- each mod's numbers, drops and cursing
+
+    public static final F DROPS_CONDITIONAL_RAYCAST_CHANCE = f("drops.conditional.raycast.chance", 0.1, 0, 1, "Chance a skeleton shot from far enough away drops Raycast", true);
+    public static final D DROPS_CONDITIONAL_RAYCAST_MIN_DISTANCE = d("drops.conditional.raycast.min_distance", 50, 0, 4096, "How far the shot must be, in blocks", false);
+    public static final F DROPS_CONDITIONAL_ENDER_EYES_CHANCE = f("drops.conditional.ender_eyes.chance", 0.3, 0, 1, "Chance an enderman killed by water drops Ender Eyes", true);
+    public static final F DROPS_CONDITIONAL_DESTRUCTIVE_SNEAK_CHANCE = f("drops.conditional.destructive_sneak.chance", 0.1, 0, 1, "Chance a creeper killed by another creeper's explosion drops Destructive Sneak", true);
+    public static final F DROPS_CONDITIONAL_CAT_AURA_CHANCE = f("drops.conditional.cat_aura.chance", 0.1, 0, 1, "Chance a cat or ocelot killed without noticing you drops Cat Aura", true);
+    public static final F DROPS_CONDITIONAL_SPECTRAL_STRIDE_CHANCE = f("drops.conditional.spectral_stride.chance", 0.1, 0, 1, "Chance a phantom killed by fire drops Spectral Stride", true);
+    public static final F DROPS_CONDITIONAL_EXPLOSIVE_ARROWS_CHANCE = f("drops.conditional.explosive_arrows.chance", 0.1, 0, 1, "Chance a mob killed by TNT a flaming arrow lit drops Explosive Arrows", true);
+    public static final F DROPS_CONDITIONAL_IMBIBITION_CHANCE = f("drops.conditional.imbibition.chance", 0.1, 0, 1, "Chance a witch hurt by your thrown potion drops Imbibition", true);
+    public static final F DROPS_CONDITIONAL_IMPRISONING_ASPECT_CHANCE = f("drops.conditional.imprisoning_aspect.chance", 0.05, 0, 1, "Chance a mob killed in a cobweb drops Imprisoning Aspect", true);
+    public static final F DROPS_CONDITIONAL_LIGHTNING_ASPECT_CHANCE = f("drops.conditional.lightning_aspect.chance", 0.05, 0, 1, "Chance a mob struck by lightning drops Lightning Aspect", true);
+    public static final F DROPS_CONDITIONAL_PHASE_CHANCE = f("drops.conditional.phase.chance", 0.1, 0, 1, "Chance a mob killed through a block drops Phase", true);
+    public static final F DROPS_CONDITIONAL_RECONSTRUCTION_CHANCE = f("drops.conditional.reconstruction.chance", 0.1, 0, 1, "Chance an iron golem you repaired drops Reconstruction when you kill it", true);
+    public static final F DROPS_CONDITIONAL_ANIMAL_HUSBANDRY_CHANCE = f("drops.conditional.animal_husbandry.chance", 0.01, 0, 1, "Chance breeding animals drops Animal Husbandry", true);
+    public static final I DROPS_CONDITIONAL_EXPERIENCED_HUNTER_FIRST_KILL = i("drops.conditional.experienced_hunter.first_kill", 100, 0, 2147483647, "The kill count of a mob type that first drops Experienced Hunter (then every tenfold after)", true, 2147483647);
+    public static final I DROPS_TRADES_WANDERING_TRADER_GAMBLER_PRICE = i("drops.trades.wandering_trader.gambler_price", 32, 0, 2147483647, "Emeralds the wandering trader asks for Gambler", true, -1);
+    public static final F DROPS_TRADES_VILLAGERS_CHANCE = f("drops.trades.villagers.chance", 0.2, 0, 1, "Chance a villager reaching journeyman or master offers one of its profession's mods", true);
+    public static final I DROPS_TRADES_VILLAGERS_PRICE = i("drops.trades.villagers.price", 20, 0, 2147483647, "Emeralds a villager asks for a mod", false, 0);
+    public static final I DROPS_TRADES_VILLAGERS_USES = i("drops.trades.villagers.uses", 1, 0, 2147483647, "How many times a mod trade can be used", false, 0);
+    public static final I DROPS_TRADES_VILLAGERS_XP = i("drops.trades.villagers.xp", 10, 0, 2147483647, "Villager experience a mod trade gives", false, 0);
+    public static final F DROPS_SPECIAL_MOB_ESSENCE_CHANCE = f("drops.special.mob_essence.chance", 0.01, 0, 1, "Chance a listed chest holds a blank Mob Essence", true);
+    public static final F DROPS_SPECIAL_SPECTRAL_SLASH_CHANCE = f("drops.special.spectral_slash.chance", 0.01, 0, 1, "Chance a listed chest holds Spectral Slash", true);
+    public static final F DROPS_SPECIAL_MOD_CAPACITY_UPGRADE_CHANCE = f("drops.special.mod_capacity_upgrade.chance", 0.333, 0, 1, "Chance a listed boss drops a Mod Capacity Upgrade", true);
+    public static final F DROPS_SPECIAL_LUCKY_LURE_CHANCE = f("drops.special.lucky_lure.chance", 0.01, 0, 1, "Chance a catch with a Lure III, Luck of the Sea III rod is a Lucky Lure mod", true);
+    public static final F DROPS_FALLBACK_CHANCE = f("drops.fallback.chance", 0.25, 0, 1, "Chance a listed chest holds a mod for another mod's enchantment that no tier drops", true);
+    public static final F DROPS_LOOTING_BONUS_PER_LEVEL = f("drops.looting_bonus_per_level", 0.4, 0, 100000, "Share of a tier's chance each Looting level adds (0.4 = +40% of it per level)", false);
+    public static final F DROPS_TAINTED_TRIAL_CHAMBERS_CHANCE = f("drops.tainted.trial_chambers.chance", 0.01, 0, 1, "Chance trial chamber loot (chests, vaults, pots) holds a tainted mod", true);
+    public static final F DROPS_TAINTED_OMINOUS_VAULTS_CHANCE = f("drops.tainted.ominous_vaults.chance", 0.15, 0, 1, "Chance an ominous vault gives a tainted mod", true);
+    public static final F DROPS_TAINTED_END_CITIES_CHANCE = f("drops.tainted.end_cities.chance", 0.1, 0, 1, "Chance an end city treasure chest holds a tainted mod", true);
+    public static final F DROPS_TAINTED_NETHER_FORTRESSES_CHANCE = f("drops.tainted.nether_fortresses.chance", 0.05, 0, 1, "Chance a nether fortress chest holds a tainted mod", true);
+    public static final F DROPS_TAINTED_ENDER_DRAGON_SECOND_CHANCE = f("drops.tainted.ender_dragon.second_chance", 0.5, 0, 1, "For each player at the fight, chance of a second tainted mod", false);
+    public static final F DROPS_TAINTED_ENDER_DRAGON_THIRD_CHANCE = f("drops.tainted.ender_dragon.third_chance", 0.05, 0, 1, "For each player at the fight, chance of a third tainted mod", false);
+    public static final D DROPS_TAINTED_ENDER_DRAGON_FIGHT_RANGE = d("drops.tainted.ender_dragon.fight_range", 192, 0, 4096, "How near the dragon a player must be when it dies to get rolls", false);
+    public static final F CURSING_LOOT_GEAR_CHANCE = f("cursing.loot_gear.chance", 0.5, 0, 1, "Chance gear found in loot arrives with a curse mod bound into it", true);
+    public static final F CURSING_LOOT_GEAR_SECOND_CURSE_CHANCE = f("cursing.loot_gear.second_curse_chance", 0.05, 0, 1, "Of cursed loot gear, the chance of a second curse", false);
+    public static final F CURSING_DRAGON_FIREBALLS_CHANCE = f("cursing.dragon_fireballs.chance", 0.3, 0, 1, "Chance an Ender Dragon fireball is a cursed one, which curses what it splashes", true);
+    public static final F CURSING_WITCH_POTION_DROPS_CHANCE = f("cursing.witch_potion_drops.chance", 0.1, 0, 1, "Chance a witch drops a Potion of Cursing", true);
+    public static final F TUNING_ANIMAL_HUSBANDRY_TWINS_CHANCE = f("tuning.animal_husbandry.twins_chance", 0.05, 0, 1, "Chance breeding gives twins", false);
+    public static final I TUNING_ANIMAL_HUSBANDRY_TAMING_ROLLS = i("tuning.animal_husbandry.taming_rolls", 3, 0, 2147483647, "Tries each taming attempt gets", false, 0);
+    public static final D TUNING_ANIMAL_HUSBANDRY_RADIUS = d("tuning.animal_husbandry.radius", 16, 0, 4096, "Radius around you animals are affected in", false);
+    public static final F TUNING_AUGMENTING_PROTECTION_MAX_TOTAL_REDUCTION = f("tuning.augmenting_protection.max_total_reduction", 0.9, 0, 1, "Most damage it can take off, with everything else counted (0.9 = 90%)", false);
+    public static final I TUNING_AUGMENTING_PROTECTION_STACK_DURATION = ticks("tuning.augmenting_protection.stack_duration", 600, "How long a stack lasts");
+    public static final I TUNING_AUGMENTING_PROTECTION_STACK_DELAY = ticks("tuning.augmenting_protection.stack_delay", 60, "Least time between gaining stacks");
+    public static final F TUNING_BACKSTABBER_BONUS_PER_LEVEL = f("tuning.backstabber.bonus_per_level", 0.05, 0, 100000, "Damage bonus per level from behind (0.05 = +5%)", false);
+    public static final D TUNING_CONSCRIPTION_GUARD_RADIUS = d("tuning.conscription.guard_radius", 16, 0, 4096, "Radius conscripts guard you in", false);
+    public static final D TUNING_CONSCRIPTION_COMMAND_RANGE = d("tuning.conscription.command_range", 32, 0, 4096, "How far away you can command conscripts", false);
+    public static final F TUNING_CURSE_OF_AFFILIATION_GROUP_CHANCE = f("tuning.curse_of_affiliation.group_chance", 0.5, 0, 1, "Chance it pulls in a group", false);
+    public static final F TUNING_CURSE_OF_CLUMSINESS_DROP_CHANCE = f("tuning.curse_of_clumsiness.drop_chance", 0.2, 0, 1, "Chance you drop what you're holding", false);
+    public static final I TUNING_CURSE_OF_DECONSTRUCTION_FUSE = ticks("tuning.curse_of_deconstruction.fuse", 39, "Fuse before the dropped gear blows apart (keep it under 2 seconds, or it can be picked back up first)");
+    public static final I TUNING_CURSE_OF_DECONSTRUCTION_DURABILITY_COST = i("tuning.curse_of_deconstruction.durability_cost", 50, 0, 2147483647, "Durability it costs", false, 0);
+    public static final I TUNING_CURSE_OF_DISORIENTATION_COOLDOWN = ticks("tuning.curse_of_disorientation.cooldown", 60, "Least time between teleports from damage");
+    public static final F TUNING_CURSE_OF_DUPLICATION_BASE_CHANCE = f("tuning.curse_of_duplication.base_chance", 0.1, 0, 1, "Base chance a hit mob duplicates", false);
+    public static final F TUNING_CURSE_OF_DUPLICATION_CHANCE_PER_HEART = f("tuning.curse_of_duplication.chance_per_heart", 0.05, 0, 1, "Extra chance per heart of health it's missing", false);
+    public static final F TUNING_CURSE_OF_DUPLICATION_MAX_CHANCE = f("tuning.curse_of_duplication.max_chance", 0.3, 0, 1, "Highest chance", false);
+    public static final I TUNING_CURSE_OF_DUPLICATION_LIFETIME = ticks("tuning.curse_of_duplication.lifetime", 600, "How long a duplicate lasts");
+    public static final I TUNING_CURSE_OF_ENCUMBERMENT_SLOTS_PER_LEVEL = i("tuning.curse_of_encumberment.slots_per_level", 9, 0, 2147483647, "Inventory slots each level locks", false, 0);
+    public static final F TUNING_CURSE_OF_GLUTTONY_EXHAUSTION_MULTIPLIER = f("tuning.curse_of_gluttony.exhaustion_multiplier", 2, 0, 100000, "How much faster you get hungry", false);
+    public static final D TUNING_CURSE_OF_MAGNETISM_RANGE = d("tuning.curse_of_magnetism.range", 16, 0, 4096, "Range items are pulled from", false);
+    public static final D TUNING_CURSE_OF_MAGNETISM_STRENGTH = d("tuning.curse_of_magnetism.strength", 12, 0, 100000, "Pull strength", false);
+    public static final I TUNING_CURSE_OF_MAGNETISM_MAX_ITEMS = i("tuning.curse_of_magnetism.max_items", 128, 0, 2147483647, "Most items pulled at once", false, 0);
+    public static final D TUNING_DEFUSER_CHANCE_PER_LEVEL = d("tuning.defuser.chance_per_level", 0.25, 0, 1, "Chance per level to defuse", false);
+    public static final F TUNING_DESTRUCTIVE_SNEAK_EXPLOSION_RADIUS = f("tuning.destructive_sneak.explosion_radius", 3, 0, 100000, "Explosion power (a creeper's is 3)", false);
+    public static final I TUNING_DESTRUCTIVE_SNEAK_DURABILITY_PER_LEVEL = i("tuning.destructive_sneak.durability_per_level", 100, 0, 2147483647, "Durability each explosion costs per level", false, 0);
+    public static final I TUNING_DESTRUCTIVE_SNEAK_COOLDOWN = ticks("tuning.destructive_sneak.cooldown", 300, "Cooldown between explosions");
+    public static final F TUNING_DETERIORATING_ASPECT_CHANCE = f("tuning.deteriorating_aspect.chance", 0.1, 0, 1, "Chance a hit with Deteriorating Aspect applies deterioration", false);
+    public static final F TUNING_DETERIORATING_ASPECT_WITHER_SKULL_CHANCE = f("tuning.deteriorating_aspect.wither_skull_chance", 0.05, 0, 1, "Chance a Wither's skull applies deterioration", false);
+    public static final F TUNING_DISMEMBERMENT_CHANCE_PER_LEVEL = f("tuning.dismemberment.chance_per_level", 0.05, 0, 1, "Chance per level to take a limb", false);
+    public static final F TUNING_DRACONIC_OVERGUARD_HEALTH_PER_LEVEL = f("tuning.draconic_overguard.health_per_level", 4, 0, 100000, "Health the dragon hearts hold per level (2 = 1 heart)", false);
+    public static final I TUNING_DRACONIC_OVERGUARD_DRAIN_INTERVAL = ticks("tuning.draconic_overguard.drain_interval", 25, "Time between drains while filling");
+    public static final F TUNING_DRACONIC_OVERGUARD_DRAIN_AMOUNT = f("tuning.draconic_overguard.drain_amount", 1, 0, 100000, "Health each drain moves into the hearts", false);
+    public static final I TUNING_DRACONIC_OVERGUARD_REFILL_DELAY = ticks("tuning.draconic_overguard.refill_delay", 300, "Time at full health, with the hearts used up, before they refill by themselves");
+    public static final I TUNING_EXPERIENCE_DISTILLATION_COMMON_XP = i("tuning.experience_distillation.common_xp", 1, 0, 2147483647, "Experience from common blocks", false, 0);
+    public static final I TUNING_EXPERIENCE_DISTILLATION_RARE_XP = i("tuning.experience_distillation.rare_xp", 2, 0, 2147483647, "Experience from rare blocks", false, 0);
+    public static final I TUNING_EXPERIENCED_HUNTER_FIRST_BONUS_PERCENT = i("tuning.experienced_hunter.first_bonus_percent", 25, 0, 2147483647, "Bonus percent at 10 kills, doubling every tenfold after", false, 0);
+    public static final F TUNING_EXPLOSIVE_ARROWS_EXPLOSION_POWER = f("tuning.explosive_arrows.explosion_power", 1, 0, 100000, "Explosion power", false);
+    public static final F TUNING_EXPLOSIVE_ARROWS_KNOCKBACK_MULTIPLIER = f("tuning.explosive_arrows.knockback_multiplier", 0.3, 0, 100000, "Knockback multiplier", false);
+    public static final F TUNING_GAMBLER_MULTIPLIER_STEP = f("tuning.gambler.multiplier_step", 0.25, 0, 100000, "Size of each damage multiplier step", false);
+    public static final I TUNING_GAMBLER_MULTIPLIER_STEPS = i("tuning.gambler.multiplier_steps", 7, 0, 2147483647, "Number of steps", false, 0);
+    public static final D TUNING_HOMING_SEARCH_RADIUS = d("tuning.homing.search_radius", 32, 0, 4096, "Radius arrows look for targets in", false);
+    public static final F TUNING_HORSE_COMPANIONS_KICK_DAMAGE = f("tuning.horse_companions.kick_damage", 6, 0, 100000, "Damage a horse's kick does", false);
+    public static final I TUNING_HORSE_COMPANIONS_KICK_COOLDOWN = ticks("tuning.horse_companions.kick_cooldown", 20, "Time between kicks");
+    public static final D TUNING_HORSE_COMPANIONS_TELEPORT_DISTANCE = d("tuning.horse_companions.teleport_distance", 12, 0, 4096, "Distance a horse teleports to you from", false);
+    public static final D TUNING_HORSE_COMPANIONS_MAX_CHASE_DISTANCE = d("tuning.horse_companions.max_chase_distance", 24, 0, 4096, "How far a horse chases", false);
+    public static final F TUNING_IMPRISONING_ASPECT_CHANCE = f("tuning.imprisoning_aspect.chance", 0.25, 0, 1, "Chance a hit imprisons", false);
+    public static final I TUNING_IMPRISONING_ASPECT_BASE_DURATION = ticks("tuning.imprisoning_aspect.base_duration", 20, "Base imprisonment time");
+    public static final F TUNING_LAUNDRY_DAY_CHANCE = f("tuning.laundry_day.chance", 0.1, 0, 1, "Chance a hit knocks a piece of armor off", false);
+    public static final F TUNING_LIGHTNING_ASPECT_CHAIN_DAMAGE = f("tuning.lightning_aspect.chain_damage", 2, 0, 100000, "Damage each chained target takes", false);
+    public static final D TUNING_LIGHTNING_ASPECT_CHAIN_RANGE = d("tuning.lightning_aspect.chain_range", 4, 0, 4096, "How far lightning chains", false);
+    public static final I TUNING_LIGHTNING_ASPECT_JUMPS_PER_LEVEL = i("tuning.lightning_aspect.jumps_per_level", 1, 0, 100, "How many jumps the chain makes from the struck mob, per level", false, 0);
+    public static final I TUNING_LIGHTNING_ASPECT_CHAIN_BRANCHES = i("tuning.lightning_aspect.chain_branches", 2, 0, 100, "How many new targets each struck mob branches out to", false, 0);
+    public static final I TUNING_LIGHTNING_ASPECT_MAX_CHAINED = i("tuning.lightning_aspect.max_mobs_chained", 0, 0, 1000, "Most mobs one strike can chain to, not counting the one hit (0 for no limit beyond the jumps and branches)", false, 0);
+    public static final D TUNING_LOYAL_RETRIEVER_SEARCH_RANGE = d("tuning.loyal_retriever.search_range", 16, 0, 4096, "Range a wolf fetches items from", false);
+    public static final F TUNING_MOB_ESSENCE_DAMAGE_BONUS = f("tuning.mob_essence.damage_bonus", 1.1, 0, 100000, "Damage multiplier against the essence's mob", false);
+    public static final F TUNING_MOB_ESSENCE_WITHER_CHANCE = f("tuning.mob_essence.wither_chance", 0.1, 0, 1, "Chance a hit withers (wither skeleton essence)", false);
+    public static final F TUNING_MOB_ESSENCE_FIGHT_OR_FLIGHT_CHANCE = f("tuning.mob_essence.fight_or_flight_chance", 0.5, 0, 1, "Chance of fight or flight", false);
+    public static final F TUNING_OVERGUARD_HEALTH_PER_LEVEL = f("tuning.overguard.health_per_level", 2, 0, 100000, "Health the overguard hearts hold per level (2 = 1 heart)", false);
+    public static final D TUNING_PHASE_SPEED = d("tuning.phase.speed", 0.35, 0, 100000, "Speed arrows pass through blocks at", false);
+    public static final I TUNING_PHOENIX_ANVIL_COST = i("tuning.phoenix.anvil_cost", 10, 0, 2147483647, "Levels it costs to reignite at an anvil", false, 0);
+    public static final I TUNING_RESIDUAL_HARM_TRAIL_DURATION = ticks("tuning.residual_harm.trail_duration", 60, "How long the trail lasts");
+    public static final F TUNING_RESIDUAL_HARM_DAMAGE = f("tuning.residual_harm.damage", 1, 0, 100000, "Damage touching the trail does", false);
+    public static final I TUNING_SACRIFICIAL_PAWN_COOLDOWN = ticks("tuning.sacrificial_pawn.cooldown", 100, "Cooldown between sacrifices");
+    public static final F TUNING_INFECTING_ASPECT_CHANCE = f("tuning.infecting_aspect.chance", 0.1, 0, 1, "Chance a hit with Infecting Aspect gives sepsis", false);
+    public static final F TUNING_INFECTING_ASPECT_ZOMBIE_CHANCE = f("tuning.infecting_aspect.zombie_chance", 0.01, 0, 1, "Chance a zombie's hit gives sepsis", false);
+    public static final F TUNING_INFECTING_ASPECT_POISONOUS_POTATO_CHANCE = f("tuning.infecting_aspect.poisonous_potato_chance", 0.1, 0, 1, "Chance eating a poisonous potato gives sepsis", false);
+    public static final D TUNING_SPECTRAL_SLASH_RANGE_PER_LEVEL = d("tuning.spectral_slash.range_per_level", 5, 0, 4096, "Slash range per level", false);
+    public static final I TUNING_SPOTTER_LOCK_ON_TIME = ticks("tuning.spotter.lock_on_time", 78, "Time looking through a spyglass to lock on");
+    public static final I TUNING_SPOTTER_MARK_DURATION = ticks("tuning.spotter.mark_duration", 100, "How long a mark lasts");
+    public static final I TUNING_SPOTTER_RELOCK_DELAY = ticks("tuning.spotter.relock_delay", 60, "Wait after a mark before locking on again");
+    public static final D TUNING_SPOTTER_RANGE = d("tuning.spotter.range", 60, 0, 4096, "How far you can lock on", false);
+    public static final I TUNING_STOWING_TRIDENT_RETURN_TIME = ticks("tuning.stowing.trident_return_time", 100, "Time before a thrown trident returns to the stow");
+    public static final I TUNING_SUMMONER_CHARGE_TIME = ticks("tuning.summoner.charge_time", 1200, "Time to recharge a summon");
+    public static final I TUNING_SUMMONER_SUMMON_LIFETIME = ticks("tuning.summoner.summon_lifetime", 1200, "How long a summon lasts");
+    public static final I TUNING_SUMMONER_COOLDOWN = ticks("tuning.summoner.cooldown", 600, "Cooldown after a summon");
+    public static final I TUNING_SWIFT_RELOAD_MAX_STREAK = i("tuning.swift_reload.max_streak", 6, 0, 2147483647, "Longest reload streak", false, 0);
+
+    public static final F TUNING_DISARMING_CHANCE_PER_LEVEL = f("tuning.disarming.chance_per_level", 0.05, 0, 1, "Chance per level that blocking a melee hit with the shield knocks the attacker's weapon out of their hand", false);
+
+    // Negative tainted traits: what each one does once it outweighs the enchantment's positive levels
+    public static final D NEG_LOYALTY_RANGE = d("tuning.negative_loyalty.range_per_level", 40, 0, 4096, "How far away negative Loyalty can still fling you to your trident, in blocks per level (40: 40 at level I, 80 at level II)", false);
+    public static final D NEG_LOYALTY_RANGE_UNMODDED_CLIENT = d("tuning.negative_loyalty.range_unmodded_client", 40, 0, 4096, "The most it reaches for a player whose client doesn't have this mod, at any level", false);
+    public static final D NEG_LOYALTY_SPEED_PER_LEVEL = d("tuning.negative_loyalty.speed_per_level", 0.25, 0, 4, "Flight speed added per level, in blocks per tick (the base is 0.5)", false);
+    public static final F NEG_PIERCING_CHANCE = f("tuning.negative_piercing.glance_chance_per_level", 0.25, 0, 1, "Chance per level an arrow glances off what it hits", false);
+    public static final F NEG_FORTUNE_CHANCE = f("tuning.negative_fortune.no_drops_chance_per_level", 0.25, 0, 1, "Chance per level a mined block drops nothing", false);
+    public static final F NEG_LOOTING_CHANCE = f("tuning.negative_looting.no_loot_chance_per_level", 0.25, 0, 1, "Chance per level a kill drops no loot", false);
+    public static final F NEG_MULTISHOT_CHANCE = f("tuning.negative_multishot.misfire_chance_per_level", 0.25, 0, 1, "Chance per level each crossbow arrow misfires and is wasted", false);
+    public static final I NEG_QUICK_CHARGE_TIME = ticks("tuning.negative_quick_charge.added_time_per_level", 5, "Time added to a crossbow's charge per level");
+    public static final F NEG_SWIFT_RELOAD_SLOWDOWN = f("tuning.negative_swift_reload.slowdown_per_level", 0.25, 0, 10, "How much longer each crossbow draw takes per level (0.25 = a quarter longer)", false);
+    public static final I NEG_UNBREAKING_EXTRA = i("tuning.negative_unbreaking.extra_damage_per_level", 1, 0, 100, "Extra durability damage per level, as multiples of the normal damage", false, 0);
+    public static final F NEG_MENDING_DAMAGE = f("tuning.negative_mending.damage_per_xp_per_level", 2, 0, 100, "Durability lost per experience point picked up, per level", false);
+    public static final I NEG_INFINITY_ARROWS = i("tuning.negative_infinity.extra_arrows_per_level", 1, 0, 64, "Extra arrows used per shot, per level", false, 0);
+    public static final F NEG_EFFICIENCY_SLOWDOWN = f("tuning.negative_efficiency.slowdown_per_level", 0.25, 0, 10, "Mining slowdown per level (speed is divided by 1 + this x level)", false);
+    public static final F NEG_AQUA_AFFINITY_SLOWDOWN = f("tuning.negative_aqua_affinity.slowdown_per_level", 1, 0, 10, "Extra underwater mining slowdown per level (speed is divided by 1 + this x level)", false);
+    public static final D NEG_RIPTIDE_STRENGTH = d("tuning.negative_riptide.strength", 1.5, 0, 10, "How hard level I throws you backwards", false);
+    public static final D NEG_RIPTIDE_STRENGTH_PER_LEVEL = d("tuning.negative_riptide.strength_per_level", 0.75, 0, 10, "How much harder each level after the first throws you", false);
+    public static final I NEG_LURE_WAIT = ticks("tuning.negative_lure.added_wait_per_level", 100, "Time added to the wait for a bite per level");
+    public static final I NEG_LUCK_OF_THE_SEA_LUCK = i("tuning.negative_luck_of_the_sea.luck_lost_per_level", 1, 0, 100, "Fishing luck lost per level", false, 0);
+    public static final F NEG_THORNS_CHANCE = f("tuning.negative_thorns.chance_per_level", 0.15, 0, 1, "Chance per level that hitting something hurts you", false);
+    public static final I NEG_THORNS_MAX_DAMAGE = i("tuning.negative_thorns.max_damage", 4, 1, 100, "Most damage that does (it's 1 to this, in half hearts)", false, 0);
+    public static final F NEG_PROTECTION_DAMAGE = f("tuning.negative_protection.damage_taken_per_level", 0.04, 0, 10, "Extra damage taken per level of negative Protection, or Fire, Blast or Projectile Protection against their own damage (0.04 = 4%)", false);
+    public static final F NEG_FEATHER_FALLING_DAMAGE = f("tuning.negative_feather_falling.damage_taken_per_level", 0.12, 0, 10, "Extra fall damage taken per level (0.12 = 12%)", false);
+    public static final F NEG_RESPIRATION_DAMAGE = f("tuning.negative_respiration.drowning_damage_per_level", 1, 0, 100, "Extra drowning damage per level, in half hearts", false);
+    public static final I NEG_RESPIRATION_AIR = i("tuning.negative_respiration.air_lost_per_level", 1, 0, 300, "Extra air lost each tick underwater per level", false, 0);
+    public static final D NEG_FROST_WALKER_SINK = d("tuning.negative_frost_walker.sink_per_level", 0.03, 0, 1, "How hard it drags you down in water per level (level I is 0.01 less; swimming up beats about 0.03)", false);
+    public static final D NEG_DEPTH_STRIDER_SLOWDOWN = d("tuning.negative_depth_strider.slowdown_per_level", 0.25, 0, 10, "Underwater slowdown per level (speed is divided by 1 + this x level)", false);
+    public static final D NEG_SWIFT_SNEAK_SLOWDOWN = d("tuning.negative_swift_sneak.slowdown_per_level", 0.25, 0, 0.9, "Sneaking speed lost per level (0.25 = a quarter, at most 90% in all)", false);
+    public static final D NEG_SOUL_SPEED_SLOWDOWN = d("tuning.negative_soul_speed.slowdown_per_level", 0.2, 0, 0.9, "Speed lost on soul sand and soul soil per level (at most 90% in all)", false);
+    public static final F NEG_SHARPNESS_DAMAGE = f("tuning.negative_sharpness.damage_lost_per_level", 0.5, 0, 100, "Melee damage lost per level, in half hearts", false);
+    public static final F NEG_POWER_DAMAGE = f("tuning.negative_power.damage_lost_per_level", 0.5, 0, 100, "Arrow damage lost per level, in half hearts", false);
+    public static final F NEG_SMITE_DAMAGE = f("tuning.negative_smite.damage_lost_per_level", 2.5, 0, 100, "Damage to undead lost per level, in half hearts", false);
+    public static final F NEG_BANE_DAMAGE = f("tuning.negative_bane_of_arthropods.damage_lost_per_level", 2.5, 0, 100, "Damage to arthropods lost per level, in half hearts", false);
+    public static final F NEG_IMPALING_DAMAGE = f("tuning.negative_impaling.damage_lost_per_level", 2.5, 0, 100, "Damage to aquatic mobs lost per level, in half hearts", false);
+    public static final I NEG_FIRE_ASPECT_RESISTANCE = ticks("tuning.negative_fire_aspect.fire_resistance_per_level", 200, "Fire Resistance given to what you hit, per level");
+    public static final I NEG_FLAME_RESISTANCE = ticks("tuning.negative_flame.fire_resistance_per_level", 200, "Fire Resistance given to what your arrows hit, per level");
+    public static final F NEG_KNOCKBACK_PULL = f("tuning.negative_knockback.pull_per_level", 0.5, 0, 10, "How hard a hit pulls its target toward you per level, for negative Knockback and negative Punch (Knockback pushes 0.5)", false);
+    public static final F NEG_BREACH_ARMOR = f("tuning.negative_breach.armor_bonus_per_level", 0.15, 0, 10, "How much better the target's armor works against you per level (0.15 = 15%)", false);
+    public static final F NEG_DENSITY_DAMAGE = f("tuning.negative_density.damage_lost_per_block_per_level", 0.5, 0, 10, "Smash damage lost per block fallen per level", false);
+    public static final I TUNING_TREE_FELLER_MAX_LOGS = i("tuning.tree_feller.max_logs", 512, 0, 2147483647, "Most logs felled at once", false, 0);
+    public static final D TUNING_WOLF_ARMOR_RANGE = d("tuning.wolf_armor.range", 32, 0, 4096, "Range wolf armor mods work in around the owner", false);
+    public static final F TUNING_WOLF_ARMOR_PROTECTION_PER_LEVEL = f("tuning.wolf_armor.protection_per_level", 0.04, 0, 100000, "Protection per level", false);
+
+    public static final ModConfigSpec SPEC = build();
+
+    private static ModConfigSpec build() {
+        spec = BUILDER.build();
+        return spec;
+    }
+}

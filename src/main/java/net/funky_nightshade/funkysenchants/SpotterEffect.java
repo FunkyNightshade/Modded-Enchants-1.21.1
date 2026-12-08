@@ -52,10 +52,6 @@ public final class SpotterEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "spotter")
     );
-    public static final int LOCK_TICKS = 3 * 20;
-    public static final int MARK_TICKS = 5 * 20;
-    private static final int RELOCK_DELAY_TICKS = 3 * 20;
-    private static final double SPYGLASS_RANGE = 60.0;
     // A glance this short doesn't count as a lost lock-on, so sweeping across mobs doesn't play the shatter.
     // The lock-on sounds themselves are played by SpotterClient.
     private static final int MIN_TICKS_FOR_FAIL_SOUND = 5;
@@ -110,10 +106,10 @@ public final class SpotterEffect {
             return;
         }
 
-        if (ticks >= LOCK_TICKS) {
+        if (ticks >= FunkysConfig.TUNING_SPOTTER_LOCK_ON_TIME.get()) {
             mark(level, player, target);
             // A short wait before the next lock-on can start, which can then renew the mark or move it
-            lockReadyAt.put(id, level.getGameTime() + RELOCK_DELAY_TICKS);
+            lockReadyAt.put(id, level.getGameTime() + FunkysConfig.TUNING_SPOTTER_RELOCK_DELAY.get());
             locks.remove(id);
             sendProgress(player, 0);
             return;
@@ -137,9 +133,9 @@ public final class SpotterEffect {
     }
 
     private void mark(ServerLevel level, ServerPlayer player, LivingEntity target) {
-        marks.put(player.getUUID(), new Mark(target.getUUID(), level.getGameTime() + MARK_TICKS));
-        target.addEffect(new MobEffectInstance(FunkysEnchants.MARKED, MARK_TICKS, 0, false, false, true), player);
-        PacketDistributor.sendToPlayer(player, new MarkPayload(target.getId(), MARK_TICKS));
+        marks.put(player.getUUID(), new Mark(target.getUUID(), level.getGameTime() + FunkysConfig.TUNING_SPOTTER_MARK_DURATION.get()));
+        target.addEffect(new MobEffectInstance(FunkysEnchants.MARKED, FunkysConfig.TUNING_SPOTTER_MARK_DURATION.get(), 0, false, false, true), player);
+        PacketDistributor.sendToPlayer(player, new MarkPayload(target.getId(), FunkysConfig.TUNING_SPOTTER_MARK_DURATION.get()));
     }
 
     /** The creature the player's crosshair is on, if nothing solid is in the way. */
@@ -147,8 +143,8 @@ public final class SpotterEffect {
     private static LivingEntity lookedAt(Player player) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getViewVector(1.0F);
-        Vec3 end = eye.add(look.scale(SPYGLASS_RANGE));
-        double reach = SPYGLASS_RANGE;
+        Vec3 end = eye.add(look.scale(FunkysConfig.TUNING_SPOTTER_RANGE.get()));
+        double reach = FunkysConfig.TUNING_SPOTTER_RANGE.get();
         HitResult block = player.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE, player));
         if (block.getType() != HitResult.Type.MISS) reach = block.getLocation().distanceTo(eye);

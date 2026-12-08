@@ -28,9 +28,6 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class ExperiencedHunterEffect {
     static final ResourceKey<Enchantment> KEY = ResourceKey.create(Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "experienced_hunter"));
-    /** The first kill count that drops the mod; every tenfold after it does too. */
-    static final int FIRST_DROP_KILL = 100;
-    private static final int FIRST_BONUS_PERCENT = 25; // at 10 kills, doubling every tenfold after
 
     /** The kill being processed, between the mob dying and its drops being rolled. Loot asks for Looting then. */
     private record Kill(ServerPlayer killer, EntityType<?> type) {}
@@ -48,7 +45,7 @@ public final class ExperiencedHunterEffect {
     /** Bonus XP percent: 0 under 10 kills, then 25, 50, 100, 200... at 10, 100, 1000, 10000... */
     static long bonusPercent(int kills) {
         int tier = tier(kills);
-        return tier == 0 ? 0 : (long) FIRST_BONUS_PERCENT << (tier - 1);
+        return tier == 0 ? 0 : (long) FunkysConfig.TUNING_EXPERIENCED_HUNTER_FIRST_BONUS_PERCENT.get() << (tier - 1);
     }
 
     /** Bonus Looting: 0 under 10 kills, then +1 for each tenfold: 1, 2, 3, 4... at 10, 100, 1000, 10000... */
@@ -58,7 +55,7 @@ public final class ExperiencedHunterEffect {
 
     /** Whether this kill count drops the mod: 100, 1000, 10000... */
     static boolean isDropKill(int kills) {
-        for (long threshold = FIRST_DROP_KILL; threshold <= kills; threshold *= 10) {
+        for (long threshold = FunkysConfig.DROPS_CONDITIONAL_EXPERIENCED_HUNTER_FIRST_KILL.get(); threshold <= kills; threshold *= 10) {
             if (threshold == kills) return true;
         }
         return false;

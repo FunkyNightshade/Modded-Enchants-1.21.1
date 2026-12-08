@@ -62,8 +62,6 @@ public final class TreeFellerEffect {
     /** Blocks besides leaves that make up a tree's canopy, like a huge fungus's wart blocks and shroomlights. */
     static final TagKey<Block> TREE_CANOPY = BlockTags.create(
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "tree_canopy"));
-    /** The most logs a tree can have; anything bigger is more likely a log building than a tree. */
-    private static final int MAX_LOGS = 512;
     /** How far from its logs a tree's leaves can be: as far as leaves stay alive without decaying. */
     private static final int MAX_LEAF_DISTANCE = LeavesBlock.DECAY_DISTANCE - 1;
 
@@ -200,7 +198,7 @@ public final class TreeFellerEffect {
                 if (!level.getBlockState(next).is(BlockTags.LOGS)) continue;
                 BlockPos log = next.immutable();
                 found.add(log);
-                if (found.size() > MAX_LOGS) return null;
+                if (found.size() > FunkysConfig.TUNING_TREE_FELLER_MAX_LOGS.get()) return null;
                 queue.add(log);
             }
         }

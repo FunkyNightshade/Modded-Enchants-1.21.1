@@ -24,25 +24,9 @@ public final class ModDropsLootModifier extends LootModifier {
             RecordCodecBuilder.mapCodec(instance ->
                     codecStart(instance).apply(instance, ModDropsLootModifier::new));
 
-    static final float CURSING_POTION_CHANCE = 0.10F;
-    /**
-     * Blank Mob Essence is a treasure mod: only these chests hold it, rarer than anything vanilla puts in them.
-     * Each entry is the start of a loot table path, so "chests/bastion_" covers every bastion chest.
-     */
-    static final float MOB_ESSENCE_CHEST_CHANCE = 0.01F;
-    static final List<String> MOB_ESSENCE_CHESTS = List.of(
-            "chests/buried_treasure", "chests/end_city_treasure", "chests/bastion_", "chests/nether_bridge",
-            "chests/stronghold_");
-    /** Spectral Slash is a treasure mod too, at the same odds, from end city, end ship and nether fortress chests. */
-    static final float SPECTRAL_SLASH_CHANCE = MOB_ESSENCE_CHEST_CHANCE;
-    static final List<String> SPECTRAL_SLASH_CHESTS = List.of("chests/end_city_treasure", "chests/nether_bridge");
+    // The chests and bosses each special drop comes from are in the config (drops.special)
     static final ResourceKey<Enchantment> SPECTRAL_SLASH = ResourceKey.create(Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "spectral_slash"));
-    /** Chance of a Mod Capacity Upgrade from each boss kill. Looting doesn't change it. */
-    static final float CAPACITY_UPGRADE_BOSS_CHANCE = 0.333F;
-    /** Per catch, on a rod with Lure III and Luck of the Sea III: Lucky Lure. */
-    static final float LUCKY_LURE_CHANCE = 0.01F;
-    static final List<String> BOSSES = List.of("ender_dragon", "wither", "elder_guardian", "warden");
 
     public ModDropsLootModifier(LootItemCondition[] conditions) {
         super(conditions);
@@ -58,7 +42,8 @@ public final class ModDropsLootModifier extends LootModifier {
         generatedLoot.addAll(TaintedModDrops.roll(context));
         // Lucky Lure: only fished up with a rod that has both Lure and Luck of the Sea at their max level
         if (context.getQueriedLootTableId().getPath().startsWith("gameplay/fishing")
-                && context.getRandom().nextFloat() < LUCKY_LURE_CHANCE && maxedFishingRod(context)) {
+                && context.getRandom().nextFloat() < FunkysConfig.DROPS_SPECIAL_LUCKY_LURE_CHANCE.get() && maxedFishingRod(context)
+                && FunkysConfig.isModEnabled(net.minecraft.world.item.enchantment.Enchantments.LURE)) {
             ItemStack luckyLure = ModdedGear.modFor(net.minecraft.world.item.enchantment.Enchantments.LURE, 1);
             luckyLure.set(FunkysEnchants.SPECIAL_MOD.get(), SpecialModType.LUCKY_LURE);
             generatedLoot.add(luckyLure);
@@ -71,19 +56,21 @@ public final class ModDropsLootModifier extends LootModifier {
             return generatedLoot;
         }
         String path = context.getQueriedLootTableId().getPath();
-        if (MOB_ESSENCE_CHESTS.stream().anyMatch(path::startsWith)
-                && context.getRandom().nextFloat() < MOB_ESSENCE_CHEST_CHANCE) {
+        if (FunkysConfig.MOB_ESSENCE_CHESTS.get().stream().anyMatch(path::startsWith)
+                && FunkysConfig.isModEnabled(MobEssence.ENCHANTMENT)
+                && context.getRandom().nextFloat() < FunkysConfig.DROPS_SPECIAL_MOB_ESSENCE_CHANCE.get()) {
             generatedLoot.add(MobEssence.createBlank());
         }
         // End ship chests use the end city treasure table too
-        if (SPECTRAL_SLASH_CHESTS.contains(path) && context.getRandom().nextFloat() < SPECTRAL_SLASH_CHANCE) {
+        if (FunkysConfig.SPECTRAL_SLASH_CHESTS.get().contains(path) && FunkysConfig.isModEnabled(SPECTRAL_SLASH)
+                && context.getRandom().nextFloat() < FunkysConfig.DROPS_SPECIAL_SPECTRAL_SLASH_CHANCE.get()) {
             generatedLoot.add(ModdedGear.modFor(SPECTRAL_SLASH, 1));
         }
         if (context.getQueriedLootTableId().getPath().equals("entities/witch")
-                && context.getRandom().nextFloat() < CURSING_POTION_CHANCE) {
+                && context.getRandom().nextFloat() < FunkysConfig.CURSING_WITCH_POTION_DROPS_CHANCE.get()) {
             generatedLoot.add(new ItemStack(FunkysEnchants.CURSING_POTION_ITEM.get()));
         }
-        if (isBossKill(context) && context.getRandom().nextFloat() < CAPACITY_UPGRADE_BOSS_CHANCE) {
+        if (isBossKill(context) && context.getRandom().nextFloat() < FunkysConfig.DROPS_SPECIAL_MOD_CAPACITY_UPGRADE_CHANCE.get()) {
             generatedLoot.add(new ItemStack(FunkysEnchants.MOD_POINT_UPGRADE_ITEM.get()));
         }
         return generatedLoot;
@@ -102,7 +89,7 @@ public final class ModDropsLootModifier extends LootModifier {
         if (!(context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof LivingEntity boss)
                 || !boss.getLootTable().location().equals(context.getQueriedLootTableId())) return false;
         var id = BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType());
-        return id.getNamespace().equals("minecraft") && BOSSES.contains(id.getPath());
+        return id.getNamespace().equals("minecraft") && FunkysConfig.CAPACITY_UPGRADE_BOSSES.get().contains(id.getPath());
     }
 
     @Override

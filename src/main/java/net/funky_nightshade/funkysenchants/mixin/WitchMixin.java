@@ -14,15 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Witch.class)
 public abstract class WitchMixin {
-    @Unique
-    private static final float funkysenchants$CURSING_CHANCE = 0.10F;
-
     // Only players have an inventory to curse. The aim and throw match the witch's vanilla potions.
     @Inject(method = "performRangedAttack", at = @At("HEAD"), cancellable = true)
     private void funkysenchants$throwCursingPotion(LivingEntity target, float distanceFactor, CallbackInfo callback) {
         Witch witch = (Witch) (Object) this;
         if (!(target instanceof Player) || witch.isDrinkingPotion()
-                || witch.getRandom().nextFloat() >= funkysenchants$CURSING_CHANCE) return;
+                || witch.getRandom().nextFloat() >= net.funky_nightshade.funkysenchants.FunkysConfig.WITCH_CURSING_THROW_CHANCE.get()) return;
 
         Vec3 movement = target.getDeltaMovement();
         double x = target.getX() + movement.x - witch.getX();

@@ -1,15 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "pattern": ["NSN", "BCB", "NSN"],
+  "pattern": ["NSN", "SCS", "NSN"],
   "key": {
     "N": { "item": "funkysenchants:nether_star_shard" },
     "S": { "item": "minecraft:netherite_scrap" },
-    "B": { "item": "minecraft:netherite_ingot" },
-    "C": { "item": "funkysenchants:drain_reducer" }
+    "C": { "item": "minecraft:ender_eye" }
   },
   "result": {
-    "id": "funkysenchants:reducing_catalyst",
+    "id": "funkysenchants:capacity_augment",
     "count": 1
   }
 }

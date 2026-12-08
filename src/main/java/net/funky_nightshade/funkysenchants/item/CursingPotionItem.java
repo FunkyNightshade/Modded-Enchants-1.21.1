@@ -51,6 +51,7 @@ public class CursingPotionItem extends Item {
         var existing = ModdedGear.modKeys(gear);
         List<Holder<Enchantment>> curses = new ArrayList<>();
         for (ResourceKey<Enchantment> key : ModdedGear.CURSES) {
+            if (!net.funky_nightshade.funkysenchants.FunkysConfig.isModEnabled(key)) continue;
             // Curse of Affiliation can go on more than once, each time against something new
             if (existing.contains(key) && !(CurseOfAffiliationEffect.isCurse(key) && CurseOfAffiliationEffect.hasRoomFor(gear))) continue;
             lookup.get(key).filter(holder -> ModdedGear.supports(holder, gear)).ifPresent(curses::add);

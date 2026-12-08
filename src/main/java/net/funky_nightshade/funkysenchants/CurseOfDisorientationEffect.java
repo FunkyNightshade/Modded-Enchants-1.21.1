@@ -39,7 +39,6 @@ public final class CurseOfDisorientationEffect {
     private final Map<LivingEntity, int[]> targetTicks = new WeakHashMap<>();
     // Cooldown for damage-triggered teleportation (3 seconds = 60 ticks)
     private final Map<LivingEntity, Integer> damageCooldownTicks = new WeakHashMap<>();
-    private static final int DAMAGE_COOLDOWN = 60; // 3 seconds
     private static final int TELEPORT_ATTEMPTS = 16; // same as vanilla chorus fruit
     private static final int WOBBLE_TICKS = 100; // 5 seconds from full strength down to nothing
     // The wobble needs the effect active throughout (see DisorientationWobbleClient)
@@ -64,7 +63,7 @@ public final class CurseOfDisorientationEffect {
             }
             // Only a successful teleport starts the cooldown
             if (teleportLikeChorusFruit(entity)) {
-                damageCooldownTicks.put(entity, DAMAGE_COOLDOWN);
+                damageCooldownTicks.put(entity, FunkysConfig.TUNING_CURSE_OF_DISORIENTATION_COOLDOWN.get());
             }
         }
     }

@@ -4,6 +4,7 @@ import net.funky_nightshade.funkysenchants.block.entity.ModdedGear;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerLevel;
@@ -30,13 +31,19 @@ public final class SpectralStrideEffect {
         Player entity = event.getEntity();
         if (entity instanceof ServerPlayer player) {
             boolean crouching = player.isCrouching();
-            Boolean wasCrouching = crouchingPlayers.put(player, crouching);
+            crouchingPlayers.put(player, crouching);
             if (!crouching) {
                 stop(player);
-            } else if (wasCrouching != null && !wasCrouching && player.onGround()
-                    && hasSpectralStride(player.getItemBySlot(EquipmentSlot.FEET))) {
+            } else if (player.onGround() && !standingOnSupport(player)) {
+                // Sneaking on real ground: start, or start again from this floor if it's a different height (a step
+                // down, a slab) or the stride had stopped (a moment in the air, sneak held since before landing).
+                // Otherwise the supports stay at the old height and vanilla's sneak stops the player at the ledge.
                 EnchantMod spectralStride = findSpectralStride(player.getItemBySlot(EquipmentSlot.FEET));
-                if (spectralStride != null) {
+                StrideState current = activePlayers.get(player);
+                if (spectralStride != null && (current == null || current.level != player.serverLevel()
+                        || current.floorY != StrideState.floorBelow(player.getY())
+                        || current.maxDistance != spectralStride.level())) {
+                    stop(player);
                     StrideState state = new StrideState(
                             player.serverLevel(), player.getY(), spectralStride.level());
                     activePlayers.put(player, state);
@@ -82,6 +89,21 @@ public final class SpectralStrideEffect {
                 && player.getY() >= state.floorY + 0.9) {
             tickDurability(player, boots, state);
         }
+    }
+
+    /** Whether the player is standing on the stride's own supports rather than real ground. */
+    private static boolean standingOnSupport(Player player) {
+        BlockPos below = BlockPos.containing(player.getX(), player.getY() - 0.05, player.getZ());
+        var box = player.getBoundingBox();
+        for (int x = Mth.floor(box.minX); x <= Mth.floor(box.maxX - 1.0E-7); x++) {
+            for (int z = Mth.floor(box.minZ); z <= Mth.floor(box.maxZ - 1.0E-7); z++) {
+                BlockPos pos = new BlockPos(x, below.getY(), z);
+                var state = player.level().getBlockState(pos);
+                // Any real block under a corner means real ground
+                if (!state.isAir() && !state.is(FunkysEnchants.SPECTRAL_STRIDE_SUPPORT_BLOCK.get())) return false;
+            }
+        }
+        return true;
     }
 
     private void updateVirtualSupport(Player player) {
@@ -238,8 +260,13 @@ public final class SpectralStrideEffect {
 
         private StrideState(ServerLevel level, double startY, int maxDistance) {
             this.level = level;
-            this.floorY = BlockPos.containing(0, startY, 0).getY() - 1;
+            this.floorY = floorBelow(startY);
             this.maxDistance = maxDistance;
+        }
+
+        /** The height supports go at for a player standing at this y: the block layer under their feet. */
+        private static int floorBelow(double y) {
+            return BlockPos.containing(0, y, 0).getY() - 1;
         }
     }
 }

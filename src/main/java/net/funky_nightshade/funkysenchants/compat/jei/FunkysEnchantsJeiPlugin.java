@@ -153,7 +153,7 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
      */
     private static List<RecipeHolder<SmithingRecipe>> capacityUpgrades() {
         Ingredient template = Ingredient.of(FunkysEnchants.MOD_POINT_UPGRADE_ITEM.get());
-        Ingredient addition = Ingredient.of(FunkysEnchants.REDUCING_CATALYST_ITEM.get());
+        Ingredient addition = Ingredient.of(FunkysEnchants.CAPACITY_AUGMENT_ITEM.get());
         List<RecipeHolder<SmithingRecipe>> recipes = new ArrayList<>();
         for (Item item : BuiltInRegistries.ITEM) {
             ItemStack gear = item.getDefaultInstance();

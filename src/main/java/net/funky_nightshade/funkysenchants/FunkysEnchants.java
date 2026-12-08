@@ -72,6 +72,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -352,7 +353,7 @@ public class FunkysEnchants {
             new Item.Properties().component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
 
     // Goes in a Smithing Table with a Mod Capacity Upgrade to raise gear's mod point capacity
-    public static final DeferredItem<Item> REDUCING_CATALYST_ITEM = ITEMS.registerSimpleItem("reducing_catalyst");
+    public static final DeferredItem<Item> CAPACITY_AUGMENT_ITEM = ITEMS.registerSimpleItem("capacity_augment");
 
     public static final DeferredItem<DrainReducerItem> DRAIN_REDUCER_ITEM =
             ITEMS.register("drain_reducer", () -> new DrainReducerItem(new Item.Properties().stacksTo(64)));
@@ -377,7 +378,7 @@ public class FunkysEnchants {
                 output.accept(DRAIN_REDUCER_ITEM.get());
                 output.accept(BOUND_COMPOUND_ITEM.get());
                 output.accept(NETHER_STAR_SHARD_ITEM.get());
-                output.accept(REDUCING_CATALYST_ITEM.get());
+                output.accept(CAPACITY_AUGMENT_ITEM.get());
                 // Mods grouped by rarity (common, epic, legendary, then curses); sort is stable, so each group
                 // keeps its usual order
                 List<ItemStack> mods = new ArrayList<>(allMods(parameters.holders()));
@@ -539,13 +540,17 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new SacrificialPawnEffect());
         NeoForge.EVENT_BUS.register(new LoyalRetrieverEffect());
         NeoForge.EVENT_BUS.register(new SummonerEffect());
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, FunkysConfig::onGetEnchantmentLevel);
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
         modEventBus.addListener(this::removeVanillaEnchantingItems);
 
-        // Register our mod's ModConfigSpec so that FML can create and load the config file for us
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        // The settings: a server config per world, synced to players, editable in game with mods like Configured
+        modContainer.registerConfig(ModConfig.Type.SERVER, FunkysConfig.SPEC);
+        modEventBus.addListener(ModConfigEvent.Loading.class, FunkysConfig::onConfigChanged);
+        modEventBus.addListener(ModConfigEvent.Reloading.class, FunkysConfig::onConfigChanged);
+        modEventBus.addListener(ModConfigEvent.Unloading.class, FunkysConfig::onConfigChanged);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
@@ -557,14 +562,6 @@ public class FunkysEnchants {
             DispenserBlock.registerProjectileBehavior(CURSING_SPLASH_POTION_ITEM.get());
             DispenserBlock.registerProjectileBehavior(CURSING_ARROW_ITEM.get());
         });
-
-        if (Config.LOG_DIRT_BLOCK.getAsBoolean()) {
-            LOGGER.info("DIRT BLOCK >> {}", BuiltInRegistries.BLOCK.getKey(Blocks.DIRT));
-        }
-
-        LOGGER.info("{}{}", Config.MAGIC_NUMBER_INTRODUCTION.get(), Config.MAGIC_NUMBER.getAsInt());
-
-        Config.ITEM_STRINGS.get().forEach((item) -> LOGGER.info("ITEM >> {}", item));
     }
 
     private void registerEntityAttributes(EntityAttributeCreationEvent event) {
@@ -574,7 +571,7 @@ public class FunkysEnchants {
 
     private void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
         event.register(REMNANT.get(), SpawnPlacementTypes.ON_GROUND,
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, RemnantSpawner::checkNightSpawn,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
@@ -626,7 +623,6 @@ public class FunkysEnchants {
     public void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new ModSettingsManager());
         event.addListener(new ModDropTableManager());
-        event.addListener(new TaintedModSettingsManager());
     }
 
     @SubscribeEvent
@@ -720,9 +716,14 @@ public class FunkysEnchants {
     public void onVillagerTrades(VillagerTradesEvent event) {
         event.getTrades().values().forEach(trades -> {
             trades.removeIf(trade -> trade instanceof VillagerTrades.EnchantBookForEmeralds);
-            // Enchanted gear (an armorer's diamond armor, a toolsmith's tools...) is sold plain instead
-            trades.replaceAll(trade -> trade instanceof VillagerTrades.EnchantedItemForEmeralds enchanted
-                    ? plainVersion(enchanted) : trade);
+            // Enchanted gear (an armorer's diamond armor, a toolsmith's tools...) is sold plain instead, if the config
+            // says so. Trades are set up before a world's config loads, so it's read when the villager picks them.
+            trades.replaceAll(trade -> {
+                if (!(trade instanceof VillagerTrades.EnchantedItemForEmeralds enchanted)) return trade;
+                VillagerTrades.ItemListing plain = plainVersion(enchanted);
+                return (trader, random) -> FunkysConfig.VILLAGERS_REMOVE_ENCHANTMENTS.get()
+                        ? plain.getOffer(trader, random) : enchanted.getOffer(trader, random);
+            });
         });
     }
 

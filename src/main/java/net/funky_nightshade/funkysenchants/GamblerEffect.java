@@ -24,8 +24,6 @@ public final class GamblerEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "gambler")
     );
-    private static final float MULTIPLIER_STEP = 0.25F;
-    private static final int MULTIPLIER_STEPS = 7;
     private static final double TEXT_HEIGHT = 0.3;
 
     GamblerEffect() {}
@@ -48,7 +46,7 @@ public final class GamblerEffect {
     }
 
     private static float rollMultiplier(RandomSource random) {
-        return MULTIPLIER_STEP * (1 + random.nextInt(MULTIPLIER_STEPS));
+        return FunkysConfig.TUNING_GAMBLER_MULTIPLIER_STEP.get() * (1 + random.nextInt(FunkysConfig.TUNING_GAMBLER_MULTIPLIER_STEPS.get()));
     }
 
     /** @return the weapon behind a hit, or null if it wasn't dealt by one. Thorns and magic don't count. */

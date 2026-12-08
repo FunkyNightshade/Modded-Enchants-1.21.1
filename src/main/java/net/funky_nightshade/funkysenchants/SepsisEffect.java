@@ -29,9 +29,6 @@ public final class SepsisEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "infecting_aspect")
     );
-    private static final float ASPECT_CHANCE = 0.10F;
-    private static final float ZOMBIE_CHANCE = 0.01F;
-    private static final float POISONOUS_POTATO_CHANCE = 0.10F;
 
     SepsisEffect() {}
 
@@ -43,10 +40,10 @@ public final class SepsisEffect {
         DamageSource source = event.getSource();
         float chance = 0.0F;
         ItemStack weapon = weaponFrom(source);
-        if (weapon != null && ModdedGear.netLevel(weapon, INFECTING_ASPECT_KEY) > 0) chance = ASPECT_CHANCE;
+        if (weapon != null && ModdedGear.netLevel(weapon, INFECTING_ASPECT_KEY) > 0) chance = FunkysConfig.TUNING_INFECTING_ASPECT_CHANCE.get();
         // Only a zombie's own bite or swing, not a drowned's thrown trident
         if (source.getEntity() instanceof Zombie zombie && source.getDirectEntity() == zombie) {
-            chance = Math.max(chance, ZOMBIE_CHANCE);
+            chance = Math.max(chance, FunkysConfig.TUNING_INFECTING_ASPECT_ZOMBIE_CHANCE.get());
         }
         if (chance > 0.0F && victim.getRandom().nextFloat() < chance) infect(victim, source.getEntity());
     }
@@ -55,7 +52,7 @@ public final class SepsisEffect {
     public void onFinishEating(LivingEntityUseItemEvent.Finish event) {
         LivingEntity entity = event.getEntity();
         if (!entity.level().isClientSide && event.getItem().is(Items.POISONOUS_POTATO)
-                && entity.getRandom().nextFloat() < POISONOUS_POTATO_CHANCE) {
+                && entity.getRandom().nextFloat() < FunkysConfig.TUNING_INFECTING_ASPECT_POISONOUS_POTATO_CHANCE.get()) {
             infect(entity, null);
         }
     }

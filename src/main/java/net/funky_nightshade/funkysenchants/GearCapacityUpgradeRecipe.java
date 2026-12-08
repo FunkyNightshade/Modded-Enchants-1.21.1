@@ -14,7 +14,7 @@ import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.Level;
 
 /**
- * Mod Capacity Upgrade + any gear that can hold mods + Reducing Catalyst in a Smithing Table: the gear's mod point
+ * Mod Capacity Upgrade + any gear that can hold mods + Capacity Augment in a Smithing Table: the gear's mod point
  * capacity goes up to {@link ModPointSystem#UPGRADED_CAPACITY}. One recipe covers every piece of gear, other mods'
  * included, where a recipe file per item could only cover the items it named.
  */
@@ -74,7 +74,7 @@ public final class GearCapacityUpgradeRecipe implements SmithingRecipe {
 
     @Override
     public boolean isAdditionIngredient(ItemStack stack) {
-        return stack.is(FunkysEnchants.REDUCING_CATALYST_ITEM.get());
+        return stack.is(FunkysEnchants.CAPACITY_AUGMENT_ITEM.get());
     }
 
     // It has no ingredient lists to check, and nothing for the recipe book to show

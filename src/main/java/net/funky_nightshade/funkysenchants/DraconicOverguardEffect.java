@@ -34,15 +34,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class DraconicOverguardEffect {
     static final ResourceKey<Enchantment> KEY = ResourceKey.create(Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "draconic_overguard"));
-    /** Two hearts (four health) per level, so 10 at level V. */
-    static final float HEALTH_PER_LEVEL = 4.0F;
-    /** Poison's pace at level I. */
-    private static final int DRAIN_INTERVAL = 25;
-    private static final float DRAIN_AMOUNT = 1.0F;
     /** Down to this much health (half a heart), the effect ends. */
     private static final float HALF_HEART = 1.0F;
-    /** With the hearts used up, the effect starts by itself after more than this long (15 s) at full health. */
-    private static final int FULL_HEALTH_TICKS = 15 * 20;
     /** Each player's tick count when their health was last not full; weak, so players who leave drop out. */
     private static final java.util.Map<ServerPlayer, Integer> NOT_FULL_AT = new java.util.WeakHashMap<>();
 
@@ -63,7 +56,7 @@ public final class DraconicOverguardEffect {
 
     /** How much health the chestplate's dragon hearts can hold. */
     public static float capacity(ItemStack chestplate) {
-        return level(chestplate) * HEALTH_PER_LEVEL;
+        return level(chestplate) * FunkysConfig.TUNING_DRACONIC_OVERGUARD_HEALTH_PER_LEVEL.get();
     }
 
     /** How much health is stored in the chestplate's dragon hearts (none without the mod). */
@@ -142,7 +135,7 @@ public final class DraconicOverguardEffect {
             return;
         }
         int notFullAt = NOT_FULL_AT.computeIfAbsent(player, p -> p.tickCount);
-        if (player.tickCount - notFullAt <= FULL_HEALTH_TICKS) return;
+        if (player.tickCount - notFullAt <= FunkysConfig.TUNING_DRACONIC_OVERGUARD_REFILL_DELAY.get()) return;
         player.addEffect(new MobEffectInstance(FunkysEnchants.DRACONIC_OVERGUARD_EFFECT,
                 MobEffectInstance.INFINITE_DURATION, 0, false, true, true));
     }
@@ -170,11 +163,11 @@ public final class DraconicOverguardEffect {
             player.removeEffect(FunkysEnchants.DRACONIC_OVERGUARD_EFFECT);
             return;
         }
-        if (player.tickCount % DRAIN_INTERVAL != 0) return;
+        if (player.tickCount % FunkysConfig.TUNING_DRACONIC_OVERGUARD_DRAIN_INTERVAL.get() != 0) return;
 
         // Takes no more than it takes to fill the hearts (if a hit left them a fraction short), and never below half a
         // heart
-        float drain = Math.min(Math.min(DRAIN_AMOUNT, capacity - stored(chestplate)), player.getHealth() - HALF_HEART);
+        float drain = Math.min(Math.min(FunkysConfig.TUNING_DRACONIC_OVERGUARD_DRAIN_AMOUNT.get(), capacity - stored(chestplate)), player.getHealth() - HALF_HEART);
         float before = player.getHealth();
         draining = true;
         try {

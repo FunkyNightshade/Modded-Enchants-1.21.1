@@ -58,10 +58,6 @@ public final class CurseOfMagnetismEffect {
     public static final ResourceKey<DamageType> DAMAGE_TYPE = ResourceKey.create(
             Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "magnetism"));
 
-    /** How far away things start being pulled, in blocks. */
-    private static final double RANGE = 16.0;
-    /** Acceleration = STRENGTH / distance³ (blocks/tick²). 12 gives ~0.003 at 16 blocks, ~0.19 at 4 blocks. */
-    private static final double STRENGTH = 12.0;
     /** Cap on the acceleration, so it doesn't blow up as the distance approaches zero. */
     private static final double MAX_ACCELERATION = 0.3;
     /** Items can't be pulled faster than this (blocks/tick). Projectiles keep their own speed if it's higher. */
@@ -95,8 +91,6 @@ public final class CurseOfMagnetismEffect {
     private static final int PATH_RECHECK_TICKS = 5;
     /** How long a pulled projectile keeps flying without gravity after losing its path, in ticks. */
     private static final int PATH_GRACE_TICKS = 20;
-    /** Most things pulled toward one wearer at once. */
-    private static final int MAX_PULLED = 128;
 
     private static final Map<Entity, Pull> pulled = new WeakHashMap<>();
 
@@ -143,11 +137,11 @@ public final class CurseOfMagnetismEffect {
         }
 
         for (Player player : magnets) {
-            AABB area = player.getBoundingBox().inflate(RANGE);
+            AABB area = player.getBoundingBox().inflate(FunkysConfig.TUNING_CURSE_OF_MAGNETISM_RANGE.get());
             List<Entity> nearby = level.getEntitiesOfClass(Entity.class, area, e -> isAttractable(e, player));
             int count = 0;
             for (Entity entity : nearby) {
-                if (count++ >= MAX_PULLED) break;
+                if (count++ >= FunkysConfig.TUNING_CURSE_OF_MAGNETISM_MAX_ITEMS.get()) break;
                 Pull state = pulled.get(entity);
                 if (state != null && state.lastTick == now) continue; // already pulled by a closer wearer
                 Player magnet = nearest(entity, magnets);
@@ -223,7 +217,7 @@ public final class CurseOfMagnetismEffect {
 
     private static Player nearest(Entity entity, List<Player> magnets) {
         Player best = null;
-        double bestDist = RANGE * RANGE;
+        double bestDist = FunkysConfig.TUNING_CURSE_OF_MAGNETISM_RANGE.get() * FunkysConfig.TUNING_CURSE_OF_MAGNETISM_RANGE.get();
         for (Player player : magnets) {
             double dist = center(player).distanceToSqr(entity.getBoundingBox().getCenter());
             if (dist <= bestDist) {
@@ -316,7 +310,7 @@ public final class CurseOfMagnetismEffect {
         }
 
         double distance = Math.max(from.distanceTo(target), 0.05);
-        double acceleration = Math.min(MAX_ACCELERATION, STRENGTH / (distance * distance * distance));
+        double acceleration = Math.min(MAX_ACCELERATION, FunkysConfig.TUNING_CURSE_OF_MAGNETISM_STRENGTH.get() / (distance * distance * distance));
         Vec3 direction = aim.subtract(from);
         if (direction.lengthSqr() > 1.0E-6) {
             velocity = velocity.add(direction.normalize().scale(acceleration));
@@ -412,7 +406,7 @@ public final class CurseOfMagnetismEffect {
                 heading = SpotterEffect.turnToward(heading, toAim.normalize(), RETRIEVE_TURN_RATE);
             }
             double distance = Math.max(from.distanceTo(target), 0.05);
-            speed += Math.min(MAX_ACCELERATION, STRENGTH / (distance * distance * distance));
+            speed += Math.min(MAX_ACCELERATION, FunkysConfig.TUNING_CURSE_OF_MAGNETISM_STRENGTH.get() / (distance * distance * distance));
         }
         // Capped, but never slowed below what it was already flying at (a full-power bow shot is faster)
         speed = Math.min(speed, Math.max(MAX_SPEED, motion.length()));

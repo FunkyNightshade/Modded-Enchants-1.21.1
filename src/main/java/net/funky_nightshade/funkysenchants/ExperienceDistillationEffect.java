@@ -49,8 +49,6 @@ import java.util.WeakHashMap;
 public final class ExperienceDistillationEffect {
     static final ResourceKey<Enchantment> KEY = ResourceKey.create(Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "experience_distillation"));
-    static final int COMMON_XP = 1;
-    static final int RARE_XP = 2;
 
     /** Each loot table's rare drops, worked out once. A data pack reload makes new tables, so old ones drop out. */
     private static final Map<LootTable, Set<Item>> RARE_DROPS = new WeakHashMap<>();
@@ -96,7 +94,7 @@ public final class ExperienceDistillationEffect {
 
     /** One orb per item, worth {@link #RARE_XP} for a rare drop and {@link #COMMON_XP} otherwise. */
     private static void award(ServerLevel level, Vec3 at, ItemStack stack, boolean rare) {
-        int xp = rare ? RARE_XP : COMMON_XP;
+        int xp = rare ? FunkysConfig.TUNING_EXPERIENCE_DISTILLATION_RARE_XP.get() : FunkysConfig.TUNING_EXPERIENCE_DISTILLATION_COMMON_XP.get();
         for (int i = 0; i < stack.getCount(); i++) {
             level.addFreshEntity(new ExperienceOrb(level, at.x, at.y, at.z, xp));
         }

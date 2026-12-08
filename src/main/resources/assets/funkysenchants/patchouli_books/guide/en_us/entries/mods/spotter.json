@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Look at a creature through a spyglass for 3 seconds to mark it for 5|Marks reach 60 blocks|Arrows from this bow ignore gravity and curve toward the mark|Can't be combined with Homing or Raycast",
+      "text": "Look at a creature through a spyglass for 3.9 seconds to mark it for 5|Marks reach 60 blocks|Arrows from this bow ignore gravity and curve toward the mark|Can't be combined with Homing or Raycast",
       "items": ""
     },
     {

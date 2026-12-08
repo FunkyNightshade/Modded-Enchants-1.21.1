@@ -18,7 +18,6 @@ public final class BackstabberEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "backstabber")
     );
-    private static final float BONUS_PER_LEVEL = 0.05F;
     // The attacker counts as behind when within 60 degrees of straight behind the target's body (a 120 degree cone)
     private static final double BEHIND_DOT = -0.5;
 
@@ -36,7 +35,7 @@ public final class BackstabberEffect {
 
         int level = ModdedGear.netLevel(ModdedGear.attackGear(attacker), BACKSTABBER_KEY);
         if (level > 0 && isBehind(attacker, victim)) {
-            event.setAmount(event.getAmount() * (1.0F + BONUS_PER_LEVEL * level));
+            event.setAmount(event.getAmount() * (1.0F + FunkysConfig.TUNING_BACKSTABBER_BONUS_PER_LEVEL.get() * level));
         }
     }
 

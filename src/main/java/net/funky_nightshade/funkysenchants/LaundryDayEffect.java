@@ -32,7 +32,6 @@ public final class LaundryDayEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "laundry_day")
     );
-    private static final float CHANCE = 0.10F;
     private static final int PICKUP_DELAY_TICKS = 40;
     private static final EquipmentSlot[] ARMOR = {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -48,7 +47,7 @@ public final class LaundryDayEffect {
         if (source.is(DamageTypeTags.IS_PROJECTILE)
                 || !(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker) return;
         if (ModdedGear.netLevel(ModdedGear.attackGear(attacker), KEY) <= 0) return;
-        if (victim.getRandom().nextFloat() >= CHANCE) return;
+        if (victim.getRandom().nextFloat() >= FunkysConfig.TUNING_LAUNDRY_DAY_CHANCE.get()) return;
 
         List<EquipmentSlot> removable = new ArrayList<>();
         for (EquipmentSlot slot : ARMOR) {

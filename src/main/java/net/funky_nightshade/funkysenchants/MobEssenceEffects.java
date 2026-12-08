@@ -67,10 +67,7 @@ import java.util.WeakHashMap;
 public final class MobEssenceEffects {
     private static final ResourceLocation HEALTH_MODIFIER_ID =
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "mob_essence_health");
-    private static final float DAMAGE_BONUS = 1.10F;
-    private static final float WITHER_CHANCE = 0.10F;
     private static final int WITHER_TICKS = 200;
-    private static final float FIGHT_OR_FLIGHT_CHANCE = 0.50F;
     private static final int FIGHT_OR_FLIGHT_TICKS = 5 * 20;
     private static final float POSITIVE_EFFECT_SCALE = 1.25F;
     private static final float NEGATIVE_EFFECT_SCALE = 0.75F;
@@ -306,7 +303,7 @@ public final class MobEssenceEffects {
             case PILLAGER -> firedFrom(source) instanceof CrossbowItem;
             default -> false;
         };
-        if (boosted) event.setAmount(event.getAmount() * DAMAGE_BONUS);
+        if (boosted) event.setAmount(event.getAmount() * FunkysConfig.TUNING_MOB_ESSENCE_DAMAGE_BONUS.get());
     }
 
     @SubscribeEvent
@@ -318,14 +315,14 @@ public final class MobEssenceEffects {
         }
         if (!(source.getEntity() instanceof Player attacker) || attacker.level().isClientSide) return;
         if (MobEssence.is(attacker, MobEssence.WITHER_SKELETON) && isMelee(source, attacker)
-                && attacker.getRandom().nextFloat() < WITHER_CHANCE) {
+                && attacker.getRandom().nextFloat() < FunkysConfig.TUNING_MOB_ESSENCE_WITHER_CHANCE.get()) {
             event.getEntity().addEffect(new MobEffectInstance(MobEffects.WITHER, WITHER_TICKS), attacker);
         }
     }
 
     /** Fox: half the time taking damage gives Strength or Speed (equally likely) for 5 seconds. */
     private static void fightOrFlight(Player player) {
-        if (player.getRandom().nextFloat() >= FIGHT_OR_FLIGHT_CHANCE) return;
+        if (player.getRandom().nextFloat() >= FunkysConfig.TUNING_MOB_ESSENCE_FIGHT_OR_FLIGHT_CHANCE.get()) return;
         Holder<MobEffect> effect = player.getRandom().nextBoolean() ? MobEffects.DAMAGE_BOOST : MobEffects.MOVEMENT_SPEED;
         player.addEffect(new MobEffectInstance(effect, FIGHT_OR_FLIGHT_TICKS));
     }

@@ -124,12 +124,22 @@ public final class ModCardRenderer {
         int wrapWidth = WIDTH - DESC_MARGIN * 2;
         int lineStep = font.lineHeight + 1;
         int lineY = y + DESC_Y;
+        // A tainted mod with many traits has more lines than fit: they're drawn smaller, and wrap to match
+        float traitScale = 1.0F;
+        if (layout != null && !card.lines().isEmpty()) {
+            int lineCount = traitLineCount(font, card.lines(), wrapWidth);
+            int space = CardLayout.descriptionSpace();
+            if (lineCount * lineStep > space) {
+                traitScale = (float) space / (lineCount * lineStep);
+                lineCount = traitLineCount(font, card.lines(), Math.round(wrapWidth / traitScale));
+                traitScale = Math.min(1.0F, (float) space / (lineCount * lineStep));
+                wrapWidth = Math.round((WIDTH - DESC_MARGIN * 2) / traitScale);
+            }
+        }
         if (layout != null) {
             int lineCount = 0;
             if (!card.lines().isEmpty()) {
-                for (ModMenu.CardLine line : card.lines()) {
-                    lineCount += font.split(line.component(), wrapWidth).size();
-                }
+                lineCount = Math.round(traitLineCount(font, card.lines(), wrapWidth) * traitScale);
             } else {
                 for (String line : card.description()) {
                     lineCount += font.split(Component.literal(line), wrapWidth).size();
@@ -138,6 +148,11 @@ public final class ModCardRenderer {
             lineY = y + layout.descriptionY(lineCount, lineStep);
         }
         if (!card.lines().isEmpty()) {
+            // Scaled about the first line's left edge, so lineY counts in unscaled steps from there
+            g.pose().pushPose();
+            g.pose().translate(x + DESC_MARGIN, lineY, 0);
+            g.pose().scale(traitScale, traitScale, 1);
+            g.pose().translate(-(x + DESC_MARGIN), -lineY, 0);
             for (ModMenu.CardLine line : card.lines()) {
                 // Light purple and red, the chat colors &d and &c
                 int color = line.positive() ? 0xFF55FF : 0xFF5555;
@@ -153,6 +168,7 @@ public final class ModCardRenderer {
                     lineY += lineStep;
                 }
             }
+            g.pose().popPose();
         } else {
             for (String line : card.description()) {
                 for (FormattedCharSequence part : font.split(Component.literal(line), wrapWidth)) {
@@ -184,5 +200,11 @@ public final class ModCardRenderer {
             CardLayout.drawCentered(g, font, target.getVisualOrderText(), x + WIDTH / 2.0F, y + TARGET_Y + offset,
                     TEXT_COLOR);
         }
+    }
+
+    private static int traitLineCount(Font font, java.util.List<ModMenu.CardLine> lines, int wrapWidth) {
+        int count = 0;
+        for (ModMenu.CardLine line : lines) count += font.split(line.component(), wrapWidth).size();
+        return count;
     }
 }

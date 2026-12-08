@@ -62,26 +62,9 @@ import java.util.Set;
  * lightning, and trades. Looting doesn't change any of these chances.
  */
 public final class ConditionalModDrops {
-    static final float RAYCAST_CHANCE = 0.10F;
-    static final double RAYCAST_MIN_DISTANCE = 50.0;
-    static final float ENDER_EYES_CHANCE = 0.30F;
-    static final float DESTRUCTIVE_SNEAK_CHANCE = 0.10F;
-    static final float CAT_AURA_CHANCE = 0.10F;
-    static final float SPECTRAL_STRIDE_CHANCE = CAT_AURA_CHANCE;
-    static final float EXPLOSIVE_ARROWS_CHANCE = 0.10F;
-    static final float IMBIBITION_CHANCE = 0.10F;
-    static final float IMPRISONING_ASPECT_CHANCE = 0.05F;
-    static final float LIGHTNING_ASPECT_CHANCE = 0.05F;
-    static final float PHASE_CHANCE = 0.10F;
 
-    // Trades: emerald price, uses before restocking, villager xp
-    private static final int GAMBLER_PRICE = 32;
-    private static final int VILLAGER_MOD_PRICE = 20;
     /** The levels a villager rolls for a mod trade on reaching: Journeyman and Master. */
     private static final java.util.Set<Integer> VILLAGER_MOD_LEVELS = java.util.Set.of(3, 5);
-    private static final int VILLAGER_MOD_USES = 1;
-    private static final int VILLAGER_MOD_XP = 10;
-    private static final float VILLAGER_MOD_CHANCE = 0.20F;
 
     private static final ResourceKey<Enchantment> RAYCAST = key("raycast");
     private static final ResourceKey<Enchantment> ENDER_EYES = key("ender_eyes");
@@ -104,22 +87,8 @@ public final class ConditionalModDrops {
 
     private static final ResourceKey<Enchantment> RECONSTRUCTION = key("reconstruction");
 
-    /** Mods villagers can sell from {@link #VILLAGER_MOD_LEVELS}, by profession. */
-    private static final Map<VillagerProfession, List<ResourceKey<Enchantment>>> VILLAGER_MODS = Map.ofEntries(
-            Map.entry(VillagerProfession.LEATHERWORKER, List.of(LightFootedEffect.KEY)),
-            Map.entry(VillagerProfession.SHEPHERD, List.of(EQUINE_TETHER, PROTECTIVE_STEED, LOYAL_RETRIEVER)),
-            Map.entry(VillagerProfession.LIBRARIAN, List.of(SACRIFICIAL_PAWN, StowingEffect.KEY)),
-            Map.entry(VillagerProfession.CLERIC, List.of(IMBIBITION, NEAT_FREAK)),
-            Map.entry(VillagerProfession.FISHERMAN, List.of(Enchantments.LURE)),
-            Map.entry(VillagerProfession.FARMER, List.of(ReapingEffect.KEY)),
-            Map.entry(VillagerProfession.MASON, List.of(BRIDGING)),
-            Map.entry(VillagerProfession.FLETCHER, List.of(RESIDUAL_HARM)),
-            Map.entry(VillagerProfession.ARMORER, List.of(Enchantments.THORNS, Enchantments.PROJECTILE_PROTECTION, HeatingEffect.KEY)),
-            Map.entry(VillagerProfession.TOOLSMITH, List.of(Enchantments.UNBREAKING, TreeFellerEffect.KEY)),
-            Map.entry(VillagerProfession.WEAPONSMITH, List.of(LaundryDayEffect.KEY)),
-            Map.entry(VillagerProfession.BUTCHER, List.of(DismembermentEffect.KEY)));
+    // The mods villagers can sell, by profession, are in the config (drops.trades.villagers.mods)
 
-    static final float RECONSTRUCTION_CHANCE = 0.10F;
     /** On an iron golem: the players who have healed it with an iron ingot. */
     private static final String REPAIRED_BY_TAG = FunkysEnchants.MODID + ":repaired_by";
 
@@ -147,41 +116,41 @@ public final class ConditionalModDrops {
 
         if (victim instanceof Skeleton && source.getDirectEntity() instanceof AbstractArrow
                 && source.getEntity() instanceof Player shooter
-                && shooter.distanceTo(victim) >= RAYCAST_MIN_DISTANCE) {
-            maybeDrop(event, RAYCAST, RAYCAST_CHANCE);
+                && shooter.distanceTo(victim) >= FunkysConfig.DROPS_CONDITIONAL_RAYCAST_MIN_DISTANCE.get()) {
+            maybeDrop(event, RAYCAST, FunkysConfig.DROPS_CONDITIONAL_RAYCAST_CHANCE.get());
         }
         // Water, rain included, hurts endermen with drowning damage
         if (victim instanceof EnderMan && source.is(DamageTypes.DROWN)) {
-            maybeDrop(event, ENDER_EYES, ENDER_EYES_CHANCE);
+            maybeDrop(event, ENDER_EYES, FunkysConfig.DROPS_CONDITIONAL_ENDER_EYES_CHANCE.get());
         }
         if (victim instanceof Creeper && source.is(DamageTypeTags.IS_EXPLOSION)
                 && source.getDirectEntity() instanceof Creeper other && other != victim) {
-            maybeDrop(event, DESTRUCTIVE_SNEAK, DESTRUCTIVE_SNEAK_CHANCE);
+            maybeDrop(event, DESTRUCTIVE_SNEAK, FunkysConfig.DROPS_CONDITIONAL_DESTRUCTIVE_SNEAK_CHANCE.get());
         }
         if ((victim instanceof Cat || victim instanceof Ocelot) && source.getEntity() instanceof Player killer
                 && !hasDetected(victim, killer)) {
-            maybeDrop(event, CAT_AURA, CAT_AURA_CHANCE);
+            maybeDrop(event, CAT_AURA, FunkysConfig.DROPS_CONDITIONAL_CAT_AURA_CHANCE.get());
         }
         if (victim instanceof Phantom && source.is(DamageTypeTags.IS_FIRE)) {
-            maybeDrop(event, SPECTRAL_STRIDE, SPECTRAL_STRIDE_CHANCE);
+            maybeDrop(event, SPECTRAL_STRIDE, FunkysConfig.DROPS_CONDITIONAL_SPECTRAL_STRIDE_CHANCE.get());
         }
         if (source.getDirectEntity() instanceof PrimedTnt tnt && tnt.getPersistentData().getBoolean(FIRE_ARROW_TNT_TAG)) {
-            maybeDrop(event, EXPLOSIVE_ARROWS, EXPLOSIVE_ARROWS_CHANCE);
+            maybeDrop(event, EXPLOSIVE_ARROWS, FunkysConfig.DROPS_CONDITIONAL_EXPLOSIVE_ARROWS_CHANCE.get());
         }
         // Any time before it died, not necessarily the killing blow
         if (victim instanceof Witch && victim.getPersistentData().getBoolean(PLAYER_POTION_DAMAGED_TAG)) {
-            maybeDrop(event, IMBIBITION, IMBIBITION_CHANCE);
+            maybeDrop(event, IMBIBITION, FunkysConfig.DROPS_CONDITIONAL_IMBIBITION_CHANCE.get());
         }
         if (victim.level().getBlockStates(victim.getBoundingBox()).anyMatch(state -> state.is(Blocks.COBWEB))) {
-            maybeDrop(event, IMPRISONING_ASPECT, IMPRISONING_ASPECT_CHANCE);
+            maybeDrop(event, IMPRISONING_ASPECT, FunkysConfig.DROPS_CONDITIONAL_IMPRISONING_ASPECT_CHANCE.get());
         }
         if (source.getEntity() instanceof Player killer && !firedWithPhase(source) && isBlockBetween(killer, victim)) {
-            maybeDrop(event, PHASE, PHASE_CHANCE);
+            maybeDrop(event, PHASE, FunkysConfig.DROPS_CONDITIONAL_PHASE_CHANCE.get());
         }
         if (victim instanceof IronGolem && source.getEntity() instanceof Player killer
                 && victim.getPersistentData().getList(REPAIRED_BY_TAG, Tag.TAG_INT_ARRAY)
                         .contains(NbtUtils.createUUID(killer.getUUID()))) {
-            maybeDrop(event, RECONSTRUCTION, RECONSTRUCTION_CHANCE);
+            maybeDrop(event, RECONSTRUCTION, FunkysConfig.DROPS_CONDITIONAL_RECONSTRUCTION_CHANCE.get());
         }
     }
 
@@ -239,7 +208,7 @@ public final class ConditionalModDrops {
 
     private static void maybeDrop(LivingDropsEvent event, ResourceKey<Enchantment> enchantment, float chance) {
         LivingEntity victim = event.getEntity();
-        if (victim.getRandom().nextFloat() >= chance) return;
+        if (!FunkysConfig.isModEnabled(enchantment) || victim.getRandom().nextFloat() >= chance) return;
         ItemEntity item = new ItemEntity(victim.level(), victim.getX(), victim.getY(), victim.getZ(),
                 ModdedGear.modFor(enchantment, 1));
         item.setDefaultPickUpDelay();
@@ -253,7 +222,8 @@ public final class ConditionalModDrops {
                 || SummonerEffect.isSummon(mob)) return;
         // A bolt strikes for several ticks; only its first hit on each mob rolls
         if (event.getLightning().getHitEntities().anyMatch(hit -> hit == mob)) return;
-        if (mob.getRandom().nextFloat() >= LIGHTNING_ASPECT_CHANCE) return;
+        if (!FunkysConfig.isModEnabled(LIGHTNING_ASPECT)
+                || mob.getRandom().nextFloat() >= FunkysConfig.DROPS_CONDITIONAL_LIGHTNING_ASPECT_CHANCE.get()) return;
         ItemEntity item = mob.spawnAtLocation(ModdedGear.modFor(LIGHTNING_ASPECT, 1));
         // Otherwise the same bolt, or the fire it starts, burns the mod up
         if (item != null) item.setInvulnerable(true);
@@ -283,12 +253,17 @@ public final class ConditionalModDrops {
 
     @SubscribeEvent
     public void onWandererTrades(WandererTradesEvent event) {
-        event.getRareTrades().add(new BasicItemListing(GAMBLER_PRICE, ModdedGear.modFor(GAMBLER, 1), 1, 1));
+        // Trades are set up before a world's config loads, so the config is read when the trader picks its trades
+        event.getRareTrades().add((trader, random) -> {
+            int price = FunkysConfig.DROPS_TRADES_WANDERING_TRADER_GAMBLER_PRICE.get();
+            if (price < 0 || !FunkysConfig.isModEnabled(GAMBLER)) return null;
+            return new BasicItemListing(price, ModdedGear.modFor(GAMBLER, 1), 1, 1).getOffer(trader, random);
+        });
     }
 
     /**
      * Called after a villager picks its trades for a new level. On reaching each of {@link #VILLAGER_MOD_LEVELS}, one that
-     * sells mods has a {@link #VILLAGER_MOD_CHANCE} chance that one of the two trades it just picked is one of its
+     * sells mods has a configured chance (20% by default) that one of the two trades it just picked is one of its
      * mods instead (whichever mod, at random). They aren't in the level's trade pool, where a big pool like the
      * shepherd's would make them far rarer than a small one like the toolsmith's. A villager never sells the same mod
      * twice: it only rolls the mods it doesn't sell yet. A master's trades are often just one, so there the mod is
@@ -298,15 +273,18 @@ public final class ConditionalModDrops {
         int level = villager.getVillagerData().getLevel();
         if (!VILLAGER_MOD_LEVELS.contains(level)) return;
         net.minecraft.world.item.trading.MerchantOffers offers = villager.getOffers();
-        List<ItemStack> unsold = VILLAGER_MODS.getOrDefault(villager.getVillagerData().getProfession(), List.of())
-                .stream().map(mod -> ModdedGear.modFor(mod, 1))
+        net.minecraft.resources.ResourceLocation profession = net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION
+                .getKey(villager.getVillagerData().getProfession());
+        List<ItemStack> unsold = FunkysConfig.VILLAGER_TRADES.get().stream()
+                .filter(trade -> trade.profession().equals(profession) && FunkysConfig.isModEnabled(trade.mod()))
+                .map(trade -> ModdedGear.modFor(trade.mod(), 1))
                 .filter(mod -> offers.stream()
                         .noneMatch(offer -> ItemStack.isSameItemSameComponents(offer.getResult(), mod)))
                 .toList();
-        if (unsold.isEmpty() || villager.getRandom().nextFloat() >= VILLAGER_MOD_CHANCE) return;
+        if (unsold.isEmpty() || villager.getRandom().nextFloat() >= FunkysConfig.DROPS_TRADES_VILLAGERS_CHANCE.get()) return;
         ItemStack mod = unsold.get(villager.getRandom().nextInt(unsold.size()));
-        net.minecraft.world.item.trading.MerchantOffer offer = new BasicItemListing(VILLAGER_MOD_PRICE, mod,
-                VILLAGER_MOD_USES, VILLAGER_MOD_XP).getOffer(villager, villager.getRandom());
+        net.minecraft.world.item.trading.MerchantOffer offer = new BasicItemListing(FunkysConfig.DROPS_TRADES_VILLAGERS_PRICE.get(), mod,
+                FunkysConfig.DROPS_TRADES_VILLAGERS_USES.get(), FunkysConfig.DROPS_TRADES_VILLAGERS_XP.get()).getOffer(villager, villager.getRandom());
         if (offer == null) return;
         // The level's trades were just added at the end: at journeyman the last one gives way to the mod
         if (level == 3 && !offers.isEmpty()) offers.remove(offers.size() - 1);
@@ -316,18 +294,18 @@ public final class ConditionalModDrops {
     /** These drops as JEI's Mod Drops shows them. Trades are left to JEI's villager trade view. */
     static List<ModDropInfo> describe() {
         return List.of(
-                info(true, "skeleton", RAYCAST, RAYCAST_CHANCE, "raycast"),
-                info(true, "enderman", ENDER_EYES, ENDER_EYES_CHANCE, "water"),
-                info(true, "creeper", DESTRUCTIVE_SNEAK, DESTRUCTIVE_SNEAK_CHANCE, "creeper_explosion"),
-                info(true, "cat", CAT_AURA, CAT_AURA_CHANCE, "undetected"),
-                info(true, "ocelot", CAT_AURA, CAT_AURA_CHANCE, "undetected"),
-                info(true, "phantom", SPECTRAL_STRIDE, SPECTRAL_STRIDE_CHANCE, "burned"),
-                info(true, "witch", IMBIBITION, IMBIBITION_CHANCE, "potion"),
-                info(false, "fire_arrow_tnt", EXPLOSIVE_ARROWS, EXPLOSIVE_ARROWS_CHANCE, null),
-                info(false, "cobweb", IMPRISONING_ASPECT, IMPRISONING_ASPECT_CHANCE, null),
-                info(false, "lightning", LIGHTNING_ASPECT, LIGHTNING_ASPECT_CHANCE, null),
-                info(false, "behind_block", PHASE, PHASE_CHANCE, "no_phase_arrow"),
-                info(true, "iron_golem", RECONSTRUCTION, RECONSTRUCTION_CHANCE, "repaired"),
+                info(true, "skeleton", RAYCAST, FunkysConfig.DROPS_CONDITIONAL_RAYCAST_CHANCE.get(), "raycast"),
+                info(true, "enderman", ENDER_EYES, FunkysConfig.DROPS_CONDITIONAL_ENDER_EYES_CHANCE.get(), "water"),
+                info(true, "creeper", DESTRUCTIVE_SNEAK, FunkysConfig.DROPS_CONDITIONAL_DESTRUCTIVE_SNEAK_CHANCE.get(), "creeper_explosion"),
+                info(true, "cat", CAT_AURA, FunkysConfig.DROPS_CONDITIONAL_CAT_AURA_CHANCE.get(), "undetected"),
+                info(true, "ocelot", CAT_AURA, FunkysConfig.DROPS_CONDITIONAL_CAT_AURA_CHANCE.get(), "undetected"),
+                info(true, "phantom", SPECTRAL_STRIDE, FunkysConfig.DROPS_CONDITIONAL_SPECTRAL_STRIDE_CHANCE.get(), "burned"),
+                info(true, "witch", IMBIBITION, FunkysConfig.DROPS_CONDITIONAL_IMBIBITION_CHANCE.get(), "potion"),
+                info(false, "fire_arrow_tnt", EXPLOSIVE_ARROWS, FunkysConfig.DROPS_CONDITIONAL_EXPLOSIVE_ARROWS_CHANCE.get(), null),
+                info(false, "cobweb", IMPRISONING_ASPECT, FunkysConfig.DROPS_CONDITIONAL_IMPRISONING_ASPECT_CHANCE.get(), null),
+                info(false, "lightning", LIGHTNING_ASPECT, FunkysConfig.DROPS_CONDITIONAL_LIGHTNING_ASPECT_CHANCE.get(), null),
+                info(false, "behind_block", PHASE, FunkysConfig.DROPS_CONDITIONAL_PHASE_CHANCE.get(), "no_phase_arrow"),
+                info(true, "iron_golem", RECONSTRUCTION, FunkysConfig.DROPS_CONDITIONAL_RECONSTRUCTION_CHANCE.get(), "repaired"),
                 new ModDropInfo(false, "hundredth_kill", ModdedGear.modFor(ExperiencedHunterEffect.KEY, 1), 1.0F,
                         "legendary", null));
     }

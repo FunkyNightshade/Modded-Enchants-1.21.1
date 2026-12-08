@@ -46,11 +46,7 @@ public final class CurseOfDuplicationEffect {
     );
     static final Set<EntityType<?>> BOSSES = Set.of(
             EntityType.ENDER_DRAGON, EntityType.WITHER, EntityType.ELDER_GUARDIAN, EntityType.WARDEN);
-    private static final float BASE_CHANCE = 0.10F;
-    private static final float CHANCE_PER_HEART = 0.05F;
-    private static final float MAX_CHANCE = 0.30F;
     private static final float HEALTH_PER_HEART = 2.0F;
-    private static final int LIFETIME_TICKS = 30 * 20;
     // Stored in the copy's persistent data, so it survives the chunk unloading. Holds the ticks it has existed.
     private static final String DUPLICATE_TAG = FunkysEnchants.MODID + ":duplicate_age";
 
@@ -87,7 +83,7 @@ public final class CurseOfDuplicationEffect {
 
         int age = copy.getPersistentData().getInt(DUPLICATE_TAG) + 1;
         copy.getPersistentData().putInt(DUPLICATE_TAG, age);
-        if (copy.isDeadOrDying() || age >= LIFETIME_TICKS) vanish(level, copy);
+        if (copy.isDeadOrDying() || age >= FunkysConfig.TUNING_CURSE_OF_DUPLICATION_LIFETIME.get()) vanish(level, copy);
     }
 
     @SubscribeEvent
@@ -117,7 +113,7 @@ public final class CurseOfDuplicationEffect {
         float half = victim.getMaxHealth() / 2.0F;
         if (victim.getHealth() >= half) return 0.0F;
         int heartsBelowHalf = Mth.floor((half - victim.getHealth()) / HEALTH_PER_HEART);
-        return Math.min(BASE_CHANCE + CHANCE_PER_HEART * heartsBelowHalf, MAX_CHANCE);
+        return Math.min(FunkysConfig.TUNING_CURSE_OF_DUPLICATION_BASE_CHANCE.get() + FunkysConfig.TUNING_CURSE_OF_DUPLICATION_CHANCE_PER_HEART.get() * heartsBelowHalf, FunkysConfig.TUNING_CURSE_OF_DUPLICATION_MAX_CHANCE.get());
     }
 
     /** Everything is copied: equipment, health, effects, size, variant, name and so on. */

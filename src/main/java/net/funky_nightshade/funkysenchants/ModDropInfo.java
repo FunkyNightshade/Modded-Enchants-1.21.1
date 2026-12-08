@@ -29,45 +29,58 @@ public record ModDropInfo(boolean fromMob, String source, ItemStack result, floa
     /** The loot table fragment JEI shows for the fallback structure chests. */
     public static final String FALLBACK_STRUCTURES = "fallback_structures";
 
+    /** Every drop, as JEI shows it: without the drops and mods the config switched off. */
     public static List<ModDropInfo> all(HolderLookup.Provider registries) {
+        List<ModDropInfo> all = everyDrop(registries);
+        all.removeIf(info -> info.chance() <= 0.0F || !enabled(info.result()));
+        return all;
+    }
+
+    /** Every drop, switched off or not, for working out mods' rarities (which a switched-off drop shouldn't change). */
+    static List<ModDropInfo> everyDrop(HolderLookup.Provider registries) {
         List<ModDropInfo> all = new ArrayList<>();
         for (ModDropTier tier : ModDropTiers.ALL) all.addAll(tier.describe());
 
-        // Each fallback mod has an even share of the chance a structure chest holds one
+        // Each fallback mod has a share of the chance a structure chest holds one, by its configured rarity
         var fallback = ModDropTiers.fallbackEnchantments(registries);
+        float totalWeight = 0.0F;
+        for (var holder : fallback) totalWeight += ModDropTiers.fallbackWeight(holder.key());
         for (var holder : fallback) {
+            if (totalWeight <= 0.0F) break;
+            ModRarity rarity = ModRarity.configured(holder.key());
             all.add(new ModDropInfo(false, FALLBACK_STRUCTURES, ModdedGear.modFor(holder.key(), 1),
-                    ModDropTiers.FALLBACK_CHANCE / fallback.size(), "epic", "fallback"));
+                    FunkysConfig.DROPS_FALLBACK_CHANCE.get() * ModDropTiers.fallbackWeight(holder.key()) / totalWeight,
+                    rarity != null ? rarity.id() : "epic", "fallback"));
         }
 
         ItemStack tainted = new ItemStack(FunkysEnchants.TAINTED_MOD_ITEM.get());
-        all.add(new ModDropInfo(false, "trial_chambers", tainted, TaintedModDrops.TRIAL_CHAMBER_CHANCE,
+        all.add(new ModDropInfo(false, "trial_chambers", tainted, FunkysConfig.DROPS_TAINTED_TRIAL_CHAMBERS_CHANCE.get(),
                 "tainted", null));
-        all.add(new ModDropInfo(false, "trial_chambers/reward_ominous", tainted, TaintedModDrops.OMINOUS_VAULT_CHANCE,
+        all.add(new ModDropInfo(false, "trial_chambers/reward_ominous", tainted, FunkysConfig.DROPS_TAINTED_OMINOUS_VAULTS_CHANCE.get(),
                 "tainted", null));
-        all.add(new ModDropInfo(false, "chests/end_city_treasure", tainted, TaintedModDrops.END_CITY_CHANCE,
+        all.add(new ModDropInfo(false, "chests/end_city_treasure", tainted, FunkysConfig.DROPS_TAINTED_END_CITIES_CHANCE.get(),
                 "tainted", null));
-        all.add(new ModDropInfo(false, "chests/nether_bridge", tainted, TaintedModDrops.FORTRESS_CHANCE,
+        all.add(new ModDropInfo(false, "chests/nether_bridge", tainted, FunkysConfig.DROPS_TAINTED_NETHER_FORTRESSES_CHANCE.get(),
                 "tainted", null));
         all.add(new ModDropInfo(true, "ender_dragon", tainted, 1.0F, "tainted", "ender_dragon"));
 
-        for (String chest : ModDropsLootModifier.MOB_ESSENCE_CHESTS) {
+        for (String chest : FunkysConfig.MOB_ESSENCE_CHESTS.get()) {
             all.add(new ModDropInfo(false, chest, MobEssence.createBlank(),
-                    ModDropsLootModifier.MOB_ESSENCE_CHEST_CHANCE, "essence", null));
+                    FunkysConfig.DROPS_SPECIAL_MOB_ESSENCE_CHANCE.get(), "essence", null));
         }
-        for (String chest : ModDropsLootModifier.SPECTRAL_SLASH_CHESTS) {
+        for (String chest : FunkysConfig.SPECTRAL_SLASH_CHESTS.get()) {
             all.add(new ModDropInfo(false, chest, ModdedGear.modFor(ModDropsLootModifier.SPECTRAL_SLASH, 1),
-                    ModDropsLootModifier.SPECTRAL_SLASH_CHANCE, "epic", "treasure"));
+                    FunkysConfig.DROPS_SPECIAL_SPECTRAL_SLASH_CHANCE.get(), "epic", "treasure"));
         }
         all.addAll(ConditionalModDrops.describe());
         all.add(new ModDropInfo(true, "witch", new ItemStack(FunkysEnchants.CURSING_POTION_ITEM.get()),
-                ModDropsLootModifier.CURSING_POTION_CHANCE, "potion", null));
+                FunkysConfig.CURSING_WITCH_POTION_DROPS_CHANCE.get(), "potion", null));
         all.add(new ModDropInfo(false, "breeding",
                 ModdedGear.modFor(AnimalHusbandryEffect.KEY, 1),
-                AnimalHusbandryEffect.BREEDING_DROP_CHANCE, "epic", null));
-        for (String boss : ModDropsLootModifier.BOSSES) {
+                FunkysConfig.DROPS_CONDITIONAL_ANIMAL_HUSBANDRY_CHANCE.get(), "epic", null));
+        for (String boss : FunkysConfig.CAPACITY_UPGRADE_BOSSES.get()) {
             all.add(new ModDropInfo(true, boss, new ItemStack(FunkysEnchants.MOD_POINT_UPGRADE_ITEM.get()),
-                    ModDropsLootModifier.CAPACITY_UPGRADE_BOSS_CHANCE, "upgrade", null));
+                    FunkysConfig.DROPS_SPECIAL_MOD_CAPACITY_UPGRADE_CHANCE.get(), "upgrade", null));
         }
         return all;
     }
@@ -84,5 +97,10 @@ public record ModDropInfo(boolean fromMob, String source, ItemStack result, floa
                     "capture", "capture"));
         }
         return captures;
+    }
+
+    private static boolean enabled(ItemStack stack) {
+        EnchantMod mod = stack.get(FunkysEnchants.ENCHANT_MOD.get());
+        return mod == null || FunkysConfig.isModEnabled(mod.enchantment());
     }
 }

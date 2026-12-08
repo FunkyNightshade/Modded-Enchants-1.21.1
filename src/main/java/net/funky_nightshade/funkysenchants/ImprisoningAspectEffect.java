@@ -35,8 +35,6 @@ public final class ImprisoningAspectEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "imprisoning_aspect")
     );
-    private static final float CHANCE = 0.25F;
-    private static final int BASE_TICKS = 20;
     public static final float LOOK_CONE_DEGREES = 10.0F;
     private static final int MIN_CHAINS = 2;
     private static final int MAX_CHAINS = 5;
@@ -57,9 +55,9 @@ public final class ImprisoningAspectEffect {
         boolean melee = source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK);
         if (!melee || !(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker) return;
         int level = ModdedGear.netLevel(ModdedGear.attackGear(attacker), IMPRISONING_ASPECT_KEY);
-        if (level <= 0 || victim.getRandom().nextFloat() >= CHANCE) return;
+        if (level <= 0 || victim.getRandom().nextFloat() >= FunkysConfig.TUNING_IMPRISONING_ASPECT_CHANCE.get()) return;
 
-        imprison(victim, BASE_TICKS << Math.min(level - 1, 4));
+        imprison(victim, FunkysConfig.TUNING_IMPRISONING_ASPECT_BASE_DURATION.get() << Math.min(level - 1, 4));
     }
 
     /** Chains the target down for this many ticks, replacing any chains already on it. */

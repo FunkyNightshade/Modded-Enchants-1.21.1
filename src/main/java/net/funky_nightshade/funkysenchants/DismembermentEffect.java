@@ -52,7 +52,6 @@ import java.util.Map;
 public final class DismembermentEffect {
     static final ResourceKey<Enchantment> KEY = ResourceKey.create(Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "dismemberment"));
-    private static final float CHANCE_PER_LEVEL = 0.05F;
     /** The head is the top quarter of the mob: a killing blow landing this far up it (or higher) is a headshot. */
     private static final double HEAD_FROM = 0.75;
     static final int PARTS = 6;
@@ -83,7 +82,7 @@ public final class DismembermentEffect {
         RandomSource random = victim.getRandom();
         int severed = 0;
         for (int part = 0; part < PARTS; part++) {
-            if (random.nextFloat() < CHANCE_PER_LEVEL * dismemberment) severed |= 1 << part;
+            if (random.nextFloat() < FunkysConfig.TUNING_DISMEMBERMENT_CHANCE_PER_LEVEL.get() * dismemberment) severed |= 1 << part;
         }
         // Every kill comes apart; only the severed parts roll extra loot
         dismember(level, victim, event.getSource(), severed, headshot(victim, event.getSource(), attacker), random);

@@ -171,6 +171,11 @@ public final class CardLayout {
         g.blit(texture, x + artX, y + artY, u, v, artW, artH, TEX_SIZE, TEX_SIZE);
     }
 
+    /** How tall the description can be, from its highest start to just above the level pips. */
+    public static int descriptionSpace() {
+        return ICONS_Y - 2 - DESC_MIN_Y;
+    }
+
     /** The y the description's first line goes at, given how many lines it wraps to and the line step used. */
     public int descriptionY(int lineCount, int lineStep) {
         if (lineCount <= 0) return DESC_MIN_Y;

@@ -104,6 +104,7 @@ public class RemoveEnchantedBooksLootModifier extends LootModifier {
         int capacity = ModPointSystem.capacity(gear);
         int used = ModPointSystem.installedDrain(gear);
         List<Integer> bound = new ArrayList<>();
+        boolean installed = false;
         for (var entry : enchantments) {
             if (slots.isEmpty()) break;
             ResourceKey<Enchantment> key = entry.getKey().unwrapKey().orElse(null);
@@ -116,12 +117,15 @@ public class RemoveEnchantedBooksLootModifier extends LootModifier {
                 if (used + drain > capacity) continue;
                 after.set(slot, mod);
                 used += drain;
-                bound.add(slot);
+                // Curses and the rest are bound as the config says
+                if (ModdedGear.CURSES.contains(key) ? FunkysConfig.BIND_FOUND_CURSES.get()
+                        : FunkysConfig.BIND_FOUND_ENCHANTMENTS.get()) bound.add(slot);
+                installed = true;
                 slots.removeFirst();
                 break;
             }
         }
-        if (bound.isEmpty()) return;
+        if (!installed) return;
         ModdingBenchMenu.applyMods(gear, before, after, lookup);
         bound.forEach(slot -> ModdedGear.setSlotBound(gear, slot, true));
     }

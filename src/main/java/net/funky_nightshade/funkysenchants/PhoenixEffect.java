@@ -27,7 +27,6 @@ public final class PhoenixEffect {
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "phoenix")
     );
 
-    private static final int ANVIL_COST = 10;
 
     PhoenixEffect() {}
 
@@ -42,7 +41,7 @@ public final class PhoenixEffect {
         ItemStack result = new ItemStack(FunkysEnchants.ENCHANT_MOD_ITEM.get());
         result.set(FunkysEnchants.ENCHANT_MOD.get(), new EnchantMod(PHOENIX_KEY, 1));
         event.setOutput(result);
-        event.setCost(ANVIL_COST);
+        event.setCost(FunkysConfig.TUNING_PHOENIX_ANVIL_COST.get());
         event.setMaterialCost(1);
     }
 

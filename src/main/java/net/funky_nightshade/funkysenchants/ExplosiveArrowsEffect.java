@@ -52,14 +52,11 @@ public final class ExplosiveArrowsEffect {
     );
     /** Saved on the arrow, so it still explodes after a reload. */
     private static final String EXPLOSIVE_TAG = FunkysEnchants.MODID + ":explosive_arrow";
-    static final float EXPLOSION_POWER = 1.0F;
     private static final double BURST_RADIUS = 2.0;
     private static final int BURST_PARTICLES = 60;
     /** As long as a spectral arrow's own hit makes its target glow. */
     private static final int SPECTRAL_GLOW_TICKS = 200;
 
-    /** Cuts the explosion's push so creatures are knocked back 1-2 blocks instead of flung across the area. */
-    private static final float KNOCKBACK_MULTIPLIER = 0.3F;
 
     /**
      * Leaves dropped items alone, so loot from a kill isn't blown away by the same arrow, and softens the
@@ -73,7 +70,7 @@ public final class ExplosiveArrowsEffect {
 
         @Override
         public float getKnockbackMultiplier(Entity entity) {
-            return KNOCKBACK_MULTIPLIER;
+            return FunkysConfig.TUNING_EXPLOSIVE_ARROWS_KNOCKBACK_MULTIPLIER.get();
         }
     };
 
@@ -129,7 +126,7 @@ public final class ExplosiveArrowsEffect {
         } else {
             Vec3 at = impact.position();
             level.explode(arrow, level.damageSources().explosion(arrow, arrow.getOwner()), SPARE_ITEMS,
-                    at.x, at.y, at.z, EXPLOSION_POWER, false, Level.ExplosionInteraction.NONE);
+                    at.x, at.y, at.z, FunkysConfig.TUNING_EXPLOSIVE_ARROWS_EXPLOSION_POWER.get(), false, Level.ExplosionInteraction.NONE);
             arrow.discard();
         }
     }

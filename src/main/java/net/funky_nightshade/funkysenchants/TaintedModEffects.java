@@ -186,12 +186,10 @@ public final class TaintedModEffects {
         event.setRatioZ(towardZ);
         if (!pull.strengthAdded) {
             pull.strengthAdded = true;
-            event.setStrength(event.getStrength() + KNOCKBACK_PER_LEVEL * pull.level);
+            event.setStrength(event.getStrength() + FunkysConfig.NEG_KNOCKBACK_PULL.get() * pull.level);
         }
     }
 
-    /** Knockback strength each level of the Knockback enchantment adds in vanilla. */
-    private static final float KNOCKBACK_PER_LEVEL = 0.5F;
 
     @SubscribeEvent
     public void onIncomingDamage(LivingIncomingDamageEvent event) {
@@ -222,23 +220,24 @@ public final class TaintedModEffects {
                     ? negativeLevel(weapon, "bane_of_arthropods") : 0;
             int impaling = target.getType().is(EntityTypeTags.SENSITIVE_TO_IMPALING)
                     ? negativeLevel(weapon, "impaling") : 0;
-            damage -= sharpness * 0.5F + power * 0.5F + (smite + bane + impaling) * 2.5F;
+            damage -= sharpness * FunkysConfig.NEG_SHARPNESS_DAMAGE.get() + power * FunkysConfig.NEG_POWER_DAMAGE.get()
+                    + smite * FunkysConfig.NEG_SMITE_DAMAGE.get() + bane * FunkysConfig.NEG_BANE_DAMAGE.get()
+                    + impaling * FunkysConfig.NEG_IMPALING_DAMAGE.get();
 
-            int fireWeakness = 0;
+            int fireResistanceTicks = 0;
             if (source.getDirectEntity() instanceof AbstractArrow) {
-                fireWeakness = negativeLevel(weapon, "flame");
+                fireResistanceTicks = negativeLevel(weapon, "flame") * FunkysConfig.NEG_FLAME_RESISTANCE.get();
             } else if (source.getDirectEntity() == attacker) {
-                fireWeakness = negativeLevel(weapon, "fire_aspect");
+                fireResistanceTicks = negativeLevel(weapon, "fire_aspect") * FunkysConfig.NEG_FIRE_ASPECT_RESISTANCE.get();
             }
-            if (fireWeakness > 0) {
-                event.getEntity().addEffect(new MobEffectInstance(
-                        MobEffects.FIRE_RESISTANCE, fireWeakness * 200));
+            if (fireResistanceTicks > 0) {
+                event.getEntity().addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, fireResistanceTicks));
             }
         }
 
         if (source.is(DamageTypeTags.IS_DROWNING)) {
             int respirationPenalty = negativeLevel(event.getEntity().getItemBySlot(EquipmentSlot.HEAD), "respiration");
-            damage += respirationPenalty;
+            damage += respirationPenalty * FunkysConfig.NEG_RESPIRATION_DAMAGE.get();
             // Negative Frost Walker drags the wearer under, which is how they ended up drowning
             int frostWalkerPenalty = negativeLevel(event.getEntity().getItemBySlot(EquipmentSlot.FEET), "frost_walker");
             if ((respirationPenalty > 0 || frostWalkerPenalty > 0) && event.getEntity() instanceof Player player) {
@@ -247,6 +246,7 @@ public final class TaintedModEffects {
         }
 
         int protectionPenalty = 0;
+        int featherFallingPenalty = 0;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (!slot.isArmor()) continue;
             ItemStack armor = event.getEntity().getItemBySlot(slot);
@@ -261,11 +261,14 @@ public final class TaintedModEffects {
                 protectionPenalty += negativeLevel(armor, "projectile_protection");
             }
             if (source.is(DamageTypeTags.IS_FALL)) {
-                protectionPenalty += negativeLevel(armor, "feather_falling") * 3;
+                featherFallingPenalty += negativeLevel(armor, "feather_falling");
             }
         }
-        if (protectionPenalty > 0 && event.getEntity() instanceof Player player) ModAdvancements.markTaintedHarm(player);
-        damage *= 1.0F + protectionPenalty * 0.04F;
+        if ((protectionPenalty > 0 || featherFallingPenalty > 0) && event.getEntity() instanceof Player player) {
+            ModAdvancements.markTaintedHarm(player);
+        }
+        damage *= 1.0F + protectionPenalty * FunkysConfig.NEG_PROTECTION_DAMAGE.get()
+                + featherFallingPenalty * FunkysConfig.NEG_FEATHER_FALLING_DAMAGE.get();
         event.setAmount(Math.max(0.0F, damage));
     }
 
@@ -282,7 +285,7 @@ public final class TaintedModEffects {
         if (player.isEyeInFluid(FluidTags.WATER)) {
             int respirationPenalty = negativeLevel(player.getItemBySlot(EquipmentSlot.HEAD), "respiration");
             if (respirationPenalty > 0 && player.getAirSupply() > 0) {
-                player.setAirSupply(Math.max(0, player.getAirSupply() - respirationPenalty));
+                player.setAirSupply(Math.max(0, player.getAirSupply() - respirationPenalty * FunkysConfig.NEG_RESPIRATION_AIR.get()));
             }
         }
 
@@ -427,7 +430,7 @@ public final class TaintedModEffects {
 
         ItemStack ammunition = player.getProjectile(arrow.getWeaponItem());
         if (!ammunition.isEmpty()) {
-            ammunition.shrink(infinityPenalty);
+            ammunition.shrink(infinityPenalty * FunkysConfig.NEG_INFINITY_ARROWS.get());
             player.getInventory().setChanged();
         }
     }
@@ -436,7 +439,7 @@ public final class TaintedModEffects {
     public void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         int efficiencyPenalty = negativeLevel(event.getEntity().getMainHandItem(), "efficiency");
         if (efficiencyPenalty > 0) {
-            event.setNewSpeed(event.getNewSpeed() / (1.0F + 0.25F * efficiencyPenalty));
+            event.setNewSpeed(event.getNewSpeed() / (1.0F + FunkysConfig.NEG_EFFICIENCY_SLOWDOWN.get() * efficiencyPenalty));
         }
     }
 
@@ -451,7 +454,7 @@ public final class TaintedModEffects {
             if (stack.isEmpty() || !stack.isDamageableItem()) continue;
             int mendingPenalty = negativeLevel(stack, "mending");
             if (mendingPenalty > 0) {
-                stack.hurtAndBreak(orbValue * 2 * mendingPenalty, player, slot);
+                stack.hurtAndBreak(Math.round(orbValue * FunkysConfig.NEG_MENDING_DAMAGE.get() * mendingPenalty), player, slot);
             }
         }
     }

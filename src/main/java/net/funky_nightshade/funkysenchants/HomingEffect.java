@@ -37,7 +37,6 @@ public final class HomingEffect {
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "homing")
     );
     private static final double TURN_RADIUS = 108.0;
-    private static final double SEARCH_RADIUS = 32.0;
     private static final double MIN_COS_TO_TARGET = Math.cos(45.0 * Mth.DEG_TO_RAD);
     // Anything slower is mostly going straight up or down, or has lost its momentum and is just falling
     private static final double MIN_HORIZONTAL_SPEED = 0.5;
@@ -94,9 +93,9 @@ public final class HomingEffect {
         Entity best = null;
         double bestCos = MIN_COS_TO_TARGET;
         for (Entity candidate : projectile.level().getEntitiesOfClass(Entity.class,
-                projectile.getBoundingBox().inflate(SEARCH_RADIUS), target -> isCandidate(target, owner, mode))) {
+                projectile.getBoundingBox().inflate(FunkysConfig.TUNING_HOMING_SEARCH_RADIUS.get()), target -> isCandidate(target, owner, mode))) {
             Vec3 center = candidate.getBoundingBox().getCenter();
-            if (center.subtract(position).lengthSqr() > SEARCH_RADIUS * SEARCH_RADIUS) continue;
+            if (center.subtract(position).lengthSqr() > FunkysConfig.TUNING_HOMING_SEARCH_RADIUS.get() * FunkysConfig.TUNING_HOMING_SEARCH_RADIUS.get()) continue;
 
             // normalize() turns a target directly above or below into a zero vector, which then fails the cone check
             double cos = heading.dot(horizontalOffset(position, center).normalize());

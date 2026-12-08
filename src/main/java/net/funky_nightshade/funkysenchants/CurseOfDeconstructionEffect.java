@@ -32,12 +32,6 @@ public final class CurseOfDeconstructionEffect {
     );
     /** Saved on the item entity, so it still goes off after a reload. */
     private static final String ARMED_TAG = FunkysEnchants.MODID + ":deconstructing";
-    /**
-     * Goes off by this age even if it never lands (falling into the void, stuck on a wall), and before a thrown
-     * item's 40-tick pickup delay runs out, so it can't be caught again.
-     */
-    private static final int FUSE_TICKS = 39;
-    private static final int DURABILITY_COST = 50;
     // Blocks per tick: lands roughly 2-5 blocks away
     private static final double FLING_SPEED_MIN = 0.25;
     private static final double FLING_SPEED_MAX = 0.5;
@@ -62,12 +56,12 @@ public final class CurseOfDeconstructionEffect {
         if (!(event.getEntity() instanceof ItemEntity item) || !(item.level() instanceof ServerLevel level)
                 || item.isRemoved() || !item.getPersistentData().getBoolean(ARMED_TAG)) return;
         if (!item.onGround() && !item.isInWater() && !item.isInLava() && !item.horizontalCollision
-                && item.getAge() < FUSE_TICKS) return;
+                && item.getAge() < FunkysConfig.TUNING_CURSE_OF_DECONSTRUCTION_FUSE.get()) return;
 
         item.getPersistentData().remove(ARMED_TAG);
         Entity thrower = item.getOwner();
         level.explode(item, level.damageSources().explosion(item, thrower), ExplosiveArrowsEffect.SPARE_ITEMS,
-                item.getX(), item.getY(), item.getZ(), ExplosiveArrowsEffect.EXPLOSION_POWER, false,
+                item.getX(), item.getY(), item.getZ(), FunkysConfig.TUNING_EXPLOSIVE_ARROWS_EXPLOSION_POWER.get(), false,
                 Level.ExplosionInteraction.NONE);
         wear(level, item);
     }
@@ -88,9 +82,9 @@ public final class CurseOfDeconstructionEffect {
 
     private static void wear(ServerLevel level, ItemEntity item) {
         ItemStack stack = item.getItem();
-        if (stack.isDamageableItem() && stack.getMaxDamage() - stack.getDamageValue() > DURABILITY_COST) {
+        if (stack.isDamageableItem() && stack.getMaxDamage() - stack.getDamageValue() > FunkysConfig.TUNING_CURSE_OF_DECONSTRUCTION_DURABILITY_COST.get()) {
             ItemStack worn = stack.copy();
-            worn.setDamageValue(stack.getDamageValue() + DURABILITY_COST);
+            worn.setDamageValue(stack.getDamageValue() + FunkysConfig.TUNING_CURSE_OF_DECONSTRUCTION_DURABILITY_COST.get());
             item.setItem(worn);
             fling(level, item);
             return;

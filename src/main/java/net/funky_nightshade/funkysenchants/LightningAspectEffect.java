@@ -47,11 +47,6 @@ public final class LightningAspectEffect {
     public static final ResourceKey<DamageType> DAMAGE_TYPE = ResourceKey.create(
             Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "lightning_aspect"));
 
-    private static final float DAMAGE = 2.0F;
-    private static final double JUMP_RANGE = 4.0;
-    /** Targets along one branch, counting the one that was hit. */
-    private static final int MAX_DEPTH = 5;
-    private static final int MAX_BRANCHES = 3;
     private static final float ZAP_VOLUME = 0.45F;
     /** Vanilla's own threshold for a charged swing (the one crits and sweeps need). */
     private static final float CHARGED = 0.9F;
@@ -86,12 +81,19 @@ public final class LightningAspectEffect {
         boolean melee = source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK);
         if (!melee || !(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker) return;
         if (attacker instanceof Player player && chargedSwings.remove(player) != victim) return;
-        if (ModdedGear.netLevel(ModdedGear.attackGear(attacker), LIGHTNING_ASPECT_KEY) <= 0) return;
+        int lightningLevel = ModdedGear.netLevel(ModdedGear.attackGear(attacker), LIGHTNING_ASPECT_KEY);
+        if (lightningLevel <= 0) return;
 
-        strike(level, attacker, victim);
+        strike(level, attacker, victim, lightningLevel);
     }
 
-    private static void strike(ServerLevel level, LivingEntity attacker, LivingEntity first) {
+    /**
+     * Each level is a jump: at level I the struck mob branches out to up to two more, at level II each of those
+     * branches out to two more again (with the default config).
+     */
+    private static void strike(ServerLevel level, LivingEntity attacker, LivingEntity first, int lightningLevel) {
+        // The struck mob is depth 1; the chain stops branching at the last jump's targets
+        int maxDepth = 1 + lightningLevel * FunkysConfig.TUNING_LIGHTNING_ASPECT_JUMPS_PER_LEVEL.get();
         // Build the whole chain before dealing any damage, so deaths along the way don't change its shape
         List<LivingEntity> struck = new ArrayList<>();
         List<Vec3> segments = new ArrayList<>();
@@ -109,19 +111,22 @@ public final class LightningAspectEffect {
             Node node = queue.poll();
             LivingEntity from = node.entity();
             Vec3 fromCenter = center(from);
-            List<LivingEntity> next = node.depth() >= MAX_DEPTH ? List.of() : level.getEntitiesOfClass(
-                            LivingEntity.class, from.getBoundingBox().inflate(JUMP_RANGE),
+            List<LivingEntity> next = node.depth() >= maxDepth ? List.of() : level.getEntitiesOfClass(
+                            LivingEntity.class, from.getBoundingBox().inflate(FunkysConfig.TUNING_LIGHTNING_ASPECT_CHAIN_RANGE.get()),
                             candidate -> !hit.contains(candidate) && isEnemy(attacker, candidate)
-                                    && candidate.distanceTo(from) <= JUMP_RANGE)
+                                    && candidate.distanceTo(from) <= FunkysConfig.TUNING_LIGHTNING_ASPECT_CHAIN_RANGE.get())
                     .stream()
                     .sorted(Comparator.comparingDouble(candidate -> candidate.distanceToSqr(from)))
-                    .limit(MAX_BRANCHES)
+                    .limit(FunkysConfig.TUNING_LIGHTNING_ASPECT_CHAIN_BRANCHES.get())
                     .toList();
             if (next.isEmpty()) {
                 arcs.add(fromCenter);
                 arcs.add(new Vec3(from.getBbWidth() * 0.5, from.getBbHeight() * 0.5, 0.0));
             }
+            int maxChained = FunkysConfig.TUNING_LIGHTNING_ASPECT_MAX_CHAINED.get();
             for (LivingEntity target : next) {
+                // The configured cap on chained mobs (the first struck mob doesn't count)
+                if (maxChained > 0 && struck.size() - 1 >= maxChained) break;
                 hit.add(target);
                 struck.add(target);
                 segments.add(fromCenter);
@@ -132,16 +137,19 @@ public final class LightningAspectEffect {
 
         List<Vec3> smoke = struck.stream().map(LightningAspectEffect::center).toList();
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(first, new LightningAspectPayload(segments, smoke, arcs));
-        // A high-pitched zap from every target: the lightning crackle pushed to the top of its pitch range
+        // An electric zap from every target (a respawn anchor charging, pitched up to a short buzz), each a little
+        // different, and one spark crackle where the chain starts
         for (LivingEntity target : struck) {
-            level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT,
-                    SoundSource.PLAYERS, ZAP_VOLUME, 1.85F + level.random.nextFloat() * 0.15F);
+            level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.RESPAWN_ANCHOR_CHARGE,
+                    SoundSource.PLAYERS, ZAP_VOLUME, 1.6F + level.random.nextFloat() * 0.3F);
         }
+        level.playSound(null, first.getX(), first.getY(), first.getZ(), SoundEvents.FIREWORK_ROCKET_TWINKLE,
+                SoundSource.PLAYERS, ZAP_VOLUME * 0.5F, 1.6F + level.random.nextFloat() * 0.2F);
 
         DamageSource source = new DamageSource(
                 level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DAMAGE_TYPE), attacker);
         for (LivingEntity target : struck) {
-            if (target.isAlive()) target.hurt(source, DAMAGE);
+            if (target.isAlive()) target.hurt(source, FunkysConfig.TUNING_LIGHTNING_ASPECT_CHAIN_DAMAGE.get());
         }
     }
 

@@ -75,14 +75,11 @@ public final class ConscriptionEffect {
     private static final String STAYING_TAG = FunkysEnchants.MODID + ":conscripted_staying";
     /** Where a golem told to stay guards, as a packed BlockPos. */
     private static final String GUARD_TAG = FunkysEnchants.MODID + ":conscripted_guard";
-    /** How far from its post a staying golem goes after hostile mobs. */
-    private static final double GUARD_RADIUS = 16.0;
     private static final String HOSTILE_TAG = FunkysEnchants.MODID + ":conscripted_hostile";
     /** Whoever its owner just hit or was hit by: the one non-hostile it may go after. */
     private static final String ORDERED_TAG = FunkysEnchants.MODID + ":conscripted_target";
 
     private static final int DRAIN_INTERVAL = 20;
-    private static final double COMMAND_RANGE = 32.0;
 
     ConscriptionEffect() {}
 
@@ -245,7 +242,7 @@ public final class ConscriptionEffect {
     private static boolean inGuardArea(Mob golem, Entity entity) {
         BlockPos post = guardPost(golem);
         return post == null || entity.distanceToSqr(post.getX() + 0.5, post.getY(), post.getZ() + 0.5)
-                <= GUARD_RADIUS * GUARD_RADIUS;
+                <= FunkysConfig.TUNING_CONSCRIPTION_GUARD_RADIUS.get() * FunkysConfig.TUNING_CONSCRIPTION_GUARD_RADIUS.get();
     }
 
     /** Golems can't hurt golems (a stray arrow or sweep), so they're never set against each other. */
@@ -272,7 +269,7 @@ public final class ConscriptionEffect {
     /** Sends every golem of this owner within range of {@code around} after the target. */
     private static void order(UUID ownerId, Entity around, LivingEntity target) {
         if (!target.isAlive()) return;
-        List<Mob> golems = around.level().getEntitiesOfClass(Mob.class, around.getBoundingBox().inflate(COMMAND_RANGE),
+        List<Mob> golems = around.level().getEntitiesOfClass(Mob.class, around.getBoundingBox().inflate(FunkysConfig.TUNING_CONSCRIPTION_COMMAND_RANGE.get()),
                 mob -> conscripted(mob) && ownerId.equals(owner(mob)));
         for (Mob golem : golems) {
             if (sameOwner(golem, target)) continue;

@@ -17,8 +17,6 @@ public final class CurseOfEncumbermentEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "curse_of_encumberment")
     );
-    // 25% of the 36 main inventory slots (hotbar included; armor and offhand are not counted)
-    private static final int SLOTS_PER_LEVEL = 9;
 
     CurseOfEncumbermentEffect() {}
 
@@ -27,7 +25,7 @@ public final class CurseOfEncumbermentEffect {
         Player player = event.getEntity();
         if (player.level().isClientSide) return;
 
-        int level = hasCurse(player) ? countFullSlots(player) / SLOTS_PER_LEVEL : 0;
+        int level = hasCurse(player) ? countFullSlots(player) / FunkysConfig.TUNING_CURSE_OF_ENCUMBERMENT_SLOTS_PER_LEVEL.get() : 0;
         int amplifier = level - 1;
         MobEffectInstance current = player.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
         boolean fromCurse = current != null && isFromCurse(current);

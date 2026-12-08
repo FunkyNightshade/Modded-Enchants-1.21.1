@@ -129,6 +129,66 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         }
     }
 
+    /** The mod slot (0 to {@link #MOD_SLOTS} - 1) this menu slot is, or -1 if it's another slot. */
+    public int modSlotIndex(Slot slot) {
+        return slot instanceof ModSlot ? slot.getContainerSlot() : -1;
+    }
+
+    /** Whether this mod could go in that mod slot, for the screen. */
+    public boolean canInstallAt(ItemStack token, int slotIndex) {
+        return canInstall(token, slotIndex);
+    }
+
+    /** Set while checking a mod as if the gear had points to spare. */
+    private boolean ignoreCapacity;
+
+    /** Whether the only thing stopping this mod going in that slot is the gear's mod points. */
+    public boolean blockedOnlyByPoints(ItemStack token, int slotIndex) {
+        if (canInstall(token, slotIndex)) return false;
+        ignoreCapacity = true;
+        try {
+            return canInstall(token, slotIndex);
+        } finally {
+            ignoreCapacity = false;
+        }
+    }
+
+    /**
+     * The other mod slots holding a mod this one can't go alongside: the same mod, a mod whose enchantment it's
+     * incompatible with, the same special mod, or another tainted mod. Empty if what stops it is something else, like
+     * gear it can't go on.
+     */
+    public List<Integer> conflictingSlots(ItemStack token, int slotIndex) {
+        List<Integer> conflicts = new ArrayList<>();
+        if (!hasGear()) return conflicts;
+        boolean tainted = token.has(FunkysEnchants.TAINTED_MOD.get());
+        EnchantMod mod = token.get(FunkysEnchants.ENCHANT_MOD.get());
+        SpecialModType special = token.get(FunkysEnchants.SPECIAL_MOD.get());
+        for (int i = 0; i < MOD_SLOTS; i++) {
+            if (i == slotIndex) continue;
+            ItemStack other = modContainer.getItem(i);
+            if (other.isEmpty()) continue;
+            if (tainted) {
+                if (other.has(FunkysEnchants.TAINTED_MOD.get())) conflicts.add(i);
+                continue;
+            }
+            EnchantMod otherMod = other.get(FunkysEnchants.ENCHANT_MOD.get());
+            if (mod == null || otherMod == null) continue;
+            SpecialModType otherSpecial = other.get(FunkysEnchants.SPECIAL_MOD.get());
+            boolean conflict;
+            if (special != null && special.hasCustomEnchantment()) {
+                conflict = otherSpecial == special
+                        || ModSettingsManager.get(mod.enchantment()).incompatible().contains(otherMod.enchantment());
+            } else if (otherMod.enchantment().equals(mod.enchantment())) {
+                conflict = !CurseOfAffiliationEffect.isCurse(mod.enchantment());
+            } else {
+                conflict = areEnchantmentsIncompatible(mod.enchantment(), otherMod.enchantment());
+            }
+            if (conflict) conflicts.add(i);
+        }
+        return conflicts;
+    }
+
     public boolean isSlotBound(int slot) {
         return hasGear() && ModdedGear.isSlotBound(gearContainer.getItem(0), slot);
     }
@@ -165,6 +225,8 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         if (!token.is(FunkysEnchants.ENCHANT_MOD_ITEM.get())) return false;
         EnchantMod mod = token.get(FunkysEnchants.ENCHANT_MOD.get());
         if (mod == null) return false;
+        // Mods switched off in the config can't be installed
+        if (!net.funky_nightshade.funkysenchants.FunkysConfig.isModEnabled(mod.enchantment())) return false;
         SpecialModType special = token.get(FunkysEnchants.SPECIAL_MOD.get());
         if (special != null && special.hasCustomEnchantment()) {
             boolean supportedGear = switch (special) {
@@ -318,6 +380,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     }
 
     private boolean fitsPointCapacity(ItemStack token, int slotIndex, ItemStack gear) {
+        if (ignoreCapacity) return true;
         List<ItemStack> currentMods = new ArrayList<>(MOD_SLOTS);
         for (int i = 0; i < MOD_SLOTS; i++) currentMods.add(modContainer.getItem(i));
         int projectedDrain = ModPointSystem.projectedDrain(gear, currentMods, slotIndex, token);

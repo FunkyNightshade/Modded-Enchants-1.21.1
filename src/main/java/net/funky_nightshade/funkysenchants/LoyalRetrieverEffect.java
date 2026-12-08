@@ -59,8 +59,6 @@ public final class LoyalRetrieverEffect {
     private static final String RETRIEVABLE_TAG = FunkysEnchants.MODID + ":retrievable";
     private static final String DELIVERED_TAG = FunkysEnchants.MODID + ":delivered";
 
-    private static final double SEARCH_RANGE = 16.0;
-    private static final double OWNER_RANGE = WolfArmorEffects.RANGE;
     // Items this close to the owner are theirs to pick up already
     private static final double NEAR_OWNER = 2.0;
     private static final double PICKUP_DISTANCE = 1.5;
@@ -176,7 +174,7 @@ public final class LoyalRetrieverEffect {
             if (--searchCooldown > 0 || !canAct()) return false;
             searchCooldown = reducedTickDelay(SEARCH_INTERVAL);
             Player owner = owner();
-            if (owner == null || wolf.distanceToSqr(owner) > OWNER_RANGE * OWNER_RANGE) return false;
+            if (owner == null || wolf.distanceToSqr(owner) > FunkysConfig.TUNING_WOLF_ARMOR_RANGE.get() * FunkysConfig.TUNING_WOLF_ARMOR_RANGE.get()) return false;
             if (!carried(wolf).isEmpty()) return true;
             if (!hasMod(wolf)) return false;
             targetItem = findItem(owner);
@@ -267,8 +265,8 @@ public final class LoyalRetrieverEffect {
         private Entity findItem(Player owner) {
             long now = wolf.level().getGameTime();
             unreachable.values().removeIf(until -> until <= now);
-            return wolf.level().getEntities(wolf, wolf.getBoundingBox().inflate(SEARCH_RANGE),
-                            entity -> wolf.distanceToSqr(entity) <= SEARCH_RANGE * SEARCH_RANGE
+            return wolf.level().getEntities(wolf, wolf.getBoundingBox().inflate(FunkysConfig.TUNING_LOYAL_RETRIEVER_SEARCH_RANGE.get()),
+                            entity -> wolf.distanceToSqr(entity) <= FunkysConfig.TUNING_LOYAL_RETRIEVER_SEARCH_RANGE.get() * FunkysConfig.TUNING_LOYAL_RETRIEVER_SEARCH_RANGE.get()
                                     && !unreachable.containsKey(entity.getUUID())
                                     && entity.distanceToSqr(owner) > NEAR_OWNER * NEAR_OWNER
                                     && (entity instanceof ItemEntity item ? isFetchable(item, owner)

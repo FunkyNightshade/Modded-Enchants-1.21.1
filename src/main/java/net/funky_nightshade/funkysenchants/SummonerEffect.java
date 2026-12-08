@@ -89,12 +89,7 @@ import java.util.UUID;
 public final class SummonerEffect {
     public static final ResourceKey<Enchantment> KEY = ResourceKey.create(
             Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "summoner"));
-    /** Chance per Evoker kill of dropping a Summoner mod. */
-    static final float EVOKER_DROP_CHANCE = 0.10F;
 
-    private static final int CHARGE_TICKS = 60 * 20;
-    private static final int LIFETIME_TICKS = 60 * 20;
-    private static final int COOLDOWN_TICKS = 30 * 20;
     private static final int CHECK_INTERVAL_TICKS = 20;
 
     // A wolf follows from 10 blocks and stops at 2. A summon stays a little closer, to guard its summoner.
@@ -198,11 +193,11 @@ public final class SummonerEffect {
         // A player is stored as a generic body wearing a copy of their gear (taken now, before it drops)
         Mob victim = isPlayer ? PlayerBody.copyOf((ServerPlayer) killed) : (Mob) killed;
         data.put(STORED, snapshot(victim));
-        data.putLong(READY_AT, now + CHARGE_TICKS);
+        data.putLong(READY_AT, now + FunkysConfig.TUNING_SUMMONER_CHARGE_TIME.get());
         data.remove(NOTIFIED);
         player.displayClientMessage(Component.translatable(
                 "message.funkysenchants.summoner.stored" + (isPlayer ? "_player" : ""),
-                isPlayer ? killed.getName() : victim.getType().getDescription(), CHARGE_TICKS / 20), true);
+                isPlayer ? killed.getName() : victim.getType().getDescription(), FunkysConfig.TUNING_SUMMONER_CHARGE_TIME.get() / 20), true);
     }
 
     private static boolean canStore(Mob victim) {
@@ -329,11 +324,11 @@ public final class SummonerEffect {
         Brain<?> brain = mob.getBrain();
         // A sniffer would dig up seeds
         if (brain.checkMemory(MemoryModuleType.SNIFF_COOLDOWN, MemoryStatus.REGISTERED)) {
-            brain.setMemoryWithExpiry(MemoryModuleType.SNIFF_COOLDOWN, Unit.INSTANCE, LIFETIME_TICKS * 2L);
+            brain.setMemoryWithExpiry(MemoryModuleType.SNIFF_COOLDOWN, Unit.INSTANCE, FunkysConfig.TUNING_SUMMONER_SUMMON_LIFETIME.get() * 2L);
         }
         // A goat ramming a log or stone would snap off a horn
         if (brain.checkMemory(MemoryModuleType.RAM_COOLDOWN_TICKS, MemoryStatus.REGISTERED)) {
-            brain.setMemory(MemoryModuleType.RAM_COOLDOWN_TICKS, LIFETIME_TICKS * 2);
+            brain.setMemory(MemoryModuleType.RAM_COOLDOWN_TICKS, FunkysConfig.TUNING_SUMMONER_SUMMON_LIFETIME.get() * 2);
         }
     }
 
@@ -372,7 +367,7 @@ public final class SummonerEffect {
             vanish(level, mob);
             return;
         }
-        if (mob.isDeadOrDying() || age >= LIFETIME_TICKS || owner.level() != mob.level()) {
+        if (mob.isDeadOrDying() || age >= FunkysConfig.TUNING_SUMMONER_SUMMON_LIFETIME.get() || owner.level() != mob.level()) {
             vanish(level, mob);
             endSummon(owner);
             return;
@@ -404,9 +399,9 @@ public final class SummonerEffect {
     private static void endSummon(ServerPlayer owner) {
         CompoundTag data = data(owner);
         data.remove(SUMMON);
-        data.putLong(COOLDOWN_UNTIL, now(owner) + COOLDOWN_TICKS);
+        data.putLong(COOLDOWN_UNTIL, now(owner) + FunkysConfig.TUNING_SUMMONER_COOLDOWN.get());
         owner.displayClientMessage(Component.translatable("message.funkysenchants.summoner.ended",
-                COOLDOWN_TICKS / 20), true);
+                FunkysConfig.TUNING_SUMMONER_COOLDOWN.get() / 20), true);
     }
 
     private static void vanish(ServerLevel level, Mob mob) {
@@ -446,7 +441,7 @@ public final class SummonerEffect {
         if (player.serverLevel().getEntity(id) instanceof Mob summon) vanish(player.serverLevel(), summon);
         CompoundTag data = data(player);
         data.remove(SUMMON);
-        data.putLong(COOLDOWN_UNTIL, now(player) + COOLDOWN_TICKS);
+        data.putLong(COOLDOWN_UNTIL, now(player) + FunkysConfig.TUNING_SUMMONER_COOLDOWN.get());
     }
 
     // ---------------------------------------------------------------- no loot, ever

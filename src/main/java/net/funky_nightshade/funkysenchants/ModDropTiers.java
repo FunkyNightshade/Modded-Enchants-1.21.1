@@ -24,19 +24,8 @@ final class ModDropTiers {
     static final ModDropTier LEGENDARY = new LegendaryMod();
     static final List<ModDropTier> ALL = List.of(COMMON, EPIC, LEGENDARY);
 
-    /**
-     * High-end structure chests that can hold a fallback mod. Vanilla gets these enchantments from the enchanting
-     * table, which this mod takes away, so without this they'd only ever come from bartering.
-     */
-    static final Set<String> FALLBACK_CHESTS = Set.of(
-            "chests/end_city_treasure",
-            "chests/nether_bridge",
-            "chests/bastion_treasure",
-            "chests/ancient_city",
-            "chests/stronghold_library",
-            "chests/woodland_mansion");
-    /** Chance per chest of one fallback mod, picked evenly from all of them. */
-    static final float FALLBACK_CHANCE = 0.25F;
+    // The structure chests that can hold a fallback mod are in the config (drops.fallback.chests). Vanilla gets these
+    // enchantments from the enchanting table, which this mod takes away, so without them they'd only come from bartering.
 
     private ModDropTiers() {}
 
@@ -58,11 +47,25 @@ final class ModDropTiers {
 
     /** A fallback mod for this loot roll, if it's one of the structure chests and the chance comes up. */
     static Optional<ItemStack> rollFallback(LootContext context) {
-        if (!FALLBACK_CHESTS.contains(context.getQueriedLootTableId().getPath())
-                || context.getRandom().nextFloat() >= FALLBACK_CHANCE) return Optional.empty();
+        if (!FunkysConfig.FALLBACK_CHESTS.get().contains(context.getQueriedLootTableId().getPath())
+                || context.getRandom().nextFloat() >= FunkysConfig.DROPS_FALLBACK_CHANCE.get()) return Optional.empty();
         List<Holder.Reference<Enchantment>> pool = fallbackEnchantments(context.getLevel().registryAccess());
-        if (pool.isEmpty()) return Optional.empty();
-        var picked = pool.get(context.getRandom().nextInt(pool.size()));
-        return Optional.of(ModdedGear.modFor(picked.key(), 1));
+        float total = 0.0F;
+        for (var holder : pool) total += fallbackWeight(holder.key());
+        if (total <= 0.0F) return Optional.empty();
+        float remaining = context.getRandom().nextFloat() * total;
+        for (var holder : pool) {
+            remaining -= fallbackWeight(holder.key());
+            if (remaining < 0.0F) return Optional.of(ModdedGear.modFor(holder.key(), 1));
+        }
+        return Optional.of(ModdedGear.modFor(pool.get(pool.size() - 1).key(), 1));
+    }
+
+    /** How likely a chest is to pick this enchantment's mod: its configured rarity's drop chance. */
+    static float fallbackWeight(net.minecraft.resources.ResourceKey<Enchantment> enchantment) {
+        ModRarity rarity = ModRarity.configured(enchantment);
+        if (rarity == ModRarity.LEGENDARY) return FunkysConfig.LEGENDARY_CHANCE.get();
+        if (rarity == ModRarity.COMMON) return FunkysConfig.COMMON_CHANCE.get();
+        return FunkysConfig.EPIC_CHANCE.get();
     }
 }

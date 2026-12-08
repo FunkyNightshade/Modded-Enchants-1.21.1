@@ -149,7 +149,11 @@ public abstract class InfuserBaseEntity extends BlockEntity {
 
     /** Any mod can sit in the infuser; tainted and cursed ones are only for show and can't be infused. */
     public static boolean accepts(ItemStack stack) {
-        return stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) || stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get());
+        if (stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get())) return true;
+        if (!stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get())) return false;
+        // Mods switched off in the config can't be infused
+        var mod = stack.get(FunkysEnchants.ENCHANT_MOD.get());
+        return mod == null || net.funky_nightshade.funkysenchants.FunkysConfig.isModEnabled(mod.enchantment());
     }
 
     /** Tainted and cursed mods can be displayed but never levelled up. */

@@ -30,8 +30,8 @@ import javax.annotation.Nullable;
 
 /**
  * A remnant caught in a Transmuter Cage. Throw lapis and tainted mods near it and its skull fetches and
- * rolls them (see {@link TaintedTransmuterEntity}). Right-click to take the stored lapis back, or with a dye to
- * recolour the cage's cushion.
+ * rolls them (see {@link TaintedTransmuterEntity}). Sneak and right-click with an empty hand to take the stored lapis
+ * back (or, mid-roll, to call the roll off), or right-click with a dye to recolour the cage's cushion.
  */
 public class TaintedTransmuterBlock extends BaseEntityBlock {
     public static final MapCodec<TaintedTransmuterBlock> CODEC = simpleCodec(TaintedTransmuterBlock::new);
@@ -116,7 +116,7 @@ public class TaintedTransmuterBlock extends BaseEntityBlock {
     }
 
     // A dye recolours the cage's cushion; lapis or a tainted mod in hand is handed straight to the skull; anything
-    // else takes the lapis back
+    // else does nothing (taking the lapis back is a sneak and an empty hand, in useWithoutItem)
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
@@ -164,7 +164,9 @@ public class TaintedTransmuterBlock extends BaseEntityBlock {
             if (!level.isClientSide) rolling.cancelRoll(player);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (!(level.getBlockEntity(pos) instanceof TaintedTransmuterEntity transmuter) || !transmuter.hasLapis()) {
+        // Otherwise sneaking takes the stored lapis back; a plain right-click leaves it be
+        if (!player.isSecondaryUseActive()
+                || !(level.getBlockEntity(pos) instanceof TaintedTransmuterEntity transmuter) || !transmuter.hasLapis()) {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide) transmuter.returnLapis(player);
