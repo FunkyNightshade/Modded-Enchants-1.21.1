@@ -17,6 +17,12 @@
       "items": ""
     },
     {
+      "type": "funkysenchants:summary_equips",
+      "title": "When Tainted",
+      "text": "As a negative trait, Endermen within 32 blocks become hostile",
+      "items": ""
+    },
+    {
       "type": "funkysenchants:equips_1",
       "item0": "minecraft:diamond_helmet"
     },

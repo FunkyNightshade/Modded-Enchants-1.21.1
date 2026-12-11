@@ -42,7 +42,8 @@ public final class SepsisEffect {
         ItemStack weapon = weaponFrom(source);
         if (weapon != null && ModdedGear.netLevel(weapon, INFECTING_ASPECT_KEY) > 0) chance = FunkysConfig.TUNING_INFECTING_ASPECT_CHANCE.get();
         // Only a zombie's own bite or swing, not a drowned's thrown trident
-        if (source.getEntity() instanceof Zombie zombie && source.getDirectEntity() == zombie) {
+        if (FunkysConfig.TUNING_INFECTING_ASPECT_FROM_ZOMBIES.get()
+                && source.getEntity() instanceof Zombie zombie && source.getDirectEntity() == zombie) {
             chance = Math.max(chance, FunkysConfig.TUNING_INFECTING_ASPECT_ZOMBIE_CHANCE.get());
         }
         if (chance > 0.0F && victim.getRandom().nextFloat() < chance) infect(victim, source.getEntity());

@@ -1,7 +1,9 @@
 package net.funky_nightshade.funkysenchants;
 
 import net.funky_nightshade.funkysenchants.block.entity.ModdedGear;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,7 +15,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
@@ -21,13 +22,14 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 
 /**
  * Worn or held gear repairs itself with its own repair material (diamonds for diamond gear, planks for a shield,
- * and so on) taken from anywhere in the inventory. Gear the game gives no repair material gets one here: string for
- * bows, crossbows and fishing rods, and prismarine shards for tridents. Each material restores a quarter of the item's max durability,
- * the same as repairing it with that material in an anvil. Mobs have no inventory, so theirs is repaired with what
+ * modded gear's own material too) taken from anywhere in the inventory, plus any extra materials the config lists
+ * (string for bows, prismarine shards for tridents, netherite scrap for netherite gear by default). How much one
+ * restores is configurable; the gear's own material restores a quarter by default, the same as in an anvil. Mobs have no inventory, so theirs is repaired with what
  * they hold: a zombie in iron armor that picks up an iron ingot uses it on the armor.
  */
 public final class ReconstructionEffect {
@@ -38,12 +40,47 @@ public final class ReconstructionEffect {
     // At most one material per item each interval, so repairs are visible rather than instant
     private static final int CHECK_INTERVAL_TICKS = 20;
 
-    /** Gear with no vanilla repair material, and the one Reconstruction repairs it with. */
-    private static final Map<Item, Item> MATERIALS = Map.of(
-            Items.BOW, Items.STRING,
-            Items.CROSSBOW, Items.STRING,
-            Items.FISHING_ROD, Items.STRING,
-            Items.TRIDENT, Items.PRISMARINE_SHARD);
+    /** A configured repair material: which gear it works on, what it is, and the share of max durability one restores. */
+    public record Material(Predicate<ItemStack> gear, Predicate<ItemStack> material, double share) {
+        /** Parses "gear material share"; gear is an item id, #tag or @item (anything that item repairs). */
+        @Nullable
+        public static Material parse(String entry) {
+            String[] parts = entry.trim().split("\\s+");
+            if (parts.length != 3) return null;
+            double share;
+            try {
+                share = Double.parseDouble(parts[2]);
+            } catch (NumberFormatException e) {
+                return null;
+            }
+            if (share <= 0) return null;
+            Predicate<ItemStack> gear;
+            if (parts[0].startsWith("@")) {
+                ResourceLocation repairItem = ResourceLocation.tryParse(parts[0].substring(1));
+                if (repairItem == null) return null;
+                gear = stack -> BuiltInRegistries.ITEM.getOptional(repairItem)
+                        .map(item -> stack.getItem().isValidRepairItem(stack, new ItemStack(item))).orElse(false);
+            } else {
+                gear = matcher(parts[0]);
+            }
+            Predicate<ItemStack> material = matcher(parts[1]);
+            return gear == null || material == null ? null : new Material(gear, material, share);
+        }
+
+        /** Matches an item id or #tag. Ids of items that aren't installed just never match. */
+        @Nullable
+        private static Predicate<ItemStack> matcher(String text) {
+            if (text.startsWith("#")) {
+                ResourceLocation tagId = ResourceLocation.tryParse(text.substring(1));
+                if (tagId == null) return null;
+                TagKey<Item> tag = TagKey.create(Registries.ITEM, tagId);
+                return stack -> stack.is(tag);
+            }
+            ResourceLocation id = ResourceLocation.tryParse(text);
+            if (id == null) return null;
+            return stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(id);
+        }
+    }
 
     ReconstructionEffect() {}
 
@@ -90,19 +127,28 @@ public final class ReconstructionEffect {
         return stacks;
     }
 
-    private static boolean repairsWith(ItemStack gear, ItemStack material) {
-        Item own = MATERIALS.get(gear.getItem());
-        return own != null ? material.is(own) : gear.getItem().isValidRepairItem(gear, material);
+    /** Durability one of this material restores, or 0 if it can't repair the gear. The best match wins. */
+    private static int repairAmount(ItemStack gear, ItemStack material) {
+        double share = 0;
+        // The gear's own repair material, vanilla or modded (the anvil's amount is a quarter)
+        if (gear.getItem().isValidRepairItem(gear, material)) {
+            share = FunkysConfig.TUNING_RECONSTRUCTION_OWN_MATERIAL_REPAIR.get();
+        }
+        for (Material entry : FunkysConfig.TUNING_RECONSTRUCTION_MATERIALS.get()) {
+            if (entry.share() > share && entry.material().test(material) && entry.gear().test(gear)) {
+                share = entry.share();
+            }
+        }
+        return (int) Math.min(gear.getMaxDamage(), Math.floor(gear.getMaxDamage() * share));
     }
 
     /** Uses the first repair material among the given stacks, taking it from them. */
     private static void tryRepair(LivingEntity owner, ItemStack gear, List<ItemStack> materials) {
-        // The anvil's amount per material. Waiting until a full quarter is missing means no material is wasted.
-        int repairAmount = gear.getMaxDamage() / 4;
-        if (repairAmount <= 0 || gear.getDamageValue() < repairAmount) return;
-
         for (ItemStack material : materials) {
-            if (material.isEmpty() || material == gear || !repairsWith(gear, material)) continue;
+            if (material.isEmpty() || material == gear) continue;
+            int repairAmount = repairAmount(gear, material);
+            // Waiting until that much is missing means no material is wasted
+            if (repairAmount <= 0 || gear.getDamageValue() < repairAmount) continue;
 
             material.consume(1, owner); // creative players keep their materials
             gear.setDamageValue(gear.getDamageValue() - repairAmount);

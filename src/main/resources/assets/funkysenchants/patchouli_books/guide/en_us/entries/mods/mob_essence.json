@@ -89,7 +89,7 @@
       "text": "Melee hits have a 10% chance to inflict Wither for 10 seconds|Instant Damage heals|Instant Health hurts|Can only eat and heal from bones" },
     { "type": "funkysenchants:essence_card", "essence": "wolf" },
     { "type": "funkysenchants:summary_equips", "items": "", "title": "Wolf",
-      "text": "While sneaking, sniffs out enemies within 16 blocks, highlighting them through walls|Max health of 4 hearts|Can only eat meat and fish" },
+      "text": "While sneaking, sniffs out enemies within 16 blocks, highlighting them through walls|Skeletons flee from you|Max health of 5 hearts|Can only eat meat and fish" },
     { "type": "funkysenchants:essence_card", "essence": "zombie" },
     { "type": "funkysenchants:summary_equips", "items": "", "title": "Zombie",
       "text": "10% more melee damage|Instant Damage heals|Burns in sunlight without a helmet|Instant Health hurts|Can only eat and heal from rotten flesh" }

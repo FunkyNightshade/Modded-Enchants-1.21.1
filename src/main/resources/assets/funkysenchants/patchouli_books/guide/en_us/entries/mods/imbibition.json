@@ -17,6 +17,12 @@
       "items": ""
     },
     {
+      "type": "funkysenchants:summary_equips",
+      "title": "When Tainted",
+      "text": "As a negative trait, drinks harmful potions from your inventory|A positive Imbibition on the same helmet cancels it out",
+      "items": ""
+    },
+    {
       "type": "funkysenchants:equips_1",
       "item0": "minecraft:diamond_helmet"
     },

@@ -62,7 +62,7 @@ public enum ModRarity {
     public static ModRarity of(ItemStack stack, @Nullable HolderLookup.Provider registries) {
         EnchantMod mod = stack.get(FunkysEnchants.ENCHANT_MOD.get());
         if (mod == null) return COMMON;
-        if (ModdedGear.CURSES.contains(mod.enchantment())) return CURSE;
+        if (ModdedGear.isCurse(mod.enchantment())) return CURSE;
         ModRarity configured = configured(mod.enchantment());
         if (configured != null) return configured;
 

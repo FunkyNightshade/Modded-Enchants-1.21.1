@@ -294,6 +294,91 @@ public final class FunkysConfig {
         return ResourceKey.create(Registries.ENCHANTMENT, id(text));
     }
 
+    // ---------------------------------------------------------------- each mod's point drain
+
+    /**
+     * Each mod's drain as its enchant_mods data file sets it, "<base> <per level>", for the ones that aren't the
+     * default 8 and 2. Keep in step with the files: these are the config's defaults.
+     */
+    private static final Map<String, String> DRAIN_DEFAULTS = Map.ofEntries(
+            Map.entry("minecraft:binding_curse", "5 0"), Map.entry("minecraft:vanishing_curse", "5 0"),
+            Map.entry("funkysenchants:animal_husbandry", "8 0"), Map.entry("funkysenchants:augmenting_protection", "10 2"),
+            Map.entry("funkysenchants:backstabber", "10 2"), Map.entry("funkysenchants:bridging", "10 0"),
+            Map.entry("funkysenchants:cat_aura", "8 2"), Map.entry("funkysenchants:conscription", "12 0"),
+            Map.entry("funkysenchants:curse_of_affiliation", "5 0"), Map.entry("funkysenchants:curse_of_buoyancy", "5 0"),
+            Map.entry("funkysenchants:curse_of_clumsiness", "5 0"), Map.entry("funkysenchants:curse_of_deconstruction", "5 0"),
+            Map.entry("funkysenchants:curse_of_disorientation", "5 0"), Map.entry("funkysenchants:curse_of_duplication", "5 0"),
+            Map.entry("funkysenchants:curse_of_encumberment", "5 0"), Map.entry("funkysenchants:curse_of_gluttony", "5 0"),
+            Map.entry("funkysenchants:curse_of_hostility", "5 0"), Map.entry("funkysenchants:curse_of_magnetism", "5 0"),
+            Map.entry("funkysenchants:defuser", "6 2"), Map.entry("funkysenchants:destructive_sneak", "10 5"),
+            Map.entry("funkysenchants:deteriorating_aspect", "10 0"), Map.entry("funkysenchants:disarming", "8 2"),
+            Map.entry("funkysenchants:dismemberment", "8 2"), Map.entry("funkysenchants:draconic_overguard", "10 2"),
+            Map.entry("funkysenchants:ender_eyes", "8 2"), Map.entry("funkysenchants:equine_tether", "10 0"),
+            Map.entry("funkysenchants:experience_distillation", "10 0"), Map.entry("funkysenchants:experienced_hunter", "10 0"),
+            Map.entry("funkysenchants:explosive_arrows", "12 0"), Map.entry("funkysenchants:gambler", "10 0"),
+            Map.entry("funkysenchants:heating", "4 0"), Map.entry("funkysenchants:homing", "12 0"),
+            Map.entry("funkysenchants:icarus", "8 0"), Map.entry("funkysenchants:imbibition", "10 0"),
+            Map.entry("funkysenchants:imprisoning_aspect", "10 2"), Map.entry("funkysenchants:infecting_aspect", "10 0"),
+            Map.entry("funkysenchants:laundry_day", "8 0"), Map.entry("funkysenchants:light_footed", "6 0"),
+            Map.entry("funkysenchants:lightning_aspect", "10 4"), Map.entry("funkysenchants:loyal_retriever", "8 0"),
+            Map.entry("funkysenchants:mob_essence", "10 0"), Map.entry("funkysenchants:neat_freak", "8 0"),
+            Map.entry("funkysenchants:overguard", "8 2"), Map.entry("funkysenchants:phase", "8 2"),
+            Map.entry("funkysenchants:phoenix", "10 0"), Map.entry("funkysenchants:protective_steed", "10 0"),
+            Map.entry("funkysenchants:raycast", "8 0"), Map.entry("funkysenchants:reaping", "8 0"),
+            Map.entry("funkysenchants:reconstruction", "8 0"), Map.entry("funkysenchants:residual_harm", "10 0"),
+            Map.entry("funkysenchants:resurrection", "10 0"), Map.entry("funkysenchants:sacrificial_pawn", "10 0"),
+            Map.entry("funkysenchants:spectral_slash", "10 2"), Map.entry("funkysenchants:spectral_stride", "8 2"),
+            Map.entry("funkysenchants:spider_legs", "8 0"), Map.entry("funkysenchants:spotter", "12 0"),
+            Map.entry("funkysenchants:stowing", "10 0"), Map.entry("funkysenchants:summoner", "20 0"),
+            Map.entry("funkysenchants:swift_reload", "10 0"), Map.entry("funkysenchants:tracer", "6 0"),
+            Map.entry("funkysenchants:translation", "8 2"), Map.entry("funkysenchants:tree_feller", "12 0"));
+
+    /** A mod's configured drain: what level I costs, and what each level after adds. */
+    private record Drain(I base, I perLevel) {}
+
+    private static final Map<ResourceLocation, Drain> MOD_DRAIN = new LinkedHashMap<>();
+
+    static {
+        for (String mod : MOD_IDS) {
+            ResourceLocation id = ResourceLocation.parse(mod);
+            String[] defaults = DRAIN_DEFAULTS.getOrDefault(mod, "8 2").split(" ");
+            String section = "mod_drain." + id.getNamespace() + "." + id.getPath();
+            MOD_DRAIN.put(id, new Drain(
+                    i(section + ".base", Integer.parseInt(defaults[0]), 0, 1000,
+                            "Mod points the mod drains at level I", false, 0),
+                    i(section + ".per_level", Integer.parseInt(defaults[1]), 0, 1000,
+                            "Mod points each level after the first adds", false, 0)));
+        }
+    }
+
+    /** A mod's settings with its configured drain; other mods' enchantments keep their data file's. */
+    static ModSettings withConfiguredDrain(ModSettings settings) {
+        Drain drain = MOD_DRAIN.get(settings.enchantment().location());
+        if (drain == null) return settings;
+        int base = drain.base().get(), perLevel = drain.perLevel().get();
+        if (base == settings.drain() && perLevel == settings.drainPerLevel()) return settings;
+        return new ModSettings(settings.enchantment(), settings.maxLevel(), base, perLevel, settings.incompatible(),
+                settings.description(), settings.overlays(), settings.perLevel(), settings.bookDescription());
+    }
+
+    // ---------------------------------------------------------------- mob essences on and off
+
+    /** Each Mob Essence's on/off switch. */
+    private static final Map<MobEssence, B> ESSENCE_ENABLED = new java.util.EnumMap<>(MobEssence.class);
+
+    static {
+        for (MobEssence essence : MobEssence.values()) {
+            ESSENCE_ENABLED.put(essence, b("mob_essences." + essence.id(), true,
+                    "Whether a blank Mob Essence can capture this creature. Switched off, it can't, and essences that "
+                            + "already hold it give none of its traits (they come back if switched on again)"));
+        }
+    }
+
+    /** Whether a Mob Essence is switched on. */
+    public static boolean isEssenceEnabled(MobEssence essence) {
+        return ESSENCE_ENABLED.get(essence).get();
+    }
+
     // ---------------------------------------------------------------- mod drops
 
     private static final String SOURCES_HELP = "Where this tier's mods come from, one source per entry: "
@@ -329,7 +414,7 @@ public final class FunkysConfig {
     public static final L<String> FALLBACK_CHESTS = list("drops.fallback.chests",
             List.of("chests/end_city_treasure", "chests/nether_bridge", "chests/bastion_treasure",
                     "chests/ancient_city", "chests/stronghold_library", "chests/woodland_mansion"),
-            "Loot tables (exact paths) that can hold a mod for another mod's enchantment", s -> s);
+            "Loot tables (exact paths) that can hold a mod for another mod's enchantment, when they aren't all allowed", s -> s);
 
     public static final L<String> MOB_ESSENCE_CHESTS = list("drops.special.mob_essence.chests",
             List.of("chests/buried_treasure", "chests/end_city_treasure", "chests/bastion_", "chests/nether_bridge",
@@ -371,11 +456,30 @@ public final class FunkysConfig {
 
     public static final B BIND_FOUND_ENCHANTMENTS = b("gear.bind_found_enchantments", true,
             "Whether the enchantments on gear found already enchanted (loot, mobs, trades, commands) are installed as "
-                    + "bound mods, which take a Bound Compound to take off. Curses are set apart below");
+                    + "bound mods, which take an Unbinding Compound to take off. Curses are set apart below");
     public static final B BIND_FOUND_CURSES = b("gear.bind_found_curses", true,
             "Whether curses on found gear are bound: the ones it was found with, and the ones loot gear is cursed "
                     + "with. Off, they can be taken off at a modding bench like any mod. Potions of Cursing and cursed "
                     + "dragon fireballs always bind theirs");
+
+    // ---------------------------------------------------------------- vanilla enchanting
+
+    public static final B ENCHANTING_TABLE_ENABLED = b("vanilla_enchanting.enchanting_table.enabled", false,
+            "Whether enchanting tables can be placed and used. What they put on gear is installed as mods (in empty "
+                    + "slots; anything that doesn't fit is lost). Books can't be enchanted, since this mod has no "
+                    + "enchanted books");
+    public static final B ENCHANTING_TABLE_BINDS = b("vanilla_enchanting.enchanting_table.bind_enchantments", true,
+            "Whether the mods an enchanting table installs are bound, taking an Unbinding Compound to take off");
+    public static final B ANVIL_MOD_UPGRADING = b("vanilla_enchanting.anvil_mod_upgrading", false,
+            "Whether two identical mods combine in an anvil into one a level higher (up to the mod's max level), for "
+                    + "the levels a Mod Infuser would charge. Tainted and curse mods can't be");
+
+    // ---------------------------------------------------------------- card descriptions
+
+    public static final B PREFER_WRITTEN_DESCRIPTIONS = b("card_descriptions.prefer_this_mods_descriptions", false,
+            "Mod cards show the enchantment's own book description by default (from Enchantment Descriptions, or one the "
+                    + "enchantment's mod ships). Turn this on to show the descriptions this mod writes instead. Either way, "
+                    + "a card with only one of the two shows that one");
 
     // ---------------------------------------------------------------- rarities
 
@@ -439,6 +543,13 @@ public final class FunkysConfig {
             "Whether a Remnant you hit throws down a Potion of Cursing");
     public static final B REMNANT_FAILED_CAPTURE_CURSES = b("cursing.remnant.failed_capture_curses", true,
             "Whether a Remnant that gets away from a capture splashes its captor with a Potion of Cursing");
+    public static final B OTHER_MODS_CURSES = b("cursing.curses.include_other_mods", true,
+            "Whether other mods' curses (anything in the #minecraft:curse tag) count as curses: curse cards, binding as "
+                    + "curses do, and turning up from Potions of Cursing, cursing arrows, cursed fireballs and cursed loot");
+    public static final L<ResourceLocation> EXCLUDED_CURSES = list("cursing.curses.excluded", List.of(),
+            "Curses that Potions of Cursing, cursing arrows, cursed fireballs and cursed loot never pick, by id "
+                    + "(\"minecraft:vanishing_curse\", \"othermod:some_curse\"). They still count as curses everywhere else",
+            ResourceLocation::tryParse);
 
     // ---------------------------------------------------------------- the Remnant's trades
 
@@ -525,7 +636,8 @@ public final class FunkysConfig {
     public static final F DROPS_SPECIAL_SPECTRAL_SLASH_CHANCE = f("drops.special.spectral_slash.chance", 0.01, 0, 1, "Chance a listed chest holds Spectral Slash", true);
     public static final F DROPS_SPECIAL_MOD_CAPACITY_UPGRADE_CHANCE = f("drops.special.mod_capacity_upgrade.chance", 0.333, 0, 1, "Chance a listed boss drops a Mod Capacity Upgrade", true);
     public static final F DROPS_SPECIAL_LUCKY_LURE_CHANCE = f("drops.special.lucky_lure.chance", 0.01, 0, 1, "Chance a catch with a Lure III, Luck of the Sea III rod is a Lucky Lure mod", true);
-    public static final F DROPS_FALLBACK_CHANCE = f("drops.fallback.chance", 0.25, 0, 1, "Chance a listed chest holds a mod for another mod's enchantment that no tier drops", true);
+    public static final F DROPS_FALLBACK_CHANCE = f("drops.fallback.chance", 0.10, 0, 1, "Chance a chest holds a mod for another mod's enchantment that has no drop source of its own (each such mod equally likely)", true);
+    public static final B DROPS_FALLBACK_EVERY_CHEST = b("drops.fallback.every_chest", true, "Whether every container's loot (any loot table under chests/, other mods' included) can hold one. Off, only the listed chests can");
     public static final F DROPS_LOOTING_BONUS_PER_LEVEL = f("drops.looting_bonus_per_level", 0.4, 0, 100000, "Share of a tier's chance each Looting level adds (0.4 = +40% of it per level)", false);
     public static final F DROPS_TAINTED_TRIAL_CHAMBERS_CHANCE = f("drops.tainted.trial_chambers.chance", 0.01, 0, 1, "Chance trial chamber loot (chests, vaults, pots) holds a tainted mod", true);
     public static final F DROPS_TAINTED_OMINOUS_VAULTS_CHANCE = f("drops.tainted.ominous_vaults.chance", 0.15, 0, 1, "Chance an ominous vault gives a tainted mod", true);
@@ -566,6 +678,7 @@ public final class FunkysConfig {
     public static final I TUNING_DESTRUCTIVE_SNEAK_DURABILITY_PER_LEVEL = i("tuning.destructive_sneak.durability_per_level", 100, 0, 2147483647, "Durability each explosion costs per level", false, 0);
     public static final I TUNING_DESTRUCTIVE_SNEAK_COOLDOWN = ticks("tuning.destructive_sneak.cooldown", 300, "Cooldown between explosions");
     public static final F TUNING_DETERIORATING_ASPECT_CHANCE = f("tuning.deteriorating_aspect.chance", 0.1, 0, 1, "Chance a hit with Deteriorating Aspect applies deterioration", false);
+    public static final B TUNING_DETERIORATING_ASPECT_FROM_WITHER = b("tuning.deteriorating_aspect.from_wither", true, "Whether the Wither's skulls can give deterioration");
     public static final F TUNING_DETERIORATING_ASPECT_WITHER_SKULL_CHANCE = f("tuning.deteriorating_aspect.wither_skull_chance", 0.05, 0, 1, "Chance a Wither's skull applies deterioration", false);
     public static final F TUNING_DISMEMBERMENT_CHANCE_PER_LEVEL = f("tuning.dismemberment.chance_per_level", 0.05, 0, 1, "Chance per level to take a limb", false);
     public static final F TUNING_DRACONIC_OVERGUARD_HEALTH_PER_LEVEL = f("tuning.draconic_overguard.health_per_level", 4, 0, 100000, "Health the dragon hearts hold per level (2 = 1 heart)", false);
@@ -599,10 +712,23 @@ public final class FunkysConfig {
     public static final F TUNING_OVERGUARD_HEALTH_PER_LEVEL = f("tuning.overguard.health_per_level", 2, 0, 100000, "Health the overguard hearts hold per level (2 = 1 heart)", false);
     public static final D TUNING_PHASE_SPEED = d("tuning.phase.speed", 0.35, 0, 100000, "Speed arrows pass through blocks at", false);
     public static final I TUNING_PHOENIX_ANVIL_COST = i("tuning.phoenix.anvil_cost", 10, 0, 2147483647, "Levels it costs to reignite at an anvil", false, 0);
-    public static final I TUNING_RESIDUAL_HARM_TRAIL_DURATION = ticks("tuning.residual_harm.trail_duration", 60, "How long the trail lasts");
+    public static final F TUNING_RECONSTRUCTION_OWN_MATERIAL_REPAIR = f("tuning.reconstruction.own_material_repair", 0.25, 0, 1,
+            "Share of max durability one of the gear's own repair material restores (diamonds for diamond gear, and modded gear's own material too). 0 turns this off", false);
+    public static final L<ReconstructionEffect.Material> TUNING_RECONSTRUCTION_MATERIALS = list("tuning.reconstruction.materials",
+            List.of("minecraft:bow minecraft:string 0.25",
+                    "minecraft:crossbow minecraft:string 0.25",
+                    "minecraft:fishing_rod minecraft:string 0.25",
+                    "minecraft:trident minecraft:prismarine_shard 0.25",
+                    "@minecraft:netherite_ingot minecraft:netherite_scrap 0.0625"),
+            "Extra repair materials, as \"gear material share\". Gear is an item id, #tag, or @item for anything that item "
+                    + "repairs (\"@minecraft:netherite_ingot\" is all netherite gear, modded included). Material is an item id "
+                    + "or #tag. Share is the part of max durability one restores (0.25 = a quarter). Works for modded items",
+            ReconstructionEffect.Material::parse);
+    public static final I TUNING_RESIDUAL_HARM_TRAIL_DURATION =ticks("tuning.residual_harm.trail_duration", 60, "How long the trail lasts");
     public static final F TUNING_RESIDUAL_HARM_DAMAGE = f("tuning.residual_harm.damage", 1, 0, 100000, "Damage touching the trail does", false);
     public static final I TUNING_SACRIFICIAL_PAWN_COOLDOWN = ticks("tuning.sacrificial_pawn.cooldown", 100, "Cooldown between sacrifices");
     public static final F TUNING_INFECTING_ASPECT_CHANCE = f("tuning.infecting_aspect.chance", 0.1, 0, 1, "Chance a hit with Infecting Aspect gives sepsis", false);
+    public static final B TUNING_INFECTING_ASPECT_FROM_ZOMBIES = b("tuning.infecting_aspect.from_zombies", true, "Whether zombie hits can give sepsis");
     public static final F TUNING_INFECTING_ASPECT_ZOMBIE_CHANCE = f("tuning.infecting_aspect.zombie_chance", 0.01, 0, 1, "Chance a zombie's hit gives sepsis", false);
     public static final F TUNING_INFECTING_ASPECT_POISONOUS_POTATO_CHANCE = f("tuning.infecting_aspect.poisonous_potato_chance", 0.1, 0, 1, "Chance eating a poisonous potato gives sepsis", false);
     public static final D TUNING_SPECTRAL_SLASH_RANGE_PER_LEVEL = d("tuning.spectral_slash.range_per_level", 5, 0, 4096, "Slash range per level", false);
@@ -660,6 +786,67 @@ public final class FunkysConfig {
     public static final I TUNING_TREE_FELLER_MAX_LOGS = i("tuning.tree_feller.max_logs", 512, 0, 2147483647, "Most logs felled at once", false, 0);
     public static final D TUNING_WOLF_ARMOR_RANGE = d("tuning.wolf_armor.range", 32, 0, 4096, "Range wolf armor mods work in around the owner", false);
     public static final F TUNING_WOLF_ARMOR_PROTECTION_PER_LEVEL = f("tuning.wolf_armor.protection_per_level", 0.04, 0, 100000, "Protection per level", false);
+
+    // Relics: the beam puzzles
+    public static final I RELIC_TIMER_COMMON = ticks("relics.timer.common", 300, "Time to solve a common relic (3x3, one beam)");
+    public static final I RELIC_TIMER_EPIC = ticks("relics.timer.epic", 600, "Time to solve an epic relic (4x4, two beams)");
+    public static final I RELIC_TIMER_LEGENDARY = ticks("relics.timer.legendary", 1000, "Time to solve a legendary relic (5x5, three beams)");
+    public static final B RELIC_CURSES_ALLOWED = b("relics.curses.allowed", true, "Whether a solved relic can curse a piece of gear instead of giving its reward");
+    public static final F RELIC_CURSE_CHANCE = f("relics.curses.chance", 0.075, 0, 1, "Chance a solved relic curses instead of rewarding", false);
+    private static final String RELIC_LOOT_COMMENT = " can hold instead of experience, each checked in turn (the first that "
+            + "comes up is the reward): \"<item id> <chance> [min] [max]\", like \"minecraft:cobweb 0.05\" or "
+            + "\"funkysenchants:drain_reducer 0.05 1 2\"; \"mod <chance>\" for a random mod of the relic's own rarity, or "
+            + "\"mod <rarity> <chance>\" (common, epic or legendary) for another's";
+    public static final L<RelicLoot> RELIC_LOOT_COMMON = list("relics.loot.common",
+            List.of("minecraft:cobweb 0.05", "mod 0.1"), "Items a common relic" + RELIC_LOOT_COMMENT, RelicLoot::parse);
+    public static final L<RelicLoot> RELIC_LOOT_EPIC = list("relics.loot.epic",
+            List.of("funkysenchants:drain_reducer 0.05 1 2", "funkysenchants:unbinding_compound 0.05", "mod 0.1"),
+            "Items an epic relic" + RELIC_LOOT_COMMENT, RelicLoot::parse);
+    public static final L<RelicLoot> RELIC_LOOT_LEGENDARY = list("relics.loot.legendary",
+            List.of("funkysenchants:tainted_mod 0.05", "funkysenchants:capacity_augment 0.05", "mod 0.1"),
+            "Items a legendary relic" + RELIC_LOOT_COMMENT, RelicLoot::parse);
+    public static final F RELIC_CHEST_CHANCE = f("relics.chests.chance", 0.075, 0, 1, "Chance a chest holds a relic", true);
+    public static final B RELIC_EVERY_CHEST = b("relics.chests.every_chest", true,
+            "Whether every container's loot (any loot table under chests/, other mods' included) can hold a relic. Off, only the listed ones can");
+    public static final L<String> RELIC_CHESTS = list("relics.chests.loot_tables", List.of(),
+            "Loot tables that can hold a relic when not every chest can (the start of a path: \"chests/bastion_\" is every bastion chest)", s -> s);
+    public static final F RELIC_RICH_CHEST_CHANCE = f("relics.chests.rich.chance", 0.15, 0, 1,
+            "Chance a rich chest (below) holds a relic, in place of the usual chance", true);
+    public static final L<String> RELIC_RICH_CHESTS = list("relics.chests.rich.loot_tables",
+            List.of("chests/end_city_treasure", "chests/bastion_", "chests/nether_bridge", "chests/stronghold_",
+                    "chests/buried_treasure", "chests/shipwreck_treasure"),
+            "Rich chests, with their own chance of a relic (the start of a path: \"chests/bastion_\" is every bastion chest)", s -> s);
+    public static final F RELIC_VAULT_CHANCE = f("relics.vaults.chance", 0.15, 0, 1,
+            "Chance a trial chamber vault's reward includes a relic", true);
+    public static final F RELIC_OMINOUS_VAULT_CHANCE = f("relics.vaults.ominous_chance", 0.25, 0, 1,
+            "Chance an ominous vault's reward includes a relic", true);
+    public static final F RELIC_ARCHAEOLOGY_CHANCE = f("relics.archaeology.chance", 0.05, 0, 1,
+            "Chance brushing suspicious sand or gravel turns up a relic (in place of what it would have found)", true);
+    public static final F RELIC_CHEST_WEIGHT_COMMON = f("relics.chests.common.weight", 70, 0, 1000,
+            "How likely a relic found in a chest is common (weights are relative to each other)", false);
+    public static final F RELIC_CHEST_WEIGHT_EPIC = f("relics.chests.epic.weight", 20, 0, 1000, "How likely a relic found in a chest is epic", false);
+    public static final F RELIC_CHEST_WEIGHT_LEGENDARY = f("relics.chests.legendary.weight", 10, 0, 1000, "How likely a relic found in a chest is legendary", false);
+    public static final I RELIC_TRADER_PRICE_COMMON = i("relics.wandering_trader.common.price", 8, 1, 64, "Emeralds the wandering trader asks for a common relic", true, -1);
+    public static final F RELIC_TRADER_WEIGHT_COMMON = f("relics.wandering_trader.common.weight", 6, 0, 1000, "How likely a wandering trader selling a relic sells a common one (weights are relative to each other)", false);
+    public static final I RELIC_TRADER_PRICE_EPIC = i("relics.wandering_trader.epic.price", 20, 1, 64, "Emeralds the wandering trader asks for an epic relic", true, -1);
+    public static final F RELIC_TRADER_WEIGHT_EPIC = f("relics.wandering_trader.epic.weight", 3, 0, 1000, "How likely a wandering trader selling a relic sells an epic one", false);
+    public static final I RELIC_TRADER_PRICE_LEGENDARY = i("relics.wandering_trader.legendary.price", 40, 1, 64, "Emeralds the wandering trader asks for a legendary relic", true, -1);
+    public static final F RELIC_TRADER_WEIGHT_LEGENDARY = f("relics.wandering_trader.legendary.weight", 1, 0, 1000, "How likely a wandering trader selling a relic sells a legendary one", false);
+    public static final B REMNANT_RELICS = b("remnant.relics", true,
+            "Whether the Remnant can hand out relics, each as likely as a single mod of its rarity (see Weights)");
+    public static final F RELIC_LEVELS_CHANCE = f("relics.reward.levels_chance", 0.5, 0, 1, "Chance a relic's reward is experience levels rather than experience points", false);
+    public static final I RELIC_POINTS_MIN_COMMON = i("relics.reward.common.experience_points.min", 50, 0, 100000, "Fewest experience points a common relic gives", false, 0);
+    public static final I RELIC_POINTS_MAX_COMMON = i("relics.reward.common.experience_points.max", 150, 0, 100000, "Most experience points a common relic gives", false, 0);
+    public static final I RELIC_LEVELS_MIN_COMMON = i("relics.reward.common.experience_levels.min", 1, 0, 1000, "Fewest experience levels a common relic gives", false, 0);
+    public static final I RELIC_LEVELS_MAX_COMMON = i("relics.reward.common.experience_levels.max", 2, 0, 1000, "Most experience levels a common relic gives", false, 0);
+    public static final I RELIC_POINTS_MIN_EPIC = i("relics.reward.epic.experience_points.min", 150, 0, 100000, "Fewest experience points an epic relic gives", false, 0);
+    public static final I RELIC_POINTS_MAX_EPIC = i("relics.reward.epic.experience_points.max", 300, 0, 100000, "Most experience points an epic relic gives", false, 0);
+    public static final I RELIC_LEVELS_MIN_EPIC = i("relics.reward.epic.experience_levels.min", 2, 0, 1000, "Fewest experience levels an epic relic gives", false, 0);
+    public static final I RELIC_LEVELS_MAX_EPIC = i("relics.reward.epic.experience_levels.max", 3, 0, 1000, "Most experience levels an epic relic gives", false, 0);
+    public static final I RELIC_POINTS_MIN_LEGENDARY = i("relics.reward.legendary.experience_points.min", 300, 0, 100000, "Fewest experience points a legendary relic gives", false, 0);
+    public static final I RELIC_POINTS_MAX_LEGENDARY = i("relics.reward.legendary.experience_points.max", 450, 0, 100000, "Most experience points a legendary relic gives", false, 0);
+    public static final I RELIC_LEVELS_MIN_LEGENDARY = i("relics.reward.legendary.experience_levels.min", 3, 0, 1000, "Fewest experience levels a legendary relic gives", false, 0);
+    public static final I RELIC_LEVELS_MAX_LEGENDARY = i("relics.reward.legendary.experience_levels.max", 5, 0, 1000, "Most experience levels a legendary relic gives", false, 0);
 
     public static final ModConfigSpec SPEC = build();
 

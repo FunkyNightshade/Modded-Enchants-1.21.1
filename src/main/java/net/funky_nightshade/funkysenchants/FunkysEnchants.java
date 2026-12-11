@@ -8,7 +8,7 @@ import net.funky_nightshade.funkysenchants.block.entity.ModdedGear;
 import net.funky_nightshade.funkysenchants.block.entity.ModdingBenchEntity;
 import net.funky_nightshade.funkysenchants.gui.ModMenu;
 import net.funky_nightshade.funkysenchants.gui.ModdingBenchMenu;
-import net.funky_nightshade.funkysenchants.item.BoundCompoundItem;
+import net.funky_nightshade.funkysenchants.item.UnbindingCompoundItem;
 import net.funky_nightshade.funkysenchants.item.CursingArrowItem;
 import net.funky_nightshade.funkysenchants.item.CursingPotionItem;
 import net.funky_nightshade.funkysenchants.item.CursingSplashPotionItem;
@@ -154,6 +154,11 @@ public class FunkysEnchants {
                     b -> b.persistent(com.mojang.serialization.Codec.intRange(0, 4))
                             .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
 
+    // The beam puzzle a relic has open, rolled each time it's opened
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<RelicPuzzle>> RELIC_PUZZLE =
+            DATA_COMPONENTS.registerComponentType("relic_puzzle",
+                    b -> b.persistent(RelicPuzzle.CODEC).networkSynchronized(RelicPuzzle.STREAM_CODEC));
+
     // Legacy: whether a Tainted Transmuter's caged skull is a wither skeleton's. Superseded by SKULL_SKIN and only
     // still read so transmuters caught before stray and bogged skulls keep theirs (see RemnantSkin#ofSkull).
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> WITHER_SKULL =
@@ -186,10 +191,20 @@ public class FunkysEnchants {
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
+    public static final DeferredRegister<net.minecraft.sounds.SoundEvent> SOUND_EVENTS =
+            DeferredRegister.create(Registries.SOUND_EVENT, MODID);
+    // A relic tile turning: one of the grindstone's three sounds, each registered on its own
+    public static final List<DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent>> RELIC_TURN_SOUNDS =
+            java.util.stream.IntStream.rangeClosed(1, 3).mapToObj(i -> SOUND_EVENTS.register("relic_turn_" + i,
+                    () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "relic_turn_" + i))))
+                    .toList();
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MODID);
 
     public static final DeferredHolder<MenuType<?>, MenuType<ModMenu>> MOD_MENU =
             MENUS.register("mod_menu", () -> IMenuTypeExtension.create(ModMenu::fromNetwork));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<net.funky_nightshade.funkysenchants.gui.RelicMenu>> RELIC_MENU =
+            MENUS.register("relic_menu", () -> IMenuTypeExtension.create(net.funky_nightshade.funkysenchants.gui.RelicMenu::fromNetwork));
 
 
     public static final DeferredBlock<Block> MODDING_BENCH_BLOCK = BLOCKS.register("modding_bench_block", () -> new ModdingBenchBlock(BlockBehaviour.Properties.of()
@@ -342,8 +357,14 @@ public class FunkysEnchants {
             ITEMS.register("remnant_spawn_egg", () -> new DeferredSpawnEggItem(
                     REMNANT, 0x161616, 0xFFFFFF, new Item.Properties()));
 
-    public static final DeferredItem<BoundCompoundItem> BOUND_COMPOUND_ITEM =
-            ITEMS.register("bound_compound", () -> new BoundCompoundItem(new Item.Properties().durability(BoundCompoundItem.USES)));
+    public static final DeferredItem<UnbindingCompoundItem> UNBINDING_COMPOUND_ITEM =
+            ITEMS.register("unbinding_compound", () -> new UnbindingCompoundItem(new Item.Properties().durability(UnbindingCompoundItem.USES)));
+
+    // A Unbinding Compound that's refilled with Potions of Cursing instead of breaking
+    public static final DeferredItem<net.funky_nightshade.funkysenchants.item.BoundCipherItem> BOUND_CIPHER_ITEM =
+            ITEMS.register("bound_cipher", () -> new net.funky_nightshade.funkysenchants.item.BoundCipherItem(
+                    new Item.Properties().durability(net.funky_nightshade.funkysenchants.item.BoundCipherItem.USES)
+                            .rarity(net.minecraft.world.item.Rarity.EPIC)));
 
     public static final DeferredItem<ModPointUpgradeItem> MOD_POINT_UPGRADE_ITEM =
             ITEMS.register("mod_point_upgrade", ModPointUpgradeItem::new);
@@ -352,11 +373,22 @@ public class FunkysEnchants {
     public static final DeferredItem<Item> NETHER_STAR_SHARD_ITEM = ITEMS.registerSimpleItem("nether_star_shard",
             new Item.Properties().component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
 
-    // Goes in a Smithing Table with a Mod Capacity Upgrade to raise gear's mod point capacity
-    public static final DeferredItem<Item> CAPACITY_AUGMENT_ITEM = ITEMS.registerSimpleItem("capacity_augment");
+    // Goes in a Smithing Table with a Mod Capacity Upgrade to raise gear's mod point capacity. Shimmers like a nether star
+    public static final DeferredItem<Item> CAPACITY_AUGMENT_ITEM = ITEMS.registerSimpleItem("capacity_augment",
+            new Item.Properties().component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
 
+    // Open a beam puzzle when used: a 3x3 one with one beam, a 4x4 one with two, or a 5x5 one with three
+    public static final DeferredItem<net.funky_nightshade.funkysenchants.item.RelicItem> COMMON_RELIC_ITEM = ITEMS.register("common_relic",
+            () -> new net.funky_nightshade.funkysenchants.item.RelicItem(new Item.Properties().stacksTo(1), 3, 1));
+    public static final DeferredItem<net.funky_nightshade.funkysenchants.item.RelicItem> EPIC_RELIC_ITEM = ITEMS.register("epic_relic",
+            () -> new net.funky_nightshade.funkysenchants.item.RelicItem(new Item.Properties().stacksTo(1), 4, 2));
+    public static final DeferredItem<net.funky_nightshade.funkysenchants.item.RelicItem> LEGENDARY_RELIC_ITEM = ITEMS.register("legendary_relic",
+            () -> new net.funky_nightshade.funkysenchants.item.RelicItem(new Item.Properties().stacksTo(1), 5, 3));
+
+    // Shimmers blue (ModGlints recolours its glint)
     public static final DeferredItem<DrainReducerItem> DRAIN_REDUCER_ITEM =
-            ITEMS.register("drain_reducer", () -> new DrainReducerItem(new Item.Properties().stacksTo(64)));
+            ITEMS.register("drain_reducer", () -> new DrainReducerItem(new Item.Properties().stacksTo(64)
+                    .component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
 
     public static final DeferredHolder<MenuType<?>, MenuType<ModdingBenchMenu>> MODDING_BENCH_MENU =
             MENUS.register("modding_bench_menu", () -> new MenuType<>(ModdingBenchMenu::new, FeatureFlags.DEFAULT_FLAGS));
@@ -376,9 +408,13 @@ public class FunkysEnchants {
                 output.accept(TAINTED_MOD_ITEM.get());
                 output.accept(MOD_POINT_UPGRADE_ITEM.get());
                 output.accept(DRAIN_REDUCER_ITEM.get());
-                output.accept(BOUND_COMPOUND_ITEM.get());
+                output.accept(UNBINDING_COMPOUND_ITEM.get());
+                output.accept(BOUND_CIPHER_ITEM.get());
                 output.accept(NETHER_STAR_SHARD_ITEM.get());
                 output.accept(CAPACITY_AUGMENT_ITEM.get());
+                output.accept(COMMON_RELIC_ITEM.get());
+                output.accept(EPIC_RELIC_ITEM.get());
+                output.accept(LEGENDARY_RELIC_ITEM.get());
                 // Mods grouped by rarity (common, epic, legendary, then curses); sort is stable, so each group
                 // keeps its usual order
                 List<ItemStack> mods = new ArrayList<>(allMods(parameters.holders()));
@@ -446,10 +482,12 @@ public class FunkysEnchants {
         BLOCKS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so items get registered
         // Their old ids, from before they were renamed to match their names, so ones already in worlds carry over
-        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(MODID, "bound_cipher"),
-                ResourceLocation.fromNamespaceAndPath(MODID, "bound_compound"));
+        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(MODID, "bound_compound"),
+                ResourceLocation.fromNamespaceAndPath(MODID, "unbinding_compound"));
         ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(MODID, "mod_drain_upgrade"),
                 ResourceLocation.fromNamespaceAndPath(MODID, "drain_reducer"));
+        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(MODID, "relic"),
+                ResourceLocation.fromNamespaceAndPath(MODID, "common_relic"));
         ITEMS.register(modEventBus);
 
         DATA_COMPONENTS.register(modEventBus);
@@ -458,6 +496,7 @@ public class FunkysEnchants {
         BLOCK_ENTITIES.register(modEventBus);
 
         MENUS.register(modEventBus);
+        SOUND_EVENTS.register(modEventBus);
 
         ENTITY_TYPES.register(modEventBus);
 
@@ -526,6 +565,7 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new CursedDragonFireball.Spawner());
         NeoForge.EVENT_BUS.register(new ReconstructionEffect());
         NeoForge.EVENT_BUS.register(new SepsisEffect());
+        NeoForge.EVENT_BUS.addListener(net.funky_nightshade.funkysenchants.block.entity.ModdedGear::onTagsUpdated);
         NeoForge.EVENT_BUS.register(new LightningAspectEffect());
         NeoForge.EVENT_BUS.register(new ImprisoningAspectEffect());
         NeoForge.EVENT_BUS.register(new ModAdvancements());
@@ -591,7 +631,7 @@ public class FunkysEnchants {
     }
 
     private void removeVanillaEnchantingItems(BuildCreativeModeTabContentsEvent event) {
-        removeCreativeItem(event, new ItemStack(Items.ENCHANTING_TABLE));
+        if (!FunkysConfig.ENCHANTING_TABLE_ENABLED.get()) removeCreativeItem(event, new ItemStack(Items.ENCHANTING_TABLE));
         // Each book entry has its own stored enchantments, so a plain book stack wouldn't match them.
         java.util.List<ItemStack> entries = new java.util.ArrayList<>(event.getParentEntries());
         entries.addAll(event.getSearchEntries());
@@ -625,9 +665,11 @@ public class FunkysEnchants {
         event.addListener(new ModDropTableManager());
     }
 
+    // Enchanting tables can't be placed or used unless the config switches them on
     @SubscribeEvent
     public void onEnchantingTableUse(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getLevel().getBlockState(event.getPos()).is(Blocks.ENCHANTING_TABLE)) {
+        if (!FunkysConfig.ENCHANTING_TABLE_ENABLED.get()
+                && event.getLevel().getBlockState(event.getPos()).is(Blocks.ENCHANTING_TABLE)) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
         }
@@ -635,9 +677,35 @@ public class FunkysEnchants {
 
     @SubscribeEvent
     public void onEnchantingTablePlace(BlockEvent.EntityPlaceEvent event) {
-        if (event.getPlacedBlock().is(Blocks.ENCHANTING_TABLE)) {
+        if (!FunkysConfig.ENCHANTING_TABLE_ENABLED.get() && event.getPlacedBlock().is(Blocks.ENCHANTING_TABLE)) {
             event.setCanceled(true);
         }
+    }
+
+    /** What an enchanting table puts on gear is installed as mods straight away, bound if the config says so. */
+    @SubscribeEvent
+    public void onEnchantingTableEnchant(net.neoforged.neoforge.event.entity.player.PlayerEnchantItemEvent event) {
+        if (event.getEntity().level().isClientSide) return;
+        ModdedGear.installUnmoddedEnchantments(event.getEnchantedItem(),
+                event.getEntity().level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT),
+                FunkysConfig.ENCHANTING_TABLE_BINDS.get(), key -> true);
+    }
+
+    /** With the config's say-so, two identical mods combine in an anvil into one a level higher. */
+    @SubscribeEvent
+    public void onModAnvilUpgrade(AnvilUpdateEvent event) {
+        ItemStack left = event.getLeft();
+        ItemStack right = event.getRight();
+        if (!FunkysConfig.ANVIL_MOD_UPGRADING.get() || !left.is(ENCHANT_MOD_ITEM.get())
+                || left.getCount() != 1 || !ItemStack.isSameItemSameComponents(left, right)) return;
+        net.minecraft.world.level.Level level = event.getPlayer().level();
+        if (!InfuserBaseEntity.canUpgrade(left, level)) return;
+        EnchantMod mod = left.get(ENCHANT_MOD.get());
+        ItemStack result = left.copy();
+        result.set(ENCHANT_MOD.get(), mod.withLevel(mod.level() + 1));
+        event.setOutput(result);
+        event.setCost(InfuserBaseEntity.upgradeCost(left, level));
+        event.setMaterialCost(1);
     }
 
     @SubscribeEvent

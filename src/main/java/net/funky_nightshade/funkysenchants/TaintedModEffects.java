@@ -482,8 +482,6 @@ public final class TaintedModEffects {
                             .append(Component.translatable(
                                     Util.makeDescriptionId("enchantment", trait.enchantment().location())))
                             .append(EnchantmentLevelText.suffix(remainingNegativeLevel))
-                            .append(Component.translatable(
-                                    "item.funkysenchants.tainted_mod.ender_eyes.negative"))
                             .withStyle(ChatFormatting.RED));
                     continue;
                 }
@@ -495,8 +493,6 @@ public final class TaintedModEffects {
                     event.getToolTip().add(insertIndex++, Component.literal("- ")
                             .append(aura)
                             .append(EnchantmentLevelText.suffix(remainingNegativeLevel))
-                            .append(Component.translatable(
-                                    "item.funkysenchants.tainted_mod.cat_aura.negative"))
                             .withStyle(ChatFormatting.RED));
                     continue;
                 }
@@ -507,8 +503,6 @@ public final class TaintedModEffects {
                             .append(Component.translatable(
                                     Util.makeDescriptionId("enchantment", trait.enchantment().location())))
                             .append(EnchantmentLevelText.suffix(remainingNegativeLevel))
-                            .append(Component.translatable(
-                                    "item.funkysenchants.tainted_mod.translation.negative"))
                             .withStyle(ChatFormatting.RED));
                     continue;
                 }
@@ -518,8 +512,6 @@ public final class TaintedModEffects {
                     event.getToolTip().add(insertIndex++, Component.literal("- ")
                             .append(Component.translatable(
                                     Util.makeDescriptionId("enchantment", trait.enchantment().location())))
-                            .append(Component.translatable(
-                                    "item.funkysenchants.tainted_mod.homing.negative"))
                             .withStyle(ChatFormatting.RED));
                     continue;
                 }
@@ -530,8 +522,6 @@ public final class TaintedModEffects {
                     event.getToolTip().add(insertIndex++, Component.literal("- ")
                             .append(Component.translatable(
                                     Util.makeDescriptionId("enchantment", trait.enchantment().location())))
-                            .append(Component.translatable(
-                                    "item.funkysenchants.tainted_mod.imbibition.negative"))
                             .withStyle(ChatFormatting.RED));
                     continue;
                 }

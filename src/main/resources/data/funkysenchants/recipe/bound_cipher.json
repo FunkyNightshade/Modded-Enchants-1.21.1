@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "NON",
+    "BPB"
+  ],
+  "key": {
+    "B": { "item": "minecraft:blaze_rod" },
+    "S": { "item": "minecraft:nether_star" },
+    "N": { "item": "minecraft:netherite_ingot" },
+    "O": { "item": "minecraft:ominous_trial_key" },
+    "P": { "item": "funkysenchants:cursing_potion" }
+  },
+  "result": {
+    "id": "funkysenchants:bound_cipher",
+    "count": 1
+  }
+}

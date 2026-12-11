@@ -54,6 +54,7 @@ public class FunkysEnchantsClient {
         public static void registerScreens(RegisterMenuScreensEvent event) {
             event.register(FunkysEnchants.MOD_MENU.get(), ModScreen::new);
             event.register(FunkysEnchants.MODDING_BENCH_MENU.get(), ModdingBenchScreen::new);
+            event.register(FunkysEnchants.RELIC_MENU.get(), net.funky_nightshade.funkysenchants.gui.RelicScreen::new);
         }
 
         @SubscribeEvent

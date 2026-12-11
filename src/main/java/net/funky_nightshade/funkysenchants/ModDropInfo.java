@@ -28,6 +28,7 @@ public record ModDropInfo(boolean fromMob, String source, ItemStack result, floa
 
     /** The loot table fragment JEI shows for the fallback structure chests. */
     public static final String FALLBACK_STRUCTURES = "fallback_structures";
+    public static final String FALLBACK_ANY_CHEST = "fallback_any_chest";
 
     /** Every drop, as JEI shows it: without the drops and mods the config switched off. */
     public static List<ModDropInfo> all(HolderLookup.Provider registries) {
@@ -41,16 +42,13 @@ public record ModDropInfo(boolean fromMob, String source, ItemStack result, floa
         List<ModDropInfo> all = new ArrayList<>();
         for (ModDropTier tier : ModDropTiers.ALL) all.addAll(tier.describe());
 
-        // Each fallback mod has a share of the chance a structure chest holds one, by its configured rarity
+        // Each fallback mod has an equal share of the chance a chest holds one
         var fallback = ModDropTiers.fallbackEnchantments(registries);
-        float totalWeight = 0.0F;
-        for (var holder : fallback) totalWeight += ModDropTiers.fallbackWeight(holder.key());
         for (var holder : fallback) {
-            if (totalWeight <= 0.0F) break;
             ModRarity rarity = ModRarity.configured(holder.key());
-            all.add(new ModDropInfo(false, FALLBACK_STRUCTURES, ModdedGear.modFor(holder.key(), 1),
-                    FunkysConfig.DROPS_FALLBACK_CHANCE.get() * ModDropTiers.fallbackWeight(holder.key()) / totalWeight,
-                    rarity != null ? rarity.id() : "epic", "fallback"));
+            all.add(new ModDropInfo(false, FunkysConfig.DROPS_FALLBACK_EVERY_CHEST.get() ? FALLBACK_ANY_CHEST : FALLBACK_STRUCTURES,
+                    ModdedGear.modFor(holder.key(), 1), FunkysConfig.DROPS_FALLBACK_CHANCE.get() / fallback.size(),
+                    rarity != null ? rarity.id() : "epic", FunkysConfig.DROPS_FALLBACK_EVERY_CHEST.get() ? null : "fallback"));
         }
 
         ItemStack tainted = new ItemStack(FunkysEnchants.TAINTED_MOD_ITEM.get());

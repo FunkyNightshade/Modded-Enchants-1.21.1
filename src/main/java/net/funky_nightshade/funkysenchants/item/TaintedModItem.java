@@ -68,8 +68,6 @@ public class TaintedModItem extends Item {
         tooltip.add(Component.translatable("gui.funkysenchants.card.drain", ModPointSystem.drain(stack))
                 .withStyle(ChatFormatting.GRAY));
         taintedMod.positiveTraits().forEach(trait -> tooltip.add(traitLine(trait, false)));
-        tooltip.add(Component.translatable("item.funkysenchants.tainted_mod.negative_effects")
-                .withStyle(ChatFormatting.DARK_RED));
         taintedMod.negativeTraits().forEach(trait -> tooltip.add(traitLine(trait, true)));
     }
 

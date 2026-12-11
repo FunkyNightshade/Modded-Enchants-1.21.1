@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Repairs itself with its repair material from your inventory|Bows, crossbows and fishing rods use string; tridents use prismarine shards|Each material restores a quarter of its max durability|Works while worn or held",
+      "text": "Repairs itself with its repair material from your inventory|Bows, crossbows and fishing rods use string; tridents use prismarine shards|Each material restores a quarter of its max durability|Netherite gear also takes netherite scrap, which restores a sixteenth|Works while worn or held",
       "items": ""
     },
     {

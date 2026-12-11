@@ -268,8 +268,12 @@ public final class MobEssenceEffects {
     /** Cold and slow out of lava, and slowly freezing outside the Nether like in powder snow, which starts hurting
      * once it's fully set in. Fire can't take hold until the heat tolerance ({@link StriderHeat}) runs out. */
     private static void tickStrider(Player player) {
-        if (player.isOnFire() && StriderHeat.isProtected(player)) player.clearFire();
-        if (player.isInLava() || !player.canFreeze() || player.isCreative() || player.isSpectator()) return;
+        boolean burning = player.isOnFire();
+        if (burning && StriderHeat.isProtected(player)) player.clearFire();
+        // Fire and lava keep it warm anywhere, so it thaws instead of freezing
+        boolean inFire = burning || player.level().getBlockStatesIfLoaded(player.getBoundingBox().deflate(1.0E-6))
+                .anyMatch(state -> state.is(net.minecraft.tags.BlockTags.FIRE));
+        if (player.isInLava() || inFire || !player.canFreeze()|| player.isCreative() || player.isSpectator()) return;
         if (player.level().dimension() == Level.NETHER) return;
         // Vanilla thaws 2 ticks every tick out of powder snow, so this nets +1 like standing in it
         player.setTicksFrozen(Math.min(player.getTicksRequiredToFreeze(), player.getTicksFrozen() + 3));
@@ -636,5 +640,14 @@ public final class MobEssenceEffects {
 
     static void playAbilitySound(ServerLevel level, Player player, net.minecraft.sounds.SoundEvent sound) {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 1.0F);
+    }
+
+    /** Skeletons run from Wolf Essence wearers the same way they run from wolves. */
+    @SubscribeEvent
+    public void onSkeletonJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide()
+                || !(event.getEntity() instanceof net.minecraft.world.entity.monster.AbstractSkeleton skeleton)) return;
+        skeleton.goalSelector.addGoal(3, new net.minecraft.world.entity.ai.goal.AvoidEntityGoal<>(skeleton,
+                Player.class, 6.0F, 1.0, 1.2, entity -> MobEssence.is(entity, MobEssence.WOLF)));
     }
 }

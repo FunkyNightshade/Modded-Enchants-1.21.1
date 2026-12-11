@@ -33,6 +33,23 @@ public class EnchantModItem extends Item {
         super(props);
     }
 
+    /**
+     * A mod for another mod's enchantment counts as that mod's item, so JEI, tooltips and "@mod" searches name the mod
+     * the enchantment comes from. Vanilla enchantments, this mod's own and special mods stay this mod's.
+     */
+    @Override
+    public String getCreatorModId(ItemStack stack) {
+        EnchantMod mod = stack.get(FunkysEnchants.ENCHANT_MOD.get());
+        if (mod != null && !stack.has(FunkysEnchants.SPECIAL_MOD.get()) && !stack.has(FunkysEnchants.MOB_ESSENCE.get())) {
+            String namespace = mod.enchantment().location().getNamespace();
+            if (!namespace.equals("minecraft") && !namespace.equals(FunkysEnchants.MODID)
+                    && net.neoforged.fml.ModList.get().isLoaded(namespace)) {
+                return namespace;
+            }
+        }
+        return super.getCreatorModId(stack);
+    }
+
     // Epic, legendary and curse mods shimmer like enchanted items (legendary in emerald and curses in red, see
     // ModGlints). Only rendering asks this, so the rarity table the client has already built (from the texture
     // lookup) is enough; no registries needed here.
@@ -124,7 +141,9 @@ public class EnchantModItem extends Item {
                     base.incompatible(),
                     net.funky_nightshade.funkysenchants.MobEssence.describe(stack,
                             net.funky_nightshade.funkysenchants.CurseOfAffiliationEffect.describe(stack, base.description())),
-                    base.overlays(), special == null || special.hasCustomEnchantment() ? base.perLevel() : "");
+                    base.overlays(), special == null || special.hasCustomEnchantment() ? base.perLevel() : "",
+                    // A special mod borrowing a vanilla enchantment isn't that enchantment, so it keeps its own text
+                    base.bookDescription() && (special == null || special.hasCustomEnchantment()));
 
             int max = ModCard.maxLevel(t, special, s, level.registryAccess());
 

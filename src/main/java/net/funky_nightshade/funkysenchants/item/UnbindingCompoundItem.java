@@ -8,11 +8,11 @@ import net.minecraft.world.item.TooltipFlag;
 
 import java.util.List;
 
-public class BoundCompoundItem extends Item {
+public class UnbindingCompoundItem extends Item {
     /** Binds or unbinds this many mod slots before it breaks. */
     public static final int USES = 4;
 
-    public BoundCompoundItem(Properties properties) {
+    public UnbindingCompoundItem(Properties properties) {
         super(properties);
     }
 
@@ -32,7 +32,7 @@ public class BoundCompoundItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.funkysenchants.bound_compound.description")
+        tooltip.add(Component.translatable("item.funkysenchants.unbinding_compound.description")
                 .withStyle(ChatFormatting.GRAY));
     }
 }

@@ -158,19 +158,31 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         ItemStack carried = menu.getCarried();
         // Only for mods: other items (a Drain Reducer, say, which is used by clicking a slot) are left alone
         boolean isMod = carried.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) || carried.is(FunkysEnchants.TAINTED_MOD_ITEM.get());
-        if (slot != null && isMod && slot.isActive()) {
+        if (slot != null && slot.isActive()) {
             int modSlot = menu.modSlotIndex(slot);
-            // Not enough points isn't flashed: the points counter already shows that
-            if (modSlot >= 0 && !menu.canInstallAt(carried, modSlot) && !menu.blockedOnlyByPoints(carried, modSlot)) {
-                flashSlots = menu.conflictingSlots(carried, modSlot);
-                flashStart = Util.getMillis();
-                // A villager's "hm-mm", heard only by this player
-                net.minecraft.client.Minecraft.getInstance().getSoundManager().play(
-                        net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                                net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0F, 0.6F));
+            if (modSlot >= 0 && slot.hasItem() && menu.isSlotBound(modSlot) && (isMod || carried.isEmpty())) {
+                // A bound slot's mod can't be taken out or swapped: flash the slot itself
+                reject(java.util.List.of(modSlot));
+            } else if (modSlot >= 0 && carried.is(FunkysEnchants.UNBINDING_COMPOUND_ITEM.get())
+                    && !menu.isSlotBound(modSlot)) {
+                // An Unbinding Compound only unbinds, so a slot that isn't bound turns it away
+                reject(java.util.List.of(modSlot));
+            } else if (modSlot >= 0 && isMod && !menu.canInstallAt(carried, modSlot)
+                    // Not enough points isn't flashed: the points counter already shows that
+                    && !menu.blockedOnlyByPoints(carried, modSlot)) {
+                reject(menu.conflictingSlots(carried, modSlot));
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    /** Flashes these mod slots red, with a villager's "hm-mm" heard only by this player. */
+    private void reject(java.util.List<Integer> slots) {
+        flashSlots = slots;
+        flashStart = Util.getMillis();
+        net.minecraft.client.Minecraft.getInstance().getSoundManager().play(
+                net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                        net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0F, 0.6F));
     }
 
     /** How red the flash is right now, from 0 to 1: each flash eases in and back out. */

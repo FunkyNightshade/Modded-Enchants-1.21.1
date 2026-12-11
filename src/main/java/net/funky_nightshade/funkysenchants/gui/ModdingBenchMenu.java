@@ -332,11 +332,18 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                 TagKey.create(Registries.ITEM, taintedMod.targetTag());
         if (!gear.is(targetTag)) return false;
         var lookup = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        // Enchantments the installed mods put on the gear, the mod being replaced included (it comes off, taking
+        // its enchantments with it): a curse among these isn't the gear's own
         Set<net.minecraft.resources.ResourceKey<Enchantment>> installedEnchantments = new HashSet<>();
         for (int i = 0; i < MOD_SLOTS; i++) {
-            if (i == slotIndex) continue;
-            EnchantMod installed = modContainer.getItem(i).get(FunkysEnchants.ENCHANT_MOD.get());
+            ItemStack installedStack = modContainer.getItem(i);
+            EnchantMod installed = installedStack.get(FunkysEnchants.ENCHANT_MOD.get());
             if (installed != null) installedEnchantments.add(installed.enchantment());
+            TaintedMod installedTainted = installedStack.get(FunkysEnchants.TAINTED_MOD.get());
+            if (installedTainted != null) {
+                installedTainted.positiveTraits().forEach(trait -> installedEnchantments.add(trait.enchantment()));
+                installedTainted.negativeTraits().forEach(trait -> installedEnchantments.add(trait.enchantment()));
+            }
         }
 
         for (TaintedMod.Trait trait : taintedMod.positiveTraits()) {
@@ -588,24 +595,33 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                 ? copyBenchSlots() : null;
         // PICKUP only: a double-click also sends PICKUP_ALL, which would flip the slot straight back
         if (slotId >= MOD_START && slotId < INV_START && clickType == ClickType.PICKUP
-                && getCarried().is(FunkysEnchants.BOUND_COMPOUND_ITEM.get())) {
+                && (getCarried().is(FunkysEnchants.UNBINDING_COMPOUND_ITEM.get())
+                    || getCarried().is(FunkysEnchants.BOUND_CIPHER_ITEM.get()))) {
             if (player.level().isClientSide) return;
             ItemStack gear = gearContainer.getItem(0);
             if (gear.isEmpty()) return;
+            boolean cipher = getCarried().is(FunkysEnchants.BOUND_CIPHER_ITEM.get());
+            // An empty Bound Cipher does nothing until it's refilled with a Potion of Cursing
+            if (cipher && !player.hasInfiniteMaterials()
+                    && net.funky_nightshade.funkysenchants.item.BoundCipherItem.isEmpty(getCarried())) {
+                return;
+            }
             int modSlot = slotId - MOD_START;
             boolean bind = !ModdedGear.isSlotBound(gear, modSlot);
+            // An Unbinding Compound only unbinds: it leaves an unbound slot alone, and isn't used up
+            if (bind && !cipher) return;
             ModdedGear.setSlotBound(gear, modSlot, bind);
             gearContainer.setChanged();
 
-            // Creative players never use it up
-            boolean broke = !player.hasInfiniteMaterials()
-                    && net.funky_nightshade.funkysenchants.item.BoundCompoundItem.use(getCarried());
+            // Creative players never use it up; a Bound Cipher empties instead of breaking
+            boolean broke = false;
+            if (!player.hasInfiniteMaterials()) {
+                if (cipher) net.funky_nightshade.funkysenchants.item.BoundCipherItem.use(getCarried());
+                else broke = net.funky_nightshade.funkysenchants.item.UnbindingCompoundItem.use(getCarried());
+            }
             // Chains going on when a slot is bound, and breaking when it's unbound
             playSound(bind ? SoundEvents.CHAIN_PLACE : SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
             if (broke) playSound(SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.8F, 1.0F);
-            player.displayClientMessage(Component.translatable(
-                    bind ? "item.funkysenchants.bound_compound.bound" : "item.funkysenchants.bound_compound.unbound",
-                    modSlot + 1), true);
             return;
         }
         if (slotId >= MOD_START && slotId < INV_START
@@ -615,10 +631,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             if (gear.isEmpty()) return;
             int modSlot = slotId - MOD_START;
             int reductions = ModPointSystem.slotReductions(gear, modSlot);
-            if (reductions >= 1) {
-                player.displayClientMessage(Component.translatable("item.funkysenchants.drain_reducer.maxed"), true);
-                return;
-            }
+            if (reductions >= 1) return;
 
             ModPointSystem.setSlotReductions(gear, modSlot, reductions + 1);
             gearContainer.setChanged();
@@ -628,11 +641,6 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             setCarried(upgrade.isEmpty() ? ItemStack.EMPTY : upgrade);
             playSound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F,
                     0.9F + player.getRandom().nextFloat() * 0.1F);
-            ItemStack mod = modContainer.getItem(modSlot);
-            player.displayClientMessage(Component.translatable("item.funkysenchants.drain_reducer.applied",
-                    modSlot + 1,
-                    ModPointSystem.drain(mod, reductions + 1),
-                    reductions + 1), true);
             return;
         }
         if (slotId >= 0 && slotId < INV_START) {

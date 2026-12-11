@@ -27,7 +27,8 @@ import java.util.Map;
 import java.util.Set;
 
 public final class ModdedGear {
-    public static final List<ResourceKey<Enchantment>> CURSES = List.of(
+    /** This mod's own curses and vanilla's. Other mods' curses join them through the curse tag (see {@link #isCurse}). */
+    public static final List<ResourceKey<Enchantment>> BUILT_IN_CURSES = List.of(
             curse("minecraft:binding_curse"),
             curse("minecraft:vanishing_curse"),
             curse("funkysenchants:curse_of_clumsiness"),
@@ -40,6 +41,43 @@ public final class ModdedGear {
             curse("funkysenchants:curse_of_buoyancy"),
             curse("funkysenchants:curse_of_deconstruction"),
             curse("funkysenchants:curse_of_magnetism"));
+
+    // Every enchantment in the #minecraft:curse tag, refreshed whenever tags load (on both sides)
+    private static volatile Set<ResourceKey<Enchantment>> taggedCurses = Set.of();
+
+    /** Remembers the curse tag's contents, so curses can be told apart without registry access. */
+    public static void onTagsUpdated(net.neoforged.neoforge.event.TagsUpdatedEvent event) {
+        Set<ResourceKey<Enchantment>> keys = new HashSet<>();
+        event.getRegistryAccess().lookup(Registries.ENCHANTMENT).flatMap(lookup ->
+                        lookup.get(net.minecraft.tags.EnchantmentTags.CURSE))
+                .ifPresent(tag -> tag.forEach(holder -> holder.unwrapKey().ifPresent(keys::add)));
+        taggedCurses = Set.copyOf(keys);
+    }
+
+    /**
+     * Whether this enchantment is a curse: one of the built-in ones, or another mod's curse (anything in the curse tag)
+     * when the config takes those in.
+     */
+    public static boolean isCurse(ResourceKey<Enchantment> enchantment) {
+        return BUILT_IN_CURSES.contains(enchantment)
+                || FunkysConfig.OTHER_MODS_CURSES.get() && taggedCurses.contains(enchantment);
+    }
+
+    /**
+     * The curses the cursing mechanic picks from (Potions of Cursing, cursing arrows, the dragon's cursed fireballs and
+     * cursed loot): every curse, minus any the config leaves out.
+     */
+    public static List<ResourceKey<Enchantment>> activeCurses() {
+        List<ResourceKey<Enchantment>> curses = new ArrayList<>(BUILT_IN_CURSES);
+        if (FunkysConfig.OTHER_MODS_CURSES.get()) {
+            taggedCurses.stream().filter(key -> !BUILT_IN_CURSES.contains(key))
+                    .sorted(java.util.Comparator.comparing(key -> key.location().toString()))
+                    .forEach(curses::add);
+        }
+        List<ResourceLocation> excluded = FunkysConfig.EXCLUDED_CURSES.get();
+        curses.removeIf(key -> excluded.contains(key.location()));
+        return curses;
+    }
 
     /** The only enchantments wolf armor can carry. Vanilla doesn't let wolf armor be enchanted at all. */
     public static final Set<ResourceKey<Enchantment>> WOLF_ARMOR_ENCHANTMENTS = Set.of(
@@ -325,7 +363,7 @@ public final class ModdedGear {
             if (tainted != null) {
                 tainted.positiveTraits().forEach(trait -> keys.add(trait.enchantment()));
                 tainted.negativeTraits().stream()
-                        .filter(trait -> CURSES.contains(trait.enchantment()))
+                        .filter(trait -> isCurse(trait.enchantment()))
                         .forEach(trait -> keys.add(trait.enchantment()));
             }
         }
@@ -420,7 +458,7 @@ public final class ModdedGear {
 
     /** A mod stack that grants this enchantment: a curse mod, a special mod, or a regular one. */
     public static ItemStack modFor(ResourceKey<Enchantment> enchantment, int level) {
-        if (CURSES.contains(enchantment)) return curseMod(enchantment);
+        if (isCurse(enchantment)) return curseMod(enchantment);
         ItemStack mod = new ItemStack(FunkysEnchants.ENCHANT_MOD_ITEM.get());
         mod.set(FunkysEnchants.ENCHANT_MOD.get(), new EnchantMod(enchantment, Math.clamp(level, 1, 255)));
         for (SpecialModType type : SpecialModType.values()) {
@@ -453,8 +491,9 @@ public final class ModdedGear {
     /**
      * Turns enchantments the installed mods don't account for into installed mods, so gear enchanted by
      * /enchant or loot plays by the mod rules. Curses always take any empty slot and bind it, like every other
-     * curse. Regular enchantments do the same when {@code bindAll} is set, which is how enchantments that came on
-     * an item are kept: as part of it, not as mods to take off. Otherwise they take the first empty unbound slot.
+     * curse (if the config binds found curses). Regular enchantments do the same when {@code bindAll} is set, which is
+     * how enchantments that came on an item are kept: as part of it, not as mods to take off. Otherwise they take the
+     * first empty unbound slot. Callers decide {@code bindAll} from the config that covers them.
      * Whatever doesn't fit is taken off the item.
      *
      * @param which only enchantments this accepts are installed; the rest are left as they are
@@ -475,8 +514,8 @@ public final class ModdedGear {
         unmodded.forEach((holder, level) -> {
             ResourceKey<Enchantment> key = holder.unwrapKey().orElse(null);
             if (key == null) return;
-            boolean curse = CURSES.contains(key);
-            boolean bind = curse ? FunkysConfig.BIND_FOUND_CURSES.get() : bindAll && FunkysConfig.BIND_FOUND_ENCHANTMENTS.get();
+            boolean curse = isCurse(key);
+            boolean bind = curse ? FunkysConfig.BIND_FOUND_CURSES.get() : bindAll;
             int slot = -1;
             for (int i = 0; i < after.size() && slot < 0; i++) {
                 if (after.get(i).isEmpty() && (bind || !isSlotBound(gear, i))) slot = i;

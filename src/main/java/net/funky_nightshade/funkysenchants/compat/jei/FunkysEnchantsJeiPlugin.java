@@ -108,8 +108,10 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
         info(registration, FunkysEnchants.REMNANT_SPAWN_EGG.get().getDefaultInstance(), "remnant");
         info(registration, MobEssence.createBlank(), "mob_essence");
         // These items already have a description for their tooltip
-        registration.addItemStackInfo(FunkysEnchants.BOUND_COMPOUND_ITEM.get().getDefaultInstance(),
-                Component.translatable("item.funkysenchants.bound_compound.description"));
+        registration.addItemStackInfo(FunkysEnchants.UNBINDING_COMPOUND_ITEM.get().getDefaultInstance(),
+                Component.translatable("item.funkysenchants.unbinding_compound.description"));
+        registration.addItemStackInfo(FunkysEnchants.BOUND_CIPHER_ITEM.get().getDefaultInstance(),
+                Component.translatable("item.funkysenchants.bound_cipher.description"));
         registration.addItemStackInfo(FunkysEnchants.DRAIN_REDUCER_ITEM.get().getDefaultInstance(),
                 Component.translatable("item.funkysenchants.drain_reducer.description"));
         registration.addItemStackInfo(FunkysEnchants.CURSING_POTION_ITEM.get().getDefaultInstance(),

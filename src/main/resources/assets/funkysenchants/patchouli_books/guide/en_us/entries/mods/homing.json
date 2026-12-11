@@ -17,6 +17,12 @@
       "items": ""
     },
     {
+      "type": "funkysenchants:summary_equips",
+      "title": "When Tainted",
+      "text": "As a negative trait, arrows and thrown tridents veer away from targets and toward your pets",
+      "items": ""
+    },
+    {
       "type": "funkysenchants:equips_2",
       "item0": "minecraft:trident",
       "item1": "minecraft:bow"

@@ -17,6 +17,12 @@
       "items": ""
     },
     {
+      "type": "funkysenchants:summary_equips",
+      "title": "When Tainted",
+      "text": "As a negative trait, creepers notice you from farther away",
+      "items": ""
+    },
+    {
       "type": "funkysenchants:equips_1",
       "item0": "minecraft:diamond_chestplate"
     },

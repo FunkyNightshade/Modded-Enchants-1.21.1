@@ -259,6 +259,29 @@ public final class ConditionalModDrops {
             if (price < 0 || !FunkysConfig.isModEnabled(GAMBLER)) return null;
             return new BasicItemListing(price, ModdedGear.modFor(GAMBLER, 1), 1, 1).getOffer(trader, random);
         });
+        // Now and then, a relic: one of the rare trades a trader can roll, its rarity picked by the configured weights
+        event.getRareTrades().add((trader, random) -> {
+            List<net.minecraft.world.item.Item> relics = List.of(FunkysEnchants.COMMON_RELIC_ITEM.get(),
+                    FunkysEnchants.EPIC_RELIC_ITEM.get(), FunkysEnchants.LEGENDARY_RELIC_ITEM.get());
+            int[] prices = {FunkysConfig.RELIC_TRADER_PRICE_COMMON.get(), FunkysConfig.RELIC_TRADER_PRICE_EPIC.get(),
+                    FunkysConfig.RELIC_TRADER_PRICE_LEGENDARY.get()};
+            float[] weights = {FunkysConfig.RELIC_TRADER_WEIGHT_COMMON.get(), FunkysConfig.RELIC_TRADER_WEIGHT_EPIC.get(),
+                    FunkysConfig.RELIC_TRADER_WEIGHT_LEGENDARY.get()};
+            float total = 0;
+            for (int i = 0; i < 3; i++) if (prices[i] < 0) weights[i] = 0; else total += weights[i];
+            if (total <= 0) return null;
+            float pick = random.nextFloat() * total;
+            // The last that can be picked, should rounding leave the pick unspent
+            int chosen = weights[2] > 0 ? 2 : weights[1] > 0 ? 1 : 0;
+            for (int i = 0; i < 3; i++) {
+                pick -= weights[i];
+                if (pick < 0 && weights[i] > 0) {
+                    chosen = i;
+                    break;
+                }
+            }
+            return new BasicItemListing(prices[chosen], new ItemStack(relics.get(chosen)), 1, 1).getOffer(trader, random);
+        });
     }
 
     /**

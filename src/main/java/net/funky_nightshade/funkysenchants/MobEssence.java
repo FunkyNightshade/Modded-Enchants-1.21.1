@@ -39,7 +39,7 @@ public enum MobEssence implements StringRepresentable {
     WITHER_SKELETON("wither_skeleton", 0),
     SPIDER("spider", 16),
     ENDERMAN("enderman", 0),
-    WOLF("wolf", 8),
+    WOLF("wolf", 10),
     GHAST("ghast", 10),
     STRIDER("strider", 0),
     WITCH("witch", 0),
@@ -187,9 +187,18 @@ public enum MobEssence implements StringRepresentable {
                 || stack.is(Items.TROPICAL_FISH) || stack.is(Items.PUFFERFISH);
     }
 
-    /** The essence a creature gives when killed by a player holding a blank Mob Essence. */
+    /**
+     * The essence a creature gives when killed by a player holding a blank Mob Essence, or null if it gives none
+     * (switched off in the config included).
+     */
     @Nullable
     public static MobEssence fromEntity(EntityType<?> type) {
+        MobEssence essence = essenceOf(type);
+        return essence != null && FunkysConfig.isEssenceEnabled(essence) ? essence : null;
+    }
+
+    @Nullable
+    private static MobEssence essenceOf(EntityType<?> type) {
         if (type == EntityType.PIGLIN) return PIGLIN;
         if (type == EntityType.SKELETON) return SKELETON;
         if (type == EntityType.ZOMBIE) return ZOMBIE;
@@ -254,7 +263,10 @@ public enum MobEssence implements StringRepresentable {
         return mod != null && mod.enchantment().equals(ENCHANTMENT) && !stack.has(FunkysEnchants.MOB_ESSENCE.get());
     }
 
-    /** The essence installed in the entity's chestplate, if any. Works on both sides. */
+    /**
+     * The essence installed in the entity's chestplate, if any and switched on in the config. Works on both sides
+     * (the server config is synced to clients).
+     */
     @Nullable
     public static MobEssence of(LivingEntity entity) {
         if (!(entity instanceof Player)) return null;
@@ -262,7 +274,7 @@ public enum MobEssence implements StringRepresentable {
         if (chestplate.isEmpty()) return null;
         for (ItemStack mod : ModdedGear.installedMods(chestplate)) {
             MobEssence essence = mod.get(FunkysEnchants.MOB_ESSENCE.get());
-            if (essence != null) return essence;
+            if (essence != null) return FunkysConfig.isEssenceEnabled(essence) ? essence : null;
         }
         return null;
     }

@@ -9,6 +9,7 @@
     "AbstractHorseMixin",
     "DragonBreathItemMixin",
     "AvoidEntityGoalMixin",
+    "BookItemMixin",
     "CreeperAccessor",
     "CrossbowItemMixin",
     "EnchantCommandMixin",

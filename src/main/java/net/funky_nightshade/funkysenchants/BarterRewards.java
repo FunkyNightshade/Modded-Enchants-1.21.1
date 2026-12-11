@@ -44,6 +44,12 @@ final class BarterRewards {
         if (taintedWeight > 0.0F && FunkysEnchants.generateTaintedMod(registries).isPresent()) {
             candidates.add(new Candidate(new ItemStack(FunkysEnchants.TAINTED_MOD_ITEM.get()), taintedWeight));
         }
+        // Relics, each as likely as a single mod of its rarity
+        if (FunkysConfig.REMNANT_RELICS.get()) {
+            addRelic(candidates, FunkysEnchants.COMMON_RELIC_ITEM.get(), FunkysConfig.REMNANT_COMMON_WEIGHT.get());
+            addRelic(candidates, FunkysEnchants.EPIC_RELIC_ITEM.get(), FunkysConfig.REMNANT_EPIC_WEIGHT.get());
+            addRelic(candidates, FunkysEnchants.LEGENDARY_RELIC_ITEM.get(), FunkysConfig.REMNANT_LEGENDARY_WEIGHT.get());
+        }
         // The config left nothing to trade: the offer is handed back
         if (candidates.isEmpty()) return offered.copyWithCount(1);
 
@@ -55,6 +61,10 @@ final class BarterRewards {
             if (remaining < 0.0F) return candidate.mod();
         }
         return candidates.get(candidates.size() - 1).mod(); // floating point rounding
+    }
+
+    private static void addRelic(List<Candidate> candidates, net.minecraft.world.item.Item relic, float weight) {
+        if (weight > 0.0F) candidates.add(new Candidate(new ItemStack(relic), weight));
     }
 
     static boolean isLegendary(ItemStack mod) {
@@ -77,7 +87,7 @@ final class BarterRewards {
         if (COMMON.contains(mod)) return COMMON;
 
         ResourceKey<Enchantment> enchantment = mod.get(FunkysEnchants.ENCHANT_MOD.get()).enchantment();
-        if (ModdedGear.CURSES.contains(enchantment)) return COMMON;
+        if (ModdedGear.isCurse(enchantment)) return COMMON;
         // Mods that only drop from a special condition but are legendary rank there too
         if (enchantment.equals(ExperiencedHunterEffect.KEY)) return LEGENDARY;
         return CRAFTED_ONLY.contains(enchantment.location().getPath()) ? LEGENDARY : EPIC;
@@ -99,7 +109,7 @@ final class BarterRewards {
             if (override.mod().equals(enchantment)) return override.weight();
         }
         // The configured rarity first (other mods' enchantments always have one), otherwise its drop tier
-        ModRarity rarity = ModdedGear.CURSES.contains(enchantment) ? null : ModRarity.configured(enchantment);
+        ModRarity rarity = ModdedGear.isCurse(enchantment) ? null : ModRarity.configured(enchantment);
         ModDropTier tier = tierOf(mod);
         if (rarity == ModRarity.LEGENDARY || rarity == null && tier == LEGENDARY) return FunkysConfig.REMNANT_LEGENDARY_WEIGHT.get();
         if (rarity == ModRarity.EPIC || rarity == null && tier == EPIC) return FunkysConfig.REMNANT_EPIC_WEIGHT.get();

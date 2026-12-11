@@ -231,7 +231,7 @@ public final class TranslationMerchant implements Merchant {
             new Trade(Rarity.RARE, Items.PUFFERFISH, 2, () -> potion(Potions.WATER_BREATHING)),
             new Trade(Rarity.RARE, Items.GOLDEN_CARROT, 2, () -> potion(Potions.NIGHT_VISION)),
             new Trade(Rarity.EPIC, Items.GHAST_TEAR, 2, () -> potion(Potions.REGENERATION)),
-            new Trade(Rarity.EPIC, Items.EMERALD, 10, () -> new ItemStack(FunkysEnchants.BOUND_COMPOUND_ITEM.get())));
+            new Trade(Rarity.EPIC, Items.EMERALD, 10, () -> new ItemStack(FunkysEnchants.UNBINDING_COMPOUND_ITEM.get())));
 
     private static ItemStack potion(Holder<Potion> potion) {
         return potion(Items.POTION, potion);

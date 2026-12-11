@@ -1,0 +1,11 @@
+{
+  "relic_turn_1": {
+    "sounds": ["minecraft:block/grindstone/grindstone1"]
+  },
+  "relic_turn_2": {
+    "sounds": ["minecraft:block/grindstone/grindstone2"]
+  },
+  "relic_turn_3": {
+    "sounds": ["minecraft:block/grindstone/grindstone3"]
+  }
+}

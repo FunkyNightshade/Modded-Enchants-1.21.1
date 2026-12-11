@@ -17,6 +17,12 @@
       "items": ""
     },
     {
+      "type": "funkysenchants:summary_equips",
+      "title": "When Tainted",
+      "text": "As a negative trait, villagers refuse to trade with you|Iron golems attack you",
+      "items": ""
+    },
+    {
       "type": "funkysenchants:equips_1",
       "item0": "minecraft:diamond_helmet"
     },

@@ -904,8 +904,6 @@ public class ModInfuserEntity extends InfuserBaseEntity {
     public void cancel(Player player) {
         if (gatherStart > 0) {
             refundGather();
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "message.funkysenchants.mod_infuser.cancelled"), true);
             sync();
             return;
         }
@@ -1002,10 +1000,6 @@ public class ModInfuserEntity extends InfuserBaseEntity {
     /** The player wandered off, or spent their levels: they get back what was taken, and the mod stays put. */
     private void interruptGather(@javax.annotation.Nullable Player player) {
         refundGather();
-        if (player != null) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "message.funkysenchants.mod_infuser.interrupted"), true);
-        }
         sync();
     }
 

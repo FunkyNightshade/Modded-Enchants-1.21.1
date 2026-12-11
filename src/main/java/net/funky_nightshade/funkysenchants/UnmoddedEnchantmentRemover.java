@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Turns enchantments outside the mod system (vanilla or any mod's) into bound mods, which a Bound Compound can unbind
+ * Turns enchantments outside the mod system (vanilla or any mod's) into bound mods, which an Unbinding Compound can unbind
  * at a modding bench. Only items that can't take mods and still carry enchantments (like enchanted books) are deleted. Creative
  * players keep what they hold, for testing. Mobs keep their enchanted gear, all of it turned into bound mods.
  */
@@ -69,7 +69,7 @@ public class UnmoddedEnchantmentRemover {
         if (!ModdedGear.hasUnmoddedEnchantments(stack)) return true;
         if (ModdedGear.isModdable(stack)) {
             ModdedGear.installUnmoddedEnchantments(stack, level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT),
-                    true, key -> true);
+                    FunkysConfig.BIND_FOUND_ENCHANTMENTS.get(), key -> true);
         }
         return !ModdedGear.hasUnmoddedEnchantments(stack);
     }
@@ -82,7 +82,7 @@ public class UnmoddedEnchantmentRemover {
         if (!ModdedGear.hasUnmoddedEnchantments(stack)) return true;
         if (ModdedGear.isModdable(stack)) {
             ModdedGear.installUnmoddedEnchantments(stack, level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT),
-                    true, key -> true);
+                    FunkysConfig.BIND_FOUND_ENCHANTMENTS.get(), key -> true);
         }
         return !ModdedGear.hasUnmoddedEnchantments(stack);
     }

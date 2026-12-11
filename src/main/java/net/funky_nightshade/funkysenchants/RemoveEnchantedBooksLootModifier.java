@@ -27,7 +27,7 @@ import java.util.Map;
 
 /**
  * Takes enchanted books out of all loot, and turns enchanted gear's enchantments (vanilla or any mod's) into bound
- * mods: they came with the item and stay on it, unless a Bound Compound unbinds them at a modding bench. They never
+ * mods: they came with the item and stay on it, unless an Unbinding Compound unbinds them at a modding bench. They never
  * drain more than its mod points; 5% of it comes upgraded to 40, and each slot has a 5% chance (10% in the End) of a drain reducer,
  * which the strongest enchantments go into first. This runs
  * before the cursed loot modifier, which then always curses that gear, around the bound mods.
@@ -118,7 +118,7 @@ public class RemoveEnchantedBooksLootModifier extends LootModifier {
                 after.set(slot, mod);
                 used += drain;
                 // Curses and the rest are bound as the config says
-                if (ModdedGear.CURSES.contains(key) ? FunkysConfig.BIND_FOUND_CURSES.get()
+                if (ModdedGear.isCurse(key) ? FunkysConfig.BIND_FOUND_CURSES.get()
                         : FunkysConfig.BIND_FOUND_ENCHANTMENTS.get()) bound.add(slot);
                 installed = true;
                 slots.removeFirst();

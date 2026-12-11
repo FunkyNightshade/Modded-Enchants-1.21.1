@@ -50,7 +50,7 @@ public class CursingPotionItem extends Item {
         var lookup = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         var existing = ModdedGear.modKeys(gear);
         List<Holder<Enchantment>> curses = new ArrayList<>();
-        for (ResourceKey<Enchantment> key : ModdedGear.CURSES) {
+        for (ResourceKey<Enchantment> key : ModdedGear.activeCurses()) {
             if (!net.funky_nightshade.funkysenchants.FunkysConfig.isModEnabled(key)) continue;
             // Curse of Affiliation can go on more than once, each time against something new
             if (existing.contains(key) && !(CurseOfAffiliationEffect.isCurse(key) && CurseOfAffiliationEffect.hasRoomFor(gear))) continue;
@@ -59,7 +59,7 @@ public class CursingPotionItem extends Item {
         return curses;
     }
 
-    private static List<ItemStack> targets(Player player) {
+    public static List<ItemStack> targets(Player player) {
         Inventory inventory = player.getInventory();
         List<ItemStack> targets = new ArrayList<>();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {

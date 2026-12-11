@@ -214,7 +214,6 @@ public abstract class InfuserBaseEntity extends BlockEntity {
      */
     public ItemStack swap(Player player, ItemStack held) {
         if (isLocked()) {
-            player.displayClientMessage(Component.translatable("message.funkysenchants.mod_infuser.locked"), true);
             return held;
         }
         ItemStack old = mod;
@@ -229,7 +228,6 @@ public abstract class InfuserBaseEntity extends BlockEntity {
     public void remove(Player player) {
         if (mod.isEmpty()) return;
         if (isLocked()) {
-            player.displayClientMessage(Component.translatable("message.funkysenchants.mod_infuser.locked"), true);
             return;
         }
         ItemStack stack = mod;
@@ -316,7 +314,6 @@ public abstract class InfuserBaseEntity extends BlockEntity {
         refundXp();
         clearInfusion();
         stopInfusionSounds();
-        player.displayClientMessage(Component.translatable("message.funkysenchants.mod_infuser.cancelled"), true);
         sync();
     }
 
@@ -525,9 +522,6 @@ public abstract class InfuserBaseEntity extends BlockEntity {
         refundXp();
         clearInfusion();
         stopInfusionSounds();
-        if (player != null) {
-            player.displayClientMessage(Component.translatable("message.funkysenchants.mod_infuser.interrupted"), true);
-        }
         sync();
     }
 
@@ -632,9 +626,21 @@ public abstract class InfuserBaseEntity extends BlockEntity {
      * one before it half the one after (32, 16, 8, 4...), never less than 1.
      */
     private long upgradeCost(EnchantMod mod) {
-        int stepsBelowLast = level == null ? 0 : Math.max(0, maxModLevel(this.mod, level) - 1 - mod.level());
+        return level == null ? MAX_UPGRADE_COST : upgradeCost(this.mod, level);
+    }
+
+    /** The levels raising this mod one level costs (the anvil charges the same, when it's allowed to upgrade mods). */
+    public static long upgradeCost(ItemStack stack, Level level) {
+        EnchantMod mod = stack.get(FunkysEnchants.ENCHANT_MOD.get());
+        int stepsBelowLast = mod == null ? 0 : Math.max(0, maxModLevel(stack, level) - 1 - mod.level());
         if (stepsBelowLast >= 6) return 1;
         return Math.max(1, MAX_UPGRADE_COST >> stepsBelowLast);
+    }
+
+    /** Whether this mod can go up a level: not tainted or a curse, and below its max level. */
+    public static boolean canUpgrade(ItemStack stack, Level level) {
+        EnchantMod mod = stack.get(FunkysEnchants.ENCHANT_MOD.get());
+        return mod != null && !isCosmeticOnly(stack, level) && mod.level() < maxModLevel(stack, level);
     }
 
     /** Total experience points a player at this level and bar progress has, the way vanilla counts them. */

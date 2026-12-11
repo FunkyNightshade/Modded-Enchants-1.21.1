@@ -118,3 +118,10 @@ config="funkysenchants.patchouli.mixins.json"
     versionRange="*"
     ordering="NONE"
     side="BOTH"
+[[dependencies.${mod_id}]]
+    # Enchantment Descriptions: its descriptions show on mod cards (see the card_descriptions config)
+    modId="enchdesc"
+    type="optional"
+    versionRange="*"
+    ordering="NONE"
+    side="BOTH"

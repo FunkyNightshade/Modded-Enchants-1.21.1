@@ -52,7 +52,7 @@ public final class CursedLootModifier extends LootModifier {
         var lookup = registryAccess.lookupOrThrow(Registries.ENCHANTMENT);
         var existing = ModdedGear.modKeys(gear);
         List<Holder.Reference<Enchantment>> pool = new ArrayList<>();
-        for (ResourceKey<Enchantment> key : ModdedGear.CURSES) {
+        for (ResourceKey<Enchantment> key : ModdedGear.activeCurses()) {
             if (!net.funky_nightshade.funkysenchants.FunkysConfig.isModEnabled(key)) continue;
             // Curse of Affiliation can go on more than once, each time against something new
             if (existing.contains(key) && !(CurseOfAffiliationEffect.isCurse(key) && CurseOfAffiliationEffect.hasRoomFor(gear))) continue;

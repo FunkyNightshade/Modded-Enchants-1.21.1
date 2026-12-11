@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * Client only. Coloured enchantment glints for mod items: emerald for legendary mods, red for curse mods (epic mods
- * keep the vanilla purple). They're copies of vanilla's item glint render types with a recoloured texture;
+ * keep the vanilla purple), and blue for Drain Reducers. They're copies of vanilla's item glint render types with a recoloured texture;
  * ItemRendererMixin swaps them in while a mod item is being drawn.
  */
 public final class ModGlints {
@@ -20,9 +20,12 @@ public final class ModGlints {
     private static final RenderType LEGENDARY_TRANSLUCENT = glint("legendary", true);
     private static final RenderType CURSE = glint("curse", false);
     private static final RenderType CURSE_TRANSLUCENT = glint("curse", true);
+    private static final RenderType DRAIN_REDUCER = glint("drain_reducer", false);
+    private static final RenderType DRAIN_REDUCER_TRANSLUCENT = glint("drain_reducer", true);
 
     /** Each needs its own buffer, since a glint is drawn at the same time as the item under it. */
-    public static final List<RenderType> ALL = List.of(LEGENDARY, LEGENDARY_TRANSLUCENT, CURSE, CURSE_TRANSLUCENT);
+    public static final List<RenderType> ALL = List.of(LEGENDARY, LEGENDARY_TRANSLUCENT, CURSE, CURSE_TRANSLUCENT,
+            DRAIN_REDUCER, DRAIN_REDUCER_TRANSLUCENT);
 
     // The item ItemRenderer is drawing right now (render thread only)
     private static ItemStack rendering = ItemStack.EMPTY;
@@ -33,8 +36,11 @@ public final class ModGlints {
         rendering = stack;
     }
 
-    /** The glint to draw over the item being rendered: a coloured one for legendary and curse mods. */
+    /** The glint to draw over the item being rendered: a coloured one for legendary and curse mods, blue for Drain Reducers. */
     public static RenderType glintFor(RenderType vanilla, boolean translucent) {
+        if (rendering.is(FunkysEnchants.DRAIN_REDUCER_ITEM.get())) {
+            return translucent ? DRAIN_REDUCER_TRANSLUCENT : DRAIN_REDUCER;
+        }
         if (!(rendering.getItem() instanceof EnchantModItem)) return vanilla;
         return switch (ModRarity.of(rendering, null)) {
             case LEGENDARY -> translucent ? LEGENDARY_TRANSLUCENT : LEGENDARY;
