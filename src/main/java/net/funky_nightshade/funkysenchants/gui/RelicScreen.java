@@ -99,6 +99,25 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
     private final int[] turnDir;
     private final long[] syncUntil;
 
+    // Rusty tiles: the taps left on each as this screen counts them (-1 until first tapped, going by the server till
+    // then), so quick taps don't wait on the server; and the little shift each makes when it won't budge
+    private final int[] localStuck;
+    private final long[] jiggleStart;
+    private final int[] jiggleDir;
+    private static final int JIGGLE_LENGTH = 220;
+    // Which tiles had cobwebs last tick, to catch the moment one burns away
+    private boolean[] lastWebbed;
+    // The cobwebs a beam is burning now, each with where the beam meets it (relative to the screen's corner)
+    private java.util.Map<Integer, float[]> burningWebs = java.util.Map.of();
+    // Ticks until the next crackle of fire from a burning web
+    private int crackleIn;
+    private static final float JIGGLE_ANGLE = 9.0F;
+
+    // The last stretch of the timer, in ticks: a dispenser's click each second, and tenths on the clock
+    private static final int COUNTDOWN_TICKS = 5 * 20;
+    // The whole seconds left (rounded up) when last checked, so each one clicks once
+    private int lastCountdown = -1;
+
     // The vault's shutter opening, just after the crack
     private static final int CRACK_SHUTTER = CRACK_HOLD + 250;
     private boolean shutterSounded;
@@ -171,6 +190,10 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
         this.turnFrom = new int[menu.cells()];
         this.turnDir = new int[menu.cells()];
         this.syncUntil = new long[menu.cells()];
+        this.localStuck = new int[menu.cells()];
+        java.util.Arrays.fill(localStuck, -1);
+        this.jiggleStart = new long[menu.cells()];
+        this.jiggleDir = new int[menu.cells()];
     }
 
     /** The relic's name sits centred in the frame between the card's border and its grid. */
@@ -201,7 +224,10 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
         // Fully red for the last sixth of the time
         float hue = net.minecraft.util.Mth.clamp((left - 1 / 6.0F) / (5 / 6.0F), 0.0F, 1.0F) / 3.0F;
         int color = net.minecraft.util.Mth.hsvToRgb(hue, 0.85F, 1.0F);
-        Component text = Component.literal(String.valueOf((ticks + 19) / 20));
+        // Whole seconds, then tenths for the last five
+        Component text = Component.literal(ticks <= COUNTDOWN_TICKS
+                ? String.format(java.util.Locale.ROOT, "%.1f", (ticks / 2) / 10.0F)
+                : String.valueOf((ticks + 19) / 20));
         int x = RelicMenu.PANEL_X + PANEL_SIZE - 9 - font.width(text), y = titleLabelY;
         g.drawString(font, text, x + 1, y, 0x000000, false);
         g.drawString(font, text, x - 1, y, 0x000000, false);
@@ -236,6 +262,38 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
             g.pose().translate(0, 0, 200);
             g.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xA08B8B8B);
             g.pose().popPose();
+        }
+    }
+
+    /** Taps left before this rusty tile budges, as far as this screen knows (0 for a free one). */
+    private int stuck(int cell) {
+        int server = menu.stuck(cell);
+        return localStuck[cell] < 0 ? server : Math.min(localStuck[cell], server);
+    }
+
+    /** How far through shifting against its rust this tile is (0 to 1), or -1 if it isn't. */
+    private float jiggleProgress(int cell) {
+        if (jiggleStart[cell] == 0) return -1;
+        long elapsed = net.minecraft.Util.getMillis() - jiggleStart[cell];
+        if (elapsed >= JIGGLE_LENGTH) {
+            jiggleStart[cell] = 0;
+            return -1;
+        }
+        return elapsed / (float) JIGGLE_LENGTH;
+    }
+
+    /** Flakes of rust off a tile that's just worked free, scattering from its middle. */
+    private void shedRust(int cell, net.minecraft.util.RandomSource random) {
+        float cx = menu.gridX + (cell % menu.size()) * menu.tile + menu.tile / 2.0F;
+        float cy = menu.gridY + (cell / menu.size()) * menu.tile + menu.tile / 2.0F;
+        for (int i = 0; i < 14; i++) {
+            float angle = random.nextFloat() * (float) (Math.PI * 2);
+            float speed = 0.6F + random.nextFloat() * 1.2F;
+            int color = random.nextBoolean() ? 0xFF8B4A1E : 0xFFB5652B;
+            sparks.add(new Spark(cx + (random.nextFloat() - 0.5F) * menu.tile * 0.6F,
+                    cy + (random.nextFloat() - 0.5F) * menu.tile * 0.6F,
+                    (float) Math.cos(angle) * speed, (float) Math.sin(angle) * speed,
+                    8 + random.nextInt(8), color, random.nextInt(3) == 0 ? 2 : 1));
         }
     }
 
@@ -332,6 +390,7 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
         Set<Integer> lit = new HashSet<>();
         List<float[]> ends = new ArrayList<>();
         Set<Integer> reached = new HashSet<>();
+        java.util.Map<Integer, float[]> burning = new java.util.HashMap<>();
         for (int i = 0; i < beams.size(); i++) {
             int gem = menu.gem(i);
             gems.add(gem);
@@ -353,7 +412,19 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
                 RelicPuzzle.Segment last = beam.segments().get(beam.segments().size() - 1);
                 float ex = menu.gridX + (last.cell() % menu.size()) * menu.tile + menu.tile / 2.0F;
                 float ey = menu.gridY + (last.cell() / menu.size()) * menu.tile + menu.tile / 2.0F;
-                if (last.out() >= 0) {
+                int next = neighbour(last.cell(), last.out());
+                if (next >= 0 && menu.webbed(next)) {
+                    // Into a cobweb: the beam reaches the middle of its tile and burns there, held till it's gone
+                    if (beamsOn) {
+                        RelicPuzzle.Segment into = new RelicPuzzle.Segment(next, (last.out() + 2) % 4, -1);
+                        pushJolt(g, next);
+                        drawBeam(g, into, color);
+                        popJolt(g);
+                    }
+                    ex = menu.gridX + (next % menu.size()) * menu.tile + menu.tile / 2.0F;
+                    ey = menu.gridY + (next / menu.size()) * menu.tile + menu.tile / 2.0F;
+                    burning.put(next, new float[]{ex, ey});
+                } else if (last.out() >= 0) {
                     ex += (last.out() == 1 ? 1 : last.out() == 3 ? -1 : 0) * menu.tile / 2.0F;
                     ey += (last.out() == 2 ? 1 : last.out() == 0 ? -1 : 0) * menu.tile / 2.0F;
                 }
@@ -378,6 +449,7 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
         // Once it's cracking, no new dust
         litTargets = crackAge >= CRACK_HOLD ? Set.of() : lit;
         deadEnds = crackAge >= 0 ? List.of() : ends;
+        burningWebs = crackAge >= 0 ? java.util.Map.of() : burning;
         if (beamsOn) {
             for (int target : lit) {
                 int cx = tileX(target) + menu.tile / 2, cy = tileY(target) + menu.tile / 2;
@@ -441,6 +513,17 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
         while (resonance.size() > notes) {
             resonance.remove(resonance.size() - 1).release();
         }
+    }
+
+    /** With five seconds or less left, a dispenser's click as each whole second is reached: at 5, 4, 3, 2 and 1. */
+    private void countdown() {
+        int ticks = menu.timeLeft();
+        int seconds = (ticks + 19) / 20;
+        if (crackStart == 0 && lastCountdown >= 0 && seconds != lastCountdown && ticks <= COUNTDOWN_TICKS
+                && seconds >= 1 && minecraft != null) {
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.DISPENSER_FAIL, 1.0F));
+        }
+        lastCountdown = seconds;
     }
 
     /** A gem set in a source rings like amethyst. */
@@ -680,6 +763,8 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
             rotations.add(shownRotation(cell));
             // No tile type takes a beam in: -1 blocks it
             if (turnProgress(cell) >= 0 && types.get(cell) != RelicPuzzle.SOURCE) types.set(cell, -1);
+            // Cobwebs stop a beam at their edge, burning, until they're gone
+            if (menu.webbed(cell)) types.set(cell, -1);
         }
         List<RelicPuzzle.Beam> beams = new ArrayList<>(RelicPuzzle.traceAll(types, rotations));
         List<Integer> sources = RelicPuzzle.sources(types);
@@ -694,6 +779,15 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
     protected void containerTick() {
         super.containerTick();
         ringPlacedGems();
+        countdown();
+        burnFlames();
+        // A web gone since last tick: a beam has burned it away
+        if (lastWebbed == null) lastWebbed = new boolean[menu.cells()];
+        for (int cell = 0; cell < menu.cells(); cell++) {
+            boolean webbed = menu.webbed(cell);
+            if (lastWebbed[cell] && !webbed) burnWeb(cell);
+            lastWebbed[cell] = webbed;
+        }
         sparks.removeIf(spark -> ++spark.age >= spark.life);
         for (Spark spark : sparks) {
             spark.x += spark.vx;
@@ -739,8 +833,8 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
         int x = tileX(cell), y = tileY(cell), size = menu.tile;
         g.fill(x, y, x + size, y + size, TILE_BORDER);
         int type = menu.type(cell);
-        boolean locked = type == RelicPuzzle.TARGET;
-        // Targets are fixed in place, so they don't light up under the mouse like a tile that turns
+        boolean locked = type == RelicPuzzle.SOURCE;
+        // Sources are fixed in place, so they don't light up under the mouse like a tile that turns
         g.fill(x + 1, y + 1, x + size - 1, y + size - 1, hovered && !locked ? TILE_HOVER : TILE_FILL);
         if (locked) {
             // Bolted down: a rivet in each corner
@@ -756,10 +850,21 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
         int half = TUBE_WIDTH / 2;
         // A turning tile's tubes swing round its middle, from the rotation it had to the next, over its sound
         float turn = turnProgress(cell);
-        if (turn >= 0) {
+        // A rusty tile that won't budge: out a few degrees the way it was pushed, and grinding back, with a judder
+        float jiggle = jiggleProgress(cell);
+        boolean rusty = stuck(cell) > 0;
+        if (rusty) {
+            // Rust over the tile's face
+            g.fill(x + 1, y + 1, x + size - 1, y + size - 1, 0x40A0522D);
+        }
+        boolean posed = turn >= 0 || jiggle >= 0;
+        if (posed) {
+            float angle = turn >= 0 ? turn * 90 * turnDir[cell]
+                    : jiggleDir[cell] * JIGGLE_ANGLE * (float) Math.sin(jiggle * Math.PI)
+                    + (float) Math.sin(jiggle * 40) * (1 - jiggle) * 1.2F;
             g.pose().pushPose();
             g.pose().translate(cx, cy, 0);
-            g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(turn * 90 * turnDir[cell]));
+            g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(angle));
             g.pose().translate(-cx, -cy, 0);
         }
         switch (type) {
@@ -809,13 +914,146 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
                 g.fill(cx - 5, cy - 5, cx + 5, cy + 5, 0xFF202020);
             }
         }
-        if (turn >= 0) g.pose().popPose();
+        if (rusty) drawRust(g, cell, x, y, size);
+        if (posed) g.pose().popPose();
+        if (menu.webbed(cell)) drawWeb(g, x, y, size, menu.webLeft(cell));
         if (type == RelicPuzzle.SOURCE) {
             // A slot in the middle for the gem
             g.fill(cx - 11, cy - 11, cx + 11, cy + 11, TUBE_EDGE);
             g.fill(cx - 9, cy - 9, cx + 9, cy + 9, 0xFF373737);
             g.fill(cx - 8, cy - 8, cx + 9, cy + 9, 0xFFFFFFFF);
             g.fill(cx - 8, cy - 8, cx + 8, cy + 8, 0xFF8B8B8B);
+        }
+    }
+
+    /**
+     * Cobwebs across a tile: threads from its middle out to the corners and the middle of each side, strung together by
+     * rings (squares turned on their points) further and further out.
+     */
+    private void drawWeb(GuiGraphics g, int x, int y, int size, float left) {
+        int cx = x + size / 2, cy = y + size / 2, half = size / 2 - 1;
+        // Burning, it chars and thins: darker and fainter the less of it is left
+        int thread = webColor(0xE8E8E8, 0xB0, left), ring = webColor(0xD0D0D0, 0x90, left);
+        // The spokes
+        for (int i = 1; i <= half; i++) {
+            webDot(g, cx + i, cy + i, thread);
+            webDot(g, cx - i, cy + i, thread);
+            webDot(g, cx + i, cy - i, thread);
+            webDot(g, cx - i, cy - i, thread);
+            webDot(g, cx + i, cy, thread);
+            webDot(g, cx - i, cy, thread);
+            webDot(g, cx, cy + i, thread);
+            webDot(g, cx, cy - i, thread);
+        }
+        // The rings, each a diamond round the middle
+        for (int r = 5; r < half; r += 5) {
+            for (int i = 0; i <= r; i++) {
+                webDot(g, cx + i, cy - r + i, ring);
+                webDot(g, cx + r - i, cy + i, ring);
+                webDot(g, cx - i, cy + r - i, ring);
+                webDot(g, cx - r + i, cy - i, ring);
+            }
+        }
+        // A wisp of white fuzz in the middle
+        g.fill(cx - 2, cy - 2, cx + 2, cy + 2, 0x70FFFFFF);
+    }
+
+    /** A web's grey, charred toward dark brown and faded as it burns ({@code left} from 1 down to 0). */
+    private static int webColor(int rgb, int alpha, float left) {
+        int charred = 0x3A2A1E;
+        int r = (int) (((charred >> 16) & 0xFF) + (((rgb >> 16) & 0xFF) - ((charred >> 16) & 0xFF)) * left);
+        int gr = (int) (((charred >> 8) & 0xFF) + (((rgb >> 8) & 0xFF) - ((charred >> 8) & 0xFF)) * left);
+        int b = (int) ((charred & 0xFF) + ((rgb & 0xFF) - (charred & 0xFF)) * left);
+        int a = (int) (alpha * (0.35F + 0.65F * left));
+        return a << 24 | r << 16 | gr << 8 | b;
+    }
+
+    private static void webDot(GuiGraphics g, int x, int y, int color) {
+        g.fill(x, y, x + 1, y + 1, color);
+    }
+
+    /**
+     * Fire on each web a beam is burning: flames licking up where the beam meets it and catching across the web, with
+     * the crackle of fire now and then.
+     */
+    private void burnFlames() {
+        if (burningWebs.isEmpty() || minecraft == null) {
+            crackleIn = 0;
+            return;
+        }
+        var random = minecraft.level != null ? minecraft.level.random : net.minecraft.util.RandomSource.create();
+        if (--crackleIn <= 0) {
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIRE_AMBIENT, 0.9F + random.nextFloat() * 0.3F, 0.7F));
+            crackleIn = 12 + random.nextInt(8);
+        }
+        for (var entry : burningWebs.entrySet()) {
+            int cell = entry.getKey();
+            float[] edge = entry.getValue();
+            // Spreading from the beam's end as it burns: the less web left, the further the fire has caught
+            float spread = (1 - menu.webLeft(cell)) * menu.tile * 0.8F + 3;
+            float cx = menu.gridX + (cell % menu.size()) * menu.tile + menu.tile / 2.0F;
+            float cy = menu.gridY + (cell / menu.size()) * menu.tile + menu.tile / 2.0F;
+            for (int i = 0; i < 3; i++) {
+                // Between the beam's end and the tile's middle, scattered by how far it's caught
+                float along = random.nextFloat();
+                float fx = edge[0] + (cx - edge[0]) * along * (spread / menu.tile) + (random.nextFloat() - 0.5F) * spread * 0.6F;
+                float fy = edge[1] + (cy - edge[1]) * along * (spread / menu.tile) + (random.nextFloat() - 0.5F) * spread * 0.6F;
+                int color = switch (random.nextInt(4)) {
+                    case 0 -> 0xFFFFE27A;
+                    case 1 -> 0xFFFFA02E;
+                    case 2 -> 0xFFFF6A1A;
+                    default -> 0xFFE0401A;
+                };
+                sparks.add(new Spark(fx, fy, (random.nextFloat() - 0.5F) * 0.3F, -0.3F - random.nextFloat() * 0.4F,
+                        5 + random.nextInt(6), color, random.nextInt(3) == 0 ? 2 : 1));
+            }
+        }
+    }
+
+    /** The cell next to this one on that side (0 north, 1 east, 2 south, 3 west), or -1 past the edge or for none. */
+    private int neighbour(int cell, int side) {
+        int size = menu.size(), row = cell / size, col = cell % size;
+        return switch (side) {
+            case 0 -> row > 0 ? cell - size : -1;
+            case 1 -> col < size - 1 ? cell + 1 : -1;
+            case 2 -> row < size - 1 ? cell + size : -1;
+            case 3 -> col > 0 ? cell - 1 : -1;
+            default -> -1;
+        };
+    }
+
+    /** A tile's web burned away by a beam: a sizzle, and embers and ash drifting up off it. */
+    private void burnWeb(int cell) {
+        if (minecraft == null) return;
+        var random = minecraft.level != null ? minecraft.level.random : net.minecraft.util.RandomSource.create();
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIRE_EXTINGUISH, 1.6F + random.nextFloat() * 0.3F, 0.35F));
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.COBWEB_BREAK, 1.0F, 0.8F));
+        float cx = menu.gridX + (cell % menu.size()) * menu.tile + menu.tile / 2.0F;
+        float cy = menu.gridY + (cell / menu.size()) * menu.tile + menu.tile / 2.0F;
+        for (int i = 0; i < 16; i++) {
+            int color = switch (random.nextInt(3)) {
+                case 0 -> 0xFFFF9A2E;
+                case 1 -> 0xFFFFD86B;
+                default -> 0xFFBDBDBD;
+            };
+            sparks.add(new Spark(cx + (random.nextFloat() - 0.5F) * menu.tile * 0.8F,
+                    cy + (random.nextFloat() - 0.5F) * menu.tile * 0.8F,
+                    (random.nextFloat() - 0.5F) * 0.8F, -0.2F - random.nextFloat() * 0.6F,
+                    10 + random.nextInt(10), color, 1));
+        }
+    }
+
+    /**
+     * Rust crusted over a tile and its tubes: blotches in browns and orange, the same on a tile each time it's drawn
+     * (set by its cell), so they sit still and turn with it.
+     */
+    private void drawRust(GuiGraphics g, int cell, int x, int y, int size) {
+        java.util.Random random = new java.util.Random(cell * 341873128712L + 132897987541L);
+        int[] colors = {0xC08B4A1E, 0xB0B5652B, 0xA06E3B1A, 0x90C27A3A};
+        for (int i = 0; i < size / 2; i++) {
+            int bx = x + 2 + random.nextInt(size - 6), by = y + 2 + random.nextInt(size - 6);
+            int bw = 1 + random.nextInt(3), bh = 1 + random.nextInt(3);
+            g.fill(bx, by, bx + bw, by + bh, colors[random.nextInt(colors.length)]);
         }
     }
 
@@ -914,15 +1152,39 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
         if (menu.cracked() && cell >= 0) return true;
         // A click on a source's gem slot is for the slot, not for turning the source
         boolean onSlot = hoveredSlot != null && hoveredSlot.index < menu.beams();
-        // Targets are locked, so clicking one does nothing
+        // Sources are locked, so clicking one does nothing
         // Right click turns a tile clockwise, left click anticlockwise
-        if ((button == 0 || button == 1) && cell >= 0 && !onSlot && menu.type(cell) != RelicPuzzle.TARGET && minecraft != null && minecraft.gameMode != null
+        if ((button == 0 || button == 1) && cell >= 0 && !onSlot && menu.type(cell) != RelicPuzzle.SOURCE && minecraft != null && minecraft.gameMode != null
                 && menu.getCarried().isEmpty()) {
-            // A tile already turning finishes its turn first
-            if (turnProgress(cell) >= 0) return true;
+            // A tile already turning (or shifting against its rust) finishes first
+            if (turnProgress(cell) >= 0 || jiggleProgress(cell) >= 0) return true;
             int from = shownRotation(cell);
             int dir = button == 1 ? 1 : -1;
+            if (menu.webbed(cell)) {
+                // Held fast by the web: it gives a little, and stays put
+                var random = minecraft.level != null ? minecraft.level.random : net.minecraft.util.RandomSource.create();
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.COBWEB_HIT,
+                        0.9F + random.nextFloat() * 0.2F, 0.7F));
+                return true;
+            }
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, dir == 1 ? cell : menu.cells() + cell);
+            int stuckLeft = stuck(cell);
+            if (stuckLeft > 0) {
+                // Rusted in: it shifts a little the way it was pushed and grinds back, with a short scrape of stone
+                localStuck[cell] = stuckLeft - 1;
+                jiggleDir[cell] = dir;
+                jiggleStart[cell] = net.minecraft.Util.getMillis();
+                var random = minecraft.level != null ? minecraft.level.random : net.minecraft.util.RandomSource.create();
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BRUSH_GRAVEL,
+                        0.6F + random.nextFloat() * 0.15F, 0.8F));
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.STONE_HIT, 0.7F, 0.5F));
+                if (stuckLeft == 1) {
+                    // Worked free: the rust flakes off, and it turns like any other tile from now on
+                    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.STONE_BREAK, 1.3F, 0.5F));
+                    shedRust(cell, random);
+                }
+                return true;
+            }
             // One of the grindstone's sounds; every turn takes half a second
             int variant = minecraft.level != null ? minecraft.level.random.nextInt(3) : 0;
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(FunkysEnchants.RELIC_TURN_SOUNDS.get(variant).get(), 1.0F));

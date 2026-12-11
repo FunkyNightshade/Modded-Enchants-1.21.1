@@ -631,6 +631,8 @@
   "funkysenchants.configuration.vaults": "Trial Vaults",
   "funkysenchants.configuration.ominous_chance": "Ominous Chance",
   "funkysenchants.configuration.archaeology": "Archaeology",
+  "funkysenchants.configuration.resistant_tiles": "Resistant Tiles",
+  "funkysenchants.configuration.webbed_tiles": "Webbed Tiles",
   "funkysenchants.configuration.experience_points": "Experience Points",
   "funkysenchants.configuration.experience_levels": "Experience Levels",
   "funkysenchants.configuration.min": "Min",

@@ -16,8 +16,8 @@ import java.util.Set;
 /**
  * A relic's beam puzzle: a square grid of tiles (3x3 with one beam on a common relic, 4x4 with two on an epic one, 5x5
  * with three on a legendary one),
- * rolled fresh each time the relic is opened. Each source beams out one side, through tubes, toward a target (locked facing the way its beam comes in); every other
- * tile turns a quarter when clicked. Each target asks for one gem, and only lights up for a beam of that gem; it's solved
+ * rolled fresh each time the relic is opened. Each source (locked, beaming out along its path) beams out one side, through tubes, toward a target; every other
+ * tile, targets included, turns a quarter when clicked. Each target asks for one gem, and only lights up for a beam of that gem; it's solved
  * once every beam lights a target of its own. Cells count left to right, top to bottom. Sides are 0 north, 1 east,
  * 2 south, 3 west.
  * <p>
@@ -222,8 +222,8 @@ public record RelicPuzzle(List<Integer> types, List<Integer> rotations, List<Int
         for (int cell = 0; cell < cells; cell++) gems[cell] = types[cell] == TARGET ? DIAMOND + random.nextInt(3) : NO_GEM;
 
         List<Integer> typeList = List.of(types);
-        // Targets stay facing the way their beam comes in (they're locked); everything else is scrambled
-        for (int cell = 0; cell < cells; cell++) if (types[cell] != TARGET) rotations[cell] = random.nextInt(4);
+        // Sources stay beaming along their paths (they're locked); everything else, targets included, is scrambled
+        for (int cell = 0; cell < cells; cell++) if (types[cell] != SOURCE) rotations[cell] = random.nextInt(4);
         // Never handed out with a beam already at a target: keep turning that beam's tiles until it isn't
         while (true) {
             List<Beam> traced = traceAll(typeList, List.of(rotations));
@@ -233,8 +233,8 @@ public record RelicPuzzle(List<Integer> types, List<Integer> rotations, List<Int
             // traceAll goes by source cell order, which may not be the order the paths were made in
             int source = sources(typeList).get(reached);
             List<Integer> path = paths.stream().filter(p -> p.get(0) == source).findFirst().orElse(paths.get(0));
-            // Any of its tiles but the locked target at the end
-            int cell = path.get(random.nextInt(path.size() - 1));
+            // Any of its tiles but the locked source at the start
+            int cell = path.get(1 + random.nextInt(path.size() - 1));
             rotations[cell] = (rotations[cell] + 1 + random.nextInt(3)) % 4;
         }
         return new RelicPuzzle(typeList, List.of(rotations), List.of(gems));

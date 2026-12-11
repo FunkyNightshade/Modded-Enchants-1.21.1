@@ -20,7 +20,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * A relic's puzzle, opened by using the relic. The tiles' types never change while it's open; their rotations are
@@ -88,6 +90,12 @@ public class RelicMenu extends AbstractContainerMenu {
     // When time runs out, in the server's game time; and the ticks left, synced to the screen
     private long deadline;
     private final ContainerData timeLeft = new SimpleContainerData(1);
+    // For each tile, the taps left before a rusty one budges (0 for one that turns freely)
+    private final ContainerData stuck;
+    // For each tile, the ticks of beam its cobwebs can still take before they burn away (0 for none)
+    private final ContainerData webbed;
+    /** How long a beam takes to burn away a tile's cobwebs, in ticks. */
+    public static final int WEB_BURN_TICKS = 20;
     private boolean failed;
 
     public RelicMenu(int id, Inventory inventory, RelicPuzzle puzzle, InteractionHand hand) {
@@ -114,6 +122,22 @@ public class RelicMenu extends AbstractContainerMenu {
                 : FunkysConfig.RELIC_TIMER_LEGENDARY).get()));
         timeLeft.set(0, timeLimit);
         addDataSlots(timeLeft);
+        // Rusty tiles: stuck for 1 to 3 taps before they budge (any tile but a source, which never turns)
+        this.stuck = new SimpleContainerData(cells());
+        // Cobwebbed tiles: held fast until a beam reaches them and burns the web away (never a tile that's also rusty)
+        this.webbed = new SimpleContainerData(cells());
+        if (!player.level().isClientSide) {
+            for (int cell = 0; cell < cells(); cell++) {
+                if (types.get(cell) == RelicPuzzle.SOURCE) continue;
+                if (player.getRandom().nextFloat() < FunkysConfig.RELIC_RUSTY_CHANCE.get()) {
+                    stuck.set(cell, 1 + player.getRandom().nextInt(3));
+                } else if (player.getRandom().nextFloat() < FunkysConfig.RELIC_COBWEB_TILE_CHANCE.get()) {
+                    webbed.set(cell, WEB_BURN_TICKS);
+                }
+            }
+        }
+        addDataSlots(stuck);
+        addDataSlots(webbed);
         if (!player.level().isClientSide) deadline = player.level().getGameTime() + timeLimit;
 
         List<Integer> sources = RelicPuzzle.sources(types);
@@ -251,6 +275,60 @@ public class RelicMenu extends AbstractContainerMenu {
         cracked = true;
     }
 
+    /** Taps left before this rusty tile budges: 0 once it turns freely. */
+    public int stuck(int cell) {
+        return stuck.get(cell);
+    }
+
+    /** Whether cobwebs still hold this tile in place. */
+    public boolean webbed(int cell) {
+        return webbed.get(cell) > 0;
+    }
+
+    /** How much of this tile's web is left, from 1 (untouched) down to 0 (burned away). */
+    public float webLeft(int cell) {
+        return webbed.get(cell) / (float) WEB_BURN_TICKS;
+    }
+
+    /** The tile types with every webbed tile as -1, which no beam passes: a web stops a beam at its edge. */
+    public List<Integer> typesWithWebs() {
+        List<Integer> list = new ArrayList<>(types);
+        for (int cell = 0; cell < cells(); cell++) if (webbed.get(cell) > 0) list.set(cell, -1);
+        return list;
+    }
+
+    /**
+     * Burns at the cobwebs a beam runs into: the web stops it at its edge and burns down a tick at a time while it's
+     * held there, gone after {@link #WEB_BURN_TICKS} (it keeps what's burned if the beam moves off). Any gem's beam
+     * does it.
+     */
+    private void burnWebs() {
+        List<RelicPuzzle.Beam> beams = RelicPuzzle.traceAll(typesWithWebs(), rotations());
+        Set<Integer> burning = new HashSet<>();
+        for (int i = 0; i < beams.size() && i < this.beams; i++) {
+            if (gem(i) == RelicPuzzle.NO_GEM) continue;
+            List<RelicPuzzle.Segment> segments = beams.get(i).segments();
+            if (segments.isEmpty() || beams.get(i).reached()) continue;
+            RelicPuzzle.Segment last = segments.get(segments.size() - 1);
+            int next = neighbour(last.cell(), last.out());
+            if (next >= 0 && webbed.get(next) > 0) burning.add(next);
+        }
+        // Once a tick each, however many beams are on it
+        for (int cell : burning) webbed.set(cell, webbed.get(cell) - 1);
+    }
+
+    /** The cell next to this one on that side (0 north, 1 east, 2 south, 3 west), or -1 past the edge or for none. */
+    private int neighbour(int cell, int side) {
+        int row = cell / size, col = cell % size;
+        return switch (side) {
+            case 0 -> row > 0 ? cell - size : -1;
+            case 1 -> col < size - 1 ? cell + 1 : -1;
+            case 2 -> row < size - 1 ? cell + size : -1;
+            case 3 -> col > 0 ? cell - 1 : -1;
+            default -> -1;
+        };
+    }
+
     /** Ticks left before it fails (it stops counting once cracked). */
     public int timeLeft() {
         return timeLeft.get(0);
@@ -266,6 +344,7 @@ public class RelicMenu extends AbstractContainerMenu {
             long left = deadline - player.level().getGameTime();
             timeLeft.set(0, (int) Math.max(0, left));
             timedOut = left <= 0;
+            burnWebs();
         }
         super.broadcastChanges();
         if (timedOut && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
@@ -348,7 +427,7 @@ public class RelicMenu extends AbstractContainerMenu {
     private boolean solvedNow() {
         List<Integer> beamGems = new ArrayList<>();
         for (int i = 0; i < beams; i++) beamGems.add(gem(i));
-        return puzzle.solved(RelicPuzzle.traceAll(types, rotations()), beamGems);
+        return puzzle.solved(RelicPuzzle.traceAll(typesWithWebs(), rotations()), beamGems);
     }
 
     /**
@@ -397,8 +476,15 @@ public class RelicMenu extends AbstractContainerMenu {
         if (cracked || failed || id < 0 || id >= cells() * 2) return false;
         int cell = id % cells();
         int turn = id < cells() ? 1 : 3;
-        // Targets are locked in the direction they take the beam from
-        if (types.get(cell) == RelicPuzzle.TARGET) return false;
+        // Sources are locked, beaming along their paths
+        if (types.get(cell) == RelicPuzzle.SOURCE) return false;
+        // Cobwebs hold a tile fast until a beam burns them away
+        if (webbed.get(cell) > 0) return false;
+        // A rusty tile only shifts a little and settles back; enough taps work it free
+        if (stuck.get(cell) > 0) {
+            stuck.set(cell, stuck.get(cell) - 1);
+            return true;
+        }
         rotations.set(cell, (rotations.get(cell) + turn) % 4);
         ItemStack relic = player.getItemInHand(hand);
         if (relic.getItem() instanceof RelicItem) {

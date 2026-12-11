@@ -805,6 +805,10 @@ public final class FunkysConfig {
     public static final L<RelicLoot> RELIC_LOOT_LEGENDARY = list("relics.loot.legendary",
             List.of("funkysenchants:tainted_mod 0.05", "funkysenchants:capacity_augment 0.05", "mod 0.1"),
             "Items a legendary relic" + RELIC_LOOT_COMMENT, RelicLoot::parse);
+    public static final F RELIC_RUSTY_CHANCE = f("relics.resistant_tiles.chance", 0.15, 0, 1,
+            "Chance each tile (other than a source) is resistant: rusted in, stuck for 1 to 3 taps before it turns (0.15 while testing; meant to be 0.05)", true);
+    public static final F RELIC_COBWEB_TILE_CHANCE = f("relics.webbed_tiles.chance", 0.1, 0, 1,
+            "Chance each tile (other than a source, and one that isn't resistant) is webbed: it can't turn until a beam burns its cobwebs away", true);
     public static final F RELIC_CHEST_CHANCE = f("relics.chests.chance", 0.075, 0, 1, "Chance a chest holds a relic", true);
     public static final B RELIC_EVERY_CHEST = b("relics.chests.every_chest", true,
             "Whether every container's loot (any loot table under chests/, other mods' included) can hold a relic. Off, only the listed ones can");
