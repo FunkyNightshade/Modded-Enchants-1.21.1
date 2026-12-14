@@ -160,8 +160,10 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         boolean isMod = carried.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) || carried.is(FunkysEnchants.TAINTED_MOD_ITEM.get());
         if (slot != null && slot.isActive()) {
             int modSlot = menu.modSlotIndex(slot);
-            if (modSlot >= 0 && slot.hasItem() && menu.isSlotBound(modSlot) && (isMod || carried.isEmpty())) {
-                // A bound slot's mod can't be taken out or swapped: flash the slot itself
+            if (modSlot >= 0 && slot.hasItem() && (menu.isSlotBound(modSlot) || menu.capacityLocked(modSlot))
+                    && (isMod || carried.isEmpty())) {
+                // A bound slot's mod can't be taken out or swapped, nor a shulker box's Capacity while the rows it
+                // gives hold items: flash the slot itself
                 reject(java.util.List.of(modSlot));
             } else if (modSlot >= 0 && carried.is(FunkysEnchants.UNBINDING_COMPOUND_ITEM.get())
                     && !menu.isSlotBound(modSlot)) {

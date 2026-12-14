@@ -3,6 +3,7 @@
   "entries": [
     "funkysenchants:remove_enchanted_books",
     "funkysenchants:cursed_loot",
-    "funkysenchants:mod_drops"
+    "funkysenchants:mod_drops",
+    "funkysenchants:shulker_components"
   ]
 }

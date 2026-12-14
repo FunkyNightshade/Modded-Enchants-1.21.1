@@ -55,6 +55,14 @@ public class FunkysEnchantsClient {
             event.register(FunkysEnchants.MOD_MENU.get(), ModScreen::new);
             event.register(FunkysEnchants.MODDING_BENCH_MENU.get(), ModdingBenchScreen::new);
             event.register(FunkysEnchants.RELIC_MENU.get(), net.funky_nightshade.funkysenchants.gui.RelicScreen::new);
+            for (var menu : FunkysEnchants.CAPACITY_SHULKER_MENUS) {
+                event.register(menu.get(), net.funky_nightshade.funkysenchants.gui.CapacityShulkerScreen::new);
+            }
+        }
+
+        @SubscribeEvent
+        public static void registerParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
+            event.registerSpriteSet(FunkysEnchants.ATTRACTION_MOTE.get(), AttractionMoteParticle.Provider::new);
         }
 
         @SubscribeEvent

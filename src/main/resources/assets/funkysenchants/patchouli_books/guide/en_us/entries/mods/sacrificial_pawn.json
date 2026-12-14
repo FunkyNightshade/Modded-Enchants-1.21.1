@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.sacrificial_pawn",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:sacrificial_pawn'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 128,
+  "sortnum": 131,
   "read_by_default": true,
   "pages": [
     {

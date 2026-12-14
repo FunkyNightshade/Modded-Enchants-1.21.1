@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.capacity",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:capacity'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 103,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:capacity",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Each level adds a row to a shulker box, up to 8 rows at level V|Hoppers reach every row|Taking it off keeps the contents: a box placed with more than its rows hold opens with enough rows to show them|Incompatible with Endbound",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:shulker_box"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Shulkers|End City chests"
+    }
+  ]
+}

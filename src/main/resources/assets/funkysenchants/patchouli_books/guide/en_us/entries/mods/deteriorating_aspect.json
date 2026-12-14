@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.deteriorating_aspect",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:deteriorating_aspect'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 203,
+  "sortnum": 204,
   "read_by_default": true,
   "pages": [
     {

@@ -29,9 +29,9 @@ import java.util.Set;
  * synced as data slots and turned with menu button clicks (one id per cell). Each source tile holds a gem slot,
  * in source cell order. The grid's tiles are sized so it fits the square card: 40 px on a 3x3, 32 on a 4x4, 30 on a 5x5.
  * <p>
- * The player's inventory isn't shown. Instead a small bank below the card has a slot each for diamonds, amethyst shards
- * and emeralds: opening the puzzle moves up to a stack of each from the player's inventory into it, and closing it puts
- * them (and any gems in the sources) back.
+ * The player's inventory isn't shown. Instead a bank below the card has nine slots, each taking any lens: opening the
+ * puzzle fills it from the player's inventory (see {@link #fillBank}), and closing it puts them (and any lenses in the
+ * sources) back. Every lens set in a source wears a point when the relic cracks.
  */
 public class RelicMenu extends AbstractContainerMenu {
     /** The square card's size, and its left edge in the screen. */
@@ -39,19 +39,22 @@ public class RelicMenu extends AbstractContainerMenu {
     public static final int PANEL_X = (176 - PANEL_SIZE) / 2;
     /** The card's top edge in the screen: the title sits in the strip above it. */
     public static final int PANEL_Y = 12;
-    /** The gem bank below the card: its corner and size. Its slots sit in a row inside a 7 px border. */
-    public static final int BANK_W = 3 * 18 + 14;
+    /** The gems, in the order the bank fills with their lenses, and how many of each it takes first. */
+    public static final int[] BANK_GEMS = {RelicPuzzle.DIAMOND, RelicPuzzle.AMETHYST, RelicPuzzle.EMERALD};
+    public static final int PER_GEM = 3;
+    /** The bank's slots: any lens goes in any of them. */
+    public static final int BANK_SLOTS = 9;
+    /** The lens bank below the card: its corner and size. Its slots sit in a row inside a 7 px border. */
+    public static final int BANK_W = BANK_SLOTS * 18 + 14;
     public static final int BANK_H = 18 + 14;
     public static final int BANK_X = (176 - BANK_W) / 2;
     public static final int BANK_Y = PANEL_Y + PANEL_SIZE + 2;
-    /** The gems the bank holds, one slot each, in order. */
-    public static final List<Item> BANK_GEMS = List.of(Items.DIAMOND, Items.AMETHYST_SHARD, Items.EMERALD);
 
     private final RelicPuzzle puzzle;
     private final List<Integer> types;
     private final ContainerData rotations;
     private final Container gems;
-    private final Container bank = new SimpleContainer(BANK_GEMS.size());
+    private final Container bank = new SimpleContainer(BANK_SLOTS);
     private final InteractionHand hand;
     private final int size;
     private final int beams;
@@ -85,6 +88,8 @@ public class RelicMenu extends AbstractContainerMenu {
     private final Player player;
     // The relic it was opened from, for its cooldown after a failure
     private final Item relicItem;
+    // The loot table the relic was found in (null for one from anywhere else), which its reward can come from
+    private final net.minecraft.resources.ResourceLocation source;
     /** The time allowed, in ticks, from the config (15 seconds on a common relic, 30 on an epic, 50 on a legendary). */
     public final int timeLimit;
     // When time runs out, in the server's game time; and the ticks left, synced to the screen
@@ -96,6 +101,10 @@ public class RelicMenu extends AbstractContainerMenu {
     private final ContainerData webbed;
     /** How long a beam takes to burn away a tile's cobwebs, in ticks. */
     public static final int WEB_BURN_TICKS = 20;
+    /** How long a tile takes to turn on the screen, in ticks (half a second). */
+    public static final int TURN_TICKS = 10;
+    // When each tile last turned, in game time
+    private final long[] turnedAt;
     private boolean failed;
 
     public RelicMenu(int id, Inventory inventory, RelicPuzzle puzzle, InteractionHand hand) {
@@ -117,6 +126,7 @@ public class RelicMenu extends AbstractContainerMenu {
         addDataSlots(reward);
         this.player = inventory.player;
         this.relicItem = player.getItemInHand(hand).getItem();
+        this.source = player.getItemInHand(hand).get(FunkysEnchants.RELIC_SOURCE.get());
         // Capped so it fits the synced value (a short): about 27 minutes
         this.timeLimit = Math.min(32000, Math.max(1, (size <= 3 ? FunkysConfig.RELIC_TIMER_COMMON : size == 4 ? FunkysConfig.RELIC_TIMER_EPIC
                 : FunkysConfig.RELIC_TIMER_LEGENDARY).get()));
@@ -126,6 +136,8 @@ public class RelicMenu extends AbstractContainerMenu {
         this.stuck = new SimpleContainerData(cells());
         // Cobwebbed tiles: held fast until a beam reaches them and burns the web away (never a tile that's also rusty)
         this.webbed = new SimpleContainerData(cells());
+        this.turnedAt = new long[cells()];
+        java.util.Arrays.fill(turnedAt, Long.MIN_VALUE / 2);
         if (!player.level().isClientSide) {
             for (int cell = 0; cell < cells(); cell++) {
                 if (types.get(cell) == RelicPuzzle.SOURCE) continue;
@@ -163,12 +175,12 @@ public class RelicMenu extends AbstractContainerMenu {
             });
         }
 
-        for (int i = 0; i < BANK_GEMS.size(); i++) {
-            Item gem = BANK_GEMS.get(i);
+        // Any lens in any slot
+        for (int i = 0; i < BANK_SLOTS; i++) {
             addSlot(new Slot(bank, i, BANK_X + 8 + i * 18, BANK_Y + 8) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return stack.is(gem);
+                    return isGem(stack);
                 }
             });
         }
@@ -195,21 +207,39 @@ public class RelicMenu extends AbstractContainerMenu {
         if (!inventory.player.level().isClientSide) fillBank(inventory);
     }
 
-    /** Moves up to a stack of each plain gem (no names or other changes) from the inventory into the bank. */
+    /**
+     * Fills the bank from the inventory: up to three lenses of each gem first (the most worn of each), so every colour is
+     * at hand, then whatever room is left with the most worn of the rest. They go in grouped by gem, most worn first.
+     */
     private void fillBank(Inventory inventory) {
-        for (int i = 0; i < BANK_GEMS.size(); i++) {
-            ItemStack plain = new ItemStack(BANK_GEMS.get(i));
-            int room = plain.getMaxStackSize();
-            int taken = 0;
-            for (int slot = 0; slot < inventory.getContainerSize() && taken < room; slot++) {
-                ItemStack stack = inventory.getItem(slot);
-                if (!ItemStack.isSameItemSameComponents(stack, plain)) continue;
-                int take = Math.min(stack.getCount(), room - taken);
-                stack.shrink(take);
-                taken += take;
-            }
-            if (taken > 0) bank.setItem(i, plain.copyWithCount(taken));
+        // The inventory slots holding a lens, most worn first
+        List<Integer> lenses = new ArrayList<>();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (isGem(inventory.getItem(slot))) lenses.add(slot);
         }
+        lenses.sort(java.util.Comparator.comparingInt(slot -> -inventory.getItem(slot).getDamageValue()));
+
+        List<Integer> chosen = new ArrayList<>();
+        for (int gem : BANK_GEMS) {
+            lenses.stream().filter(slot -> gemOf(inventory.getItem(slot)) == gem).limit(PER_GEM).forEach(chosen::add);
+        }
+        for (int slot : lenses) {
+            if (chosen.size() >= BANK_SLOTS) break;
+            if (!chosen.contains(slot)) chosen.add(slot);
+        }
+
+        // Grouped by gem in the bank's order, most worn first within each
+        List<Integer> order = java.util.Arrays.stream(BANK_GEMS).boxed().toList();
+        chosen.sort(java.util.Comparator.<Integer>comparingInt(slot -> order.indexOf(gemOf(inventory.getItem(slot))))
+                .thenComparingInt(slot -> -inventory.getItem(slot).getDamageValue()));
+        for (int i = 0; i < chosen.size() && i < BANK_SLOTS; i++) {
+            bank.setItem(i, inventory.getItem(chosen.get(i)).split(1));
+        }
+    }
+
+    /** The gem a lens beams, or {@link RelicPuzzle#NO_GEM} for anything else. */
+    private static int gemOf(ItemStack stack) {
+        return stack.getItem() instanceof net.funky_nightshade.funkysenchants.item.LensItem lens ? lens.gem : RelicPuzzle.NO_GEM;
     }
 
     public static RelicMenu fromNetwork(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
@@ -230,16 +260,34 @@ public class RelicMenu extends AbstractContainerMenu {
     }
 
     public static boolean isGem(ItemStack stack) {
-        return stack.is(Items.DIAMOND) || stack.is(Items.AMETHYST_SHARD) || stack.is(Items.EMERALD);
+        return stack.getItem() instanceof net.funky_nightshade.funkysenchants.item.LensItem;
     }
 
-    /** The gem in this source (in source cell order), or {@link RelicPuzzle#NO_GEM} (and so no beam). */
+    /** The gem of the lens in this source (in source cell order), or {@link RelicPuzzle#NO_GEM} (and so no beam). */
     public int gem(int beam) {
-        ItemStack stack = slots.get(beam).getItem();
-        if (stack.is(Items.DIAMOND)) return RelicPuzzle.DIAMOND;
-        if (stack.is(Items.AMETHYST_SHARD)) return RelicPuzzle.AMETHYST;
-        if (stack.is(Items.EMERALD)) return RelicPuzzle.EMERALD;
-        return RelicPuzzle.NO_GEM;
+        return slots.get(beam).getItem().getItem() instanceof net.funky_nightshade.funkysenchants.item.LensItem lens
+                ? lens.gem : RelicPuzzle.NO_GEM;
+    }
+
+    /** Whether the relic cracked and its lenses have yet to wear for it. */
+    private boolean lensesOwed;
+
+    /**
+     * Every lens set in a source wears a point (not in creative), breaking with the usual sound at the last. Done once
+     * the relic cracked, as it closes and just before the lenses go back to the inventory.
+     */
+    private void wearLenses(Player player) {
+        if (!lensesOwed) return;
+        lensesOwed = false;
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) return;
+        for (int i = 0; i < beams; i++) {
+            ItemStack lens = gems.getItem(i);
+            if (lens.isEmpty()) continue;
+            lens.hurtAndBreak(1, serverPlayer.serverLevel(), serverPlayer, item -> serverPlayer.level().playSound(null,
+                    serverPlayer.blockPosition(), net.minecraft.sounds.SoundEvents.ITEM_BREAK,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.0F));
+            gems.setChanged();
+        }
     }
 
     /** The puzzle as it opened: its tiles and the gems its targets ask for (rotations change; see {@link #rotations}). */
@@ -303,12 +351,22 @@ public class RelicMenu extends AbstractContainerMenu {
      * does it.
      */
     private void burnWebs() {
-        List<RelicPuzzle.Beam> beams = RelicPuzzle.traceAll(typesWithWebs(), rotations());
+        // A tile still turning (on the screen) lets no beam through yet, so a web only starts to burn once the beam
+        // visibly reaches it
+        List<Integer> blocking = typesWithWebs();
+        long now = player.level().getGameTime();
+        for (int cell = 0; cell < cells(); cell++) {
+            if (now - turnedAt[cell] < TURN_TICKS && types.get(cell) != RelicPuzzle.SOURCE) blocking.set(cell, -1);
+        }
+        List<Integer> beamGems = new ArrayList<>();
+        for (int i = 0; i < this.beams; i++) beamGems.add(gem(i));
+        // Beams that cancel each other out reach no web
+        List<RelicPuzzle.Beam> beams = RelicPuzzle.collide(RelicPuzzle.traceAll(blocking, rotations()), beamGems, size);
         Set<Integer> burning = new HashSet<>();
         for (int i = 0; i < beams.size() && i < this.beams; i++) {
             if (gem(i) == RelicPuzzle.NO_GEM) continue;
             List<RelicPuzzle.Segment> segments = beams.get(i).segments();
-            if (segments.isEmpty() || beams.get(i).reached()) continue;
+            if (segments.isEmpty() || beams.get(i).reached() || beams.get(i).met() >= 0) continue;
             RelicPuzzle.Segment last = segments.get(segments.size() - 1);
             int next = neighbour(last.cell(), last.out());
             if (next >= 0 && webbed.get(next) > 0) burning.add(next);
@@ -427,7 +485,7 @@ public class RelicMenu extends AbstractContainerMenu {
     private boolean solvedNow() {
         List<Integer> beamGems = new ArrayList<>();
         for (int i = 0; i < beams; i++) beamGems.add(gem(i));
-        return puzzle.solved(RelicPuzzle.traceAll(typesWithWebs(), rotations()), beamGems);
+        return puzzle.solved(RelicPuzzle.collide(RelicPuzzle.traceAll(typesWithWebs(), rotations()), beamGems, size), beamGems);
     }
 
     /**
@@ -441,6 +499,8 @@ public class RelicMenu extends AbstractContainerMenu {
         if (id == CRACK_BUTTON) {
             if (cracked || failed || !solvedNow()) return false;
             cracked = true;
+            // The lenses wear once the relic closes, so a lens on its last use still beams through the crack
+            lensesOwed = true;
             ItemStack relic = player.getItemInHand(hand);
             // Kept in creative, so it can be opened again
             if (relic.getItem() instanceof RelicItem && !player.getAbilities().instabuild) relic.shrink(1);
@@ -451,6 +511,12 @@ public class RelicMenu extends AbstractContainerMenu {
             if (FunkysConfig.RELIC_CURSES_ALLOWED.get() && random.nextFloat() < FunkysConfig.RELIC_CURSE_CHANCE.get()) {
                 reward.set(0, REWARD_CURSED);
                 reward.set(1, 0);
+            } else if (random.nextFloat() < FunkysConfig.RELIC_SOURCE_LOOT_CHANCE.get()
+                    && !(held = rollSourceLoot(player)).isEmpty()) {
+                // Something from where it was found, in place of the usual reward
+                reward.set(0, REWARD_ITEM);
+                reward.set(1, held.getCount());
+                modHeld.setItem(0, held);
             } else if (!(held = rollItem(player)).isEmpty()) {
                 reward.set(0, REWARD_ITEM);
                 reward.set(1, held.getCount());
@@ -486,6 +552,7 @@ public class RelicMenu extends AbstractContainerMenu {
             return true;
         }
         rotations.set(cell, (rotations.get(cell) + turn) % 4);
+        turnedAt[cell] = player.level().getGameTime();
         ItemStack relic = player.getItemInHand(hand);
         if (relic.getItem() instanceof RelicItem) {
             relic.set(FunkysEnchants.RELIC_PUZZLE.get(), new RelicPuzzle(types, rotations(), puzzle.gems()));
@@ -519,6 +586,55 @@ public class RelicMenu extends AbstractContainerMenu {
     private static int roll(net.minecraft.util.RandomSource random, int min, int max) {
         int low = Math.min(min, max), high = Math.max(min, max);
         return low + random.nextInt(high - low + 1);
+    }
+
+    /**
+     * One item from the loot table the relic was found in, rolled afresh as if that chest (or vault, or brushed block)
+     * were opened again where the player stands: one stack of what comes out, picked at random, never a relic. A relic
+     * found nowhere known rolls a random vanilla Overworld chest table instead. Empty if nothing but relics came out.
+     */
+    /**
+     * Vanilla's chest tables that aren't the Overworld's: the Nether's bastions and fortresses, and the End's cities
+     * (ruined portals turn up in both, so they stay). The bonus chest isn't a find either.
+     */
+    private static final List<String> NOT_OVERWORLD = List.of("chests/bastion_", "chests/nether_bridge",
+            "chests/end_city_treasure", "chests/spawn_bonus_chest");
+
+    private ItemStack rollSourceLoot(Player player) {
+        if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)) return ItemStack.EMPTY;
+        var tables = level.getServer().reloadableRegistries();
+        net.minecraft.resources.ResourceLocation from = source;
+        net.minecraft.world.level.storage.loot.LootTable table = from == null ? net.minecraft.world.level.storage.loot.LootTable.EMPTY
+                : tables.getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, from));
+        // Found nowhere known (from the trader, or the table's gone): a random vanilla Overworld chest's instead
+        if (table == net.minecraft.world.level.storage.loot.LootTable.EMPTY) {
+            List<net.minecraft.resources.ResourceLocation> vanilla = tables.getKeys(net.minecraft.core.registries.Registries.LOOT_TABLE).stream()
+                    .filter(id -> id.getNamespace().equals(net.minecraft.resources.ResourceLocation.DEFAULT_NAMESPACE)
+                            && id.getPath().startsWith("chests/")
+                            && NOT_OVERWORLD.stream().noneMatch(id.getPath()::startsWith))
+                    .sorted()
+                    .toList();
+            if (vanilla.isEmpty()) return ItemStack.EMPTY;
+            from = vanilla.get(player.getRandom().nextInt(vanilla.size()));
+            table = tables.getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, from));
+            if (table == net.minecraft.world.level.storage.loot.LootTable.EMPTY) return ItemStack.EMPTY;
+        }
+        List<ItemStack> loot;
+        try {
+            var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, player.position())
+                    .withOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, player)
+                    .withLuck(player.getLuck())
+                    .create(table.getParamSet());
+            loot = table.getRandomItems(params).stream()
+                    .filter(stack -> !stack.isEmpty() && !(stack.getItem() instanceof RelicItem))
+                    .toList();
+        } catch (IllegalArgumentException e) {
+            // Another mod's table wanting more than a place and a player to roll: it gives nothing
+            FunkysEnchants.LOGGER.warn("Couldn't roll relic source loot table {}: {}", from, e.getMessage());
+            return ItemStack.EMPTY;
+        }
+        return loot.isEmpty() ? ItemStack.EMPTY : loot.get(player.getRandom().nextInt(loot.size())).copy();
     }
 
     private void giveReward(Player player) {
@@ -580,8 +696,8 @@ public class RelicMenu extends AbstractContainerMenu {
 
     /**
      * Number-key swaps would reach the hidden inventory (and the relic in hand), so they're off here. Clicking a source
-     * swaps easily: with a gem in hand, one of it goes in and the gem that was there goes home to the bank; a right
-     * click with an empty hand sends its gem home too.
+     * swaps easily: with a gem in hand, one of it goes in, and the gem that was there comes up into the hand (or, if
+     * the hand still holds more, goes home to the bank); a right click with an empty hand sends its gem home.
      */
     @Override
     public void clicked(int slotId, int button, ClickType type, Player player) {
@@ -594,8 +710,14 @@ public class RelicMenu extends AbstractContainerMenu {
                 // Already holding that gem: nothing to swap
                 if (old.is(carried.getItem())) return;
                 slot.setByPlayer(carried.split(1));
-                if (carried.isEmpty()) setCarried(ItemStack.EMPTY);
-                if (!old.isEmpty()) sendHome(player, old);
+                if (carried.isEmpty()) {
+                    // A single gem in hand trades places with the one there, which comes up into the hand, ready to
+                    // set in another source
+                    setCarried(old.isEmpty() ? ItemStack.EMPTY : old);
+                } else if (!old.isEmpty()) {
+                    // The hand's still full of the gem going in, so the one taken out goes home to the bank
+                    sendHome(player, old);
+                }
                 return;
             }
             if (carried.isEmpty() && button == 1 && !old.isEmpty()) {
@@ -607,21 +729,13 @@ public class RelicMenu extends AbstractContainerMenu {
         super.clicked(slotId, button, type, player);
     }
 
-    /** Puts a gem taken out of a source back in its bank slot, or in hand, or in the inventory if neither has room. */
+    /** Puts a lens taken out of a source in an empty bank slot, or in hand, or in the inventory if neither has room. */
     private void sendHome(Player player, ItemStack gem) {
-        for (int i = 0; i < BANK_GEMS.size(); i++) {
-            if (!gem.is(BANK_GEMS.get(i))) continue;
+        for (int i = 0; i < BANK_SLOTS; i++) {
             Slot home = slots.get(beams + i);
-            ItemStack there = home.getItem();
-            if (there.isEmpty()) {
-                home.setByPlayer(gem);
-                return;
-            }
-            if (ItemStack.isSameItemSameComponents(there, gem) && there.getCount() < there.getMaxStackSize()) {
-                there.grow(gem.getCount());
-                home.setChanged();
-                return;
-            }
+            if (home.hasItem()) continue;
+            home.setByPlayer(gem);
+            return;
         }
         if (getCarried().isEmpty()) setCarried(gem);
         else player.getInventory().placeItemBackInInventory(gem);
@@ -644,8 +758,40 @@ public class RelicMenu extends AbstractContainerMenu {
             giveReward(player);
             // Closing it unsolved counts as a failed attempt too (otherwise closing would just roll a new puzzle)
             fail();
+            wearLenses(player);
         }
         clearContainer(player, gems);
         clearContainer(player, bank);
+    }
+
+    /**
+     * Leaving the game with a relic open: the player is saved before the menu closes, and by the time it does,
+     * vanilla drops what's in it on the ground rather than back in the inventory. So everything is settled first,
+     * as the player logs out: the reward (a relic already cracked has been used up) and the gems, back in the
+     * inventory, in time to be saved with it. The menu then closes with nothing left in it.
+     */
+    public static void onLoggedOut(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide || !(player.containerMenu instanceof RelicMenu menu)) return;
+        menu.giveReward(player);
+        menu.fail();
+        menu.wearLenses(player);
+        menu.returnToInventory(player, menu.gems);
+        menu.returnToInventory(player, menu.bank);
+        menu.returnToInventory(player, menu.modHeld);
+        // And a gem held on the cursor
+        if (!menu.getCarried().isEmpty()) {
+            player.getInventory().placeItemBackInInventory(menu.getCarried(), false);
+            menu.setCarried(ItemStack.EMPTY);
+        }
+    }
+
+    /** Everything in this container back in the player's inventory (dropped at their feet if it's full). */
+    private void returnToInventory(Player player, Container container) {
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack stack = container.removeItemNoUpdate(i);
+            // No packet: the player is on their way out
+            if (!stack.isEmpty()) player.getInventory().placeItemBackInInventory(stack, false);
+        }
     }
 }

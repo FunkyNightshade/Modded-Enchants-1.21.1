@@ -82,24 +82,19 @@ public final class ModDropsLootModifier extends LootModifier {
     }
 
     /**
-     * A relic in this chest, if it can hold one (any chest by default, otherwise a listed one) and the chance comes up:
-     * common, epic or legendary by the configured weights (70, 20 and 10 by default).
+     * A relic in this chest (or brushed block, or vault), if it can hold one and the chance comes up: its loot table's
+     * own chance when listed (the longest match), otherwise any chest's. Common, epic or legendary by the configured
+     * weights (70, 20 and 10 by default).
      */
     private static java.util.Optional<ItemStack> rollRelic(LootContext context, String path) {
         float chance;
-        // Trial chamber vaults: their rewards are loot tables too
-        if (path.equals("chests/trial_chambers/reward")) {
-            chance = FunkysConfig.RELIC_VAULT_CHANCE.get();
-        } else if (path.equals("chests/trial_chambers/reward_ominous")) {
-            chance = FunkysConfig.RELIC_OMINOUS_VAULT_CHANCE.get();
-        } else if (path.startsWith("archaeology/")) {
-            // Suspicious sand and gravel
-            chance = FunkysConfig.RELIC_ARCHAEOLOGY_CHANCE.get();
-        } else if (FunkysConfig.RELIC_RICH_CHESTS.get().stream().anyMatch(path::startsWith)) {
-            // End cities, bastions, fortresses, strongholds and treasure chests: better odds
-            chance = FunkysConfig.RELIC_RICH_CHEST_CHANCE.get();
-        } else if (FunkysConfig.RELIC_EVERY_CHEST.get() ? path.startsWith("chests/")
-                : FunkysConfig.RELIC_CHESTS.get().stream().anyMatch(path::startsWith)) {
+        RelicChance listed = FunkysConfig.RELIC_LOOT_TABLES.get().stream()
+                .filter(entry -> path.startsWith(entry.path()))
+                .max(java.util.Comparator.comparingInt(entry -> entry.path().length()))
+                .orElse(null);
+        if (listed != null) {
+            chance = listed.chance();
+        } else if (FunkysConfig.RELIC_EVERY_CHEST.get() && path.startsWith("chests/")) {
             chance = FunkysConfig.RELIC_CHEST_CHANCE.get();
         } else {
             return java.util.Optional.empty();
@@ -114,7 +109,10 @@ public final class ModDropsLootModifier extends LootModifier {
         net.minecraft.world.item.Item relic = pick < common ? FunkysEnchants.COMMON_RELIC_ITEM.get()
                 : pick < common + epic || legendary <= 0 ? FunkysEnchants.EPIC_RELIC_ITEM.get()
                 : FunkysEnchants.LEGENDARY_RELIC_ITEM.get();
-        return java.util.Optional.of(new ItemStack(relic));
+        ItemStack stack = new ItemStack(relic);
+        // Remembers where it was found, to hand out an item from there when cracked (see RelicMenu)
+        stack.set(FunkysEnchants.RELIC_SOURCE.get(), context.getQueriedLootTableId());
+        return java.util.Optional.of(stack);
     }
 
     /** Lure III and Luck of the Sea III on the rod that made this catch. */

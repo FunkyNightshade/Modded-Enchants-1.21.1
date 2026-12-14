@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.attraction",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:attraction'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 101,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:attraction",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "A placed shulker box draws in dropped items within 5 blocks per level: 5, 10 or 15|It opens when an item is in range, pulls in everything it can fit, then closes|Only items it has room for, and never other shulker boxes|A freshly dropped item waits out its pickup delay first|Incompatible with Endbound",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:shulker_box"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Allays|End City chests"
+    }
+  ]
+}

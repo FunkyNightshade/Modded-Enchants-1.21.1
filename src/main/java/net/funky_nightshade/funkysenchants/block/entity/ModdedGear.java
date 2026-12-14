@@ -40,7 +40,8 @@ public final class ModdedGear {
             curse("funkysenchants:curse_of_affiliation"),
             curse("funkysenchants:curse_of_buoyancy"),
             curse("funkysenchants:curse_of_deconstruction"),
-            curse("funkysenchants:curse_of_magnetism"));
+            curse("funkysenchants:curse_of_magnetism"),
+            curse("funkysenchants:curse_of_eviction"));
 
     // Every enchantment in the #minecraft:curse tag, refreshed whenever tags load (on both sides)
     private static volatile Set<ResourceKey<Enchantment>> taggedCurses = Set.of();
@@ -398,10 +399,13 @@ public final class ModdedGear {
         else gear.set(FunkysEnchants.BOUND_MOD_SLOTS.get(), updated);
     }
 
-    /** Armor, tools and weapons: anything with durability that can normally be enchanted, plus horse armor. */
+    /**
+     * Armor, tools and weapons: anything with durability that can normally be enchanted, plus horse armor and shulker
+     * boxes (Curse of Eviction).
+     */
     public static boolean isCursable(ItemStack stack) {
         return stack.isDamageableItem() && stack.getItem().getEnchantmentValue() > 0
-                || net.funky_nightshade.funkysenchants.ArmoredPets.isHorseArmor(stack);
+                || net.funky_nightshade.funkysenchants.ArmoredPets.isHorseArmor(stack) || isShulkerBox(stack);
     }
 
     public static ItemStack curseMod(ResourceKey<Enchantment> curse) {
@@ -469,11 +473,21 @@ public final class ModdedGear {
         return mod;
     }
 
-    /** Whether the stack is gear that can hold mods: anything with durability that isn't a mod itself, or horse armor. */
+    /**
+     * Whether the stack is gear that can hold mods: anything with durability that isn't a mod itself, horse armor, or a
+     * shulker box (for Capacity and Endbound).
+     */
     public static boolean isModdable(ItemStack stack) {
-        return (stack.isDamageableItem() || net.funky_nightshade.funkysenchants.ArmoredPets.isHorseArmor(stack))
+        return (stack.isDamageableItem() || net.funky_nightshade.funkysenchants.ArmoredPets.isHorseArmor(stack)
+                || isShulkerBox(stack))
                 && !stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get())
                 && !stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get());
+    }
+
+    /** A shulker box of any colour (or another mod's, if it's built on vanilla's). */
+    public static boolean isShulkerBox(ItemStack stack) {
+        return stack.getItem() instanceof net.minecraft.world.item.BlockItem blockItem
+                && blockItem.getBlock() instanceof net.minecraft.world.level.block.ShulkerBoxBlock;
     }
 
     /** Enchantments added by mods other than vanilla and this one. */

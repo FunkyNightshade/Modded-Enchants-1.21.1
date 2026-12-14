@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.imbibition",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:imbibition'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 113,
+  "sortnum": 116,
   "read_by_default": true,
   "pages": [
     {
@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Drinks Instant Health or Regeneration from your inventory once you're missing that much health|Refreshes beneficial effects about to run out|Takes the usual time to drink; taking damage restarts it",
+      "text": "Drinks Instant Health or Regeneration from your inventory once you're missing that much health, or at 3 hearts or less|Refreshes beneficial effects about to run out|Takes the usual time to drink; taking damage restarts it",
       "items": ""
     },
     {

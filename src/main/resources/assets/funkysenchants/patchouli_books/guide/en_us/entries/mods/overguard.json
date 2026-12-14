@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.overguard",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:overguard'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 121,
+  "sortnum": 124,
   "read_by_default": true,
   "pages": [
     {

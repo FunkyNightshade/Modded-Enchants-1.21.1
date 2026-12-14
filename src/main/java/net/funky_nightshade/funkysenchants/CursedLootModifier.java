@@ -37,6 +37,8 @@ public final class CursedLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
+        // A block broken drops itself, not found loot: a shulker box (gear now) is never cursed by breaking it
+        if (context.hasParam(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_STATE)) return generatedLoot;
         RandomSource random = context.getRandom();
         for (ItemStack stack : generatedLoot) {
             // Enchanted gear is always cursed; the rest only by chance

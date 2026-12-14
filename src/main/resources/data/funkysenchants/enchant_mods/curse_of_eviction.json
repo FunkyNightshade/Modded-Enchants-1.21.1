@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:curse_of_eviction",
+  "max_level": 1,
+  "drain": 5,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "A curse that keeps a shulker box from holding on to anything for long."
+  ]
+}

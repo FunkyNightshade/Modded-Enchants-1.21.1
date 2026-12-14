@@ -22,7 +22,9 @@ final class LegendaryMod extends ModDropTier {
                 mobMod("ender_dragon", "funkysenchants:draconic_overguard", 0.10F),
                 mobMod("evoker", "funkysenchants:summoner", 0.10F),
                 lootMod("woodland_mansion", "funkysenchants:conscription"),
-                lootMod("stronghold", "funkysenchants:conscription")
+                lootMod("stronghold", "funkysenchants:conscription"),
+                lootMod("chests/end_city_treasure", "funkysenchants:containment"),
+                mobMod("shulker", "funkysenchants:containment", 0.10F)
         ));
     }
 }

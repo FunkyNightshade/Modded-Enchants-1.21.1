@@ -1,0 +1,22 @@
+{
+  "description": {
+    "translate": "enchantment.funkysenchants.capacity"
+  },
+  "supported_items": "#funkysenchants:enchantable/capacity",
+  "primary_items": "#funkysenchants:enchantable/capacity",
+  "weight": 1,
+  "max_level": 5,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 15,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "any"
+  ],
+  "effects": {}
+}

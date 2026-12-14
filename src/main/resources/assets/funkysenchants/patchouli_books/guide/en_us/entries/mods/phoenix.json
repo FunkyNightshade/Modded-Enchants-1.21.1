@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.phoenix",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:phoenix'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 211,
+  "sortnum": 212,
   "read_by_default": true,
   "pages": [
     {

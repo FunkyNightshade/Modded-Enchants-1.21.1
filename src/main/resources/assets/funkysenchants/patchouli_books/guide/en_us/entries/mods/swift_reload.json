@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.swift_reload",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:swift_reload'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 134,
+  "sortnum": 137,
   "read_by_default": true,
   "pages": [
     {

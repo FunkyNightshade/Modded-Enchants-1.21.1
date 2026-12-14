@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.looting",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:looting'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 208,
+  "sortnum": 209,
   "read_by_default": true,
   "pages": [
     {

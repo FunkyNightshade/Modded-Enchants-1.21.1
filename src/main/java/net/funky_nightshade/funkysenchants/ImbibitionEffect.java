@@ -29,7 +29,7 @@ import java.util.WeakHashMap;
  * Helmet mod that drinks potions from anywhere in the inventory on the player's behalf:
  * <ul>
  *     <li>Instant Health or Regeneration once the player is missing at least as much health as the potion restores
- *     (empty Overguard hearts count as missing health).</li>
+ *     (empty Overguard hearts count as missing health), or at 3 hearts or less whatever it restores.</li>
  *     <li>A potion matching a beneficial effect that's about to run out, to top its timer back up.</li>
  * </ul>
  * Drinking takes as long as normal and makes the same sounds. Taking damage restarts it.
@@ -175,21 +175,32 @@ public final class ImbibitionEffect {
         return heal != null ? heal : chooseRefreshPotion(player, state);
     }
 
-    /** The potion that restores the most health without restoring more than the player is missing. */
+    /**
+     * The potion that restores the most health without restoring more than the player is missing. At 3 hearts or
+     * less, when none fits, the one that heals least instead, so as little of it as possible is wasted.
+     */
     @Nullable
     private static Drink chooseHealthPotion(ServerPlayer player) {
         Inventory inventory = player.getInventory();
         int bestSlot = -1;
         int bestHeal = 0;
+        int leastSlot = -1;
+        int leastHeal = Integer.MAX_VALUE;
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (!isBeneficialPotion(stack)) continue;
             int heal = healAmount(player, stack);
-            if (heal > bestHeal && fitsMissingHealth(player, heal)) {
+            if (heal <= 0) continue;
+            if (heal > bestHeal && fitsExactly(player, heal)) {
                 bestHeal = heal;
                 bestSlot = slot;
             }
+            if (heal < leastHeal) {
+                leastHeal = heal;
+                leastSlot = slot;
+            }
         }
+        if (bestSlot < 0 && isLow(player)) bestSlot = leastSlot;
         return bestSlot < 0 ? null : new Drink(bestSlot, inventory.getItem(bestSlot), null);
     }
 
@@ -290,9 +301,21 @@ public final class ImbibitionEffect {
         return heal;
     }
 
-    /** Empty Overguard hearts count as missing health: healing past full health fills them, so none is wasted. */
+    /** Worth drinking: it fits what the player is missing, or they're at 3 hearts or less, where any heal will do. */
     private static boolean fitsMissingHealth(ServerPlayer player, int heal) {
+        return heal > 0 && (isLow(player) || fitsExactly(player, heal));
+    }
+
+    /** Empty Overguard hearts count as missing health: healing past full health fills them, so none is wasted. */
+    private static boolean fitsExactly(ServerPlayer player, int heal) {
         return heal > 0 && player.getMaxHealth() - player.getHealth() + OverguardEffect.space(player) >= heal;
+    }
+
+    /** At or below this much health, a health potion is drunk even if some of it is wasted. */
+    private static final float LOW_HEALTH = 6.0F;
+
+    private static boolean isLow(ServerPlayer player) {
+        return player.getHealth() <= LOW_HEALTH;
     }
 
     // Positive Imbibition: only regular drinkable potions, and never one that would also hurt the player

@@ -1,0 +1,14 @@
+{
+  "enchantment": "funkysenchants:containment",
+  "max_level": 1,
+  "drain": 15,
+  "drainPerLevel": 0,
+  "incompatible": [
+    "funkysenchants:capacity",
+    "funkysenchants:endbound",
+    "funkysenchants:attraction"
+  ],
+  "description": [
+    "A placed shulker box chains up a weakened creature, or a tamed one, and holds it."
+  ]
+}

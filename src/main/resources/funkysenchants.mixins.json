@@ -9,6 +9,7 @@
     "AbstractHorseMixin",
     "DragonBreathItemMixin",
     "AvoidEntityGoalMixin",
+    "BlockEntityMixin",
     "BookItemMixin",
     "CreeperAccessor",
     "CrossbowItemMixin",
@@ -31,6 +32,7 @@
     "RegenerationMobEffectMixin",
     "RepairItemRecipeMixin",
     "ServerLevelMixin",
+    "ShulkerBoxBlockEntityMixin",
     "SlotMixin",
     "TamingMixins$CatMixin",
     "TamingMixins$OcelotMixin",
@@ -45,6 +47,7 @@
   "client": [
     "client.ElytraLayerMixin",
     "client.GameRendererMixin",
+    "client.GuiAccessor",
     "client.GuiHeartMixin",
     "client.ItemRendererMixin",
     "client.LocalPlayerMixin",

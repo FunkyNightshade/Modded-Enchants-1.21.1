@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.draconic_overguard",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:draconic_overguard'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 204,
+  "sortnum": 205,
   "read_by_default": true,
   "pages": [
     {

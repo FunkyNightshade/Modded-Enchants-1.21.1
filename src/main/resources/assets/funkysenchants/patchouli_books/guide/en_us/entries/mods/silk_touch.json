@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.silk_touch",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:silk_touch'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 214,
+  "sortnum": 215,
   "read_by_default": true,
   "pages": [
     {

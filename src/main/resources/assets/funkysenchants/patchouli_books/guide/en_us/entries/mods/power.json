@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.power",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:power'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 123,
+  "sortnum": 126,
   "read_by_default": true,
   "pages": [
     {

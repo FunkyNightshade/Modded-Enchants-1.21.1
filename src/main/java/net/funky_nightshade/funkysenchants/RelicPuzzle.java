@@ -112,11 +112,93 @@ public record RelicPuzzle(List<Integer> types, List<Integer> rotations, List<Int
      */
     public record Segment(int cell, int in, int out) {}
 
-    /** A beam's path through the grid, and the target it reached (-1 if none). */
-    public record Beam(List<Segment> segments, int target) {
+    /**
+     * A beam's path through the grid, the target it reached (-1 if none), and the beam it ran head-on into, the two
+     * cancelling out on the edge between their last tiles (-1 if none; see {@link #collide}).
+     */
+    public record Beam(List<Segment> segments, int target, int met) {
+        public Beam(List<Segment> segments, int target) {
+            this(segments, target, -1);
+        }
+
         public boolean reached() {
             return target >= 0;
         }
+    }
+
+    /**
+     * Beams that run into each other head-on, crossing the same edge between two tiles from opposite sides, cancel
+     * out: both stop on that edge, and neither goes on to a target. They're taken to travel a tile a step from their
+     * sources together, so of the edges they'd both cross they meet at the one they'd reach soonest together; the
+     * earliest meeting is settled first, as it cuts off what came after. Only beams carrying a gem ({@code beamGems},
+     * in source order) take part: a source without one sends nothing out. Beams crossing over or under one another
+     * don't meet. {@code size} is the grid's width.
+     */
+    public static List<Beam> collide(List<Beam> traced, List<Integer> beamGems, int size) {
+        return collide(traced, beamGems, size, -1);
+    }
+
+    /**
+     * As {@link #collide(List, List, int)}, but where a pair of beams meet along a stretch, on an edge of {@code prefer}
+     * (the tile just turned, say) if any edge of it is on that stretch. Where they meet makes no odds to whether it's
+     * solved, only to where it's drawn.
+     */
+    public static List<Beam> collide(List<Beam> traced, List<Integer> beamGems, int size, int prefer) {
+        List<Beam> beams = new ArrayList<>(traced);
+        while (true) {
+            int bestA = -1, bestB = -1, bestI = -1, bestJ = -1, bestTime = Integer.MAX_VALUE;
+            for (int a = 0; a < beams.size(); a++) {
+                if (a >= beamGems.size() || beamGems.get(a) == NO_GEM || beams.get(a).met() >= 0) continue;
+                for (int b = a + 1; b < beams.size(); b++) {
+                    if (b >= beamGems.size() || beamGems.get(b) == NO_GEM || beams.get(b).met() >= 0) continue;
+                    List<Segment> sa = beams.get(a).segments(), sb = beams.get(b).segments();
+                    // This pair's soonest meeting, and its soonest on an edge of the preferred tile
+                    int pairI = -1, pairJ = -1, pairTime = Integer.MAX_VALUE, preferI = -1, preferJ = -1, preferTime = Integer.MAX_VALUE;
+                    for (int i = 0; i < sa.size(); i++) {
+                        Segment x = sa.get(i);
+                        if (x.out() < 0) continue;
+                        int nx = x.cell() % size + DX[x.out()], ny = x.cell() / size + DY[x.out()];
+                        if (nx < 0 || ny < 0 || nx >= size || ny >= size) continue;
+                        int across = ny * size + nx;
+                        for (int j = 0; j < sb.size(); j++) {
+                            Segment y = sb.get(j);
+                            // Out of the tile across that edge, back toward this one: head-on at the edge
+                            boolean headOn = y.cell() == across && y.out() == (x.out() + 2) % 4;
+                            int time = Math.max(i, j);
+                            if (!headOn) continue;
+                            if (time < pairTime) {
+                                pairTime = time;
+                                pairI = i;
+                                pairJ = j;
+                            }
+                            if ((x.cell() == prefer || across == prefer) && time < preferTime) {
+                                preferTime = time;
+                                preferI = i;
+                                preferJ = j;
+                            }
+                        }
+                    }
+                    if (pairI >= 0 && pairTime < bestTime) {
+                        bestTime = pairTime;
+                        bestA = a;
+                        bestB = b;
+                        bestI = preferI >= 0 ? preferI : pairI;
+                        bestJ = preferI >= 0 ? preferJ : pairJ;
+                    }
+                }
+            }
+            if (bestA < 0) return beams;
+            beams.set(bestA, cutOff(beams.get(bestA), bestI, bestB));
+            beams.set(bestB, cutOff(beams.get(bestB), bestJ, bestA));
+        }
+    }
+
+    /**
+     * The beam stopped at the far edge of its {@code index}th tile (its last segment still leaving by that side, so it
+     * reaches the edge), where it met beam {@code met}.
+     */
+    private static Beam cutOff(Beam beam, int index, int met) {
+        return new Beam(new ArrayList<>(beam.segments().subList(0, index + 1)), -1, met);
     }
 
     /**

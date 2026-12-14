@@ -1,0 +1,13 @@
+{
+  "enchantment": "funkysenchants:attraction",
+  "max_level": 3,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": [
+    "funkysenchants:endbound",
+    "funkysenchants:containment"
+  ],
+  "description": [
+    "A placed shulker box draws in nearby items."
+  ]
+}

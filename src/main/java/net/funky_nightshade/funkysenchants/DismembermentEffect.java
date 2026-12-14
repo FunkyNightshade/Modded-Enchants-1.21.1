@@ -60,9 +60,12 @@ public final class DismembermentEffect {
     static final int LIE_TICKS = 10;
     private static final double SEND_RANGE = 64.0;
 
-    /** {@code distilled}: made with Experience Distillation, so the loot comes out as experience instead. */
+    /**
+     * {@code distilled}: made with Experience Distillation, so the loot comes out as experience instead.
+     * {@code stowing}: made with Stowing, so the loot goes into the killer's inventory (null if not).
+     */
     private record PendingLoot(ServerLevel level, LivingEntity victim, DamageSource source, Vec3 at, long when,
-                               boolean head, boolean bloody, boolean distilled) {}
+                               boolean head, boolean bloody, boolean distilled, StowingEffect.Kill stowing) {}
 
     private static final List<PendingLoot> pending = new ArrayList<>();
     private static final List<Entity> toRemove = new ArrayList<>();
@@ -112,6 +115,7 @@ public final class DismembermentEffect {
         boolean bloody = !(victim instanceof AbstractSkeleton);
         // Decided now, while the killer still holds the weapon they made the kill with
         boolean distilled = ExperienceDistillationEffect.distills(victim, source);
+        StowingEffect.Kill stowing = StowingEffect.forKill(source);
         float yaw = victim.yBodyRot;
         Vec3 origin = victim.position();
         float scale = victim.getBbHeight() / 1.95F;
@@ -129,7 +133,7 @@ public final class DismembermentEffect {
             DismembermentPhysics.Landing landing = DismembermentPhysics.land(level,
                     origin.add(DismembermentPhysics.offset(part, yaw, scale)), velocity);
             pending.add(new PendingLoot(level, victim, source, landing.at(),
-                    level.getGameTime() + landing.ticks() + LIE_TICKS, part == HEAD && headshot, bloody, distilled));
+                    level.getGameTime() + landing.ticks() + LIE_TICKS, part == HEAD && headshot, bloody, distilled, stowing));
         }
         PacketDistributor.sendToPlayersNear(level, null, origin.x, origin.y, origin.z, SEND_RANGE,
                 new DismembermentPayload(victim.getId(), origin.toVector3f(), yaw, scale, severed, bloody, velocities));
@@ -190,11 +194,15 @@ public final class DismembermentEffect {
             ExperienceDistillationEffect.distill(level, victim, loot.at().add(0, 0.1, 0), drops, !head.isEmpty());
             return;
         }
+        List<ItemEntity> items = new ArrayList<>();
         for (ItemStack drop : drops) {
             ItemEntity item = new ItemEntity(level, loot.at().x, loot.at().y + 0.1, loot.at().z, drop);
             item.setDefaultPickUpDelay();
-            level.addFreshEntity(item);
+            items.add(item);
         }
+        // Stowing: into the killer's inventory, and whatever doesn't fit drops where the part landed
+        if (loot.stowing() != null) StowingEffect.stow(loot.stowing(), items);
+        for (ItemEntity item : items) level.addFreshEntity(item);
     }
 
     /** The mobs with a vanilla head item, which a severed head drops. */

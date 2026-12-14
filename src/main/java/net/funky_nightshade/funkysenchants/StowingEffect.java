@@ -54,19 +54,35 @@ public final class StowingEffect {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onLivingDrops(LivingDropsEvent event) {
-        DamageSource source = event.getSource();
-        if (!(source.getEntity() instanceof ServerPlayer player)) return;
+        Kill kill = forKill(event.getSource());
+        if (kill != null) stow(kill.player(), event.getDrops(), kill.ranged());
+    }
+
+    /** Who stows a kill's drops, and whether they come in by ender pearl (a kill from range). */
+    record Kill(ServerPlayer player, boolean ranged) {}
+
+    /**
+     * The player who stows the drops of a kill made with this damage, or null if it wasn't made with Stowing. Decide it
+     * at the kill, while the killer still holds the weapon they made it with.
+     */
+    static Kill forKill(DamageSource source) {
+        if (!(source.getEntity() instanceof ServerPlayer player)) return null;
         // The weapon the kill was made with: the bow or crossbow for an arrow, otherwise what's in hand
         ItemStack weapon = source.getWeaponItem();
         if (weapon == null || weapon.isEmpty()) weapon = player.getMainHandItem();
-        if (ModdedGear.netLevel(weapon, KEY) <= 0) return;
+        if (ModdedGear.netLevel(weapon, KEY) <= 0) return null;
         // A kill from range (an arrow, a bolt, a thrown trident) pulls its drops in by ender pearl
-        boolean ranged = source.getDirectEntity() != player;
-        stow(player, event.getDrops(), ranged);
+        return new Kill(player, source.getDirectEntity() != player);
     }
 
     private static void stow(ServerPlayer player, Collection<ItemEntity> drops) {
         stow(player, drops, false);
+    }
+
+    /** Stows drops that come later from a kill (Dismemberment's severed parts), if its killer is still around. */
+    static void stow(Kill kill, Collection<ItemEntity> drops) {
+        if (kill.player().isRemoved() || !kill.player().isAlive()) return;
+        stow(kill.player(), drops, kill.ranged());
     }
 
     /**

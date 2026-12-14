@@ -1,0 +1,13 @@
+{
+  "enchantment": "funkysenchants:capacity",
+  "max_level": 5,
+  "drain": 6,
+  "drainPerLevel": 3,
+  "incompatible": [
+    "funkysenchants:endbound",
+    "funkysenchants:containment"
+  ],
+  "description": [
+    "Each level adds a row to a shulker box."
+  ]
+}

@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.experienced_hunter",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:experienced_hunter'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 205,
+  "sortnum": 206,
   "read_by_default": true,
   "pages": [
     {

@@ -5,6 +5,8 @@
   "drainPerLevel": 0,
   "incompatible": [],
   "description": [
-    "Drops go straight to your inventory."
+    "Drops go straight to your inventory.",
+    "Stowing costs an enderpearl for ranged kills.",
+    "Stowing returns a lost trident."
   ]
 }

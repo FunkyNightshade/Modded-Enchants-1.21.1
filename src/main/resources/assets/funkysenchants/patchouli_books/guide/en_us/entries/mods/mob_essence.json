@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.mob_essence",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:mob_essence'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 210,
+  "sortnum": 211,
   "read_by_default": true,
   "pages": [
     {

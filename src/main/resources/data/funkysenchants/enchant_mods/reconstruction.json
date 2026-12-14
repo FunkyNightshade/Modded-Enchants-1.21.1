@@ -6,8 +6,7 @@
   "incompatible": [
     "minecraft:mending",
     "minecraft:infinity",
-    "funkysenchants:spectral_stride",
-    "funkysenchants:spider_legs"
+    "funkysenchants:spectral_stride"
   ],
   "description": [
     "Uses materials within your inventory to repair itself."

@@ -120,13 +120,45 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPickup(Player player) {
-            return !isSlotBound(getContainerSlot()) && super.mayPickup(player);
+            return !isSlotBound(getContainerSlot()) && !capacityLocked(getContainerSlot()) && super.mayPickup(player);
         }
 
         @Override
         public int getMaxStackSize() {
             return 1;
         }
+    }
+
+    /**
+     * Whether this slot's mod holds up a shulker box's rows that still hold items: taking it out (Capacity, or a tainted
+     * mod with Capacity among its traits) would leave the box fewer rows than its contents fill, so it stays until
+     * they're emptied.
+     */
+    public boolean capacityLocked(int slot) {
+        ItemStack gear = gearContainer.getItem(0);
+        if (!ModdedGear.isShulkerBox(gear) || modContainer.getItem(slot).isEmpty()) return false;
+        int filled = filledRows(gear);
+        if (filled <= net.funky_nightshade.funkysenchants.CapacityShulker.VANILLA_ROWS) return false;
+        // The box as it would be without this slot's mod
+        List<ItemStack> without = new ArrayList<>(MOD_SLOTS);
+        for (int i = 0; i < MOD_SLOTS; i++) without.add(i == slot ? ItemStack.EMPTY : modContainer.getItem(i).copy());
+        ItemStack after = gear.copy();
+        after.set(FunkysEnchants.INSTALLED_MODS.get(), ItemContainerContents.fromItems(without));
+        int rowsAfter = net.funky_nightshade.funkysenchants.CapacityShulker.VANILLA_ROWS
+                + ModdedGear.netLevel(after, net.funky_nightshade.funkysenchants.CapacityShulker.KEY);
+        int rowsNow = net.funky_nightshade.funkysenchants.CapacityShulker.VANILLA_ROWS
+                + ModdedGear.netLevel(gear, net.funky_nightshade.funkysenchants.CapacityShulker.KEY);
+        return rowsAfter < rowsNow && rowsAfter < filled;
+    }
+
+    /** How many rows of a shulker box hold items, up to the last one with anything in it. */
+    private static int filledRows(ItemStack box) {
+        ItemContainerContents contents = box.getOrDefault(net.minecraft.core.component.DataComponents.CONTAINER,
+                ItemContainerContents.EMPTY);
+        for (int slot = contents.getSlots() - 1; slot >= 0; slot--) {
+            if (!contents.getStackInSlot(slot).isEmpty()) return slot / net.funky_nightshade.funkysenchants.CapacityShulker.COLUMNS + 1;
+        }
+        return 0;
     }
 
     /** The mod slot (0 to {@link #MOD_SLOTS} - 1) this menu slot is, or -1 if it's another slot. */
@@ -214,13 +246,16 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         return hasGear() ? ModPointSystem.slotReductions(gearContainer.getItem(0), slot) : 0;
     }
 
+    /** Moddable gear, or a spyglass, which takes lenses (see {@link net.funky_nightshade.funkysenchants.SpyglassLenses}). */
     private static boolean isGear(ItemStack s) {
-        return ModdedGear.isModdable(s);
+        return ModdedGear.isModdable(s) || s.is(net.minecraft.world.item.Items.SPYGLASS);
     }
 
     private boolean canInstall(ItemStack token, int slotIndex) {
         ItemStack gear = gearContainer.getItem(0);
         if (gear.isEmpty()) return false;
+        // A spyglass takes lenses and nothing else, in any of its slots; lenses go on nothing else
+        if (gear.is(net.minecraft.world.item.Items.SPYGLASS)) return net.funky_nightshade.funkysenchants.SpyglassLenses.isLens(token);
         if (token.is(FunkysEnchants.TAINTED_MOD_ITEM.get())) return canInstallTainted(token, slotIndex, gear);
         if (!token.is(FunkysEnchants.ENCHANT_MOD_ITEM.get())) return false;
         EnchantMod mod = token.get(FunkysEnchants.ENCHANT_MOD.get());
@@ -599,7 +634,8 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                     || getCarried().is(FunkysEnchants.BOUND_CIPHER_ITEM.get()))) {
             if (player.level().isClientSide) return;
             ItemStack gear = gearContainer.getItem(0);
-            if (gear.isEmpty()) return;
+            // A spyglass's lens slots never bind
+            if (gear.isEmpty() || gear.is(net.minecraft.world.item.Items.SPYGLASS)) return;
             boolean cipher = getCarried().is(FunkysEnchants.BOUND_CIPHER_ITEM.get());
             // An empty Bound Cipher does nothing until it's refilled with a Potion of Cursing
             if (cipher && !player.hasInfiniteMaterials()
@@ -628,7 +664,8 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                 && getCarried().is(FunkysEnchants.DRAIN_REDUCER_ITEM.get())) {
             if (player.level().isClientSide) return;
             ItemStack gear = gearContainer.getItem(0);
-            if (gear.isEmpty()) return;
+            // Lenses drain nothing: a reducer would be wasted on a spyglass
+            if (gear.isEmpty() || gear.is(net.minecraft.world.item.Items.SPYGLASS)) return;
             int modSlot = slotId - MOD_START;
             int reductions = ModPointSystem.slotReductions(gear, modSlot);
             if (reductions >= 1) return;
@@ -636,9 +673,12 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             ModPointSystem.setSlotReductions(gear, modSlot, reductions + 1);
             gearContainer.setChanged();
 
-            ItemStack upgrade = getCarried();
-            upgrade.shrink(1);
-            setCarried(upgrade.isEmpty() ? ItemStack.EMPTY : upgrade);
+            // Creative players never use it up
+            if (!player.hasInfiniteMaterials()) {
+                ItemStack upgrade = getCarried();
+                upgrade.shrink(1);
+                setCarried(upgrade.isEmpty() ? ItemStack.EMPTY : upgrade);
+            }
             playSound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F,
                     0.9F + player.getRandom().nextFloat() * 0.1F);
             return;
@@ -687,7 +727,8 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             if (index < INV_START) {                                   // bench -> inventory
                 moved = moveItemStackTo(stack, INV_START, HOTBAR_END, true);
             } else if (stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get())
-                    || stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get())) { // inventory -> mod slots
+                    || stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get())
+                    || net.funky_nightshade.funkysenchants.SpyglassLenses.isLens(stack)) { // inventory -> mod slots
                 moved = moveItemStackTo(stack, MOD_START, INV_START, false);
             } else {                                                    // inventory -> gear slot
                 moved = moveItemStackTo(stack, 0, 1, false);

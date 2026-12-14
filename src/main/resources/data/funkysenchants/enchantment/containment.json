@@ -1,0 +1,22 @@
+{
+  "description": {
+    "translate": "enchantment.funkysenchants.containment"
+  },
+  "supported_items": "#funkysenchants:enchantable/containment",
+  "primary_items": "#funkysenchants:enchantable/containment",
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 15,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "any"
+  ],
+  "effects": {}
+}

@@ -1,0 +1,14 @@
+{
+  "enchantment": "funkysenchants:endbound",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [
+    "funkysenchants:capacity",
+    "funkysenchants:attraction",
+    "funkysenchants:containment"
+  ],
+  "description": [
+    "On death, goes to your ender chest. On a shulker box, it opens your ender chest."
+  ]
+}

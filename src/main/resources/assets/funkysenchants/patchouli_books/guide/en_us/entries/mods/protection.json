@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.protection",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:protection'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 124,
+  "sortnum": 127,
   "read_by_default": true,
   "pages": [
     {

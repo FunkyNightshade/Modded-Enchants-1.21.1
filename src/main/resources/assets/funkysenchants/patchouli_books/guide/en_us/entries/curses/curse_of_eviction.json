@@ -1,0 +1,24 @@
+{
+  "name": "enchantment.funkysenchants.curse_of_eviction",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:curse_of_eviction'}]",
+  "category": "funkysenchants:curses",
+  "sortnum": 8,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:curse_of_eviction",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Summary",
+      "text": "Every 5 to 15 seconds, a placed shulker box opens and throws out a random item it holds, then closes|Only while it holds something, and has room to open|On a Containment box, it frees the creature instead, even from a box you carry",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:shulker_box"
+    }
+  ]
+}

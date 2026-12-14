@@ -43,7 +43,44 @@ public final class FunkysConfig {
     }
 
     static void onConfigChanged(ModConfigEvent event) {
-        if (event.getConfig().getSpec() == spec) version++;
+        if (event.getConfig().getSpec() != spec) return;
+        if (!(event instanceof ModConfigEvent.Unloading) && loaded()) addNewBuiltInDrops();
+        version++;
+    }
+
+    /**
+     * Gives a config the built-in drops added since it was written: a saved list always wins over its default, so
+     * without this an older config would never drop (or rank the rarity of) mods added later. Each built-in drop is
+     * added to its tier once, then remembered in {@link #KNOWN_DROPS}, so one taken out of a tier on purpose stays out.
+     */
+    private static void addNewBuiltInDrops() {
+        java.util.Set<String> known = new java.util.HashSet<>(KNOWN_DROPS.value.get());
+        java.util.Set<String> nowKnown = new java.util.LinkedHashSet<>(known);
+        boolean changed = false;
+        for (L<ModDropTier.Drop> tier : List.of(COMMON_SOURCES, EPIC_SOURCES, LEGENDARY_SOURCES)) {
+            List<String> entries = new ArrayList<>(tier.value.get());
+            boolean tierChanged = false;
+            for (String builtIn : tier.def) {
+                nowKnown.add(builtIn);
+                if (known.contains(builtIn)) continue;
+                ModDropTier.Drop drop = tier.parse(builtIn);
+                // Already there (written out in any form that means the same)?
+                if (entries.stream().anyMatch(entry -> entry.trim().equals(builtIn)
+                        || drop != null && drop.equals(tier.parse(entry)))) continue;
+                entries.add(builtIn);
+                tierChanged = true;
+                FunkysEnchants.LOGGER.info("Config: added the new built-in drop \"{}\"", builtIn);
+            }
+            if (tierChanged) {
+                tier.value.set(entries);
+                changed = true;
+            }
+        }
+        if (!nowKnown.equals(known)) {
+            KNOWN_DROPS.value.set(new ArrayList<>(nowKnown));
+            changed = true;
+        }
+        if (changed) spec.save();
     }
 
     // ---------------------------------------------------------------- value wrappers
@@ -232,15 +269,15 @@ public final class FunkysConfig {
             "minecraft:soul_speed", "minecraft:sweeping_edge", "minecraft:swift_sneak", "minecraft:thorns",
             "minecraft:unbreaking", "minecraft:vanishing_curse", "minecraft:wind_burst",
 
-            "funkysenchants:animal_husbandry", "funkysenchants:augmenting_protection", "funkysenchants:backstabber",
-            "funkysenchants:bridging", "funkysenchants:cat_aura", "funkysenchants:conscription",
+            "funkysenchants:animal_husbandry", "funkysenchants:attraction", "funkysenchants:augmenting_protection", "funkysenchants:backstabber",
+            "funkysenchants:bridging", "funkysenchants:capacity", "funkysenchants:cat_aura", "funkysenchants:conscription", "funkysenchants:containment",
             "funkysenchants:curse_of_affiliation", "funkysenchants:curse_of_buoyancy",
             "funkysenchants:curse_of_clumsiness", "funkysenchants:curse_of_deconstruction",
             "funkysenchants:curse_of_disorientation", "funkysenchants:curse_of_duplication",
-            "funkysenchants:curse_of_encumberment", "funkysenchants:curse_of_gluttony",
+            "funkysenchants:curse_of_encumberment", "funkysenchants:curse_of_eviction", "funkysenchants:curse_of_gluttony",
             "funkysenchants:curse_of_hostility", "funkysenchants:curse_of_magnetism", "funkysenchants:defuser",
             "funkysenchants:destructive_sneak", "funkysenchants:deteriorating_aspect", "funkysenchants:disarming",
-            "funkysenchants:dismemberment", "funkysenchants:draconic_overguard", "funkysenchants:ender_eyes",
+            "funkysenchants:dismemberment", "funkysenchants:draconic_overguard", "funkysenchants:endbound", "funkysenchants:ender_eyes",
             "funkysenchants:equine_tether", "funkysenchants:experience_distillation",
             "funkysenchants:experienced_hunter", "funkysenchants:explosive_arrows", "funkysenchants:gambler",
             "funkysenchants:heating", "funkysenchants:homing", "funkysenchants:icarus", "funkysenchants:imbibition",
@@ -302,18 +339,18 @@ public final class FunkysConfig {
      */
     private static final Map<String, String> DRAIN_DEFAULTS = Map.ofEntries(
             Map.entry("minecraft:binding_curse", "5 0"), Map.entry("minecraft:vanishing_curse", "5 0"),
-            Map.entry("funkysenchants:animal_husbandry", "8 0"), Map.entry("funkysenchants:augmenting_protection", "10 2"),
+            Map.entry("funkysenchants:animal_husbandry", "8 0"), Map.entry("funkysenchants:attraction", "8 2"), Map.entry("funkysenchants:augmenting_protection", "10 2"),
             Map.entry("funkysenchants:backstabber", "10 2"), Map.entry("funkysenchants:bridging", "10 0"),
-            Map.entry("funkysenchants:cat_aura", "8 2"), Map.entry("funkysenchants:conscription", "12 0"),
+            Map.entry("funkysenchants:capacity", "6 3"), Map.entry("funkysenchants:cat_aura", "8 2"), Map.entry("funkysenchants:conscription", "12 0"), Map.entry("funkysenchants:containment", "15 0"),
             Map.entry("funkysenchants:curse_of_affiliation", "5 0"), Map.entry("funkysenchants:curse_of_buoyancy", "5 0"),
             Map.entry("funkysenchants:curse_of_clumsiness", "5 0"), Map.entry("funkysenchants:curse_of_deconstruction", "5 0"),
             Map.entry("funkysenchants:curse_of_disorientation", "5 0"), Map.entry("funkysenchants:curse_of_duplication", "5 0"),
-            Map.entry("funkysenchants:curse_of_encumberment", "5 0"), Map.entry("funkysenchants:curse_of_gluttony", "5 0"),
+            Map.entry("funkysenchants:curse_of_encumberment", "5 0"), Map.entry("funkysenchants:curse_of_eviction", "5 0"), Map.entry("funkysenchants:curse_of_gluttony", "5 0"),
             Map.entry("funkysenchants:curse_of_hostility", "5 0"), Map.entry("funkysenchants:curse_of_magnetism", "5 0"),
             Map.entry("funkysenchants:defuser", "6 2"), Map.entry("funkysenchants:destructive_sneak", "10 5"),
             Map.entry("funkysenchants:deteriorating_aspect", "10 0"), Map.entry("funkysenchants:disarming", "8 2"),
             Map.entry("funkysenchants:dismemberment", "8 2"), Map.entry("funkysenchants:draconic_overguard", "10 2"),
-            Map.entry("funkysenchants:ender_eyes", "8 2"), Map.entry("funkysenchants:equine_tether", "10 0"),
+            Map.entry("funkysenchants:endbound", "10 0"), Map.entry("funkysenchants:ender_eyes", "8 2"), Map.entry("funkysenchants:equine_tether", "10 0"),
             Map.entry("funkysenchants:experience_distillation", "10 0"), Map.entry("funkysenchants:experienced_hunter", "10 0"),
             Map.entry("funkysenchants:explosive_arrows", "12 0"), Map.entry("funkysenchants:gambler", "10 0"),
             Map.entry("funkysenchants:heating", "4 0"), Map.entry("funkysenchants:homing", "12 0"),
@@ -400,6 +437,11 @@ public final class FunkysConfig {
             "Chance each legendary source drops its mod, unless the source gives its own", false);
     public static final L<ModDropTier.Drop> LEGENDARY_SOURCES = list("drops.legendary.sources",
             ModDropTier.configDefaults(new LegendaryMod()), SOURCES_HELP, ModDropTier::parseDrop);
+    /** Built-in drops this config has been given already (see {@link #addNewBuiltInDrops}). */
+    private static final L<String> KNOWN_DROPS = list("drops.known_built_in", List.of(),
+            "Built-in drops this config has already been given. When an update adds new ones they're added to their "
+                    + "tier's sources once, then listed here, so any you remove stay removed. Best left alone.",
+            text -> text);
 
     public static final L<ModDropTier.Drop> EXTRA_SOURCES = list("drops.extra.sources", List.of(),
             "More places mods drop, for any enchantment: vanilla ones, other mods' or this mod's own, in the same "
@@ -736,6 +778,10 @@ public final class FunkysConfig {
     public static final I TUNING_SPOTTER_MARK_DURATION = ticks("tuning.spotter.mark_duration", 100, "How long a mark lasts");
     public static final I TUNING_SPOTTER_RELOCK_DELAY = ticks("tuning.spotter.relock_delay", 60, "Wait after a mark before locking on again");
     public static final D TUNING_SPOTTER_RANGE = d("tuning.spotter.range", 60, 0, 4096, "How far you can lock on", false);
+    public static final D TUNING_CONTAINMENT_RANGE = d("tuning.containment.range", 5, 0, 32, "Blocks a placed Containment shulker box reaches out to chain a creature from", false);
+    public static final D TUNING_ATTRACTION_RANGE = d("tuning.attraction.range_per_level", 5, 0, 64, "Blocks a placed Attraction shulker box draws items in from, per level", false);
+    public static final I TUNING_CURSE_OF_EVICTION_MIN = ticks("tuning.curse_of_eviction.min_interval", 100, "Shortest time between a Curse of Eviction shulker box throwing an item out");
+    public static final I TUNING_CURSE_OF_EVICTION_MAX = ticks("tuning.curse_of_eviction.max_interval", 300, "Longest time between a Curse of Eviction shulker box throwing an item out");
     public static final I TUNING_STOWING_TRIDENT_RETURN_TIME = ticks("tuning.stowing.trident_return_time", 100, "Time before a thrown trident returns to the stow");
     public static final I TUNING_SUMMONER_CHARGE_TIME = ticks("tuning.summoner.charge_time", 1200, "Time to recharge a summon");
     public static final I TUNING_SUMMONER_SUMMON_LIFETIME = ticks("tuning.summoner.summon_lifetime", 1200, "How long a summon lasts");
@@ -806,30 +852,34 @@ public final class FunkysConfig {
             List.of("funkysenchants:tainted_mod 0.05", "funkysenchants:capacity_augment 0.05", "mod 0.1"),
             "Items a legendary relic" + RELIC_LOOT_COMMENT, RelicLoot::parse);
     public static final F RELIC_RUSTY_CHANCE = f("relics.resistant_tiles.chance", 0.15, 0, 1,
-            "Chance each tile (other than a source) is resistant: rusted in, stuck for 1 to 3 taps before it turns (0.15 while testing; meant to be 0.05)", true);
+            "Chance each tile (other than a source) is resistant: rusted in, stuck for 1 to 3 taps before it turns", true);
     public static final F RELIC_COBWEB_TILE_CHANCE = f("relics.webbed_tiles.chance", 0.1, 0, 1,
             "Chance each tile (other than a source, and one that isn't resistant) is webbed: it can't turn until a beam burns its cobwebs away", true);
-    public static final F RELIC_CHEST_CHANCE = f("relics.chests.chance", 0.075, 0, 1, "Chance a chest holds a relic", true);
+    public static final L<RelicChance> RELIC_LOOT_TABLES = list("relics.chests.loot_table_chances",
+            List.of("chests/end_city_treasure 0.3", "chests/stronghold_ 0.15", "chests/nether_bridge 0.3",
+                    "chests/bastion_ 0.3", "chests/buried_treasure 0.3", "chests/shipwreck_treasure 0.3",
+                    "chests/shipwreck_ 0.15", "chests/desert_pyramid 0.15", "chests/jungle_temple 0.15",
+                    "chests/simple_dungeon 0.15", "chests/ruined_portal 0.15", "chests/underwater_ruin_ 0.15",
+                    "chests/trial_chambers/reward 0.15", "chests/trial_chambers/reward_ominous 0.25",
+                    "archaeology/desert_pyramid 0.1", "archaeology/desert_well 0.1", "archaeology/ocean_ruin_ 0.1",
+                    "archaeology/trail_ruins_ 0.1", "archaeology/ 0.05"),
+            "Each loot table's chance of a relic: \"<loot table> <chance>\", the loot table being the start of a path "
+                    + "(\"chests/bastion_ 0.3\" is every bastion chest; \"archaeology/\" is all suspicious sand and "
+                    + "gravel, where a relic replaces what it would have found). Where several match, the longest wins. "
+                    + "Trial chamber vaults are chests/trial_chambers/reward and reward_ominous", RelicChance::parse);
+    public static final F RELIC_SOURCE_LOOT_CHANCE = f("relics.source_loot.chance", 0.1, 0, 1,
+            "Chance a cracked relic's reward is an item from the loot table it was found in (a chest, a vault, "
+                    + "brushed sand or gravel; a random Overworld chest's for one found anywhere else), never another "
+                    + "relic, in place of its usual reward", true);
     public static final B RELIC_EVERY_CHEST = b("relics.chests.every_chest", true,
-            "Whether every container's loot (any loot table under chests/, other mods' included) can hold a relic. Off, only the listed ones can");
-    public static final L<String> RELIC_CHESTS = list("relics.chests.loot_tables", List.of(),
-            "Loot tables that can hold a relic when not every chest can (the start of a path: \"chests/bastion_\" is every bastion chest)", s -> s);
-    public static final F RELIC_RICH_CHEST_CHANCE = f("relics.chests.rich.chance", 0.15, 0, 1,
-            "Chance a rich chest (below) holds a relic, in place of the usual chance", true);
-    public static final L<String> RELIC_RICH_CHESTS = list("relics.chests.rich.loot_tables",
-            List.of("chests/end_city_treasure", "chests/bastion_", "chests/nether_bridge", "chests/stronghold_",
-                    "chests/buried_treasure", "chests/shipwreck_treasure"),
-            "Rich chests, with their own chance of a relic (the start of a path: \"chests/bastion_\" is every bastion chest)", s -> s);
-    public static final F RELIC_VAULT_CHANCE = f("relics.vaults.chance", 0.15, 0, 1,
-            "Chance a trial chamber vault's reward includes a relic", true);
-    public static final F RELIC_OMINOUS_VAULT_CHANCE = f("relics.vaults.ominous_chance", 0.25, 0, 1,
-            "Chance an ominous vault's reward includes a relic", true);
-    public static final F RELIC_ARCHAEOLOGY_CHANCE = f("relics.archaeology.chance", 0.05, 0, 1,
-            "Chance brushing suspicious sand or gravel turns up a relic (in place of what it would have found)", true);
-    public static final F RELIC_CHEST_WEIGHT_COMMON = f("relics.chests.common.weight", 70, 0, 1000,
+            "Whether every other container (any loot table under chests/, other mods' included) can hold a relic too, "
+                    + "at the chance below. Off, only the listed loot tables can");
+    public static final F RELIC_CHEST_CHANCE = f("relics.chests.chance", 0.075, 0, 1,
+            "Chance any other chest holds a relic, when every chest can", true);
+    public static final F RELIC_CHEST_WEIGHT_COMMON = f("relics.chests.common.weight", 50, 0, 1000,
             "How likely a relic found in a chest is common (weights are relative to each other)", false);
-    public static final F RELIC_CHEST_WEIGHT_EPIC = f("relics.chests.epic.weight", 20, 0, 1000, "How likely a relic found in a chest is epic", false);
-    public static final F RELIC_CHEST_WEIGHT_LEGENDARY = f("relics.chests.legendary.weight", 10, 0, 1000, "How likely a relic found in a chest is legendary", false);
+    public static final F RELIC_CHEST_WEIGHT_EPIC = f("relics.chests.epic.weight", 30, 0, 1000, "How likely a relic found in a chest is epic", false);
+    public static final F RELIC_CHEST_WEIGHT_LEGENDARY = f("relics.chests.legendary.weight", 20, 0, 1000, "How likely a relic found in a chest is legendary", false);
     public static final I RELIC_TRADER_PRICE_COMMON = i("relics.wandering_trader.common.price", 8, 1, 64, "Emeralds the wandering trader asks for a common relic", true, -1);
     public static final F RELIC_TRADER_WEIGHT_COMMON = f("relics.wandering_trader.common.weight", 6, 0, 1000, "How likely a wandering trader selling a relic sells a common one (weights are relative to each other)", false);
     public static final I RELIC_TRADER_PRICE_EPIC = i("relics.wandering_trader.epic.price", 20, 1, 64, "Emeralds the wandering trader asks for an epic relic", true, -1);

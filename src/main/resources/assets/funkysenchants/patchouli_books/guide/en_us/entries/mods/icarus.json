@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.icarus",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:icarus'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 207,
+  "sortnum": 208,
   "read_by_default": true,
   "pages": [
     {

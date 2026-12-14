@@ -121,6 +121,10 @@ public class FunkysEnchants {
             CURSED_LOOT_MODIFIER = GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(
                     "cursed_loot", () -> CursedLootModifier.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<ShulkerComponentsLootModifier>>
+            SHULKER_COMPONENTS_LOOT_MODIFIER = GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(
+                    "shulker_components", () -> ShulkerComponentsLootModifier.CODEC);
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantMod>> ENCHANT_MOD =
             DATA_COMPONENTS.registerComponentType("enchant_mod",
                     b -> b.persistent(EnchantMod.CODEC).networkSynchronized(EnchantMod.STREAM_CODEC));
@@ -158,6 +162,18 @@ public class FunkysEnchants {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<RelicPuzzle>> RELIC_PUZZLE =
             DATA_COMPONENTS.registerComponentType("relic_puzzle",
                     b -> b.persistent(RelicPuzzle.CODEC).networkSynchronized(RelicPuzzle.STREAM_CODEC));
+
+    // The loot table a relic was found in (a chest, a vault, brushed sand), which it can hand out an item from when cracked
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.resources.ResourceLocation>> RELIC_SOURCE =
+            DATA_COMPONENTS.registerComponentType("relic_source",
+                    b -> b.persistent(net.minecraft.resources.ResourceLocation.CODEC)
+                            .networkSynchronized(net.minecraft.resources.ResourceLocation.STREAM_CODEC));
+
+    /** The creature a Containment shulker box holds, saved (on the placed box, and on its item). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.world.item.component.CustomData>> CAPTURED_MOB =
+            DATA_COMPONENTS.registerComponentType("captured_mob",
+                    b -> b.persistent(net.minecraft.world.item.component.CustomData.CODEC)
+                            .networkSynchronized(net.minecraft.world.item.component.CustomData.STREAM_CODEC));
 
     // Legacy: whether a Tainted Transmuter's caged skull is a wither skeleton's. Superseded by SKULL_SKIN and only
     // still read so transmuters caught before stray and bogged skulls keep theirs (see RemnantSkin#ofSkull).
@@ -199,6 +215,12 @@ public class FunkysEnchants {
                     () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "relic_turn_" + i))))
                     .toList();
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MODID);
+
+    public static final DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLE_TYPES =
+            DeferredRegister.create(Registries.PARTICLE_TYPE, MODID);
+    /** Attraction's white motes, drawn into an open shulker box (see {@link ShulkerBoxBehaviour}). */
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType>
+            ATTRACTION_MOTE = PARTICLE_TYPES.register("attraction_mote", () -> new net.minecraft.core.particles.SimpleParticleType(false));
 
     public static final DeferredHolder<MenuType<?>, MenuType<ModMenu>> MOD_MENU =
             MENUS.register("mod_menu", () -> IMenuTypeExtension.create(ModMenu::fromNetwork));
@@ -385,6 +407,14 @@ public class FunkysEnchants {
     public static final DeferredItem<net.funky_nightshade.funkysenchants.item.RelicItem> LEGENDARY_RELIC_ITEM = ITEMS.register("legendary_relic",
             () -> new net.funky_nightshade.funkysenchants.item.RelicItem(new Item.Properties().stacksTo(1), 5, 3));
 
+    // Set in a relic's sources to beam their gem's colour; each wears a point per relic cracked
+    public static final DeferredItem<net.funky_nightshade.funkysenchants.item.LensItem> DIAMOND_LENS_ITEM = ITEMS.register("diamond_lens",
+            () -> new net.funky_nightshade.funkysenchants.item.LensItem(new Item.Properties().durability(16), RelicPuzzle.DIAMOND));
+    public static final DeferredItem<net.funky_nightshade.funkysenchants.item.LensItem> AMETHYST_LENS_ITEM = ITEMS.register("amethyst_lens",
+            () -> new net.funky_nightshade.funkysenchants.item.LensItem(new Item.Properties().durability(16), RelicPuzzle.AMETHYST));
+    public static final DeferredItem<net.funky_nightshade.funkysenchants.item.LensItem> EMERALD_LENS_ITEM = ITEMS.register("emerald_lens",
+            () -> new net.funky_nightshade.funkysenchants.item.LensItem(new Item.Properties().durability(16), RelicPuzzle.EMERALD));
+
     // Shimmers blue (ModGlints recolours its glint)
     public static final DeferredItem<DrainReducerItem> DRAIN_REDUCER_ITEM =
             ITEMS.register("drain_reducer", () -> new DrainReducerItem(new Item.Properties().stacksTo(64)
@@ -392,6 +422,22 @@ public class FunkysEnchants {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ModdingBenchMenu>> MODDING_BENCH_MENU =
             MENUS.register("modding_bench_menu", () -> new MenuType<>(ModdingBenchMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    /** A Capacity shulker box's menu, one for each height from 4 rows to 8. */
+    public static final List<DeferredHolder<MenuType<?>, MenuType<net.funky_nightshade.funkysenchants.gui.CapacityShulkerMenu>>>
+            CAPACITY_SHULKER_MENUS = capacityShulkerMenus();
+
+    private static List<DeferredHolder<MenuType<?>, MenuType<net.funky_nightshade.funkysenchants.gui.CapacityShulkerMenu>>> capacityShulkerMenus() {
+        List<DeferredHolder<MenuType<?>, MenuType<net.funky_nightshade.funkysenchants.gui.CapacityShulkerMenu>>> menus = new ArrayList<>();
+        for (int height = CapacityShulker.VANILLA_ROWS + 1; height <= CapacityShulker.MAX_ROWS; height++) {
+            final int rows = height;
+            menus.add(MENUS.register("shulker_box_" + rows + "_rows",
+                    () -> new MenuType<net.funky_nightshade.funkysenchants.gui.CapacityShulkerMenu>(
+                            (id, inventory) -> net.funky_nightshade.funkysenchants.gui.CapacityShulkerMenu.client(rows, id, inventory),
+                            FeatureFlags.DEFAULT_FLAGS)));
+        }
+        return List.copyOf(menus);
+    }
 
 
 
@@ -415,6 +461,9 @@ public class FunkysEnchants {
                 output.accept(COMMON_RELIC_ITEM.get());
                 output.accept(EPIC_RELIC_ITEM.get());
                 output.accept(LEGENDARY_RELIC_ITEM.get());
+                output.accept(DIAMOND_LENS_ITEM.get());
+                output.accept(AMETHYST_LENS_ITEM.get());
+                output.accept(EMERALD_LENS_ITEM.get());
                 // Mods grouped by rarity (common, epic, legendary, then curses); sort is stable, so each group
                 // keeps its usual order
                 List<ItemStack> mods = new ArrayList<>(allMods(parameters.holders()));
@@ -470,10 +519,14 @@ public class FunkysEnchants {
         modEventBus.addListener(MobEssenceAbilities::register);
         modEventBus.addListener(EssenceCapturePayload::register);
         modEventBus.addListener(TracerPayload::register);
+        modEventBus.addListener(ContainmentChainPayload::register);
         modEventBus.addListener(StriderHeatPayload::register);
         modEventBus.addListener(RetrievedItemPayload::register);
         modEventBus.addListener(ModDataSyncPayload::register);
         NeoForge.EVENT_BUS.addListener(ModDataSyncPayload::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(GiveModCommand::register);
+        // A relic open when its player leaves: its gems and reward are settled in time to be saved
+        NeoForge.EVENT_BUS.addListener(net.funky_nightshade.funkysenchants.gui.RelicMenu::onLoggedOut);
         modEventBus.addListener(MobEssenceEffects::makeEssenceFoodsEdible);
         modEventBus.addListener(this::registerEntityAttributes);
         modEventBus.addListener(this::registerSpawnPlacements);
@@ -496,6 +549,7 @@ public class FunkysEnchants {
         BLOCK_ENTITIES.register(modEventBus);
 
         MENUS.register(modEventBus);
+        PARTICLE_TYPES.register(modEventBus);
         SOUND_EVENTS.register(modEventBus);
 
         ENTITY_TYPES.register(modEventBus);
@@ -541,6 +595,8 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new LightFootedEffect());
         NeoForge.EVENT_BUS.register(new TreeFellerEffect());
         NeoForge.EVENT_BUS.register(new StowingEffect());
+        NeoForge.EVENT_BUS.register(new EndboundEffect());
+        NeoForge.EVENT_BUS.register(new Containment());
         NeoForge.EVENT_BUS.register(new ExperienceDistillationEffect());
         NeoForge.EVENT_BUS.register(new TracerEffect());
         NeoForge.EVENT_BUS.register(new DraconicOverguardEffect());

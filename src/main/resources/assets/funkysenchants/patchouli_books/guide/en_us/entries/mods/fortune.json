@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.fortune",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:fortune'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 206,
+  "sortnum": 207,
   "read_by_default": true,
   "pages": [
     {
