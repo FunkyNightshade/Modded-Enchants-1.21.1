@@ -45,14 +45,17 @@
     "WitchMixin"
   ],
   "client": [
+    "client.ClientLanguageMixin",
     "client.ElytraLayerMixin",
     "client.GameRendererMixin",
     "client.GuiAccessor",
     "client.GuiHeartMixin",
     "client.ItemRendererMixin",
+    "client.LivingEntityRendererMixin",
     "client.LocalPlayerMixin",
     "client.MinecraftMixin",
     "client.MouseHandlerMixin",
+    "client.ShulkerBoxRendererMixin",
     "client.WolfModelAccessor"
   ],
   "injectors": {

@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.explosive_arrows",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:explosive_arrows'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 111,
+  "sortnum": 112,
   "read_by_default": true,
   "pages": [
     {

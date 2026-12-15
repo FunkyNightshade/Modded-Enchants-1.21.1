@@ -1,0 +1,24 @@
+{
+  "name": "enchantment.funkysenchants.curse_of_disorder",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:curse_of_disorder'}]",
+  "category": "funkysenchants:curses",
+  "sortnum": 5,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:curse_of_disorder",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Summary",
+      "text": "Every 5 to 15 seconds, a placed shulker box shuffles what it holds: stacks swap places, and with room to spare a stack may split, part of it landing in an empty slot|Incompatible with Containment and Endbound",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:shulker_box"
+    }
+  ]
+}

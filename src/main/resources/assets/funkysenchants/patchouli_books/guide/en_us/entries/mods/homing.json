@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.homing",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:homing'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 115,
+  "sortnum": 116,
   "read_by_default": true,
   "pages": [
     {

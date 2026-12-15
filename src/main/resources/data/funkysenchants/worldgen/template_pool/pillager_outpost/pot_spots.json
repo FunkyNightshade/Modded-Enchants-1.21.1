@@ -1,0 +1,186 @@
+{
+    "elements":  [
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/pot_spot/air",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  114
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/pot_spot/air",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  113
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/pot_spot/air",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  113
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/pot_spot/decorated_pot",
+                                         "processors":  {
+                                                            "processors":  [
+                                                                               {
+                                                                                   "processor_type":  "minecraft:rule",
+                                                                                   "rules":  [
+                                                                                                 {
+                                                                                                     "input_predicate":  {
+                                                                                                                             "predicate_type":  "minecraft:block_match",
+                                                                                                                             "block":  "minecraft:decorated_pot"
+                                                                                                                         },
+                                                                                                     "location_predicate":  {
+                                                                                                                                "predicate_type":  "minecraft:always_true"
+                                                                                                                            },
+                                                                                                     "output_state":  {
+                                                                                                                          "Name":  "minecraft:decorated_pot",
+                                                                                                                          "Properties":  {
+                                                                                                                                             "cracked":  "false",
+                                                                                                                                             "facing":  "north",
+                                                                                                                                             "waterlogged":  "false"
+                                                                                                                                         }
+                                                                                                                      },
+                                                                                                     "block_entity_modifier":  {
+                                                                                                                                   "type":  "minecraft:append_loot",
+                                                                                                                                   "loot_table":  "funkysenchants:chests/illager_basement"
+                                                                                                                               }
+                                                                                                 }
+                                                                                             ]
+                                                                               }
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  40
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/pot_spot/skeleton_skull_rotation_0",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  4
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/pot_spot/skeleton_skull_rotation_1",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  4
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/pot_spot/skeleton_skull_rotation_2",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  4
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/pot_spot/skeleton_skull_rotation_3",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  4
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/pot_spot/wither_skeleton_skull_rotation_0",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  1
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/pot_spot/wither_skeleton_skull_rotation_1",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  1
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/pot_spot/wither_skeleton_skull_rotation_2",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  1
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/pot_spot/wither_skeleton_skull_rotation_3",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  1
+                     }
+                 ],
+    "fallback":  "minecraft:empty"
+}

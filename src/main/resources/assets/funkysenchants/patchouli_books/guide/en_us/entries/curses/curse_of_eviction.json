@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.curse_of_eviction",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:curse_of_eviction'}]",
   "category": "funkysenchants:curses",
-  "sortnum": 8,
+  "sortnum": 9,
   "read_by_default": true,
   "pages": [
     {

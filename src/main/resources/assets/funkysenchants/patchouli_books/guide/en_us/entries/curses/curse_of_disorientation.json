@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.curse_of_disorientation",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:curse_of_disorientation'}]",
   "category": "funkysenchants:curses",
-  "sortnum": 5,
+  "sortnum": 6,
   "read_by_default": true,
   "pages": [
     {

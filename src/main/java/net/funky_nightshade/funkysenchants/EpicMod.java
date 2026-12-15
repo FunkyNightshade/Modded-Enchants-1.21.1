@@ -22,6 +22,7 @@ final class EpicMod extends ModDropTier {
                 mobMod("zombie", "funkysenchants:infecting_aspect"),
                 mobMod("witch", "funkysenchants:experience_distillation"),
                 mobMod("witch", "funkysenchants:overguard"),
+                mobMod("witch", "funkysenchants:coating"),
                 mobMod("shulker", "funkysenchants:capacity"),
                 lootMod("chests/end_city_treasure", "funkysenchants:capacity"),
                 mobMod("enderman", "funkysenchants:endbound"),

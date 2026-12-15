@@ -137,6 +137,11 @@ public class FunkysEnchants {
             DATA_COMPONENTS.registerComponentType("special_mod",
                     b -> b.persistent(SpecialModType.CODEC).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodec(SpecialModType.CODEC)));
 
+    /** Coating: the potion a sword is coated with, and the hits it has left. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CoatingEffect.Coating>> COATING =
+            DATA_COMPONENTS.registerComponentType("coating",
+                    b -> b.persistent(CoatingEffect.Coating.CODEC).networkSynchronized(CoatingEffect.Coating.STREAM_CODEC));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<TimedModStacks>> TIMED_MOD_STACKS =
             DATA_COMPONENTS.registerComponentType("timed_mod_stacks",
                     b -> b.persistent(TimedModStacks.CODEC).networkSynchronized(TimedModStacks.STREAM_CODEC));
@@ -214,6 +219,10 @@ public class FunkysEnchants {
             java.util.stream.IntStream.rangeClosed(1, 3).mapToObj(i -> SOUND_EVENTS.register("relic_turn_" + i,
                     () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "relic_turn_" + i))))
                     .toList();
+    /** Attraction's pull: the elytra's wind (see sounds.json), carrying as far as any block sound. */
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> ATTRACTION_WIND =
+            SOUND_EVENTS.register("attraction_wind",
+                    () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "attraction_wind")));
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MODID);
 
     public static final DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLE_TYPES =
@@ -221,6 +230,9 @@ public class FunkysEnchants {
     /** Attraction's white motes, drawn into an open shulker box (see {@link ShulkerBoxBehaviour}). */
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType>
             ATTRACTION_MOTE = PARTICLE_TYPES.register("attraction_mote", () -> new net.minecraft.core.particles.SimpleParticleType(false));
+    /** Attraction's motes squeezed out of the seam as the lid seals: the same, each a random size. */
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType>
+            ATTRACTION_SEAL_MOTE = PARTICLE_TYPES.register("attraction_seal_mote", () -> new net.minecraft.core.particles.SimpleParticleType(false));
 
     public static final DeferredHolder<MenuType<?>, MenuType<ModMenu>> MOD_MENU =
             MENUS.register("mod_menu", () -> IMenuTypeExtension.create(ModMenu::fromNetwork));
@@ -281,12 +293,12 @@ public class FunkysEnchants {
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MOD_SLOT_DRAIN_REDUCTIONS =
             DATA_COMPONENTS.registerComponentType("mod_slot_drain_reductions",
-                    b -> b.persistent(com.mojang.serialization.Codec.intRange(0, (1 << 6) - 1))
+                    b -> b.persistent(com.mojang.serialization.Codec.intRange(0, (1 << net.funky_nightshade.funkysenchants.gui.ModdingBenchMenu.MAX_MOD_SLOTS) - 1))
                             .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BOUND_MOD_SLOTS =
             DATA_COMPONENTS.registerComponentType("bound_mod_slots",
-                    b -> b.persistent(com.mojang.serialization.Codec.intRange(0, (1 << 6) - 1))
+                    b -> b.persistent(com.mojang.serialization.Codec.intRange(0, (1 << net.funky_nightshade.funkysenchants.gui.ModdingBenchMenu.MAX_MOD_SLOTS) - 1))
                             .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
 
     public static final DeferredItem<CursingPotionItem> CURSING_POTION_ITEM =
@@ -584,6 +596,7 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new net.funky_nightshade.funkysenchants.block.entity.VexPurification());
         NeoForge.EVENT_BUS.register(new LaundryDayEffect());
         NeoForge.EVENT_BUS.register(new ConscriptionEffect());
+        NeoForge.EVENT_BUS.register(new ConscriptShields());
         NeoForge.EVENT_BUS.register(new DismembermentEffect());
         NeoForge.EVENT_BUS.register(new AugmentingProtectionEffect());
         NeoForge.EVENT_BUS.register(new StackStatus());
@@ -597,6 +610,8 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new StowingEffect());
         NeoForge.EVENT_BUS.register(new EndboundEffect());
         NeoForge.EVENT_BUS.register(new Containment());
+        NeoForge.EVENT_BUS.register(new CoatingEffect());
+        NeoForge.EVENT_BUS.register(new EnchantmentDescriptionsCompat());
         NeoForge.EVENT_BUS.register(new ExperienceDistillationEffect());
         NeoForge.EVENT_BUS.register(new TracerEffect());
         NeoForge.EVENT_BUS.register(new DraconicOverguardEffect());
@@ -644,6 +659,8 @@ public class FunkysEnchants {
 
         // The settings: a server config per world, synced to players, editable in game with mods like Configured
         modContainer.registerConfig(ModConfig.Type.SERVER, FunkysConfig.SPEC);
+        // What must be settled before a world loads (which built-in data packs exist)
+        modContainer.registerConfig(ModConfig.Type.COMMON, StartupConfig.SPEC);
         modEventBus.addListener(ModConfigEvent.Loading.class, FunkysConfig::onConfigChanged);
         modEventBus.addListener(ModConfigEvent.Reloading.class, FunkysConfig::onConfigChanged);
         modEventBus.addListener(ModConfigEvent.Unloading.class, FunkysConfig::onConfigChanged);

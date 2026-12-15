@@ -39,8 +39,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import java.util.Comparator;
 
 /**
- * Containment (shulker boxes): a placed box catches a creature. When one that's been weakened (it has Weakness) or tamed
- * comes within 5 blocks, the box opens, shoots chains out that grab it, reels it in, and shuts with it inside. It holds
+ * Containment (shulker boxes): a placed box catches a creature. When one that's been weakened (it has Weakness), tamed
+ * or conscripted (by whoever placed the box, unless it's weakened) comes within 5 blocks, the box opens, shoots chains out that grab it, reels it in, and shuts with it inside. It holds
  * one at a time, kept through breaking and placing the box (in its {@link FunkysEnchants#CAPTURED_MOB} component).
  * Right-clicking the box frees it in front of the box's mouth, and the box never takes that creature again. Its own
  * inventory is out of reach: it opens for no one, and hoppers can't get at it. Players and bosses are never caught.
@@ -78,12 +78,40 @@ public final class Containment {
     /** What a held creature that isn't a pet is heard making, for those with their own; any other makes its idle sound. */
     private static final java.util.Map<EntityType<?>, java.util.List<net.minecraft.sounds.SoundEvent>> CAPTIVE_SOUNDS = java.util.Map.of(
             EntityType.VILLAGER, java.util.List.of(SoundEvents.VILLAGER_AMBIENT, SoundEvents.VILLAGER_NO, SoundEvents.VILLAGER_TRADE));
+    /**
+     * The angry or frustrated sounds of creatures that have them, heard now and then from a wild one held inside (a pet
+     * isn't, and a creature with its own held sounds above keeps to those).
+     */
+    private static final java.util.Map<EntityType<?>, java.util.List<net.minecraft.sounds.SoundEvent>> ANGRY_SOUNDS = java.util.Map.ofEntries(
+            java.util.Map.entry(EntityType.WOLF, java.util.List.of(SoundEvents.WOLF_GROWL)),
+            java.util.Map.entry(EntityType.CAT, java.util.List.of(SoundEvents.CAT_HISS)),
+            java.util.Map.entry(EntityType.HORSE, java.util.List.of(SoundEvents.HORSE_ANGRY)),
+            java.util.Map.entry(EntityType.DONKEY, java.util.List.of(SoundEvents.DONKEY_ANGRY)),
+            java.util.Map.entry(EntityType.MULE, java.util.List.of(SoundEvents.MULE_ANGRY)),
+            java.util.Map.entry(EntityType.LLAMA, java.util.List.of(SoundEvents.LLAMA_ANGRY)),
+            java.util.Map.entry(EntityType.TRADER_LLAMA, java.util.List.of(SoundEvents.LLAMA_ANGRY)),
+            java.util.Map.entry(EntityType.POLAR_BEAR, java.util.List.of(SoundEvents.POLAR_BEAR_WARNING)),
+            java.util.Map.entry(EntityType.PANDA, java.util.List.of(SoundEvents.PANDA_AGGRESSIVE_AMBIENT, SoundEvents.PANDA_WORRIED_AMBIENT)),
+            java.util.Map.entry(EntityType.FOX, java.util.List.of(SoundEvents.FOX_AGGRO, SoundEvents.FOX_SCREECH)),
+            java.util.Map.entry(EntityType.GOAT, java.util.List.of(SoundEvents.GOAT_SCREAMING_AMBIENT)),
+            java.util.Map.entry(EntityType.ENDERMAN, java.util.List.of(SoundEvents.ENDERMAN_SCREAM, SoundEvents.ENDERMAN_STARE)),
+            java.util.Map.entry(EntityType.PIGLIN, java.util.List.of(SoundEvents.PIGLIN_ANGRY)),
+            java.util.Map.entry(EntityType.PIGLIN_BRUTE, java.util.List.of(SoundEvents.PIGLIN_BRUTE_ANGRY)),
+            java.util.Map.entry(EntityType.ZOMBIFIED_PIGLIN, java.util.List.of(SoundEvents.ZOMBIFIED_PIGLIN_ANGRY)),
+            java.util.Map.entry(EntityType.HOGLIN, java.util.List.of(SoundEvents.HOGLIN_ANGRY)),
+            java.util.Map.entry(EntityType.ZOGLIN, java.util.List.of(SoundEvents.ZOGLIN_ANGRY)),
+            java.util.Map.entry(EntityType.RAVAGER, java.util.List.of(SoundEvents.RAVAGER_ROAR)),
+            java.util.Map.entry(EntityType.GHAST, java.util.List.of(SoundEvents.GHAST_WARN)),
+            java.util.Map.entry(EntityType.VEX, java.util.List.of(SoundEvents.VEX_CHARGE)),
+            java.util.Map.entry(EntityType.WARDEN, java.util.List.of(SoundEvents.WARDEN_ANGRY, SoundEvents.WARDEN_AGITATED)),
+            java.util.Map.entry(EntityType.WANDERING_TRADER, java.util.List.of(SoundEvents.WANDERING_TRADER_NO)));
     /** A freed creature lands on a random spot this far from the box at most. */
     private static final int RELEASE_RADIUS = 2;
 
-    /** Whether a saved creature is someone's pet: tamed (with an owner, or a tamed horse). */
+    /** Whether a saved creature is someone's pet: tamed (with an owner, or a tamed horse), or a conscript. */
     private static boolean isPet(CompoundTag creature) {
-        return creature.hasUUID("Owner") || creature.getBoolean("Tame");
+        return creature.hasUUID("Owner") || creature.getBoolean("Tame")
+                || ConscriptionEffect.wasConscripted(creature.getCompound("NeoForgeData"));
     }
 
     /** An enderman's teleport: its sound, and a burst of portal particles over where the creature stands. */
@@ -117,16 +145,35 @@ public final class Containment {
         box.setChanged();
     }
 
-    /** Whether a box can catch this creature: weakened or tamed, alive, not a boss, and not one it freed. */
+    /** Whether a box can catch this creature: weakened, tamed or conscripted, alive, not a boss, and not one it freed. */
     private static boolean catchable(Mob mob, ShulkerBoxBehaviour.Lid box) {
-        return !box.funkysenchants$freed().contains(mob.getUUID()) && catchable(mob);
+        return !box.funkysenchants$freed().contains(mob.getUUID()) && catchable(mob) && mayTake(mob, box);
     }
 
-    /** Whether a creature can be caught at all: weakened or tamed, alive, and not a boss. */
+    /** Someone's conscript goes only into a box its owner placed, unless it's been weakened. */
+    private static boolean mayTake(Mob mob, ShulkerBoxBehaviour.Lid box) {
+        if (mob.hasEffect(MobEffects.WEAKNESS) || !ConscriptionEffect.conscripted(mob)) return true;
+        return java.util.Objects.equals(ConscriptionEffect.owner(mob), box.funkysenchants$placer());
+    }
+
+    /** A player placing a shulker box is remembered as the one who placed it (for whose conscripts it may take). */
+    @SubscribeEvent
+    public void onPlace(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof net.minecraft.world.entity.player.Player player)) return;
+        if (event.getLevel().getBlockEntity(event.getPos()) instanceof ShulkerBoxBlockEntity box
+                && box instanceof ShulkerBoxBehaviour.Lid lid) {
+            lid.funkysenchants$setPlacer(player.getUUID());
+            box.setChanged();
+        }
+    }
+
+    /** Whether a creature can be caught at all: weakened, tamed or conscripted, alive, and not a boss. */
     private static boolean catchable(Mob mob) {
         if (!mob.isAlive() || mob.isRemoved()) return false;
         if (mob.getType().is(Tags.EntityTypes.BOSSES) || mob.getType().is(Tags.EntityTypes.CAPTURING_NOT_SUPPORTED)) return false;
         if (mob.hasEffect(MobEffects.WEAKNESS)) return true;
+        // Pets and conscripts come quietly
+        if (ConscriptionEffect.conscripted(mob)) return true;
         return mob instanceof TamableAnimal pet && pet.isTame() || mob instanceof AbstractHorse horse && horse.isTamed();
     }
 
@@ -229,6 +276,13 @@ public final class Containment {
                         0.8F, 0.9F + level.random.nextFloat() * 0.2F);
                 return;
             }
+            // A wild creature with an angry or frustrated sound makes it about half the time, fed up at being shut in
+            java.util.List<net.minecraft.sounds.SoundEvent> angry = isPet(creature) ? null : ANGRY_SOUNDS.get(type);
+            if (angry != null && level.random.nextBoolean()) {
+                level.playSound(null, pos, angry.get(level.random.nextInt(angry.size())), SoundSource.HOSTILE,
+                        0.8F, 0.9F + level.random.nextFloat() * 0.2F);
+                return;
+            }
             // Anything else: rebuilt from what was saved, just long enough to make its own idle sound from the box
             if (EntityType.create(creature, level).orElse(null) instanceof Mob mob) {
                 mob.setPos(Vec3.atCenterOf(pos));
@@ -248,7 +302,7 @@ public final class Containment {
          */
         boolean recapture(ServerLevel level, BlockPos pos, BlockState state, ShulkerBoxBlockEntity box, ShulkerBoxBehaviour.Lid lid) {
             if (stage != IDLE || held(box) != null) return false;
-            Mob freed = nearest(level, pos, mob -> lid.funkysenchants$freed().contains(mob.getUUID()) && catchable(mob));
+            Mob freed = nearest(level, pos, mob -> lid.funkysenchants$freed().contains(mob.getUUID()) && catchable(mob) && mayTake(mob, lid));
             if (freed == null || !ShulkerBoxBehaviour.lidCanOpen(level, pos, state, box)) return false;
             lid.funkysenchants$freed().remove(freed.getUUID());
             box.setChanged();
@@ -322,6 +376,10 @@ public final class Containment {
             }
             setHeld(box, saved);
             warp(level, target, target.position());
+            // Vanilla's own teleport: the creature bursts into an enderman's trail of portal particles where it stood
+            level.broadcastEntityEvent(target, net.minecraft.world.entity.EntityEvent.TELEPORT);
+            // And it's locked away: a heavy core set down in the box
+            level.playSound(null, pos, SoundEvents.HEAVY_CORE_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
             target.discard();
             target = null;
             ContainmentChainPayload.send(level, pos, -1);
@@ -347,6 +405,17 @@ public final class Containment {
 
         boolean busy() {
             return stage != IDLE;
+        }
+
+        /** How long an empty box stays open when it's right-clicked with nothing to catch. */
+        private static final int PEEK_TICKS = 20;
+
+        /** Right-clicked with nothing to catch: the lid lifts a moment, showing the empty box, then shuts. */
+        void peek(ServerLevel level, BlockPos pos, BlockState state, ShulkerBoxBlockEntity box, ShulkerBoxBehaviour.Lid lid) {
+            if (stage != IDLE || !ShulkerBoxBehaviour.lidCanOpen(level, pos, state, box)) return;
+            lid.funkysenchants$openLid();
+            stage = CLOSING;
+            timer = CLOSE_TICKS - PEEK_TICKS;
         }
     }
 
@@ -404,8 +473,8 @@ public final class Containment {
         Containment.Capture capture = lid.funkysenchants$behaviour().capture();
         CompoundTag creature = held(box);
         if (creature == null) {
-            // Empty: it goes after a creature it freed before, if one's in range
-            capture.recapture(level, pos, state, box, lid);
+            // Empty: it goes after a creature it freed before, if one's in range, or else just opens and closes
+            if (!capture.recapture(level, pos, state, box, lid)) capture.peek(level, pos, state, box, lid);
             return;
         }
         release(level, pos, state, box, player);
@@ -487,6 +556,7 @@ public final class Containment {
             existing.teleportTo(at.x, at.y, at.z);
             existing.setDeltaMovement(Vec3.ZERO);
             warp(level, existing, at);
+            unlocked(level, near);
             return new Out(existing, true);
         }
         Entity freed = EntityType.loadEntityRecursive(creature, level, entity -> entity);
@@ -496,7 +566,13 @@ public final class Containment {
         freed.setDeltaMovement(Vec3.ZERO);
         if (!level.tryAddFreshEntityWithPassengers(freed)) return new Out(null, false);
         warp(level, freed, at);
+        unlocked(level, near);
         return new Out(freed, true);
+    }
+
+    /** A creature let out: its box's heavy core taken up again. */
+    private static void unlocked(ServerLevel level, BlockPos box) {
+        level.playSound(null, box, SoundEvents.HEAVY_CORE_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     // ---------------------------------------------------------------- Curse of Eviction on a Containment box

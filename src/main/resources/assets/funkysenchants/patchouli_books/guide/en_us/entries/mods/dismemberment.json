@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.dismemberment",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:dismemberment'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 106,
+  "sortnum": 107,
   "read_by_default": true,
   "pages": [
     {

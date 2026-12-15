@@ -270,10 +270,10 @@ public final class FunkysConfig {
             "minecraft:unbreaking", "minecraft:vanishing_curse", "minecraft:wind_burst",
 
             "funkysenchants:animal_husbandry", "funkysenchants:attraction", "funkysenchants:augmenting_protection", "funkysenchants:backstabber",
-            "funkysenchants:bridging", "funkysenchants:capacity", "funkysenchants:cat_aura", "funkysenchants:conscription", "funkysenchants:containment",
+            "funkysenchants:bridging", "funkysenchants:capacity", "funkysenchants:cat_aura", "funkysenchants:coating", "funkysenchants:conscription", "funkysenchants:containment",
             "funkysenchants:curse_of_affiliation", "funkysenchants:curse_of_buoyancy",
             "funkysenchants:curse_of_clumsiness", "funkysenchants:curse_of_deconstruction",
-            "funkysenchants:curse_of_disorientation", "funkysenchants:curse_of_duplication",
+            "funkysenchants:curse_of_disorder", "funkysenchants:curse_of_disorientation", "funkysenchants:curse_of_duplication",
             "funkysenchants:curse_of_encumberment", "funkysenchants:curse_of_eviction", "funkysenchants:curse_of_gluttony",
             "funkysenchants:curse_of_hostility", "funkysenchants:curse_of_magnetism", "funkysenchants:defuser",
             "funkysenchants:destructive_sneak", "funkysenchants:deteriorating_aspect", "funkysenchants:disarming",
@@ -341,10 +341,10 @@ public final class FunkysConfig {
             Map.entry("minecraft:binding_curse", "5 0"), Map.entry("minecraft:vanishing_curse", "5 0"),
             Map.entry("funkysenchants:animal_husbandry", "8 0"), Map.entry("funkysenchants:attraction", "8 2"), Map.entry("funkysenchants:augmenting_protection", "10 2"),
             Map.entry("funkysenchants:backstabber", "10 2"), Map.entry("funkysenchants:bridging", "10 0"),
-            Map.entry("funkysenchants:capacity", "6 3"), Map.entry("funkysenchants:cat_aura", "8 2"), Map.entry("funkysenchants:conscription", "12 0"), Map.entry("funkysenchants:containment", "15 0"),
+            Map.entry("funkysenchants:capacity", "6 3"), Map.entry("funkysenchants:cat_aura", "8 2"), Map.entry("funkysenchants:coating", "10 0"), Map.entry("funkysenchants:conscription", "12 0"), Map.entry("funkysenchants:containment", "15 0"),
             Map.entry("funkysenchants:curse_of_affiliation", "5 0"), Map.entry("funkysenchants:curse_of_buoyancy", "5 0"),
             Map.entry("funkysenchants:curse_of_clumsiness", "5 0"), Map.entry("funkysenchants:curse_of_deconstruction", "5 0"),
-            Map.entry("funkysenchants:curse_of_disorientation", "5 0"), Map.entry("funkysenchants:curse_of_duplication", "5 0"),
+            Map.entry("funkysenchants:curse_of_disorder", "5 0"), Map.entry("funkysenchants:curse_of_disorientation", "5 0"), Map.entry("funkysenchants:curse_of_duplication", "5 0"),
             Map.entry("funkysenchants:curse_of_encumberment", "5 0"), Map.entry("funkysenchants:curse_of_eviction", "5 0"), Map.entry("funkysenchants:curse_of_gluttony", "5 0"),
             Map.entry("funkysenchants:curse_of_hostility", "5 0"), Map.entry("funkysenchants:curse_of_magnetism", "5 0"),
             Map.entry("funkysenchants:defuser", "6 2"), Map.entry("funkysenchants:destructive_sneak", "10 5"),
@@ -499,6 +499,9 @@ public final class FunkysConfig {
     public static final B BIND_FOUND_ENCHANTMENTS = b("gear.bind_found_enchantments", true,
             "Whether the enchantments on gear found already enchanted (loot, mobs, trades, commands) are installed as "
                     + "bound mods, which take an Unbinding Compound to take off. Curses are set apart below");
+    public static final I MOD_SLOTS = i("gear.mod_slots", 6, 1, 10,
+            "How many mod slots gear has. Lowering it hides the slots past the new count at the modding bench, but the "
+                    + "mods in them stay installed and keep working (and show again if it's raised)", false, 0);
     public static final B BIND_FOUND_CURSES = b("gear.bind_found_curses", true,
             "Whether curses on found gear are bound: the ones it was found with, and the ones loot gear is cursed "
                     + "with. Off, they can be taken off at a modding bench like any mod. Potions of Cursing and cursed "
@@ -688,7 +691,8 @@ public final class FunkysConfig {
     public static final F DROPS_TAINTED_ENDER_DRAGON_SECOND_CHANCE = f("drops.tainted.ender_dragon.second_chance", 0.5, 0, 1, "For each player at the fight, chance of a second tainted mod", false);
     public static final F DROPS_TAINTED_ENDER_DRAGON_THIRD_CHANCE = f("drops.tainted.ender_dragon.third_chance", 0.05, 0, 1, "For each player at the fight, chance of a third tainted mod", false);
     public static final D DROPS_TAINTED_ENDER_DRAGON_FIGHT_RANGE = d("drops.tainted.ender_dragon.fight_range", 192, 0, 4096, "How near the dragon a player must be when it dies to get rolls", false);
-    public static final F CURSING_LOOT_GEAR_CHANCE = f("cursing.loot_gear.chance", 0.5, 0, 1, "Chance gear found in loot arrives with a curse mod bound into it", true);
+    public static final F CURSING_LOOT_GEAR_CHANCE = f("cursing.loot_gear.chance", 0.5, 0, 1, "Chance unenchanted gear found in loot arrives with a curse mod bound into it", true);
+    public static final F CURSING_ENCHANTED_LOOT_GEAR_CHANCE = f("cursing.loot_gear.enchanted_chance", 0.5, 0, 1, "Chance enchanted gear found in loot arrives with a curse mod bound into it", true);
     public static final F CURSING_LOOT_GEAR_SECOND_CURSE_CHANCE = f("cursing.loot_gear.second_curse_chance", 0.05, 0, 1, "Of cursed loot gear, the chance of a second curse", false);
     public static final F CURSING_DRAGON_FIREBALLS_CHANCE = f("cursing.dragon_fireballs.chance", 0.3, 0, 1, "Chance an Ender Dragon fireball is a cursed one, which curses what it splashes", true);
     public static final F CURSING_WITCH_POTION_DROPS_CHANCE = f("cursing.witch_potion_drops.chance", 0.1, 0, 1, "Chance a witch drops a Potion of Cursing", true);
@@ -700,11 +704,24 @@ public final class FunkysConfig {
     public static final I TUNING_AUGMENTING_PROTECTION_STACK_DELAY = ticks("tuning.augmenting_protection.stack_delay", 60, "Least time between gaining stacks");
     public static final F TUNING_BACKSTABBER_BONUS_PER_LEVEL = f("tuning.backstabber.bonus_per_level", 0.05, 0, 100000, "Damage bonus per level from behind (0.05 = +5%)", false);
     public static final D TUNING_CONSCRIPTION_GUARD_RADIUS = d("tuning.conscription.guard_radius", 16, 0, 4096, "Radius conscripts guard you in", false);
+    public static final I TUNING_CONSCRIPTION_REEQUIP_DELAY = ticks("tuning.conscription.reequip_delay", 200, "How long a conscript won't pick back up gear it just swapped out");
+    public static final D TUNING_CONSCRIPTION_FOLLOW_DISTANCE = d("tuning.conscription.follow_distance", 5, 0, 64, "How far away you get before a following conscript sets off after you", false);
+    public static final D TUNING_CONSCRIPTION_STOP_DISTANCE = d("tuning.conscription.stop_distance", 2.5, 0, 64, "How close a following conscript comes before it stops", false);
+    public static final D TUNING_CONSCRIPTION_CREEPER_DISTANCE = d("tuning.conscription.creeper_distance", 6, 0, 64, "How far conscripts keep from creepers", false);
+    public static final B TUNING_CONSCRIPTION_RANGED_WEAPONS = b("tuning.conscription.ranged_weapons", true, "Whether conscripts can use bows and crossbows (if not, they drop the ones they hold)");
+    public static final B TUNING_CONSCRIPTION_SHIELDS = b("tuning.conscription.shields", true, "Whether conscripts can use shields (if not, they drop the ones they hold)");
+    public static final D TUNING_CONSCRIPTION_SHIELD_ARROW_RANGE = d("tuning.conscription.shield_arrow_range", 16, 0, 128, "How far away an arrow coming at a conscript makes it raise its shield", false);
+    public static final D TUNING_CONSCRIPTION_SHIELD_AIM_RANGE = d("tuning.conscription.shield_aim_range", 24, 0, 128, "How far away someone aiming a bow or crossbow at a conscript makes it raise its shield", false);
+    public static final D TUNING_CONSCRIPTION_SHIELD_MELEE_RANGE = d("tuning.conscription.shield_melee_range", 3.5, 0, 16, "How close something after a conscript comes before it raises its shield", false);
+    public static final I TUNING_CONSCRIPTION_HELMET_DAMAGE = i("tuning.conscription.helmet_damage", 1, 0, 10000, "Durability a conscript's Conscription helmet loses each interval (0: it never wears)", false, 0);
+    public static final I TUNING_CONSCRIPTION_HELMET_DAMAGE_INTERVAL = ticks("tuning.conscription.helmet_damage_interval", 600, "How often a conscript's Conscription helmet loses durability");
     public static final D TUNING_CONSCRIPTION_COMMAND_RANGE = d("tuning.conscription.command_range", 32, 0, 4096, "How far away you can command conscripts", false);
     public static final F TUNING_CURSE_OF_AFFILIATION_GROUP_CHANCE = f("tuning.curse_of_affiliation.group_chance", 0.5, 0, 1, "Chance it pulls in a group", false);
     public static final F TUNING_CURSE_OF_CLUMSINESS_DROP_CHANCE = f("tuning.curse_of_clumsiness.drop_chance", 0.2, 0, 1, "Chance you drop what you're holding", false);
     public static final I TUNING_CURSE_OF_DECONSTRUCTION_FUSE = ticks("tuning.curse_of_deconstruction.fuse", 39, "Fuse before the dropped gear blows apart (keep it under 2 seconds, or it can be picked back up first)");
     public static final I TUNING_CURSE_OF_DECONSTRUCTION_DURABILITY_COST = i("tuning.curse_of_deconstruction.durability_cost", 50, 0, 2147483647, "Durability it costs", false, 0);
+    public static final I TUNING_CURSE_OF_DISORDER_MIN = ticks("tuning.curse_of_disorder.min_interval", 100, "Shortest time between a Curse of Disorder shulker box shuffling its items");
+    public static final I TUNING_CURSE_OF_DISORDER_MAX = ticks("tuning.curse_of_disorder.max_interval", 300, "Longest time between a Curse of Disorder shulker box shuffling its items");
     public static final I TUNING_CURSE_OF_DISORIENTATION_COOLDOWN = ticks("tuning.curse_of_disorientation.cooldown", 60, "Least time between teleports from damage");
     public static final F TUNING_CURSE_OF_DUPLICATION_BASE_CHANCE = f("tuning.curse_of_duplication.base_chance", 0.1, 0, 1, "Base chance a hit mob duplicates", false);
     public static final F TUNING_CURSE_OF_DUPLICATION_CHANCE_PER_HEART = f("tuning.curse_of_duplication.chance_per_heart", 0.05, 0, 1, "Extra chance per heart of health it's missing", false);
@@ -770,6 +787,7 @@ public final class FunkysConfig {
     public static final F TUNING_RESIDUAL_HARM_DAMAGE = f("tuning.residual_harm.damage", 1, 0, 100000, "Damage touching the trail does", false);
     public static final I TUNING_SACRIFICIAL_PAWN_COOLDOWN = ticks("tuning.sacrificial_pawn.cooldown", 100, "Cooldown between sacrifices");
     public static final F TUNING_INFECTING_ASPECT_CHANCE = f("tuning.infecting_aspect.chance", 0.1, 0, 1, "Chance a hit with Infecting Aspect gives sepsis", false);
+    public static final B TUNING_IMBIBITION_OMINOUS_BOTTLES = b("tuning.imbibition.drinks_ominous_bottles", true, "Whether Negative Imbibition drinks ominous bottles, giving Bad Omen (only when the player has no Bad, Raid or Trial Omen as strong already)");
     public static final B TUNING_INFECTING_ASPECT_FROM_ZOMBIES = b("tuning.infecting_aspect.from_zombies", true, "Whether zombie hits can give sepsis");
     public static final F TUNING_INFECTING_ASPECT_ZOMBIE_CHANCE = f("tuning.infecting_aspect.zombie_chance", 0.01, 0, 1, "Chance a zombie's hit gives sepsis", false);
     public static final F TUNING_INFECTING_ASPECT_POISONOUS_POTATO_CHANCE = f("tuning.infecting_aspect.poisonous_potato_chance", 0.1, 0, 1, "Chance eating a poisonous potato gives sepsis", false);
@@ -778,6 +796,8 @@ public final class FunkysConfig {
     public static final I TUNING_SPOTTER_MARK_DURATION = ticks("tuning.spotter.mark_duration", 100, "How long a mark lasts");
     public static final I TUNING_SPOTTER_RELOCK_DELAY = ticks("tuning.spotter.relock_delay", 60, "Wait after a mark before locking on again");
     public static final D TUNING_SPOTTER_RANGE = d("tuning.spotter.range", 60, 0, 4096, "How far you can lock on", false);
+    public static final I TUNING_COATING_USES = i("tuning.coating.uses", 8, 1, 10000, "Hits a potion coating lasts (a Potion of Cursing's always lasts one)", false, 0);
+    public static final I TUNING_COATING_DURATION = ticks("tuning.coating.duration", 100, "How long each effect a coated hit puts on its target lasts");
     public static final D TUNING_CONTAINMENT_RANGE = d("tuning.containment.range", 5, 0, 32, "Blocks a placed Containment shulker box reaches out to chain a creature from", false);
     public static final D TUNING_ATTRACTION_RANGE = d("tuning.attraction.range_per_level", 5, 0, 64, "Blocks a placed Attraction shulker box draws items in from, per level", false);
     public static final I TUNING_CURSE_OF_EVICTION_MIN = ticks("tuning.curse_of_eviction.min_interval", 100, "Shortest time between a Curse of Eviction shulker box throwing an item out");

@@ -4,6 +4,7 @@
   "drain": 10,
   "drainPerLevel": 0,
   "incompatible": [
+    "funkysenchants:curse_of_disorder",
     "funkysenchants:capacity",
     "funkysenchants:attraction",
     "funkysenchants:containment"

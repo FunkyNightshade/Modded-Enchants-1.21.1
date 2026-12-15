@@ -1,4 +1,7 @@
 {
+  "attraction_wind": {
+    "sounds": [{ "name": "minecraft:item/elytra/elytra_loop", "volume": 0.6 }]
+  },
   "relic_turn_1": {
     "sounds": ["minecraft:block/grindstone/grindstone1"]
   },

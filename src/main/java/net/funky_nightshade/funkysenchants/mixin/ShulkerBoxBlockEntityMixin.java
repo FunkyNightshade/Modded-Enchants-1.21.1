@@ -69,9 +69,44 @@ public abstract class ShulkerBoxBlockEntityMixin implements CapacityShulker, Shu
     @Unique
     private final java.util.Set<java.util.UUID> funkysenchants$freed = new java.util.HashSet<>();
     @Unique
+    private static final String PLACER_TAG = "funkysenchants:placer";
+    @Unique
+    private java.util.UUID funkysenchants$placer;
+
+    @Override
+    public java.util.UUID funkysenchants$placer() {
+        return funkysenchants$placer;
+    }
+
+    @Override
+    public void funkysenchants$setPlacer(java.util.UUID placer) {
+        funkysenchants$placer = placer;
+    }
+
+    @Unique
     private int funkysenchants$chainTarget = -1;
     @Unique
     private long funkysenchants$chainStart;
+
+    /**
+     * Clients learn a box's components (its mods), which vanilla never sends them, so they can draw what its mods
+     * show: Containment's heavy core. Sent as the box comes into view and whenever it's updated. Only the components
+     * go: a client has no use for what the box holds, and loading this leaves its rows as they are.
+     */
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        ShulkerBoxBlockEntity self = (ShulkerBoxBlockEntity) (Object) this;
+        if (!self.components().isEmpty()) {
+            net.minecraft.core.component.DataComponentMap.CODEC
+                    .encodeStart(registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), self.components())
+                    .result().ifPresent(components -> tag.put("components", components));
+        }
+        return tag;
+    }
+
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create((ShulkerBoxBlockEntity) (Object) this);
+    }
 
     @Override
     public ShulkerBoxBehaviour funkysenchants$behaviour() {
@@ -196,6 +231,7 @@ public abstract class ShulkerBoxBlockEntityMixin implements CapacityShulker, Shu
             for (ItemStack stack : funkysenchants$toEject) eject.add(stack.save(registries));
             tag.put(EJECT_TAG, eject);
         }
+        if (funkysenchants$placer != null) tag.putUUID(PLACER_TAG, funkysenchants$placer);
         if (!funkysenchants$freed.isEmpty()) {
             net.minecraft.nbt.ListTag freed = new net.minecraft.nbt.ListTag();
             for (java.util.UUID uuid : funkysenchants$freed) freed.add(net.minecraft.nbt.NbtUtils.createUUID(uuid));
@@ -212,6 +248,7 @@ public abstract class ShulkerBoxBlockEntityMixin implements CapacityShulker, Shu
         for (net.minecraft.nbt.Tag saved : tag.getList(EJECT_TAG, net.minecraft.nbt.Tag.TAG_COMPOUND)) {
             ItemStack.parse(registries, saved).ifPresent(funkysenchants$toEject::add);
         }
+        funkysenchants$placer = tag.hasUUID(PLACER_TAG) ? tag.getUUID(PLACER_TAG) : null;
         funkysenchants$freed.clear();
         for (net.minecraft.nbt.Tag uuid : tag.getList(FREED_TAG, net.minecraft.nbt.Tag.TAG_INT_ARRAY)) {
             funkysenchants$freed.add(net.minecraft.nbt.NbtUtils.loadUUID(uuid));

@@ -65,7 +65,7 @@ public class RemoveEnchantedBooksLootModifier extends LootModifier {
                 if (random.nextFloat() < upgradedChance) {
                     stack.set(FunkysEnchants.MOD_POINT_CAPACITY.get(), ModPointSystem.UPGRADED_CAPACITY);
                 }
-                for (int slot = 0; slot < ModdingBenchMenu.MOD_SLOTS; slot++) {
+                for (int slot = 0; slot < ModdingBenchMenu.modSlots(); slot++) {
                     if (random.nextFloat() < reducerChance) ModPointSystem.setSlotReductions(stack, slot, 1);
                 }
                 installWithinCapacity(stack, lookup, random);

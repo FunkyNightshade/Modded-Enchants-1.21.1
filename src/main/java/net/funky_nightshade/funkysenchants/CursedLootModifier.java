@@ -41,9 +41,10 @@ public final class CursedLootModifier extends LootModifier {
         if (context.hasParam(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_STATE)) return generatedLoot;
         RandomSource random = context.getRandom();
         for (ItemStack stack : generatedLoot) {
-            // Enchanted gear is always cursed; the rest only by chance
-            boolean enchanted = EnchantmentHelper.hasAnyEnchantments(stack);
-            if (ModdedGear.isCursable(stack) && (enchanted || random.nextFloat() < FunkysConfig.CURSING_LOOT_GEAR_CHANCE.get())) {
+            // Enchanted gear and the rest each have their own chance of being cursed
+            float chance = EnchantmentHelper.hasAnyEnchantments(stack)
+                    ? FunkysConfig.CURSING_ENCHANTED_LOOT_GEAR_CHANCE.get() : FunkysConfig.CURSING_LOOT_GEAR_CHANCE.get();
+            if (ModdedGear.isCursable(stack) && random.nextFloat() < chance) {
                 applyCurses(stack, context.getLevel().registryAccess(), random);
             }
         }
@@ -65,7 +66,7 @@ public final class CursedLootModifier extends LootModifier {
         // Gear can already carry mods (End loot keeps its enchantments as mods), so curses take random empty
         // slots first and only push out an unbound mod when there's no room, like a Potion of Cursing.
         List<ItemStack> before = ModdedGear.installedMods(gear);
-        List<Integer> slots = new ArrayList<>(IntStream.range(0, ModdingBenchMenu.MOD_SLOTS).boxed().toList());
+        List<Integer> slots = new ArrayList<>(IntStream.range(0, ModdingBenchMenu.modSlots()).boxed().toList());
         Util.shuffle(slots, random);
         slots.removeIf(slot -> !before.get(slot).isEmpty() && ModdedGear.isSlotBound(gear, slot));
         slots.sort(Comparator.comparing(slot -> !before.get(slot).isEmpty())); // stable, so still random within each group

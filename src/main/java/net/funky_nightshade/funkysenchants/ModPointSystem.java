@@ -49,13 +49,13 @@ public final class ModPointSystem {
     }
 
     public static int slotReductions(ItemStack gear, int slot) {
-        if (slot < 0 || slot >= 6) return 0;
+        if (slot < 0 || slot >= net.funky_nightshade.funkysenchants.gui.ModdingBenchMenu.MAX_MOD_SLOTS) return 0;
         int packed = gear.getOrDefault(FunkysEnchants.MOD_SLOT_DRAIN_REDUCTIONS.get(), 0);
         return (packed >>> slot) & 1;
     }
 
     public static void setSlotReductions(ItemStack gear, int slot, int reductions) {
-        if (slot < 0 || slot >= 6 || reductions < 0 || reductions > 1) {
+        if (slot < 0 || slot >= net.funky_nightshade.funkysenchants.gui.ModdingBenchMenu.MAX_MOD_SLOTS || reductions < 0 || reductions > 1) {
             throw new IllegalArgumentException("Invalid mod slot reduction");
         }
         int packed = gear.getOrDefault(FunkysEnchants.MOD_SLOT_DRAIN_REDUCTIONS.get(), 0);

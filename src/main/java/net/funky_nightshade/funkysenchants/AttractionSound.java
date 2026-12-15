@@ -17,20 +17,28 @@ import java.util.WeakHashMap;
  * silently) if the box goes.
  */
 public final class AttractionSound extends AbstractTickableSoundInstance {
-    private static final float VOLUME = 0.5F;
+    private static final float VOLUME = 0.35F;
     /** The wind's pitch: up from the elytra's deep rush to about the breeze's. */
     private static final float WIND_PITCH = 1.5F;
     private static final float INHALE_VOLUME = 0.6F;
     /** The wind swells in under the inhale over about a second, and dies away faster once the box stops. */
-    private static final float FADE_IN_PER_TICK = 0.025F;
-    private static final float FADE_OUT_PER_TICK = 0.1F;
+    private static final float FADE_IN_PER_TICK = 0.0175F;
+    private static final float FADE_OUT_PER_TICK = 0.07F;
     /** The one sound each box is playing, so a box never plays two at once. */
     private static final Map<ShulkerBoxBlockEntity, AttractionSound> PLAYING = new WeakHashMap<>();
 
+    /**
+     * How far the wind carries, as any block sound does. The elytra's wind is a stereo sound, which the sound engine
+     * plays at full volume wherever the listener is (only mono sounds fade with distance), so it's faded here instead.
+     */
+    private static final double RANGE = 16.0;
+
     private final ShulkerBoxBlockEntity box;
+    /** The wind's own swell and fade, before distance. */
+    private float swell = 0.01F;
 
     private AttractionSound(ShulkerBoxBlockEntity box) {
-        super(SoundEvents.ELYTRA_FLYING, SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
+        super(FunkysEnchants.ATTRACTION_WIND.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
         this.box = box;
         this.looping = true;
         this.delay = 0;
@@ -65,17 +73,23 @@ public final class AttractionSound extends AbstractTickableSoundInstance {
             return;
         }
         if (((ShulkerBoxBehaviour.Lid) box).funkysenchants$vacuuming()) {
-            volume = Math.min(VOLUME, volume + FADE_IN_PER_TICK);
+            swell = Math.min(VOLUME, swell + FADE_IN_PER_TICK);
         } else {
-            volume -= FADE_OUT_PER_TICK;
-            if (volume <= 0.0F) {
+            swell -= FADE_OUT_PER_TICK;
+            if (swell <= 0.0F) {
+                swell = 0.0F;
                 volume = 0.0F;
                 stop();
                 // And a breeze's slide as the wind dies away
                 box.getLevel().playLocalSound(x, y, z, SoundEvents.BREEZE_SLIDE, SoundSource.BLOCKS, INHALE_VOLUME,
                         0.9F + box.getLevel().random.nextFloat() * 0.2F, false);
+                return;
             }
         }
+        // Quieter the further off the listener is, fading out entirely at the range, as a mono sound would
+        double distance = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(
+                new net.minecraft.world.phys.Vec3(x, y, z));
+        volume = swell * (float) Math.max(0.0, 1.0 - distance / RANGE);
     }
 
     @Override

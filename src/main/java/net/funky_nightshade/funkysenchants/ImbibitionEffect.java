@@ -30,12 +30,14 @@ import java.util.WeakHashMap;
  * <ul>
  *     <li>Instant Health or Regeneration once the player is missing at least as much health as the potion restores
  *     (empty Overguard hearts count as missing health), or at 3 hearts or less whatever it restores.</li>
+ *     <li>A bucket of milk when a harmful effect milk cures is on the player, as long as it wouldn't also wash away a
+ *     beneficial effect (a beacon's or conduit's doesn't count: those come straight back).</li>
  *     <li>A potion matching a beneficial effect that's about to run out, to top its timer back up.</li>
  * </ul>
  * Drinking takes as long as normal and makes the same sounds. Taking damage restarts it.
  * Effects removed by milk (or anything else that isn't the timer running out) are never replenished.
  * <p>
- * Negative Imbibition (a tainted trait) instead drinks only harmful potions. Positive and negative on the same
+ * Negative Imbibition (a tainted trait) instead drinks only harmful potions, and ominous bottles if the config allows. Positive and negative on the same
  * helmet cancel out and nothing is drunk. Taking damage doesn't restart a negative drink.
  */
 public final class ImbibitionEffect {
@@ -165,6 +167,7 @@ public final class ImbibitionEffect {
         ItemStack stack = player.getInventory().getItem(drink.slot);
         if (stack.isEmpty() || !ItemStack.isSameItemSameComponents(stack, drink.potion)) return false;
         if (state.mode == Mode.NEGATIVE) return wantsHarmfulPotion(player, drink.potion);
+        if (drink.potion.is(Items.MILK_BUCKET)) return wantsMilk(player);
         // Health drinks stop if something else healed the player in the meantime, so the potion isn't wasted
         return drink.refreshing != null || fitsMissingHealth(player, healAmount(player, drink.potion));
     }
@@ -172,7 +175,61 @@ public final class ImbibitionEffect {
     @Nullable
     private static Drink chooseDrink(ServerPlayer player, State state) {
         Drink heal = chooseHealthPotion(player);
-        return heal != null ? heal : chooseRefreshPotion(player, state);
+        if (heal != null) return heal;
+        Drink milk = chooseMilk(player);
+        return milk != null ? milk : chooseRefreshPotion(player, state);
+    }
+
+    /** A bucket of milk, if the player has a harmful effect it's worth washing away. */
+    @Nullable
+    private static Drink chooseMilk(ServerPlayer player) {
+        if (!wantsMilk(player)) return null;
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (!stack.is(Items.MILK_BUCKET)) continue;
+            // Not started while poison or wither would hurt (and so restart it) before it's drunk: it waits for a gap
+            if (hurtWithin(player, stack.getUseDuration(player))) return null;
+            return new Drink(slot, stack, null);
+        }
+        return null;
+    }
+
+    /**
+     * Whether poison or wither will hurt the player within this many ticks, going by vanilla's own timing for each
+     * (how often it strikes at its level, counted from its remaining time). Poison stops at half a heart.
+     */
+    private static boolean hurtWithin(ServerPlayer player, int ticks) {
+        for (MobEffectInstance active : player.getActiveEffects()) {
+            boolean poison = active.is(MobEffects.POISON);
+            if (!poison && !active.is(MobEffects.WITHER)) continue;
+            if (poison && player.getHealth() <= 1.0F) continue;
+            MobEffect type = active.getEffect().value();
+            boolean infinite = active.isInfiniteDuration();
+            // Vanilla times an endless effect by the player's age instead of its (endless) remaining time
+            int start = infinite ? player.tickCount : active.getDuration();
+            for (int t = 0; t <= ticks; t++) {
+                int value = infinite ? start + t : start - t;
+                if (!infinite && value <= 0) break;
+                if (type.shouldApplyEffectTickThisTick(value, active.getAmplifier())) return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether milk is worth drinking: it would cure a harmful effect, and cost no beneficial one. Effects from beacons
+     * and conduits (ambient ones) don't count either way, since they come straight back.
+     */
+    private static boolean wantsMilk(ServerPlayer player) {
+        boolean harmful = false;
+        for (MobEffectInstance active : player.getActiveEffects()) {
+            if (active.isAmbient() || !active.getCures().contains(net.neoforged.neoforge.common.EffectCures.MILK)) continue;
+            MobEffectCategory category = active.getEffect().value().getCategory();
+            if (category == MobEffectCategory.BENEFICIAL) return false;
+            if (category == MobEffectCategory.HARMFUL) harmful = true;
+        }
+        return harmful;
     }
 
     /**
@@ -248,7 +305,7 @@ public final class ImbibitionEffect {
         return candidate.getDuration() > best.getDuration();
     }
 
-    /** Negative Imbibition: the first harmful potion in the inventory that would do something. */
+    /** Negative Imbibition: the first harmful potion (or ominous bottle) in the inventory that would do something. */
     @Nullable
     private static Drink chooseHarmfulPotion(ServerPlayer player) {
         Inventory inventory = player.getInventory();
@@ -264,6 +321,7 @@ public final class ImbibitionEffect {
      * out), or when its instant damage wouldn't kill the player outright. Otherwise it'd be drunk back to back.
      */
     private static boolean wantsHarmfulPotion(ServerPlayer player, ItemStack stack) {
+        if (stack.is(Items.OMINOUS_BOTTLE)) return wantsOminousBottle(player, stack);
         if (!stack.is(Items.POTION)) return false;
         boolean useful = false;
         int instantDamage = 0;
@@ -281,6 +339,21 @@ public final class ImbibitionEffect {
             }
         }
         return useful && (instantDamage == 0 || player.getHealth() > instantDamage);
+    }
+
+    /**
+     * Negative Imbibition drinks an ominous bottle (if the config lets it) when it would give a Bad Omen stronger than
+     * any omen the player already has: Bad Omen, or the Raid or Trial Omen it turns into. So it isn't drunk back to
+     * back while an omen is waiting to go off.
+     */
+    private static boolean wantsOminousBottle(ServerPlayer player, ItemStack bottle) {
+        if (!FunkysConfig.TUNING_IMBIBITION_OMINOUS_BOTTLES.get()) return false;
+        int amplifier = bottle.getOrDefault(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, 0);
+        for (Holder<MobEffect> omen : java.util.List.of(MobEffects.BAD_OMEN, MobEffects.RAID_OMEN, MobEffects.TRIAL_OMEN)) {
+            MobEffectInstance current = player.getEffect(omen);
+            if (current != null && current.getAmplifier() >= amplifier) return false;
+        }
+        return true;
     }
 
     /** Health the potion would restore: Instant Health heals at once, Regeneration over its whole duration. */

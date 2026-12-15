@@ -459,17 +459,28 @@ public final class TaintedModEffects {
         }
     }
 
-    @SubscribeEvent
+    // Last, so other mods' lines (Enchantment Descriptions' descriptions) are already in place to be stepped past
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     public void onItemTooltip(ItemTooltipEvent event) {
         ItemStack gear = event.getItemStack();
         var enchantments = EnchantmentHelper.getEnchantmentsForCrafting(gear);
-        int insertIndex = Math.min(1, event.getToolTip().size());
+        // Negative traits go right after the curses (which come first): after the last curse and its description, or
+        // where the curses would be, ahead of the first enchantment, if there are none
+        int firstEnchantment = -1;
+        int lastCurse = -1;
         for (int i = 0; i < event.getToolTip().size(); i++) {
             String tooltipLine = event.getToolTip().get(i).getString();
-            boolean enchantmentLine = enchantments.entrySet().stream().anyMatch(entry ->
-                    Enchantment.getFullname(entry.getKey(), entry.getIntValue()).getString().equals(tooltipLine));
-            if (enchantmentLine) insertIndex = i + 1;
+            for (var entry : enchantments.entrySet()) {
+                if (!Enchantment.getFullname(entry.getKey(), entry.getIntValue()).getString().equals(tooltipLine)) continue;
+                if (firstEnchantment < 0) firstEnchantment = i;
+                if (entry.getKey().is(net.minecraft.tags.EnchantmentTags.CURSE)) lastCurse = i;
+                break;
+            }
         }
+        int insertIndex;
+        if (lastCurse >= 0) insertIndex = pastDescriptions(event.getToolTip(), lastCurse + 1, enchantments);
+        else if (firstEnchantment >= 0) insertIndex = firstEnchantment;
+        else insertIndex = Math.min(1, event.getToolTip().size());
 
         for (ItemStack modStack : ModdedGear.installedMods(gear)) {
             TaintedMod taintedMod = modStack.get(FunkysEnchants.TAINTED_MOD.get());
@@ -540,6 +551,44 @@ public final class TaintedModEffects {
                         .withStyle(ChatFormatting.RED));
             }
         }
+        protectColours(event.getToolTip());
+    }
+
+    /**
+     * Jade's look at a dropped item shows its tooltip, but first strips each line's own colour (to draw it in its
+     * theme's), and does it to the line itself, not a copy: curses came out grey there, and a line some mod keeps and
+     * reuses (a description) lost its colour in every tooltip after. Each coloured line (all but the name) goes inside
+     * a plain one, so there's no colour on the outside to strip and the line itself is never touched.
+     */
+    private static void protectColours(java.util.List<Component> tooltip) {
+        for (int i = 1; i < tooltip.size(); i++) {
+            Component line = tooltip.get(i);
+            if (line.getStyle().getColor() != null) tooltip.set(i, Component.empty().append(line));
+        }
+    }
+
+    /**
+     * Steps past the description lines Enchantment Descriptions (or a mod like it) shows under the last enchantment,
+     * so negative traits don't land between an enchantment and its description. A description line is any part of an
+     * enchantment's "enchantment.<namespace>.<name>.desc" text (it may be wrapped over several lines).
+     */
+    private static int pastDescriptions(java.util.List<net.minecraft.network.chat.Component> tooltip, int index,
+                                        net.minecraft.world.item.enchantment.ItemEnchantments enchantments) {
+        net.minecraft.locale.Language language = net.minecraft.locale.Language.getInstance();
+        java.util.List<String> descriptions = new java.util.ArrayList<>();
+        for (var entry : enchantments.entrySet()) {
+            entry.getKey().unwrapKey().ifPresent(key -> {
+                String descKey = Util.makeDescriptionId("enchantment", key.location()) + ".desc";
+                if (language.has(descKey)) descriptions.add(language.getOrDefault(descKey));
+            });
+        }
+        if (descriptions.isEmpty()) return index;
+        while (index < tooltip.size()) {
+            String line = tooltip.get(index).getString().trim();
+            if (line.isEmpty() || descriptions.stream().noneMatch(description -> description.contains(line))) break;
+            index++;
+        }
+        return index;
     }
 
     private static int negativeLevel(ItemStack gear, String enchantmentPath) {

@@ -63,6 +63,7 @@ public class FunkysEnchantsClient {
         @SubscribeEvent
         public static void registerParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
             event.registerSpriteSet(FunkysEnchants.ATTRACTION_MOTE.get(), AttractionMoteParticle.Provider::new);
+        event.registerSpriteSet(FunkysEnchants.ATTRACTION_SEAL_MOTE.get(), AttractionMoteParticle.Provider::sealing);
         }
 
         @SubscribeEvent

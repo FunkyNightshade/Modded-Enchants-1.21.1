@@ -41,7 +41,8 @@ public final class ModdedGear {
             curse("funkysenchants:curse_of_buoyancy"),
             curse("funkysenchants:curse_of_deconstruction"),
             curse("funkysenchants:curse_of_magnetism"),
-            curse("funkysenchants:curse_of_eviction"));
+            curse("funkysenchants:curse_of_eviction"),
+            curse("funkysenchants:curse_of_disorder"));
 
     // Every enchantment in the #minecraft:curse tag, refreshed whenever tags load (on both sides)
     private static volatile Set<ResourceKey<Enchantment>> taggedCurses = Set.of();
@@ -155,8 +156,21 @@ public final class ModdedGear {
     }
 
     public static List<ItemStack> installedMods(ItemStack gear) {
-        NonNullList<ItemStack> list = NonNullList.withSize(ModdingBenchMenu.MOD_SLOTS, ItemStack.EMPTY);
-        gear.getOrDefault(FunkysEnchants.INSTALLED_MODS.get(), ItemContainerContents.EMPTY).copyInto(list);
+        return installedMods(gear, ModdingBenchMenu.modSlots());
+    }
+
+    /**
+     * The gear's mods slot by slot, at least {@code slots} long. Mods stored past that (put in while the config gave
+     * gear more slots) are kept on the end: they stay installed and working, just out of the bench's reach.
+     */
+    public static List<ItemStack> installedMods(ItemStack gear, int slots) {
+        ItemContainerContents stored = gear.getOrDefault(FunkysEnchants.INSTALLED_MODS.get(), ItemContainerContents.EMPTY);
+        int last = -1;
+        for (int i = 0; i < stored.getSlots(); i++) {
+            if (!stored.getStackInSlot(i).isEmpty()) last = i;
+        }
+        NonNullList<ItemStack> list = NonNullList.withSize(Math.max(slots, last + 1), ItemStack.EMPTY);
+        stored.copyInto(list);
         return list;
     }
 
@@ -531,7 +545,8 @@ public final class ModdedGear {
             boolean curse = isCurse(key);
             boolean bind = curse ? FunkysConfig.BIND_FOUND_CURSES.get() : bindAll;
             int slot = -1;
-            for (int i = 0; i < after.size() && slot < 0; i++) {
+            // Only the slots the bench shows: one past them would be a mod nobody could reach
+            for (int i = 0; i < Math.min(after.size(), ModdingBenchMenu.modSlots()) && slot < 0; i++) {
                 if (after.get(i).isEmpty() && (bind || !isSlotBound(gear, i))) slot = i;
             }
             if (slot < 0) {

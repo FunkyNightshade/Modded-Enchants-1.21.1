@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.curse_of_encumberment",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:curse_of_encumberment'}]",
   "category": "funkysenchants:curses",
-  "sortnum": 7,
+  "sortnum": 8,
   "read_by_default": true,
   "pages": [
     {

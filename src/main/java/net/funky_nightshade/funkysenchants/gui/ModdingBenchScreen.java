@@ -46,24 +46,57 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
     private static final float SLOT_RED_Z = 110.0F;
     private long flashStart = -1;
     private java.util.List<Integer> flashSlots = java.util.List.of();
+    /**
+     * What each flashed slot held as the flash began: only that is flashed, so a mod that comes into one of those
+     * slots mid-flash (another taken out or put in quickly, the server catching up) isn't caught up in it.
+     */
+    private java.util.Map<Integer, ItemStack> flashItems = java.util.Map.of();
 
     public ModdingBenchScreen(ModdingBenchMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         this.imageWidth = 176;
-        this.imageHeight = 166;
+        this.imageHeight = TEXTURE_HEIGHT + ModdingBenchMenu.EXTRA_HEIGHT;
         this.inventoryLabelY = imageHeight - 94;
     }
 
+    // The background texture is vanilla-sized: its plain top panel is stretched to fit the ring of mod slots by
+    // drawing it in three pieces, a strip of the plain grey repeated between the top and the inventory
+    private static final int TEXTURE_HEIGHT = 166;
+    /** Where the texture is cut: below it, the inventory; above it, plain panel. */
+    private static final int SPLIT_Y = 76;
+    /** Where the plain strip drawn into the gap is taken from. */
+    private static final int FILLER_V = 16;
+
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        g.blit(BG, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
+        int extra = ModdingBenchMenu.EXTRA_HEIGHT;
+        g.blit(BG, leftPos, topPos, 0f, 0f, imageWidth, SPLIT_Y, 256, 256);
+        g.blit(BG, leftPos, topPos + SPLIT_Y, 0f, FILLER_V, imageWidth, extra, 256, 256);
+        g.blit(BG, leftPos, topPos + SPLIT_Y + extra, 0f, SPLIT_Y, imageWidth, TEXTURE_HEIGHT - SPLIT_Y, 256, 256);
 
         drawSlotFrame(g, leftPos + ModdingBenchMenu.GEAR_X, topPos + ModdingBenchMenu.GEAR_Y);
         if (menu.hasGear()) {
-            for (int i = 0; i < ModdingBenchMenu.MOD_SLOTS; i++) {
-                drawSlotFrame(g, leftPos + ModdingBenchMenu.MODS_X + i * 18, topPos + ModdingBenchMenu.MODS_Y);
+            for (int i = 0; i < menu.slotCount(); i++) {
+                drawSlotFrame(g, leftPos + slotX(i), topPos + slotY(i));
             }
         }
+    }
+
+    /** The points counter's y: centred between the lowest mod slot's frame and the inventory's top row of frames. */
+    private int pointsY() {
+        int lowest = ModdingBenchMenu.GEAR_Y;
+        for (int i = 0; i < menu.slotCount(); i++) lowest = Math.max(lowest, slotY(i));
+        int above = lowest + 17;                        // bottom edge of that slot's frame
+        int below = ModdingBenchMenu.INVENTORY_Y - 1;   // top edge of the inventory's frames
+        return (above + below - font.lineHeight) / 2;
+    }
+
+    private int slotX(int slot) {
+        return ModdingBenchMenu.modSlotX(slot, menu.slotCount());
+    }
+
+    private int slotY(int slot) {
+        return ModdingBenchMenu.modSlotY(slot, menu.slotCount());
     }
 
     @Override
@@ -71,11 +104,12 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         super.renderLabels(g, mouseX, mouseY);
         if (!menu.hasGear()) {
             Component hint = Component.literal("Place a tool, weapon or armor");
-            g.drawString(font, hint, (imageWidth - font.width(hint)) / 2, 46, 0x404040, false);
+            g.drawString(font, hint, (imageWidth - font.width(hint)) / 2, ModdingBenchMenu.GEAR_Y + 22, 0x404040, false);
         } else {
             Component points = Component.translatable(
                     "gui.funkysenchants.points", menu.pointUsage(), menu.pointCapacity());
-            drawXpText(g, points, (imageWidth - font.width(points)) / 2, 68,
+            // Under the ring of mod slots
+            drawXpText(g, points, (imageWidth - font.width(points)) / 2, pointsY(),
                     fullnessColor(menu.pointUsage(), menu.pointCapacity()));
         }
     }
@@ -181,6 +215,12 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
     /** Flashes these mod slots red, with a villager's "hm-mm" heard only by this player. */
     private void reject(java.util.List<Integer> slots) {
         flashSlots = slots;
+        java.util.Map<Integer, ItemStack> items = new java.util.HashMap<>();
+        for (Slot slot : menu.slots) {
+            int index = menu.modSlotIndex(slot);
+            if (slots.contains(index) && slot.hasItem()) items.put(index, slot.getItem().copy());
+        }
+        flashItems = items;
         flashStart = Util.getMillis();
         net.minecraft.client.Minecraft.getInstance().getSoundManager().play(
                 net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
@@ -220,19 +260,20 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         if (red && menu.hasGear()) {
             // The installed mods it clashes with, under any chains
             for (Slot slot : menu.slots) {
-                if (flashSlots.contains(menu.modSlotIndex(slot)) && slot.hasItem()) {
+                ItemStack flashed = flashItems.get(menu.modSlotIndex(slot));
+                if (flashed != null && slot.hasItem() && ItemStack.isSameItemSameComponents(flashed, slot.getItem())) {
                     drawRed(g, slot.getItem(), leftPos + slot.x, topPos + slot.y, SLOT_RED_Z, redness);
                 }
             }
         }
         if (menu.hasGear()) {
-            for (int i = 0; i < ModdingBenchMenu.MOD_SLOTS; i++) {
+            for (int i = 0; i < menu.slotCount(); i++) {
                 if (menu.isSlotBound(i)) {
-                    drawBound(g, leftPos + ModdingBenchMenu.MODS_X + i * 18, topPos + ModdingBenchMenu.MODS_Y);
+                    drawBound(g, leftPos + slotX(i), topPos + slotY(i));
                 }
                 if (menu.slotReductions(i) > 0) {
-                    int x = leftPos + ModdingBenchMenu.MODS_X + i * 18 + 16 - ORB_SIZE;
-                    int y = topPos + ModdingBenchMenu.MODS_Y;
+                    int x = leftPos + slotX(i) + 16 - ORB_SIZE;
+                    int y = topPos + slotY(i);
                     g.pose().pushPose();
                     g.pose().translate(0, 0, LOCK_Z + 2); // above the slot's item and any chains, below the tooltip
                     drawXpOrb(g, x, y);

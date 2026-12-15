@@ -84,7 +84,7 @@ public final class ModDropsLootModifier extends LootModifier {
     /**
      * A relic in this chest (or brushed block, or vault), if it can hold one and the chance comes up: its loot table's
      * own chance when listed (the longest match), otherwise any chest's. Common, epic or legendary by the configured
-     * weights (70, 20 and 10 by default).
+     * weights (50, 30 and 20 by default).
      */
     private static java.util.Optional<ItemStack> rollRelic(LootContext context, String path) {
         float chance;

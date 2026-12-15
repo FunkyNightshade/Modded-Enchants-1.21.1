@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.coating",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:coating'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 105,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:coating",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Right-click a potion onto the sword in your inventory to coat it, keeping the bottle|Each hit puts the potion's effects on what it hits for 5 seconds, 8 hits to a coating, used up even if it has no effect|A Potion of Cursing lasts one hit, cursing a player's gear or a pet's armor|Potions with no effects, or an omen, won't coat it|Incompatible with Fire Aspect, the other aspects and Spectral Slash",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_sword"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Witches"
+    }
+  ]
+}

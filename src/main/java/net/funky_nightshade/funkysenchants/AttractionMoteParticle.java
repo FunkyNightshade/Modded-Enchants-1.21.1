@@ -18,7 +18,7 @@ public class AttractionMoteParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
 
     protected AttractionMoteParticle(ClientLevel level, double x, double y, double z, double xd, double yd, double zd,
-                                     SpriteSet sprites) {
+                                     SpriteSet sprites, boolean varied) {
         super(level, x, y, z);
         this.sprites = sprites;
         this.xd = xd;
@@ -32,6 +32,12 @@ public class AttractionMoteParticle extends TextureSheetParticle {
         this.gCol = 1.0F;
         this.bCol = 1.0F;
         this.quadSize *= 0.75F;
+        // The air squeezed out as the lid seals: each a little bigger or smaller, so the burst looks natural
+        if (varied) {
+            this.quadSize *= 0.75F + this.random.nextFloat() * 0.5F;
+            // Blown out fast, slowing each tick
+            this.friction = ShulkerBoxBehaviour.SEAL_FRICTION;
+        }
         setSpriteFromAge(sprites);
     }
 
@@ -48,15 +54,26 @@ public class AttractionMoteParticle extends TextureSheetParticle {
 
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
+        private final boolean varied;
 
         public Provider(SpriteSet sprites) {
+            this(sprites, false);
+        }
+
+        private Provider(SpriteSet sprites, boolean varied) {
             this.sprites = sprites;
+            this.varied = varied;
+        }
+
+        /** The sealing motes: the same, but each a random size. */
+        public static Provider sealing(SpriteSet sprites) {
+            return new Provider(sprites, true);
         }
 
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
                                        double xd, double yd, double zd) {
-            return new AttractionMoteParticle(level, x, y, z, xd, yd, zd, sprites);
+            return new AttractionMoteParticle(level, x, y, z, xd, yd, zd, sprites, varied);
         }
     }
 }

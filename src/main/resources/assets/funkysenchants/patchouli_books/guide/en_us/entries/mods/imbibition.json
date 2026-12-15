@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.imbibition",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:imbibition'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 116,
+  "sortnum": 117,
   "read_by_default": true,
   "pages": [
     {
@@ -13,13 +13,13 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Drinks Instant Health or Regeneration from your inventory once you're missing that much health, or at 3 hearts or less|Refreshes beneficial effects about to run out|Takes the usual time to drink; taking damage restarts it",
+      "text": "Drinks Instant Health or Regeneration from your inventory once you're missing that much health, or at 3 hearts or less|Drinks milk to wash off a harmful effect, unless it would also cost you a beneficial one, waiting for a gap in poison or wither damage long enough to finish|Refreshes beneficial effects about to run out|Takes the usual time to drink; taking damage restarts it",
       "items": ""
     },
     {
       "type": "funkysenchants:summary_equips",
       "title": "When Tainted",
-      "text": "As a negative trait, drinks harmful potions from your inventory|A positive Imbibition on the same helmet cancels it out",
+      "text": "As a negative trait, drinks harmful potions from your inventory, and ominous bottles when you have no omen as strong|A positive Imbibition on the same helmet cancels it out",
       "items": ""
     },
     {

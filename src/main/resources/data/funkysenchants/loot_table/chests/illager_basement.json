@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "funkysenchants:common_relic",
+          "weight": 50
+        },
+        {
+          "type": "minecraft:item",
+          "name": "funkysenchants:epic_relic",
+          "weight": 30
+        },
+        {
+          "type": "minecraft:item",
+          "name": "funkysenchants:legendary_relic",
+          "weight": 20
+        }
+      ]
+    }
+  ],
+  "random_sequence": "funkysenchants:chests/illager_basement"
+}

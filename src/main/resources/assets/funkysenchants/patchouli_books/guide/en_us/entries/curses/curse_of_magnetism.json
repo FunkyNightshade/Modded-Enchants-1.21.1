@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.curse_of_magnetism",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:curse_of_magnetism'}]",
   "category": "funkysenchants:curses",
-  "sortnum": 11,
+  "sortnum": 12,
   "read_by_default": true,
   "pages": [
     {

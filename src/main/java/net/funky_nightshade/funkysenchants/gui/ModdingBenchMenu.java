@@ -41,14 +41,46 @@ import java.util.Set;
 
 public class ModdingBenchMenu extends AbstractContainerMenu {
     // Tainted mods can grant the enchantments these conflict with, and the normal install check doesn't see their traits
-    public static final int MOD_SLOTS = 6;
-    // Layout, shared with the screen (relative to the card's top-left)
-    public static final int GEAR_X = 80, GEAR_Y = 20;
-    public static final int MODS_X = 35, MODS_Y = 46;
+    /** The most mod slots the config can give gear. */
+    public static final int MAX_MOD_SLOTS = 10;
+    // Layout, shared with the screen (relative to the card's top-left): the gear in the middle, its mod slots in a
+    // circle around it, the first at the top and the rest clockwise
+    public static final int GEAR_X = 80, GEAR_Y = 53;
+    public static final int MOD_RING_RADIUS = 36;
+    /** How much taller the bench is than vanilla's 166 to fit the ring, and how far the inventory moves down. */
+    public static final int EXTRA_HEIGHT = 60;
+    /** Where the inventory's top row of slots starts. */
+    public static final int INVENTORY_Y = 84 + EXTRA_HEIGHT;
 
     private static final int MOD_START = 1;
-    private static final int INV_START = MOD_START + MOD_SLOTS;
-    private static final int HOTBAR_END = INV_START + 36;
+
+    /** How many mod slots gear has (the config's, 1 to {@link #MAX_MOD_SLOTS}). */
+    public static int modSlots() {
+        return Math.clamp(net.funky_nightshade.funkysenchants.FunkysConfig.MOD_SLOTS.get(), 1, MAX_MOD_SLOTS);
+    }
+
+    /** Where mod slot {@code slot} of {@code count} sits: around the gear, the first at the top, then clockwise. */
+    public static int modSlotX(int slot, int count) {
+        double angle = -Math.PI / 2 + 2 * Math.PI * slot / count;
+        return GEAR_X + (int) Math.round(Math.cos(angle) * MOD_RING_RADIUS);
+    }
+
+    public static int modSlotY(int slot, int count) {
+        double angle = -Math.PI / 2 + 2 * Math.PI * slot / count;
+        return GEAR_Y + (int) Math.round(Math.sin(angle) * MOD_RING_RADIUS);
+    }
+
+    /**
+     * This bench's mod slots, fixed as it opens (so a config change while it's open can't put the menu and the
+     * screen out of step), and where its slots start and end.
+     */
+    private final int slotCount = modSlots();
+    private final int invStart = MOD_START + slotCount;
+    private final int hotbarEnd = invStart + 36;
+
+    public int slotCount() {
+        return slotCount;
+    }
 
     private final ContainerLevelAccess access;
     private final Player player;
@@ -62,7 +94,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             onGearChanged();
         }
     };
-    private final Container modContainer = new SimpleContainer(MOD_SLOTS) {
+    private final Container modContainer = new SimpleContainer(slotCount) {
         @Override
         public void setChanged() {
             super.setChanged();
@@ -91,14 +123,14 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                 return 1;
             }
         });
-        for (int i = 0; i < MOD_SLOTS; i++) {
-            addSlot(new ModSlot(i, MODS_X + i * 18, MODS_Y));
+        for (int i = 0; i < slotCount; i++) {
+            addSlot(new ModSlot(i, modSlotX(i, slotCount), modSlotY(i, slotCount)));
         }
         for (int r = 0; r < 3; r++)
             for (int c = 0; c < 9; c++)
-                addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 84 + r * 18));
+                addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, INVENTORY_Y + r * 18));
         for (int c = 0; c < 9; c++)
-            addSlot(new Slot(inv, c, 8 + c * 18, 142));
+            addSlot(new Slot(inv, c, 8 + c * 18, INVENTORY_Y + 58));
     }
 
     // ---- slots ----
@@ -140,8 +172,8 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         int filled = filledRows(gear);
         if (filled <= net.funky_nightshade.funkysenchants.CapacityShulker.VANILLA_ROWS) return false;
         // The box as it would be without this slot's mod
-        List<ItemStack> without = new ArrayList<>(MOD_SLOTS);
-        for (int i = 0; i < MOD_SLOTS; i++) without.add(i == slot ? ItemStack.EMPTY : modContainer.getItem(i).copy());
+        List<ItemStack> without = new ArrayList<>(slotCount);
+        for (int i = 0; i < slotCount; i++) without.add(i == slot ? ItemStack.EMPTY : modContainer.getItem(i).copy());
         ItemStack after = gear.copy();
         after.set(FunkysEnchants.INSTALLED_MODS.get(), ItemContainerContents.fromItems(without));
         int rowsAfter = net.funky_nightshade.funkysenchants.CapacityShulker.VANILLA_ROWS
@@ -161,7 +193,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         return 0;
     }
 
-    /** The mod slot (0 to {@link #MOD_SLOTS} - 1) this menu slot is, or -1 if it's another slot. */
+    /** The mod slot (0 to {@link #slotCount()} - 1) this menu slot is, or -1 if it's another slot. */
     public int modSlotIndex(Slot slot) {
         return slot instanceof ModSlot ? slot.getContainerSlot() : -1;
     }
@@ -196,7 +228,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         boolean tainted = token.has(FunkysEnchants.TAINTED_MOD.get());
         EnchantMod mod = token.get(FunkysEnchants.ENCHANT_MOD.get());
         SpecialModType special = token.get(FunkysEnchants.SPECIAL_MOD.get());
-        for (int i = 0; i < MOD_SLOTS; i++) {
+        for (int i = 0; i < slotCount; i++) {
             if (i == slotIndex) continue;
             ItemStack other = modContainer.getItem(i);
             if (other.isEmpty()) continue;
@@ -232,7 +264,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     public int pointUsage() {
         if (!hasGear()) return 0;
         int total = 0;
-        for (int i = 0; i < MOD_SLOTS; i++) {
+        for (int i = 0; i < slotCount; i++) {
             total += ModPointSystem.drain(modContainer.getItem(i), slotReductions(i));
         }
         return total;
@@ -278,7 +310,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                 return false;
             }
             boolean alreadyInstalled = false;
-            for (int i = 0; i < MOD_SLOTS; i++) {
+            for (int i = 0; i < slotCount; i++) {
                 if (i != slotIndex && modContainer.getItem(i).get(FunkysEnchants.SPECIAL_MOD.get()) == special) {
                     alreadyInstalled = true;
                     break;
@@ -309,7 +341,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         if (!fromMod && gear.getEnchantments().getLevel(holder.get()) > 0) return false;
 
         // Compare against the other installed mods
-        for (int i = 0; i < MOD_SLOTS; i++) {
+        for (int i = 0; i < slotCount; i++) {
             if (i == slotIndex) continue;
             ItemStack otherStack = modContainer.getItem(i);
             EnchantMod other = otherStack.get(FunkysEnchants.ENCHANT_MOD.get());
@@ -326,7 +358,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         }
         // Up to CurseOfAffiliationEffect.MAX_PER_GEAR of those, each against something different
         List<ItemStack> others = new java.util.ArrayList<>();
-        for (int i = 0; i < MOD_SLOTS; i++) {
+        for (int i = 0; i < slotCount; i++) {
             if (i != slotIndex) others.add(modContainer.getItem(i));
         }
         if (!CurseOfAffiliationEffect.fitsAlongside(token, others)) return false;
@@ -345,7 +377,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             var holder = lookup.get(incompatible);
             if (holder.isPresent() && gear.getEnchantments().getLevel(holder.get()) > 0
                     && !fromTaintedTrait(incompatible, slotIndex)) return false;
-            for (int i = 0; i < MOD_SLOTS; i++) {
+            for (int i = 0; i < slotCount; i++) {
                 if (i == slotIndex) continue;
                 ItemStack installed = modContainer.getItem(i);
                 EnchantMod installedMod = installed.get(FunkysEnchants.ENCHANT_MOD.get());
@@ -358,7 +390,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     private boolean canInstallTainted(ItemStack token, int slotIndex, ItemStack gear) {
         TaintedMod taintedMod = token.get(FunkysEnchants.TAINTED_MOD.get());
         if (taintedMod == null) return false;
-        for (int i = 0; i < MOD_SLOTS; i++) {
+        for (int i = 0; i < slotCount; i++) {
             if (i != slotIndex && modContainer.getItem(i).has(FunkysEnchants.TAINTED_MOD.get())) {
                 return false;
             }
@@ -370,7 +402,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         // Enchantments the installed mods put on the gear, the mod being replaced included (it comes off, taking
         // its enchantments with it): a curse among these isn't the gear's own
         Set<net.minecraft.resources.ResourceKey<Enchantment>> installedEnchantments = new HashSet<>();
-        for (int i = 0; i < MOD_SLOTS; i++) {
+        for (int i = 0; i < slotCount; i++) {
             ItemStack installedStack = modContainer.getItem(i);
             EnchantMod installed = installedStack.get(FunkysEnchants.ENCHANT_MOD.get());
             if (installed != null) installedEnchantments.add(installed.enchantment());
@@ -399,7 +431,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
 
     /** Whether an installed tainted mod (other than in this slot) is what puts this enchantment on the gear. */
     private boolean fromTaintedTrait(net.minecraft.resources.ResourceKey<Enchantment> enchantment, int slotIndex) {
-        for (int i = 0; i < MOD_SLOTS; i++) {
+        for (int i = 0; i < slotCount; i++) {
             if (i == slotIndex) continue;
             TaintedMod tainted = modContainer.getItem(i).get(FunkysEnchants.TAINTED_MOD.get());
             if (tainted != null && java.util.stream.Stream.concat(
@@ -423,24 +455,29 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
 
     private boolean fitsPointCapacity(ItemStack token, int slotIndex, ItemStack gear) {
         if (ignoreCapacity) return true;
-        List<ItemStack> currentMods = new ArrayList<>(MOD_SLOTS);
-        for (int i = 0; i < MOD_SLOTS; i++) currentMods.add(modContainer.getItem(i));
+        List<ItemStack> currentMods = new ArrayList<>(slotCount);
+        for (int i = 0; i < slotCount; i++) currentMods.add(modContainer.getItem(i));
         int projectedDrain = ModPointSystem.projectedDrain(gear, currentMods, slotIndex, token);
         return projectedDrain <= ModPointSystem.capacity(gear);
     }
 
     // ---- syncing the slots with the gear item (server only) ----
 
-    private static List<ItemStack> readMods(ItemStack gear) {
-        NonNullList<ItemStack> list = NonNullList.withSize(MOD_SLOTS, ItemStack.EMPTY);
-        gear.getOrDefault(FunkysEnchants.INSTALLED_MODS.get(), ItemContainerContents.EMPTY).copyInto(list);
-        return list;
+    /** The gear's mods, slot by slot: the bench's slots' worth at least, and any past them (see {@link ModdedGear#installedMods}). */
+    private List<ItemStack> readMods(ItemStack gear) {
+        return ModdedGear.installedMods(gear, slotCount);
     }
 
+    /** What the bench's slots hold, then the gear's mods past them (which the bench doesn't show, and leaves be). */
     private List<ItemStack> copyModSlots() {
-        List<ItemStack> mods = new ArrayList<>(MOD_SLOTS);
-        for (int i = 0; i < MOD_SLOTS; i++) {
+        List<ItemStack> mods = new ArrayList<>(slotCount);
+        for (int i = 0; i < slotCount; i++) {
             mods.add(modContainer.getItem(i).copy());
+        }
+        ItemStack gear = gearContainer.getItem(0);
+        if (!gear.isEmpty()) {
+            List<ItemStack> stored = readMods(gear);
+            for (int i = slotCount; i < stored.size(); i++) mods.add(stored.get(i).copy());
         }
         return mods;
     }
@@ -451,7 +488,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         try {
             ItemStack gear = gearContainer.getItem(0);
             List<ItemStack> installed = gear.isEmpty() ? List.of() : readMods(gear);
-            for (int i = 0; i < MOD_SLOTS; i++) {
+            for (int i = 0; i < slotCount; i++) {
                 modContainer.setItem(i, i < installed.size() ? installed.get(i) : ItemStack.EMPTY);
             }
             if (!gear.isEmpty()) applyMods(gear, installed, installed, enchantmentLookup());
@@ -471,7 +508,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         applyMods(gear, before, after, enchantmentLookup());
         boolean added = false;
         boolean removed = false;
-        for (int i = 0; i < MOD_SLOTS; i++) {
+        for (int i = 0; i < Math.min(before.size(), after.size()); i++) {
             if (!ItemStack.matches(before.get(i), after.get(i))) {
                 added |= !after.get(i).isEmpty();
                 removed |= !before.get(i).isEmpty();
@@ -491,9 +528,9 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     }
 
     private List<ItemStack> copyBenchSlots() {
-        List<ItemStack> stacks = new ArrayList<>(MOD_SLOTS + 1);
+        List<ItemStack> stacks = new ArrayList<>(slotCount + 1);
         stacks.add(gearContainer.getItem(0).copy());
-        for (int i = 0; i < MOD_SLOTS; i++) {
+        for (int i = 0; i < slotCount; i++) {
             stacks.add(modContainer.getItem(i).copy());
         }
         return stacks;
@@ -626,10 +663,10 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
 
     @Override
     public void clicked(int slotId, int button, ClickType clickType, Player player) {
-        List<ItemStack> beforeBenchSlots = slotId >= 0 && slotId < MOD_START + MOD_SLOTS
+        List<ItemStack> beforeBenchSlots = slotId >= 0 && slotId < invStart
                 ? copyBenchSlots() : null;
         // PICKUP only: a double-click also sends PICKUP_ALL, which would flip the slot straight back
-        if (slotId >= MOD_START && slotId < INV_START && clickType == ClickType.PICKUP
+        if (slotId >= MOD_START && slotId < invStart && clickType == ClickType.PICKUP
                 && (getCarried().is(FunkysEnchants.UNBINDING_COMPOUND_ITEM.get())
                     || getCarried().is(FunkysEnchants.BOUND_CIPHER_ITEM.get()))) {
             if (player.level().isClientSide) return;
@@ -660,7 +697,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             if (broke) playSound(SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.8F, 1.0F);
             return;
         }
-        if (slotId >= MOD_START && slotId < INV_START
+        if (slotId >= MOD_START && slotId < invStart
                 && getCarried().is(FunkysEnchants.DRAIN_REDUCER_ITEM.get())) {
             if (player.level().isClientSide) return;
             ItemStack gear = gearContainer.getItem(0);
@@ -683,7 +720,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                     0.9F + player.getRandom().nextFloat() * 0.1F);
             return;
         }
-        if (slotId >= 0 && slotId < INV_START) {
+        if (slotId >= 0 && slotId < invStart) {
             List<ItemStack> beforeMods = copyModSlots();
             ItemStack previousGear = gearContainer.getItem(0);
             if (slotId == 0 && !previousGear.isEmpty()) {
@@ -724,12 +761,12 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         boolean moved = false;
         batchingBenchChanges = true;
         try {
-            if (index < INV_START) {                                   // bench -> inventory
-                moved = moveItemStackTo(stack, INV_START, HOTBAR_END, true);
+            if (index < invStart) {                                   // bench -> inventory
+                moved = moveItemStackTo(stack, invStart, hotbarEnd, true);
             } else if (stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get())
                     || stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get())
                     || net.funky_nightshade.funkysenchants.SpyglassLenses.isLens(stack)) { // inventory -> mod slots
-                moved = moveItemStackTo(stack, MOD_START, INV_START, false);
+                moved = moveItemStackTo(stack, MOD_START, invStart, false);
             } else {                                                    // inventory -> gear slot
                 moved = moveItemStackTo(stack, 0, 1, false);
             }

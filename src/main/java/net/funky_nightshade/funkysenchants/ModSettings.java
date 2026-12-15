@@ -68,7 +68,8 @@ public record ModSettings(ResourceKey<Enchantment> enchantment, int maxLevel, in
     private List<String> bookText() {
         String key = net.minecraft.Util.makeDescriptionId("enchantment", enchantment.location()) + ".desc";
         net.minecraft.locale.Language language = net.minecraft.locale.Language.getInstance();
-        return language.has(key) ? List.of(language.getOrDefault(key)) : List.of();
+        // Only a real book description: not this card's own text, which stands in for one on this mod's enchantments
+        return CardDescriptions.readingBook(() -> language.has(key) ? List.of(language.getOrDefault(key)) : List.of());
     }
 
     public record Overlay(ResourceLocation texture, int minLevel, int x, int y, int width, int height) {

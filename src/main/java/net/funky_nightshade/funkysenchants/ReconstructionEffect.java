@@ -106,14 +106,17 @@ public final class ReconstructionEffect {
     public void onMobTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide() || !mob.isAlive()
                 || mob.tickCount % CHECK_INTERVAL_TICKS != 0) return;
-        List<ItemStack> hands = List.of(mob.getItemInHand(InteractionHand.MAIN_HAND),
+        // A conscript's hidden material slot first, then whatever is in its hands
+        ItemStack hidden = ConscriptionEffect.hiddenMaterial(mob);
+        List<ItemStack> materials = List.of(hidden, mob.getItemInHand(InteractionHand.MAIN_HAND),
                 mob.getItemInHand(InteractionHand.OFF_HAND));
-        if (hands.get(0).isEmpty() && hands.get(1).isEmpty()) return;
+        if (materials.stream().allMatch(ItemStack::isEmpty)) return;
 
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack gear = mob.getItemBySlot(slot);
-            if (hasReconstruction(gear)) tryRepair(mob, gear, hands);
+            if (hasReconstruction(gear)) tryRepair(mob, gear, materials);
         }
+        if (!hidden.isEmpty()) ConscriptionEffect.setHiddenMaterial(mob, hidden);
     }
 
     private static boolean hasReconstruction(ItemStack gear) {
@@ -125,6 +128,11 @@ public final class ReconstructionEffect {
         List<ItemStack> stacks = new ArrayList<>(inventory.getContainerSize());
         for (int i = 0; i < inventory.getContainerSize(); i++) stacks.add(inventory.getItem(i));
         return stacks;
+    }
+
+    /** Whether this gear has Reconstruction and this material can repair it: its own, or one the config lists. */
+    static boolean repairs(ItemStack gear, ItemStack material) {
+        return hasReconstruction(gear) && !material.isEmpty() && repairAmount(gear, material) > 0;
     }
 
     /** Durability one of this material restores, or 0 if it can't repair the gear. The best match wins. */

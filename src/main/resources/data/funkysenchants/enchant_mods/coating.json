@@ -1,0 +1,17 @@
+{
+  "enchantment": "funkysenchants:coating",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": [
+    "minecraft:fire_aspect",
+    "funkysenchants:lightning_aspect",
+    "funkysenchants:deteriorating_aspect",
+    "funkysenchants:infecting_aspect",
+    "funkysenchants:imprisoning_aspect",
+    "funkysenchants:spectral_slash"
+  ],
+  "description": [
+    "Lets a sword be coated with a potion, passing it on with each hit."
+  ]
+}

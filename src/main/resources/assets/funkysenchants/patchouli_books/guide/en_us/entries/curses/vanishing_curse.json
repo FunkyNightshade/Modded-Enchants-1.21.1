@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.vanishing_curse",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:vanishing_curse'}]",
   "category": "funkysenchants:curses",
-  "sortnum": 12,
+  "sortnum": 13,
   "read_by_default": true,
   "pages": [
     {
