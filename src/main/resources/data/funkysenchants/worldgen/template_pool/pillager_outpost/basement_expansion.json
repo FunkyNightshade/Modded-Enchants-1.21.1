@@ -1,0 +1,70 @@
+{
+    "elements":  [
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/hallway/straight",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  4
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/hallway/t_section_1",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  1
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/hallway/t_section_2",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  1
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/hallway/t_section_3",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  1
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/hallway/cap",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  3
+                     }
+                 ],
+    "fallback":  "funkysenchants:pillager_outpost/hallway_caps"
+}

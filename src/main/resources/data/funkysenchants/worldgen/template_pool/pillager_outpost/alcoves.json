@@ -24,7 +24,20 @@
                                                         },
                                          "projection":  "rigid"
                                      },
-                         "weight":  50
+                         "weight":  45
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/alcove/candles_1_unlit",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  5
                      },
                      {
                          "element":  {
@@ -37,7 +50,20 @@
                                                         },
                                          "projection":  "rigid"
                                      },
-                         "weight":  50
+                         "weight":  45
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/alcove/candles_2_unlit",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  5
                      },
                      {
                          "element":  {
@@ -50,7 +76,20 @@
                                                         },
                                          "projection":  "rigid"
                                      },
-                         "weight":  50
+                         "weight":  45
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/alcove/candles_3_unlit",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  5
                      },
                      {
                          "element":  {
@@ -63,7 +102,20 @@
                                                         },
                                          "projection":  "rigid"
                                      },
-                         "weight":  50
+                         "weight":  45
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/alcove/candles_4_unlit",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  5
                      },
                      {
                          "element":  {

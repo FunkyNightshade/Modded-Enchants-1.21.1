@@ -11,12 +11,38 @@
                                                         },
                                          "projection":  "rigid"
                                      },
+                         "weight":  9
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/alcove/candles_1_unlit",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
                          "weight":  1
                      },
                      {
                          "element":  {
                                          "element_type":  "minecraft:single_pool_element",
                                          "location":  "funkysenchants:pillager_outpost/alcove/candles_2",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  9
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/alcove/candles_2_unlit",
                                          "processors":  {
                                                             "processors":  [
 
@@ -37,12 +63,38 @@
                                                         },
                                          "projection":  "rigid"
                                      },
+                         "weight":  9
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/alcove/candles_3_unlit",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
                          "weight":  1
                      },
                      {
                          "element":  {
                                          "element_type":  "minecraft:single_pool_element",
                                          "location":  "funkysenchants:pillager_outpost/alcove/candles_4",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  9
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/alcove/candles_4_unlit",
                                          "processors":  {
                                                             "processors":  [
 
