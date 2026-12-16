@@ -684,7 +684,7 @@ public final class FunkysConfig {
     public static final F DROPS_FALLBACK_CHANCE = f("drops.fallback.chance", 0.10, 0, 1, "Chance a chest holds a mod for another mod's enchantment that has no drop source of its own (each such mod equally likely)", true);
     public static final B DROPS_FALLBACK_EVERY_CHEST = b("drops.fallback.every_chest", true, "Whether every container's loot (any loot table under chests/, other mods' included) can hold one. Off, only the listed chests can");
     public static final F DROPS_LOOTING_BONUS_PER_LEVEL = f("drops.looting_bonus_per_level", 0.4, 0, 100000, "Share of a tier's chance each Looting level adds (0.4 = +40% of it per level)", false);
-    public static final F DROPS_TAINTED_TRIAL_CHAMBERS_CHANCE = f("drops.tainted.trial_chambers.chance", 0.01, 0, 1, "Chance trial chamber loot (chests, vaults, pots) holds a tainted mod", true);
+    public static final F DROPS_TAINTED_TRIAL_CHAMBERS_CHANCE = f("drops.tainted.trial_chambers.chance", 0.05, 0, 1, "Chance trial chamber loot (chests, vaults, pots) holds a tainted mod", true);
     public static final F DROPS_TAINTED_OMINOUS_VAULTS_CHANCE = f("drops.tainted.ominous_vaults.chance", 0.15, 0, 1, "Chance an ominous vault gives a tainted mod", true);
     public static final F DROPS_TAINTED_END_CITIES_CHANCE = f("drops.tainted.end_cities.chance", 0.1, 0, 1, "Chance an end city treasure chest holds a tainted mod", true);
     public static final F DROPS_TAINTED_NETHER_FORTRESSES_CHANCE = f("drops.tainted.nether_fortresses.chance", 0.05, 0, 1, "Chance a nether fortress chest holds a tainted mod", true);

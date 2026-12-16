@@ -9,9 +9,24 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  100
+                         "weight":  125
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/alcove/air",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  125
                      },
                      {
                          "element":  {
@@ -22,9 +37,10 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  45
+                         "weight":  90
                      },
                      {
                          "element":  {
@@ -35,9 +51,10 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  5
+                         "weight":  10
                      },
                      {
                          "element":  {
@@ -48,9 +65,10 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  45
+                         "weight":  90
                      },
                      {
                          "element":  {
@@ -61,9 +79,10 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  5
+                         "weight":  10
                      },
                      {
                          "element":  {
@@ -74,9 +93,10 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  45
+                         "weight":  90
                      },
                      {
                          "element":  {
@@ -87,9 +107,10 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  5
+                         "weight":  10
                      },
                      {
                          "element":  {
@@ -100,9 +121,10 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  45
+                         "weight":  90
                      },
                      {
                          "element":  {
@@ -113,9 +135,10 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  5
+                         "weight":  10
                      },
                      {
                          "element":  {
@@ -126,9 +149,10 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  25
+                         "weight":  50
                      },
                      {
                          "element":  {
@@ -139,9 +163,10 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  25
+                         "weight":  50
                      },
                      {
                          "element":  {
@@ -152,7 +177,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  9
                      },
@@ -165,7 +191,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  9
                      },
@@ -178,7 +205,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  9
                      },
@@ -191,7 +219,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  9
                      },
@@ -204,7 +233,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  9
                      },
@@ -217,7 +247,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      },
@@ -230,7 +261,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      },
@@ -243,7 +275,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      },
@@ -256,7 +289,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      },
@@ -269,7 +303,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      }

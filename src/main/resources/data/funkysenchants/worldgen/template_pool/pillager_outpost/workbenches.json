@@ -1,0 +1,159 @@
+{
+    "elements":  [
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/workbench/brewing_stand",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  4
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/workbench/cartography_table",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  4
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/workbench/cauldron",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  4
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/workbench/crafting_table",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  4
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/workbench/ender_chest",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  1
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/workbench/fletching_table",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  4
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/workbench/grindstone",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  4
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/workbench/loom",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  4
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/workbench/modding_bench",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  4
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/workbench/smoker",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  4
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/workbench/stonecutter",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  4
+                     }
+                 ],
+    "fallback":  "minecraft:empty"
+}

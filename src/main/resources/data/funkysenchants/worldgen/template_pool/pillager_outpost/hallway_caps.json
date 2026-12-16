@@ -4,12 +4,19 @@
                          "element":  {
                                          "element_type":  "minecraft:single_pool_element",
                                          "location":  "funkysenchants:pillager_outpost/hallway/cap",
-                                         "processors":  {
-                                                            "processors":  [
-
-                                                                           ]
-                                                        },
-                                         "projection":  "rigid"
+                                         "processors":  "funkysenchants:outpost_basement_weathering",
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  3
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/hallway/cap_simple",
+                                         "processors":  "funkysenchants:outpost_basement_weathering",
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      }

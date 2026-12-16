@@ -9,9 +9,10 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  114
+                         "weight":  132
                      },
                      {
                          "element":  {
@@ -22,9 +23,10 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  113
+                         "weight":  132
                      },
                      {
                          "element":  {
@@ -35,9 +37,38 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  113
+                         "weight":  132
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/pot_spot/air",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  132
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/pot_spot/air",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  132
                      },
                      {
                          "element":  {
@@ -73,9 +104,10 @@
                                                                                }
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  40
+                         "weight":  120
                      },
                      {
                          "element":  {
@@ -86,7 +118,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  4
                      },
@@ -99,7 +132,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  4
                      },
@@ -112,7 +146,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  4
                      },
@@ -125,7 +160,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  4
                      },
@@ -138,7 +174,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      },
@@ -151,7 +188,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      },
@@ -164,7 +202,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      },
@@ -177,7 +216,8 @@
 
                                                                            ]
                                                         },
-                                         "projection":  "rigid"
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      }

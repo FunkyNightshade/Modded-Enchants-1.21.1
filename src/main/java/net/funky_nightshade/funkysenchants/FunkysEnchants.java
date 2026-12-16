@@ -537,6 +537,7 @@ public class FunkysEnchants {
         modEventBus.addListener(ModDataSyncPayload::register);
         NeoForge.EVENT_BUS.addListener(ModDataSyncPayload::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(GiveModCommand::register);
+        NeoForge.EVENT_BUS.addListener(TestOutpostCommand::register);
         // A relic open when its player leaves: its gems and reward are settled in time to be saved
         NeoForge.EVENT_BUS.addListener(net.funky_nightshade.funkysenchants.gui.RelicMenu::onLoggedOut);
         modEventBus.addListener(MobEssenceEffects::makeEssenceFoodsEdible);

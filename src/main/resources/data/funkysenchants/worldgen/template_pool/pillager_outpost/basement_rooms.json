@@ -1,0 +1,45 @@
+{
+    "elements":  [
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/hallway/prison",
+                                         "processors":  "funkysenchants:outpost_basement_weathering",
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  2
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/hallway/storage",
+                                         "processors":  "funkysenchants:outpost_basement_weathering",
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  2
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/hallway/workshop",
+                                         "processors":  "funkysenchants:outpost_basement_weathering",
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  2
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/hallway/miniboss",
+                                         "processors":  "funkysenchants:outpost_basement_weathering",
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  1
+                     }
+                 ],
+    "fallback":  "funkysenchants:pillager_outpost/hallway_caps"
+}

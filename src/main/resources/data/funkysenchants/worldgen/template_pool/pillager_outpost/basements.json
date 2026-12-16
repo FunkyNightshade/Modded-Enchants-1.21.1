@@ -1,16 +1,15 @@
 {
-  "elements": [
-    {
-      "element": {
-        "element_type": "minecraft:single_pool_element",
-        "location": "funkysenchants:pillager_outpost/basement_entrance",
-        "processors": {
-          "processors": []
-        },
-        "projection": "rigid"
-      },
-      "weight": 1
-    }
-  ],
-  "fallback": "minecraft:empty"
+    "elements":  [
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/basement_entrance",
+                                         "processors":  "funkysenchants:outpost_basement_weathering",
+                                         "projection":  "rigid",
+                                         "liquid_settings":  "ignore_waterlogging"
+                                     },
+                         "weight":  1
+                     }
+                 ],
+    "fallback":  "minecraft:empty"
 }
