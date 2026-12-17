@@ -1,0 +1,53 @@
+{
+  "name": "book.funkysenchants.guide.misc.bound_slots",
+  "icon": "funkysenchants:bound_cipher",
+  "category": "funkysenchants:misc",
+  "sortnum": 5,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:bench_preview",
+      "state": "loot",
+      "text": "Bound slots are modding slots that can't have mods removed from them. By default, enchanted gear that is obtained in the world will be bound."
+    },
+    {
+      "type": "funkysenchants:bench_preview",
+      "state": "bound",
+      "text": "When a curse is applied to equipment, the slot bearing the curse will also be bound."
+    },
+    {
+      "type": "funkysenchants:item_section",
+      "title": "Unbinding Compound",
+      "item": "funkysenchants:unbinding_compound",
+      "text": "To unbind a slot, there are two tools available. The first is the unbinding compound. This can be crafted, traded for from witches, or found in pillager outposts."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "funkysenchants:unbinding_compound"
+    },
+    {
+      "type": "funkysenchants:item_section",
+      "title": "Bound Cipher",
+      "item": "funkysenchants:bound_cipher",
+      "text": "The other one is the bound cipher. The cipher can both bind and unbind slots."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "funkysenchants:bound_cipher"
+    },
+    {
+      "type": "funkysenchants:combine_simple",
+      "title": "Refilling",
+      "left": "funkysenchants:bound_cipher",
+      "right": "funkysenchants:cursing_potion",
+      "result": "funkysenchants:bound_cipher",
+      "text": "The bound cipher has its uses refilled using a potion of cursing. Click the potion onto the cipher in your inventory."
+    },
+    {
+      "type": "funkysenchants:item_section",
+      "title": "Protected from Cursing",
+      "item": "funkysenchants:cursing_splash_potion",
+      "text": "Bound slots are protected from cursing."
+    }
+  ]
+}

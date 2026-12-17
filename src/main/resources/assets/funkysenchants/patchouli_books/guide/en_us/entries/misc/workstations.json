@@ -1,13 +1,63 @@
 {
-  "name": "book.funkysenchants.guide.misc.workstations",
-  "icon": "funkysenchants:modding_bench_block",
-  "category": "funkysenchants:misc",
-  "sortnum": 0,
-  "read_by_default": true,
-  "pages": [
-    {
-      "type": "patchouli:text",
-      "text": ""
-    }
-  ]
+    "name":  "book.funkysenchants.guide.misc.workstations",
+    "icon":  "funkysenchants:mod_point_upgrade",
+    "category":  "funkysenchants:misc",
+    "sortnum":  0,
+    "read_by_default":  true,
+    "pages":  [
+                  {
+                      "type":  "funkysenchants:item_section",
+                      "title":  "Modding Bench",
+                      "item":  "funkysenchants:modding_bench_block",
+                      "text":  "The modding bench is how enchantments, or mods, are now applied to gear."
+                  },
+                  {
+                      "type":  "funkysenchants:bench_preview",
+                      "state":  "empty",
+                      "text":  "To add an enchantment, simply place an enchantable item in the modding bench\u0027s middle slot."
+                  },
+                  {
+                      "type":  "funkysenchants:bench_preview",
+                      "state":  "sword",
+                      "text":  "Mod slots will appear around this slot with the enchantments that are currently equipped to the item."
+                  },
+                  {
+                      "type":  "patchouli:text",
+                      "title":  "Modding Points",
+                      "text":  "All gear comes with a set amount of modding points which determine how many mods can be equipped at one time.$(br2)More enchantments can be equipped to gear through two ways. The first is to apply drain reducers, and the second is to obtain a mod capacity upgrade in addition to a capacity augment."
+                  },
+                  {
+                      "type":  "funkysenchants:item_section",
+                      "title":  "Reducing Drain",
+                      "item":  "funkysenchants:drain_reducer",
+                      "text":  "Drain reducers are applied within the modding bench by clicking on a mod slot. This permanently halves the drain of a mod within this slot."
+                  },
+                  {
+                      "type":  "funkysenchants:bench_preview",
+                      "state":  "reduced",
+                      "text":  "A slot with a drain reducer applied is marked with an experience orb. Here the Sharpness slot drains half as much."
+                  },
+                  {
+                      "type":  "patchouli:crafting",
+                      "recipe":  "funkysenchants:drain_reducer"
+                  },
+                  {
+                      "type":  "funkysenchants:smithing_upgrade",
+                      "title":  "Upgrading Capacity",
+                      "template":  "funkysenchants:mod_point_upgrade",
+                      "base":  "minecraft:diamond_sword",
+                      "addition":  "funkysenchants:capacity_augment",
+                      "result":  "minecraft:diamond_sword[funkysenchants:mod_point_capacity=40]",
+                      "text":  "The mod capacity upgrade and capacity augment are used in the smithing table to increase the amount of modding points."
+                  },
+                  {
+                      "type":  "funkysenchants:bench_preview",
+                      "state":  "upgraded",
+                      "text":  "After the upgrade, the same sword has 40 modding points instead of 20."
+                  },
+                  {
+                      "type":  "patchouli:crafting",
+                      "recipe":  "funkysenchants:capacity_augment"
+                  }
+              ]
 }

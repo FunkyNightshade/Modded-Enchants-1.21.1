@@ -126,6 +126,8 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
     private List<float[]> meetingNodes = List.of();
     // Each lit source's first beam segment and colour, drawn over its lens after the slots (see drawSourceBeams)
     private List<Object[]> sourceBeams = List.of();
+    /** Drawn as a picture in the guide (see {@link #renderPreview}): no lens bank. */
+    private boolean preview;
     // The tile last turned: beams meeting along a stretch meet on its edge, where the turn brought them together
     private int lastTurned = -1;
     private final List<Spark> sparks = new ArrayList<>();
@@ -396,6 +398,21 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
         }
     }
 
+    /**
+     * The puzzle as a picture, for the guide: the card with its tiles, the lenses in their sources and the beams, its
+     * corner at (0, 0) less {@link RelicMenu#PANEL_X} across. Never opened, the screen has no Minecraft to play sounds
+     * or send anything through, so a solved puzzle stays as it is rather than cracking.
+     */
+    public void renderPreview(GuiGraphics g) {
+        preview = true;
+        renderBg(g, 0, -10000, -10000);
+        for (int i = 0; i < menu.beams(); i++) {
+            net.minecraft.world.inventory.Slot slot = menu.getSlot(i);
+            if (slot.hasItem()) g.renderFakeItem(slot.getItem(), slot.x, slot.y);
+        }
+        drawSourceBeams(g);
+    }
+
     /** A node, as where two beams meet head-on: a breathing glow round a solid square with a white core. */
     private static void drawNode(GuiGraphics g, int gx, int gy, int rgb) {
         drawNode(g, gx, gy, rgb, 0, 0);
@@ -422,7 +439,7 @@ public class RelicScreen extends AbstractContainerScreen<RelicMenu> {
         sourceBeams = new ArrayList<>();
         int card = Math.max(0, Math.min(2, menu.size() - 3));
         g.blit(PANEL, leftPos + (imageWidth - PANEL_SIZE) / 2, topPos + RelicMenu.PANEL_Y, card * PANEL_SIZE, 0, PANEL_SIZE, PANEL_SIZE, 512, 256);
-        drawBank(g);
+        if (!preview) drawBank(g);
 
         long crackAge = crackStart == 0 ? -1 : net.minecraft.Util.getMillis() - crackStart;
         // The vault's shutter opening, right after the egg cracks

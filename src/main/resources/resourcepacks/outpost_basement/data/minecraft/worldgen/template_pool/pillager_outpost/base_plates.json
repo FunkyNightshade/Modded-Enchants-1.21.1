@@ -1,27 +1,31 @@
 {
-  "elements": [
-    {
-      "element": {
-        "element_type": "minecraft:legacy_single_pool_element",
-        "location": "funkysenchants:pillager_outpost/base_plate_basement",
-        "processors": {
-          "processors": []
-        },
-        "projection": "rigid"
-      },
-      "weight": 9
-    },
-    {
-      "element": {
-        "element_type": "minecraft:legacy_single_pool_element",
-        "location": "funkysenchants:pillager_outpost/base_plate_plain",
-        "processors": {
-          "processors": []
-        },
-        "projection": "rigid"
-      },
-      "weight": 1
-    }
-  ],
-  "fallback": "minecraft:empty"
+    "elements":  [
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:legacy_single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/base_plate_basement",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  5
+                     },
+                     {
+                         "element":  {
+                                         "element_type":  "minecraft:legacy_single_pool_element",
+                                         "location":  "funkysenchants:pillager_outpost/base_plate_plain",
+                                         "processors":  {
+                                                            "processors":  [
+
+                                                                           ]
+                                                        },
+                                         "projection":  "rigid"
+                                     },
+                         "weight":  5
+                     }
+                 ],
+    "fallback":  "minecraft:empty"
 }

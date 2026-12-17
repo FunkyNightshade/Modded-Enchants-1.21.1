@@ -5,6 +5,6 @@
   "drainPerLevel": 0,
   "incompatible": [],
   "description": [
-    "For every tenfold of a mob killed, experience gain and looting are increased for that mob."
+    "For every tenfold of a mob killed, experience gain and damage are increased for that mob."
   ]
 }

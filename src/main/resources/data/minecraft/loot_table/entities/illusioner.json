@@ -1,0 +1,172 @@
+{
+    "type":  "minecraft:entity",
+    "pools":  [
+                  {
+                      "rolls":  1,
+                      "bonus_rolls":  0,
+                      "entries":  [
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "funkysenchants:enchant_mod",
+                                          "weight":  1,
+                                          "functions":  [
+                                                            {
+                                                                "function":  "minecraft:set_components",
+                                                                "components":  {
+                                                                                   "funkysenchants:enchant_mod":  {
+                                                                                                                      "enchantment":  "funkysenchants:explosive_arrows",
+                                                                                                                      "level":  1
+                                                                                                                  }
+                                                                               }
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "funkysenchants:enchant_mod",
+                                          "weight":  1,
+                                          "functions":  [
+                                                            {
+                                                                "function":  "minecraft:set_components",
+                                                                "components":  {
+                                                                                   "funkysenchants:enchant_mod":  {
+                                                                                                                      "enchantment":  "minecraft:flame",
+                                                                                                                      "level":  1
+                                                                                                                  }
+                                                                               }
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "funkysenchants:enchant_mod",
+                                          "weight":  1,
+                                          "functions":  [
+                                                            {
+                                                                "function":  "minecraft:set_components",
+                                                                "components":  {
+                                                                                   "funkysenchants:enchant_mod":  {
+                                                                                                                      "enchantment":  "funkysenchants:homing",
+                                                                                                                      "level":  1
+                                                                                                                  }
+                                                                               }
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "funkysenchants:enchant_mod",
+                                          "weight":  1,
+                                          "functions":  [
+                                                            {
+                                                                "function":  "minecraft:set_components",
+                                                                "components":  {
+                                                                                   "funkysenchants:enchant_mod":  {
+                                                                                                                      "enchantment":  "minecraft:infinity",
+                                                                                                                      "level":  1
+                                                                                                                  }
+                                                                               }
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "funkysenchants:enchant_mod",
+                                          "weight":  1,
+                                          "functions":  [
+                                                            {
+                                                                "function":  "minecraft:set_components",
+                                                                "components":  {
+                                                                                   "funkysenchants:enchant_mod":  {
+                                                                                                                      "enchantment":  "funkysenchants:phase",
+                                                                                                                      "level":  1
+                                                                                                                  }
+                                                                               }
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "funkysenchants:enchant_mod",
+                                          "weight":  1,
+                                          "functions":  [
+                                                            {
+                                                                "function":  "minecraft:set_components",
+                                                                "components":  {
+                                                                                   "funkysenchants:enchant_mod":  {
+                                                                                                                      "enchantment":  "minecraft:power",
+                                                                                                                      "level":  1
+                                                                                                                  }
+                                                                               }
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "funkysenchants:enchant_mod",
+                                          "weight":  1,
+                                          "functions":  [
+                                                            {
+                                                                "function":  "minecraft:set_components",
+                                                                "components":  {
+                                                                                   "funkysenchants:enchant_mod":  {
+                                                                                                                      "enchantment":  "minecraft:punch",
+                                                                                                                      "level":  1
+                                                                                                                  }
+                                                                               }
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "funkysenchants:enchant_mod",
+                                          "weight":  1,
+                                          "functions":  [
+                                                            {
+                                                                "function":  "minecraft:set_components",
+                                                                "components":  {
+                                                                                   "funkysenchants:enchant_mod":  {
+                                                                                                                      "enchantment":  "funkysenchants:raycast",
+                                                                                                                      "level":  1
+                                                                                                                  }
+                                                                               }
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "funkysenchants:enchant_mod",
+                                          "weight":  1,
+                                          "functions":  [
+                                                            {
+                                                                "function":  "minecraft:set_components",
+                                                                "components":  {
+                                                                                   "funkysenchants:enchant_mod":  {
+                                                                                                                      "enchantment":  "funkysenchants:residual_harm",
+                                                                                                                      "level":  1
+                                                                                                                  }
+                                                                               }
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "minecraft:item",
+                                          "name":  "funkysenchants:enchant_mod",
+                                          "weight":  1,
+                                          "functions":  [
+                                                            {
+                                                                "function":  "minecraft:set_components",
+                                                                "components":  {
+                                                                                   "funkysenchants:enchant_mod":  {
+                                                                                                                      "enchantment":  "funkysenchants:spotter",
+                                                                                                                      "level":  1
+                                                                                                                  }
+                                                                               }
+                                                            }
+                                                        ]
+                                      }
+                                  ]
+                  }
+              ],
+    "random_sequence":  "minecraft:entities/illusioner"
+}

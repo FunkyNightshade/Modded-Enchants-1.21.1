@@ -10,28 +10,20 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.Enchantments;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /**
- * Legendary weapon mod. Bonus Looting and bonus XP that grow with how many of the mob's type the player has killed
- * (the vanilla kill statistic), on top of the weapon's own Looting. Drops from the 100th, 1000th, 10000th... kill of
- * any mob type.
+ * Legendary weapon mod. Bonus damage and bonus XP against a mob type that grow with how many of it the player has
+ * killed (the vanilla kill statistic). Drops from the 100th, 1000th, 10000th... kill of any mob type.
  */
 public final class ExperiencedHunterEffect {
     static final ResourceKey<Enchantment> KEY = ResourceKey.create(Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "experienced_hunter"));
-
-    /** The kill being processed, between the mob dying and its drops being rolled. Loot asks for Looting then. */
-    private record Kill(ServerPlayer killer, EntityType<?> type) {}
-    private Kill currentKill;
 
     ExperiencedHunterEffect() {}
 
@@ -48,9 +40,9 @@ public final class ExperiencedHunterEffect {
         return tier == 0 ? 0 : (long) FunkysConfig.TUNING_EXPERIENCED_HUNTER_FIRST_BONUS_PERCENT.get() << (tier - 1);
     }
 
-    /** Bonus Looting: 0 under 10 kills, then +1 for each tenfold: 1, 2, 3, 4... at 10, 100, 1000, 10000... */
-    static int lootingBonus(int kills) {
-        return tier(kills);
+    /** Bonus damage percent: 0 under 10 kills, then 5 more for each tenfold: 5, 10, 15, 20... at 10, 100, 1000, 10000... */
+    static long damageBonusPercent(int kills) {
+        return (long) tier(kills) * FunkysConfig.TUNING_EXPERIENCED_HUNTER_DAMAGE_PERCENT_PER_TENFOLD.get();
     }
 
     /** Whether this kill count drops the mod: 100, 1000, 10000... */
@@ -69,27 +61,16 @@ public final class ExperiencedHunterEffect {
         return player.getStats().getValue(Stats.ENTITY_KILLED.get(type));
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onDeath(LivingDeathEvent event) {
-        currentKill = null;
-        if (event.isCanceled() || event.getEntity() instanceof Player
-                || !(event.getSource().getEntity() instanceof ServerPlayer killer) || !isHolding(killer)) return;
-        currentKill = new Kill(killer, event.getEntity().getType());
-    }
-
-    /**
-     * Adds the bonus to the killer's weapon while its kill's loot is rolled, so vanilla loot and mod drops both
-     * see it. Looting asked for at any other time, or on any other item, is left alone.
-     */
+    /** Hits on a mob type you've killed at least 10 of, with this weapon (or an arrow or trident fired from it). */
     @SubscribeEvent
-    public void onGetEnchantmentLevel(GetEnchantmentLevelEvent event) {
-        Kill kill = currentKill;
-        if (kill == null || !event.isTargetting(Enchantments.LOOTING)
-                || event.getStack() != kill.killer().getMainHandItem()) return;
-        int bonus = lootingBonus(kills(kill.killer(), kill.type()));
-        if (bonus <= 0) return;
-        event.getHolder(Enchantments.LOOTING).ifPresent(looting ->
-                event.getEnchantments().set(looting, event.getEnchantments().getLevel(looting) + bonus));
+    public void onIncomingDamage(LivingIncomingDamageEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim instanceof Player || !(event.getSource().getEntity() instanceof ServerPlayer attacker)) return;
+        ItemStack weapon = event.getSource().getWeaponItem();
+        if (weapon == null) weapon = attacker.getMainHandItem();
+        if (ModdedGear.netLevel(weapon, KEY) <= 0) return;
+        long percent = damageBonusPercent(kills(attacker, victim.getType()));
+        if (percent > 0) event.setAmount(event.getAmount() * (1 + percent / 100F));
     }
 
     @SubscribeEvent
@@ -111,16 +92,5 @@ public final class ExperiencedHunterEffect {
                 ModdedGear.modFor(KEY, 1));
         item.setDefaultPickUpDelay();
         event.getDrops().add(item);
-    }
-
-    // Drops are the last thing rolled for a kill
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onDropsDone(LivingDropsEvent event) {
-        currentKill = null;
-    }
-
-    @SubscribeEvent
-    public void onServerTick(ServerTickEvent.Post event) {
-        currentKill = null;
     }
 }

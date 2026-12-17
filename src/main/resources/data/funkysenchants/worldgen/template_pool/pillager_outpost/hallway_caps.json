@@ -6,7 +6,7 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/cap",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  3
                      },
@@ -16,7 +16,7 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/cap_simple",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      }

@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Each item a mob you kill would drop becomes 1 experience instead|Rare drops, like a zombie's iron ingot, become 2|Dismemberment's extra drops are distilled too|The mob's own experience still drops as normal|Mods are distilled too, counting as rare|Bosses are never distilled|Incompatible with Mending",
+      "text": "Each item a mob you kill would drop becomes 1 experience instead|Rare drops, like a zombie's iron ingot, become 2|Works on weapons and pickaxes|Ores you mine are distilled too: each item becomes 1 experience, or 2 from diamond, emerald and ancient debris|Dismemberment's extra drops are distilled too|The mob's own experience still drops as normal|Mods are distilled too, counting as rare|Bosses are never distilled|Incompatible with Mending and Silk Touch",
       "items": ""
     },
     {

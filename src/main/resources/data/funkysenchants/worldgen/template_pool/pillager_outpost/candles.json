@@ -10,7 +10,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  9
                      },
@@ -24,7 +24,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      },
@@ -38,7 +38,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  9
                      },
@@ -52,7 +52,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      },
@@ -66,7 +66,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  9
                      },
@@ -80,35 +80,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
-                                     },
-                         "weight":  1
-                     },
-                     {
-                         "element":  {
-                                         "element_type":  "minecraft:single_pool_element",
-                                         "location":  "funkysenchants:pillager_outpost/alcove/candles_4",
-                                         "processors":  {
-                                                            "processors":  [
-
-                                                                           ]
-                                                        },
-                                         "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
-                                     },
-                         "weight":  9
-                     },
-                     {
-                         "element":  {
-                                         "element_type":  "minecraft:single_pool_element",
-                                         "location":  "funkysenchants:pillager_outpost/alcove/candles_4_unlit",
-                                         "processors":  {
-                                                            "processors":  [
-
-                                                                           ]
-                                                        },
-                                         "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      }

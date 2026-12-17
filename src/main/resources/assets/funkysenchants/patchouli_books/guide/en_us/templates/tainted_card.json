@@ -1,0 +1,12 @@
+{
+    "components":  [
+                       {
+                           "type":  "patchouli:custom",
+                           "class":  "net.funky_nightshade.funkysenchants.compat.patchouli.ModCardComponent",
+                           "tainted":  "random",
+                           "x":  15,
+                           "y":  12,
+                           "scale":  0.7
+                       }
+                   ]
+}

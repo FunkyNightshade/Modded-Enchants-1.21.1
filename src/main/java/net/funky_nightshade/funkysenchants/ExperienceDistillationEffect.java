@@ -26,6 +26,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
 import java.util.HashSet;
 import java.util.List;
@@ -66,6 +67,29 @@ public final class ExperienceDistillationEffect {
             ItemStack stack = drop.getItem();
             if (stack.isEmpty()) continue;
             award(level, drop.position(), stack, isMod(stack) || rare.contains(stack.getItem()));
+            iterator.remove();
+        }
+    }
+
+    /**
+     * Ores mined with an Experience Distillation pickaxe: each item they'd drop becomes experience instead, rare for
+     * diamond, emerald and ancient debris. The ore's own experience still drops. Runs before Stowing.
+     */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public void onBlockDrops(BlockDropsEvent event) {
+        if (!event.getState().is(Tags.Blocks.ORES) || !(event.getBreaker() instanceof ServerPlayer)) return;
+        ItemStack tool = event.getTool();
+        if (tool.isEmpty() || ModdedGear.netLevel(tool, KEY) <= 0) return;
+        var state = event.getState();
+        boolean rare = state.is(Tags.Blocks.ORES_DIAMOND) || state.is(Tags.Blocks.ORES_EMERALD)
+                || state.is(Tags.Blocks.ORES_NETHERITE_SCRAP);
+        ServerLevel level = event.getLevel();
+        var iterator = event.getDrops().iterator();
+        while (iterator.hasNext()) {
+            ItemEntity drop = iterator.next();
+            ItemStack stack = drop.getItem();
+            if (stack.isEmpty()) continue;
+            award(level, drop.position(), stack, rare || isMod(stack));
             iterator.remove();
         }
     }

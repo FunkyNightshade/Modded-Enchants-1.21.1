@@ -6,7 +6,7 @@
                                          "location":  "funkysenchants:pillager_outpost/basement_entrance",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      }

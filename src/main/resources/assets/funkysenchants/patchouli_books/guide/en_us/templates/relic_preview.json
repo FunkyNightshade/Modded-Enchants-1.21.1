@@ -1,0 +1,18 @@
+{
+  "components": [
+    {
+      "type": "patchouli:custom",
+      "class": "net.funky_nightshade.funkysenchants.compat.patchouli.RelicPreviewComponent",
+      "state": "#state#",
+      "tier": "#tier#",
+      "x": 8,
+      "y": 0
+    },
+    {
+      "type": "patchouli:text",
+      "text": "#text#",
+      "x": 0,
+      "y": 104
+    }
+  ]
+}

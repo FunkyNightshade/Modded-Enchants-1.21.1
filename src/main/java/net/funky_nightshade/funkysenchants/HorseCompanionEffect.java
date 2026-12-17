@@ -1,10 +1,15 @@
 package net.funky_nightshade.funkysenchants;
 
 import net.funky_nightshade.funkysenchants.block.entity.ModdedGear;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
@@ -23,6 +28,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -33,7 +39,9 @@ import java.util.List;
  * The two horse armor mods, which make a tamed horse act like a tamed wolf:
  * <ul>
  *     <li><b>Equine Tether</b>: the horse follows its owner, keeping a few blocks away, and teleports next to them
- *     when it falls too far behind, the same distances a wolf uses.</li>
+ *     when it falls too far behind, the same distances a wolf uses. Sneak-right-clicking it with an empty hand cycles
+ *     it between following, staying put (it holds the spot, walking back to it after a fight) and wandering (it's
+ *     left to itself, as a horse without the mod). Sneaking with something in hand opens its inventory as usual.</li>
  *     <li><b>Protective Steed</b>: the horse attacks whatever hurts its owner and whatever its owner attacks, like a
  *     wolf, but leaves creepers alone and backs away from them. It attacks by rearing up and kicking. It stops
  *     panicking when hit, so it stands its ground. The bite mods on its armor (Backstabber, Duplication and the
@@ -59,6 +67,13 @@ public final class HorseCompanionEffect {
     private static final float KICK_KNOCKBACK = 0.8F;
     private static final float CREEPER_AVOID_DISTANCE = 6.0F;
 
+    // An Equine Tether horse's orders: absent means following
+    private static final String MODE_TAG = FunkysEnchants.MODID + ":tether_mode";
+    private static final String STAY_POS_TAG = FunkysEnchants.MODID + ":tether_stay_pos";
+    private static final String STAY = "stay", WANDER = "wander";
+    // A staying horse walks back once it's this far from its spot
+    private static final double STAY_RETURN_DISTANCE = 1.5;
+
     HorseCompanionEffect() {}
 
     @SubscribeEvent
@@ -77,6 +92,7 @@ public final class HorseCompanionEffect {
 
         horse.goalSelector.addGoal(1, new AvoidCreeperGoal(horse));
         horse.goalSelector.addGoal(2, new KickAttackGoal(horse));
+        horse.goalSelector.addGoal(3, new StayGoal(horse));
         horse.goalSelector.addGoal(4, new FollowOwnerGoal(horse));
         horse.targetSelector.addGoal(1, new DefendOwnerGoal(horse));
         horse.targetSelector.addGoal(2, new AssistOwnerGoal(horse));
@@ -104,12 +120,101 @@ public final class HorseCompanionEffect {
 
     // ---------------------------------------------------------------- Equine Tether
 
+    private static String mode(AbstractHorse horse) {
+        return horse.getPersistentData().getString(MODE_TAG);
+    }
+
+    private static boolean following(AbstractHorse horse) {
+        return mode(horse).isEmpty();
+    }
+
+    /** Sneak-right-clicking with an empty hand: following, then staying put, then wandering, then following again. */
+    @SubscribeEvent
+    public void onInteract(PlayerInteractEvent.EntityInteract event) {
+        Player player = event.getEntity();
+        if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getTarget() instanceof AbstractHorse horse)) return;
+        // With something in hand, sneaking opens the horse's inventory as usual
+        if (!player.isSecondaryUseActive() || !player.getMainHandItem().isEmpty()) return;
+        if (!horse.isTamed() || horse.isVehicle() || !has(horse, EQUINE_TETHER_KEY)) return;
+        if (!player.getUUID().equals(horse.getOwnerUUID())) return;
+        if (!player.level().isClientSide) {
+            CompoundTag data = horse.getPersistentData();
+            String next = switch (mode(horse)) {
+                case "" -> STAY;
+                case STAY -> WANDER;
+                default -> "";
+            };
+            if (next.isEmpty()) data.remove(MODE_TAG); else data.putString(MODE_TAG, next);
+            if (next.equals(STAY)) data.putLong(STAY_POS_TAG, horse.blockPosition().asLong()); else data.remove(STAY_POS_TAG);
+            horse.getNavigation().stop();
+            player.displayClientMessage(Component.translatable("message.funkysenchants.equine_tether."
+                    + (next.isEmpty() ? "follow" : next), horse.getName()).withStyle(ChatFormatting.GRAY), true);
+        }
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
+    }
+
+    /**
+     * A horse told to stay holds its spot: it walks back after being pulled away (a fight, a push), and while it's
+     * ridden or on a lead its spot moves with it, so it stays wherever it was left.
+     */
+    private static final class StayGoal extends Goal {
+        private final AbstractHorse horse;
+        private int repathDelay;
+
+        private StayGoal(AbstractHorse horse) {
+            this.horse = horse;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        private boolean staying() {
+            return horse.isTamed() && STAY.equals(mode(horse)) && has(horse, EQUINE_TETHER_KEY);
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!staying()) return false;
+            if (horse.isVehicle() || horse.isLeashed() || horse.isPassenger()) {
+                horse.getPersistentData().putLong(STAY_POS_TAG, horse.blockPosition().asLong());
+                return false;
+            }
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return staying() && !horse.isVehicle() && !horse.isLeashed() && !horse.isPassenger();
+        }
+
+        @Override
+        public void start() {
+            repathDelay = 0;
+        }
+
+        @Override
+        public void stop() {
+            horse.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            CompoundTag data = horse.getPersistentData();
+            if (!data.contains(STAY_POS_TAG)) data.putLong(STAY_POS_TAG, horse.blockPosition().asLong());
+            BlockPos spot = BlockPos.of(data.getLong(STAY_POS_TAG));
+            if (horse.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(spot)) <= STAY_RETURN_DISTANCE * STAY_RETURN_DISTANCE) {
+                horse.getNavigation().stop();
+            } else if (--repathDelay <= 0) {
+                repathDelay = adjustedTickDelay(10);
+                horse.getNavigation().moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 1.0);
+            }
+        }
+    }
     /**
      * An Equine Tether horse more than {@link #IDLE_DISTANCE} blocks from its owner. It skips idle animations like
      * grazing, which would otherwise freeze it in place while its owner walks off (see AbstractHorseMixin).
      */
     public static boolean isTetheredAway(AbstractHorse horse) {
-        if (horse.level().isClientSide() || !has(horse, EQUINE_TETHER_KEY)) return false;
+        if (horse.level().isClientSide() || !has(horse, EQUINE_TETHER_KEY) || !following(horse)) return false;
         Player owner = freeOwner(horse);
         return owner != null && horse.distanceToSqr(owner) > IDLE_DISTANCE * IDLE_DISTANCE;
     }
@@ -126,7 +231,7 @@ public final class HorseCompanionEffect {
 
         @Override
         public boolean canUse() {
-            if (!has(horse, EQUINE_TETHER_KEY) || horse.getTarget() != null) return false;
+            if (!has(horse, EQUINE_TETHER_KEY) || !following(horse) || horse.getTarget() != null) return false;
             Player found = freeOwner(horse);
             if (found == null || horse.distanceToSqr(found) < START_FOLLOW_DISTANCE * START_FOLLOW_DISTANCE) return false;
             owner = found;
@@ -135,7 +240,7 @@ public final class HorseCompanionEffect {
 
         @Override
         public boolean canContinueToUse() {
-            return owner != null && freeOwner(horse) == owner && has(horse, EQUINE_TETHER_KEY)
+            return owner != null && freeOwner(horse) == owner && has(horse, EQUINE_TETHER_KEY) && following(horse)
                     && horse.getTarget() == null
                     && horse.distanceToSqr(owner) > STOP_FOLLOW_DISTANCE * STOP_FOLLOW_DISTANCE;
         }

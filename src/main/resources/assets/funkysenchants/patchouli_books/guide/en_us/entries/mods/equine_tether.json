@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Your horse follows you like a wolf, staying 2 to 10 blocks away|Teleports to you when left too far behind",
+      "text": "Your horse follows you like a wolf, staying 2 to 10 blocks away|Teleports to you when left too far behind|Sneak-right-click it empty-handed to have it follow, stay put or wander",
       "items": ""
     },
     {

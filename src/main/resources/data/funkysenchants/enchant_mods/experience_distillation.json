@@ -4,9 +4,10 @@
   "drain": 10,
   "drainPerLevel": 0,
   "incompatible": [
-    "minecraft:mending"
+    "minecraft:mending",
+    "minecraft:silk_touch"
   ],
   "description": [
-    "Mobs you kill drop experience instead of items."
+    "Mobs you kill and ores you mine drop experience instead of items."
   ]
 }

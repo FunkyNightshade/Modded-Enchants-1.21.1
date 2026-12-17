@@ -1,0 +1,17 @@
+{
+  "components": [
+    {
+      "type": "patchouli:custom",
+      "class": "net.funky_nightshade.funkysenchants.compat.patchouli.BenchPreviewComponent",
+      "state": "#state#",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "type": "patchouli:text",
+      "text": "#text#",
+      "x": 0,
+      "y": 92
+    }
+  ]
+}

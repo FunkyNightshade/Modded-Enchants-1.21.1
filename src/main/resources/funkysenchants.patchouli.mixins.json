@@ -6,6 +6,9 @@
   "mixins": [
     "ItemModBookMixin"
   ],
+  "client": [
+    "GuiBookCategoryMixin"
+  ],
   "injectors": {
     "defaultRequire": 0
   }

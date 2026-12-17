@@ -24,6 +24,7 @@
     "ItemEntityAccessor",
     "ItemEntityMixin",
     "ItemStackMixin",
+    "JigsawPlacerMixin",
     "LivingEntityJumpingAccessor",
     "LivingEntityMixin",
     "PiglinAiMixin",

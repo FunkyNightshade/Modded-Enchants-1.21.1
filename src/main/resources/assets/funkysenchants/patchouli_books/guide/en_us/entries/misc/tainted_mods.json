@@ -1,13 +1,55 @@
 {
-  "name": "book.funkysenchants.guide.misc.tainted_mods",
-  "icon": "funkysenchants:tainted_mod",
-  "category": "funkysenchants:misc",
-  "sortnum": 3,
-  "read_by_default": true,
-  "pages": [
-    {
-      "type": "patchouli:text",
-      "text": ""
-    }
-  ]
+    "name":  "book.funkysenchants.guide.misc.tainted_mods",
+    "icon":  "funkysenchants:tainted_mod",
+    "category":  "funkysenchants:misc",
+    "sortnum":  3,
+    "read_by_default":  true,
+    "pages":  [
+                  {
+                      "type":  "funkysenchants:tainted_card"
+                  },
+                  {
+                      "type":  "funkysenchants:text_section",
+                      "title":  "Tainted Mods",
+                      "text":  "Tainted mods are a special kind of mod that offer both positive and negative traits. These traits are rolled randomly when the mod is first revealed.$(br2)Positive traits can add a mod that is not currently equipped to gear, or increase the level of an applied one."
+                  },
+                  {
+                      "type":  "patchouli:text",
+                      "text":  "Negative traits do the opposite, and may change the way that the equipment behaves. Negative traits can also be curses.$(br2)A benefit of tainted mods is that they ignore enchantment incompatibilities and limits, which can lead to powerful gear."
+                  },
+                  {
+                      "type":  "funkysenchants:bench_preview",
+                      "state":  "tainted",
+                      "text":  "This chestplate has both protection and fire protection, but also carries a curse of binding from its tainted mod."
+                  },
+                  {
+                      "type":  "funkysenchants:text_section",
+                      "title":  "Rerolling",
+                      "text":  "If a tainted mod\u0027s traits are not desired they can be rerolled. This is done using a tainted transmuter.$(br2)A tainted transmuter is obtained by first crafting a transmuter cage, then capturing a remnant."
+                  },
+                  {
+                      "type":  "patchouli:crafting",
+                      "recipe":  "funkysenchants:transmuter_cage"
+                  },
+                  {
+                      "type":  "funkysenchants:combine_simple",
+                      "title":  "Capturing a Remnant",
+                      "left":  "funkysenchants:transmuter_cage",
+                      "right":  "funkysenchants:remnant_spawn_egg",
+                      "result":  "funkysenchants:tainted_transmuter",
+                      "text":  "Right-click a remnant with a transmuter cage to trap it inside."
+                  },
+                  {
+                      "type":  "funkysenchants:item_section",
+                      "title":  "Tainted Transmuter",
+                      "item":  "funkysenchants:tainted_transmuter",
+                      "text":  "To reroll the card, first give the tainted transmuter lapis lazuli, then give it the tainted mod."
+                  },
+                  {
+                      "type":  "funkysenchants:model_section",
+                      "title":  "Bartering",
+                      "entity":  "funkysenchants:remnant",
+                      "text":  "If the gear that a tainted mod applies to is undesired, it can be bartered to a remnant for an unrevealed one."
+                  }
+              ]
 }

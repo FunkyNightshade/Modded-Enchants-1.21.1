@@ -649,6 +649,7 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new TransmuterPotionSplash());
         NeoForge.EVENT_BUS.register(new WolfArmorEffects());
         NeoForge.EVENT_BUS.register(new HorseCompanionEffect());
+        NeoForge.EVENT_BUS.register(new OutpostBasementSpawner());
         NeoForge.EVENT_BUS.register(new SacrificialPawnEffect());
         NeoForge.EVENT_BUS.register(new LoyalRetrieverEffect());
         NeoForge.EVENT_BUS.register(new SummonerEffect());

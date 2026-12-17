@@ -1,0 +1,72 @@
+{
+  "components": [
+    {
+      "type": "patchouli:header",
+      "text": "#title#",
+      "x": -1,
+      "y": 0
+    },
+    {
+      "type": "patchouli:separator",
+      "x": -1,
+      "y": 12
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#left#",
+      "framed": true,
+      "x": 16,
+      "y": 24
+    },
+    {
+      "type": "patchouli:text",
+      "text": "+",
+      "x": 38,
+      "y": 28
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#right#",
+      "framed": true,
+      "x": 50,
+      "y": 24
+    },
+    {
+      "type": "patchouli:text",
+      "text": "=",
+      "x": 72,
+      "y": 28
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#result#",
+      "framed": true,
+      "x": 84,
+      "y": 24
+    },
+    {
+      "type": "patchouli:image",
+      "image": "patchouli:textures/gui/crafting.png",
+      "u": 0,
+      "v": 102,
+      "width": 66,
+      "height": 26,
+      "texture_width": 128,
+      "texture_height": 256,
+      "x": 25,
+      "y": 50
+    },
+    {
+      "type": "patchouli:item",
+      "item": "#station#",
+      "x": 50,
+      "y": 55
+    },
+    {
+      "type": "patchouli:text",
+      "text": "#text#",
+      "x": 0,
+      "y": 82
+    }
+  ]
+}

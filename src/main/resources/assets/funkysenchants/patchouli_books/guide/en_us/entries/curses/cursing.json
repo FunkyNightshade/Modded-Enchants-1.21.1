@@ -1,0 +1,64 @@
+{
+    "name":  "book.funkysenchants.guide.curses.cursing",
+    "icon":  "funkysenchants:cursing_potion",
+    "category":  "funkysenchants:curses",
+    "sortnum":  -1,
+    "read_by_default":  true,
+    "pages":  [
+                  {
+                      "type":  "patchouli:text",
+                      "title":  "Cursing",
+                      "text":  "In addition to adding a variety of curses to the game, this mod also expands on the ways curses are obtained. Curses can still be found on gear, but there are a few new ways that curses can be applied. There is a new effect that applies a randomized curse to a piece of equipment."
+                  },
+                  {
+                      "type":  "funkysenchants:bench_preview",
+                      "state":  "bound",
+                      "text":  "When a curse is applied to gear, the slot that is taken over becomes bound."
+                  },
+                  {
+                      "type":  "funkysenchants:model_section",
+                      "title":  "Remnants",
+                      "entity":  "funkysenchants:remnant",
+                      "text":  "This cursing comes from a variety of sources, including punching a remnant, making them disappear in a puff of smoke and simultaneously cursing any nearby players."
+                  },
+                  {
+                      "type":  "funkysenchants:model_section",
+                      "title":  "Witches",
+                      "entity":  "minecraft:witch",
+                      "text":  "Witches now have potions of cursing in their arsenal."
+                  },
+                  {
+                      "type":  "funkysenchants:model_section",
+                      "title":  "The Ender Dragon",
+                      "entity":  "minecraft:ender_dragon",
+                      "text":  "The ender dragon can shoot cursed fireballs."
+                  },
+                  {
+                      "type":  "funkysenchants:item_section",
+                      "title":  "Relics",
+                      "item":  "funkysenchants:common_relic,funkysenchants:epic_relic,funkysenchants:legendary_relic",
+                      "text":  "Opening relics also has a chance to curse a player."
+                  },
+                  {
+                      "type":  "funkysenchants:item_section",
+                      "title":  "Potions of Cursing",
+                      "item":  "funkysenchants:cursing_potion",
+                      "text":  "The player is also able to inflict curses on others. Potions of cursing can be obtained through killing a witch, trading with a witch, or finding one in a pillager outpost."
+                  },
+                  {
+                      "type":  "funkysenchants:combine_recipe",
+                      "title":  "Splash Potions",
+                      "left":  "funkysenchants:cursing_potion",
+                      "right":  "minecraft:gunpowder",
+                      "result":  "funkysenchants:cursing_splash_potion",
+                      "station":  "minecraft:brewing_stand",
+                      "text":  "These can be drunk, brewed into a splash potion, or used to make tipped arrows."
+                  },
+                  {
+                      "type":  "patchouli:crafting",
+                      "title":  "Arrows of Cursing",
+                      "recipe":  "funkysenchants:cursing_arrow",
+                      "text":  "Arrows of cursing bind a random curse to the equipment of whatever they hit."
+                  }
+              ]
+}

@@ -6,7 +6,7 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/level_4/straight",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  54
                      },
@@ -16,7 +16,7 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/level_4/t_section_1",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  14
                      },
@@ -26,7 +26,7 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/level_4/t_section_2",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  14
                      },
@@ -36,7 +36,7 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/level_4/t_section_3",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  14
                      },
@@ -46,7 +46,7 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/level_4/cross",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  14
                      },
@@ -56,9 +56,9 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/prison",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  21
+                         "weight":  20
                      },
                      {
                          "element":  {
@@ -66,9 +66,9 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/storage",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  21
+                         "weight":  20
                      },
                      {
                          "element":  {
@@ -76,9 +76,9 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/workshop",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  21
+                         "weight":  20
                      },
                      {
                          "element":  {
@@ -86,9 +86,9 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/miniboss",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  10
+                         "weight":  12
                      },
                      {
                          "element":  {
@@ -96,7 +96,7 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/cap",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  20
                      }

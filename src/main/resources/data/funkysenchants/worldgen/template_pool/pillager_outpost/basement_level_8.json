@@ -6,9 +6,9 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/prison",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  29
+                         "weight":  20
                      },
                      {
                          "element":  {
@@ -16,9 +16,9 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/storage",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  29
+                         "weight":  20
                      },
                      {
                          "element":  {
@@ -26,9 +26,9 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/workshop",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  29
+                         "weight":  20
                      },
                      {
                          "element":  {
@@ -36,9 +36,9 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/miniboss",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  14
+                         "weight":  40
                      },
                      {
                          "element":  {
@@ -46,7 +46,7 @@
                                          "location":  "funkysenchants:pillager_outpost/hallway/cap",
                                          "processors":  "funkysenchants:outpost_basement_weathering",
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  100
                      }

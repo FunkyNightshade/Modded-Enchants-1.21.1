@@ -10,7 +10,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  125
                      },
@@ -24,7 +24,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  125
                      },
@@ -38,9 +38,9 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  90
+                         "weight":  120
                      },
                      {
                          "element":  {
@@ -52,9 +52,9 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  10
+                         "weight":  13
                      },
                      {
                          "element":  {
@@ -66,9 +66,9 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  90
+                         "weight":  120
                      },
                      {
                          "element":  {
@@ -80,9 +80,9 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  10
+                         "weight":  13
                      },
                      {
                          "element":  {
@@ -94,9 +94,9 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  90
+                         "weight":  120
                      },
                      {
                          "element":  {
@@ -108,37 +108,9 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
-                         "weight":  10
-                     },
-                     {
-                         "element":  {
-                                         "element_type":  "minecraft:single_pool_element",
-                                         "location":  "funkysenchants:pillager_outpost/alcove/candles_4",
-                                         "processors":  {
-                                                            "processors":  [
-
-                                                                           ]
-                                                        },
-                                         "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
-                                     },
-                         "weight":  90
-                     },
-                     {
-                         "element":  {
-                                         "element_type":  "minecraft:single_pool_element",
-                                         "location":  "funkysenchants:pillager_outpost/alcove/candles_4_unlit",
-                                         "processors":  {
-                                                            "processors":  [
-
-                                                                           ]
-                                                        },
-                                         "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
-                                     },
-                         "weight":  10
+                         "weight":  14
                      },
                      {
                          "element":  {
@@ -150,7 +122,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  50
                      },
@@ -164,7 +136,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  50
                      },
@@ -178,7 +150,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  9
                      },
@@ -192,7 +164,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  9
                      },
@@ -206,7 +178,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  9
                      },
@@ -220,7 +192,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  9
                      },
@@ -234,7 +206,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  9
                      },
@@ -248,7 +220,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      },
@@ -262,7 +234,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      },
@@ -276,7 +248,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      },
@@ -290,7 +262,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      },
@@ -304,7 +276,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      }

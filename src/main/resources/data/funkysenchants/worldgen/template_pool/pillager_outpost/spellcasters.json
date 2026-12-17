@@ -10,7 +10,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  9
                      },
@@ -24,7 +24,7 @@
                                                                            ]
                                                         },
                                          "projection":  "rigid",
-                                         "liquid_settings":  "ignore_waterlogging"
+                                         "override_liquid_settings":  "ignore_waterlogging"
                                      },
                          "weight":  1
                      }

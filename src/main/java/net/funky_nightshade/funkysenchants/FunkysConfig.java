@@ -746,7 +746,8 @@ public final class FunkysConfig {
     public static final I TUNING_DRACONIC_OVERGUARD_REFILL_DELAY = ticks("tuning.draconic_overguard.refill_delay", 300, "Time at full health, with the hearts used up, before they refill by themselves");
     public static final I TUNING_EXPERIENCE_DISTILLATION_COMMON_XP = i("tuning.experience_distillation.common_xp", 1, 0, 2147483647, "Experience from common blocks", false, 0);
     public static final I TUNING_EXPERIENCE_DISTILLATION_RARE_XP = i("tuning.experience_distillation.rare_xp", 2, 0, 2147483647, "Experience from rare blocks", false, 0);
-    public static final I TUNING_EXPERIENCED_HUNTER_FIRST_BONUS_PERCENT = i("tuning.experienced_hunter.first_bonus_percent", 25, 0, 2147483647, "Bonus percent at 10 kills, doubling every tenfold after", false, 0);
+    public static final I TUNING_EXPERIENCED_HUNTER_FIRST_BONUS_PERCENT = i("tuning.experienced_hunter.first_bonus_percent", 25, 0, 2147483647, "Bonus XP percent at 10 kills, doubling every tenfold after", false, 0);
+    public static final I TUNING_EXPERIENCED_HUNTER_DAMAGE_PERCENT_PER_TENFOLD = i("tuning.experienced_hunter.damage_percent_per_tenfold", 5, 0, 2147483647, "Bonus damage percent against a mob type for each tenfold of its kills (10, 100, 1000...)", false, 0);
     public static final F TUNING_EXPLOSIVE_ARROWS_EXPLOSION_POWER = f("tuning.explosive_arrows.explosion_power", 1, 0, 100000, "Explosion power", false);
     public static final F TUNING_EXPLOSIVE_ARROWS_KNOCKBACK_MULTIPLIER = f("tuning.explosive_arrows.knockback_multiplier", 0.3, 0, 100000, "Knockback multiplier", false);
     public static final F TUNING_GAMBLER_MULTIPLIER_STEP = f("tuning.gambler.multiplier_step", 0.25, 0, 100000, "Size of each damage multiplier step", false);

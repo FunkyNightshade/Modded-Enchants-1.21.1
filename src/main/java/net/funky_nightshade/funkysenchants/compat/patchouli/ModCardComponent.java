@@ -30,6 +30,9 @@ public class ModCardComponent implements ICustomComponent {
     private String special = "";
     // A captured Mob Essence's creature (essence_card template): its card names it and lists its traits
     private String essence = "";
+    // "random" (tainted_card template): a freshly rolled tainted mod, a new one each time the page opens
+    private String tainted = "";
+    private transient boolean randomTainted;
     private float scale = 0.85F;
 
     private transient int x, y;
@@ -43,6 +46,8 @@ public class ModCardComponent implements ICustomComponent {
     public void build(int componentX, int componentY, int pageNum) {
         x = componentX;
         y = componentY;
+        // Rolled again for each viewing
+        if (randomTainted) card = null;
     }
 
     @Override
@@ -50,6 +55,8 @@ public class ModCardComponent implements ICustomComponent {
         String id = lookup.apply(IVariable.wrap(enchantment, registries)).asString();
         String type = lookup.apply(IVariable.wrap(special, registries)).asString();
         String creature = lookup.apply(IVariable.wrap(essence, registries)).asString();
+        randomTainted = lookup.apply(IVariable.wrap(tainted, registries)).asString().equals("random");
+        if (randomTainted) return;
         ResourceLocation location = ResourceLocation.tryParse(id);
         if (location == null) return;
         // Built by hand rather than as a dropped mod would be, so a Curse of Affiliation shows unbound
@@ -73,10 +80,16 @@ public class ModCardComponent implements ICustomComponent {
     @Override
     public void render(GuiGraphics graphics, IComponentRenderContext context, float pticks, int mouseX, int mouseY) {
         var level = Minecraft.getInstance().level;
-        if (mod.isEmpty() || level == null) return;
+        if ((mod.isEmpty() && !randomTainted) || level == null) return;
         // Built once the world is there to look the mod up in (and again for another world)
         if (card == null || cardRegistries != level.registryAccess()) {
             cardRegistries = level.registryAccess();
+            if (randomTainted) {
+                var rolled = FunkysEnchants.generateTaintedMod(level.registryAccess());
+                if (rolled.isEmpty()) return;
+                mod = new ItemStack(FunkysEnchants.TAINTED_MOD_ITEM.get());
+                mod.set(FunkysEnchants.TAINTED_MOD.get(), rolled.get());
+            }
             card = ModCard.of(mod, cardRegistries);
             // Shown fully upgraded: every level filled, with its drain and title at that level
             if (card != null && card.maxLevel() > 1) {

@@ -103,7 +103,7 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         super.renderLabels(g, mouseX, mouseY);
         if (!menu.hasGear()) {
-            Component hint = Component.literal("Place a tool, weapon or armor");
+            Component hint = Component.literal("Place gear to upgrade");
             g.drawString(font, hint, (imageWidth - font.width(hint)) / 2, ModdingBenchMenu.GEAR_Y + 22, 0x404040, false);
         } else {
             Component points = Component.translatable(
@@ -151,7 +151,7 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
      * A bound slot: two chains crossing over it corner to corner, with a lock where they cross, all above the
      * slot's item and below the tooltip.
      */
-    private static void drawBound(GuiGraphics g, int x, int y) {
+    public static void drawBound(GuiGraphics g, int x, int y) {
         g.pose().pushPose();
         g.pose().translate(x + 8.0F, y + 8.0F, LOCK_Z);
         drawChain(g, 45.0F);
