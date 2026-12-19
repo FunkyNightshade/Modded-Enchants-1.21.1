@@ -1,8 +1,8 @@
 {
     "name":  "book.funkysenchants.guide.curses.cursing",
     "icon":  "funkysenchants:cursing_potion",
-    "category":  "funkysenchants:curses",
-    "sortnum":  -1,
+    "category": "funkysenchants:misc",
+    "sortnum": 3,
     "read_by_default":  true,
     "pages":  [
                   {

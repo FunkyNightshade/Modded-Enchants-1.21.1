@@ -1,17 +1,26 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "funkysenchants:mod_shaped",
   "category": "misc",
   "pattern": [" N ", "BPB", " T "],
   "key": {
     "N": { "item": "minecraft:nether_star" },
     "B": { "item": "minecraft:dragon_breath" },
-    "P": {
-      "type": "neoforge:components",
-      "items": "funkysenchants:enchant_mod",
-      "components": {
-        "funkysenchants:enchant_mod": { "enchantment": "funkysenchants:phoenix" }
+    "P": [
+      {
+        "type": "neoforge:components",
+        "items": "funkysenchants:enchant_mod",
+        "components": {
+          "funkysenchants:enchant_mod": { "enchantment": "funkysenchants:phoenix" }
+        }
+      },
+      {
+        "type": "neoforge:components",
+        "items": "minecraft:enchanted_book",
+        "components": {
+          "minecraft:stored_enchantments": { "levels": { "funkysenchants:phoenix": 1 } }
+        }
       }
-    },
+    ],
     "T": { "item": "minecraft:totem_of_undying" }
   },
   "result": {

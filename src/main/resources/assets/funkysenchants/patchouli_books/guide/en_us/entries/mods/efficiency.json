@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.efficiency",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:efficiency'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 108,
+  "sortnum": 107,
   "read_by_default": true,
   "pages": [
     {

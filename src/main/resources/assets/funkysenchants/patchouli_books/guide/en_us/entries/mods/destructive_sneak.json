@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.destructive_sneak",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:destructive_sneak'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 106,
+  "sortnum": 105,
   "read_by_default": true,
   "pages": [
     {

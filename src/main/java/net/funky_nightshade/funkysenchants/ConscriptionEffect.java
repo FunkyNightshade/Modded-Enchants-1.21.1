@@ -50,10 +50,10 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Conscription (helmets): right-clicking a zombie, skeleton or piglin (any of their kinds) with a helmet carrying it
+ * Conscription (helmets): right-clicking a zombie, skeleton or piglin (any of their kinds) that has Weakness with a helmet carrying it
  * puts the helmet on the mob and makes it the player's, a sort of golem that acts like a tamed wolf:
  * <ul>
- *     <li>Right-click it to switch between following and staying put; shift + right-click to cycle between neutral
+ *     <li>Right-click it to cycle between following, staying put and wandering around where it was told to; shift + right-click to cycle between neutral
  *     (fighting only what its owner fights), hostile (also attacking hostile mobs on its own) and passive (fighting
  *     nothing).</li>
  *     <li>It goes after whatever its owner hits, whatever hits its owner and whatever hits one of the owner's golems,
@@ -65,7 +65,7 @@ import java.util.UUID;
  *     it swaps out it won't take back until a delay has passed.</li>
  *     <li>It blocks with a shield (see {@link ConscriptShields}).</li>
  * </ul>
- * The helmet loses 1 durability every 30 seconds (configurable) while it's in charge of a mob, and the mob is free (and hostile) again once
+ * The helmet wears as armor does (hits, and sunlight on a burning zombie or skeleton), and the mob is free (and hostile) again once
  * it breaks. On a player it does nothing.
  */
 public final class ConscriptionEffect {
@@ -76,6 +76,8 @@ public final class ConscriptionEffect {
 
     private static final String OWNER_TAG = FunkysEnchants.MODID + ":conscripted_by";
     private static final String STAYING_TAG = FunkysEnchants.MODID + ":conscripted_staying";
+    /** Roaming on its own around where it was told to wander (kept, like a post, in {@link #GUARD_TAG}). */
+    private static final String WANDERING_TAG = FunkysEnchants.MODID + ":conscripted_wandering";
     /** Where a golem told to stay guards, as a packed BlockPos. */
     private static final String GUARD_TAG = FunkysEnchants.MODID + ":conscripted_guard";
     private static final String HOSTILE_TAG = FunkysEnchants.MODID + ":conscripted_hostile";
@@ -139,6 +141,10 @@ public final class ConscriptionEffect {
         return mob.getPersistentData().getBoolean(STAYING_TAG);
     }
 
+    private static boolean wandering(Mob mob) {
+        return mob.getPersistentData().getBoolean(WANDERING_TAG);
+    }
+
     private static boolean hostile(Mob mob) {
         return mob.getPersistentData().getBoolean(HOSTILE_TAG);
     }
@@ -157,9 +163,12 @@ public final class ConscriptionEffect {
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getTarget() instanceof Mob mob) || !canWear(mob)) return;
         ItemStack held = player.getMainHandItem();
 
-        // Putting the helmet on: the mob becomes this player's
+        // Putting the helmet on: the mob becomes this player's, once Weakness has worn it down enough to take it (the
+        // server decides: a mob's effects aren't reliably known on the client)
         if (held.is(ItemTags.HEAD_ARMOR) && hasMod(held) && !conscripted(mob)) {
-            if (!player.level().isClientSide) conscript(mob, player, held);
+            if (!player.level().isClientSide && mob.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS)) {
+                conscript(mob, player, held);
+            }
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
             return;
@@ -186,13 +195,23 @@ public final class ConscriptionEffect {
                 player.displayClientMessage(Component.translatable("message.funkysenchants.conscription." + mode,
                         mob.getName()).withStyle(ChatFormatting.GRAY), true);
             } else {
-                boolean stay = !data.getBoolean(STAYING_TAG);
-                data.putBoolean(STAYING_TAG, stay);
-                // Staying means guarding the spot it was told to stay at
-                if (stay) data.putLong(GUARD_TAG, mob.blockPosition().asLong()); else data.remove(GUARD_TAG);
+                // follow -> stay -> wander -> follow
+                String mode;
+                if (data.getBoolean(STAYING_TAG)) {
+                    data.putBoolean(STAYING_TAG, false);
+                    data.putBoolean(WANDERING_TAG, true);
+                    mode = "wander";
+                } else if (data.getBoolean(WANDERING_TAG)) {
+                    data.putBoolean(WANDERING_TAG, false);
+                    mode = "follow";
+                } else {
+                    data.putBoolean(STAYING_TAG, true);
+                    mode = "stay";
+                }
+                // Staying guards the spot it was told to stay at; wandering roams around it
+                if (!mode.equals("follow")) data.putLong(GUARD_TAG, mob.blockPosition().asLong()); else data.remove(GUARD_TAG);
                 mob.getNavigation().stop();
-                player.displayClientMessage(Component.translatable(stay
-                        ? "message.funkysenchants.conscription.stay" : "message.funkysenchants.conscription.follow",
+                player.displayClientMessage(Component.translatable("message.funkysenchants.conscription." + mode,
                         mob.getName()).withStyle(ChatFormatting.GRAY), true);
             }
         }
@@ -209,6 +228,7 @@ public final class ConscriptionEffect {
         CompoundTag data = mob.getPersistentData();
         data.putUUID(OWNER_TAG, player.getUUID());
         data.putBoolean(STAYING_TAG, false);
+        data.putBoolean(WANDERING_TAG, false);
         data.putBoolean(HOSTILE_TAG, false);
         data.putBoolean(PASSIVE_TAG, false);
         data.remove(ORDERED_TAG);
@@ -239,11 +259,33 @@ public final class ConscriptionEffect {
     /** Never its owner or the owner's golems; otherwise only what it's been ordered to, and hostile mobs when hostile. */
     @SubscribeEvent
     public void onChangeTarget(LivingChangeTargetEvent event) {
+        if (ignoresConscript(event.getEntity(), event.getNewAboutToBeSetTarget())) {
+            event.setCanceled(true);
+            return;
+        }
         if (!conscripted(event.getEntity())) return;
         Mob golem = (Mob) event.getEntity();
         LivingEntity target = event.getNewAboutToBeSetTarget();
         if (target == null || allowed(golem, target)) return;
         event.setCanceled(true);
+    }
+
+    /**
+     * Iron golems, snow golems, wolves and the other creatures that go after monsters on sight leave conscripted ones
+     * alone: they're on a player's side. Unless provoked: one the conscript hurt fights back, a pet joins its owner's
+     * fight with it, and one that's after the conscript's owner goes after the conscript too.
+     */
+    private static boolean ignoresConscript(LivingEntity attacker, @Nullable LivingEntity target) {
+        if (target == null || attacker instanceof Enemy || conscripted(attacker) || !conscripted(target)) return false;
+        if (attacker.getLastHurtByMob() == target) return false;
+        // One out to get the conscript's owner (an iron golem they angered, a provoked wolf) turns on it as well
+        UUID ownerId = owner((Mob) target);
+        Player owner = ownerId == null ? null : target.level().getPlayerByUUID(ownerId);
+        if (owner != null && attacker instanceof Mob mob && after(mob, owner)) return false;
+        if (attacker instanceof net.minecraft.world.entity.OwnableEntity pet
+                && pet.getOwner() instanceof LivingEntity petOwner
+                && (petOwner.getLastHurtMob() == target || petOwner.getLastHurtByMob() == target)) return false;
+        return true;
     }
 
     private static boolean allowed(Mob golem, LivingEntity target) {
@@ -282,11 +324,42 @@ public final class ConscriptionEffect {
     @SubscribeEvent
     public void onDamage(LivingDamageEvent.Post event) {
         LivingEntity victim = event.getEntity();
-        if (victim.level().isClientSide || !(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
+        if (victim.level().isClientSide) return;
+        if (conscripted(victim)) wearArmor((Mob) victim, event.getSource(), event.getNewDamage());
+        if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
         if (victim instanceof Player owner && attacker != owner) order(owner, attacker);
         if (attacker instanceof Player owner && victim != owner) order(owner, victim);
         // Whatever attacks a golem (other than its owner and their golems) has its fellow golems after it too
         if (conscripted(victim) && !sameOwner(victim, attacker) && !conscripted(attacker)) order(owner(victim), victim, attacker);
+        // A golem that attacks a monster turns the monsters around it against it
+        if (conscripted(attacker) && victim instanceof Enemy && !conscripted(victim)) rallyAgainst(attacker, victim);
+    }
+
+    private static final double RALLY_RADIUS = 16.0;
+
+    /**
+     * Every idle monster (one not already after something) within 16 blocks of the one a golem attacked goes after the
+     * golem, so a golem fighting on its own draws the monsters around it; the one it hit fights back as vanilla has it. Creepers
+     * stay out of it, and so do other golems, neutral mobs (endermen, zombified piglins) and piglins, which only fight
+     * back themselves, as vanilla has them.
+     */
+    private static void rallyAgainst(LivingEntity golem, LivingEntity victim) {
+        if (!golem.isAlive()) return;
+        List<Mob> monsters = victim.level().getEntitiesOfClass(Mob.class, victim.getBoundingBox().inflate(RALLY_RADIUS),
+                mob -> mob instanceof Enemy && !(mob instanceof Creeper)
+                        && !(mob instanceof net.minecraft.world.entity.NeutralMob) && !(mob instanceof AbstractPiglin)
+                        && !conscripted(mob) && mob.isAlive()
+                        && mob.distanceToSqr(victim) <= RALLY_RADIUS * RALLY_RADIUS);
+        for (Mob monster : monsters) {
+            // Only idle monsters join in: one already after something (its owner, say) keeps at it
+            if (hasTarget(monster)) continue;
+            monster.setTarget(golem);
+            // Mobs run by a brain (hoglins, zoglins) pick their target from memory instead
+            if (monster.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET,
+                    net.minecraft.world.entity.ai.memory.MemoryStatus.REGISTERED)) {
+                monster.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, golem);
+            }
+        }
     }
 
     private static void order(Player owner, LivingEntity target) {
@@ -353,7 +426,50 @@ public final class ConscriptionEffect {
         }
     }
 
-    // ---- every second: wear on the helmet, gear dropped on it ----
+    private static final double OWNERS_ENEMIES_RANGE = 16.0;
+
+    /**
+     * Mobs out to get a golem's owner (a zombie chasing them, piglins or zombified piglins angry at them) turn on the
+     * golem too, whenever it's nearer to them than the owner is. Not creepers.
+     */
+    private static void drawOwnersEnemies(Mob golem) {
+        UUID ownerId = owner(golem);
+        Player owner = ownerId == null ? null : golem.level().getPlayerByUUID(ownerId);
+        if (owner == null || !owner.isAlive()) return;
+        List<Mob> enemies = golem.level().getEntitiesOfClass(Mob.class, golem.getBoundingBox().inflate(OWNERS_ENEMIES_RANGE),
+                mob -> mob != golem && !(mob instanceof Creeper) && !conscripted(mob) && mob.isAlive()
+                        && after(mob, owner));
+        for (Mob enemy : enemies) {
+            if (enemy.distanceToSqr(golem) >= enemy.distanceToSqr(owner)) continue;
+            enemy.setTarget(golem);
+            if (enemy.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET,
+                    net.minecraft.world.entity.ai.memory.MemoryStatus.REGISTERED)) {
+                enemy.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, golem);
+            }
+        }
+    }
+
+    /** Whether a mob is already after something alive, by its target or (brain-run mobs) its attack memory. */
+    private static boolean hasTarget(Mob mob) {
+        if (mob.getTarget() != null && mob.getTarget().isAlive()) return true;
+        var brain = mob.getBrain();
+        return brain.checkMemory(MemoryModuleType.ATTACK_TARGET, net.minecraft.world.entity.ai.memory.MemoryStatus.REGISTERED)
+                && brain.getMemory(MemoryModuleType.ATTACK_TARGET).map(LivingEntity::isAlive).orElse(false);
+    }
+
+    /** Whether a mob is after this player: targeting them, or angry at them (neutral mobs, piglins). */
+    private static boolean after(Mob mob, Player player) {
+        if (mob.getTarget() == player) return true;
+        if (mob instanceof net.minecraft.world.entity.NeutralMob neutral
+                && player.getUUID().equals(neutral.getPersistentAngerTarget())) return true;
+        var brain = mob.getBrain();
+        if (brain.checkMemory(MemoryModuleType.ATTACK_TARGET, net.minecraft.world.entity.ai.memory.MemoryStatus.REGISTERED)
+                && brain.getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null) == player) return true;
+        return brain.checkMemory(MemoryModuleType.ANGRY_AT, net.minecraft.world.entity.ai.memory.MemoryStatus.REGISTERED)
+                && brain.getMemory(MemoryModuleType.ANGRY_AT).map(player.getUUID()::equals).orElse(false);
+    }
+
+    // ---- every tick: orders, gear dropped on it ----
 
     @SubscribeEvent
     public void onTick(EntityTickEvent.Post event) {
@@ -369,14 +485,25 @@ public final class ConscriptionEffect {
         LivingEntity target = mob.getTarget();
         if (target != null && !allowed(mob, target)) clearTarget(mob);
         keepOrderedTarget(mob);
+        if (mob.tickCount % 20 == 0) drawOwnersEnemies(mob);
         pickUpGear(mob);
         ConscriptShields.tick(mob);
         if (mob.tickCount % DRAIN_INTERVAL == 0) dropForbiddenGear(mob);
-        // The helmet wears as it keeps the mob in line (as configured: off with no damage or no interval)
-        int wear = FunkysConfig.TUNING_CONSCRIPTION_HELMET_DAMAGE.get();
-        int every = FunkysConfig.TUNING_CONSCRIPTION_HELMET_DAMAGE_INTERVAL.get();
-        if (wear > 0 && every > 0 && mob.tickCount % every == 0) {
-            helmet.hurtAndBreak(wear, mob, EquipmentSlot.HEAD);
+    }
+
+    /**
+     * A conscript's armor wears as a player's does when hit (vanilla never wears a mob's): each piece loses a quarter
+     * of the damage (at least 1), unless the damage goes through armor. Sunlight wears a burning zombie's or
+     * skeleton's helmet as in vanilla.
+     */
+    private static void wearArmor(Mob mob, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (amount <= 0 || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) return;
+        int wear = Math.max(1, (int) (amount / 4.0F));
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ItemStack piece = mob.getItemBySlot(slot);
+            if (piece.getItem() instanceof net.minecraft.world.item.ArmorItem && piece.canBeHurtBy(source)) {
+                piece.hurtAndBreak(wear, mob, slot);
+            }
         }
     }
 
@@ -422,7 +549,7 @@ public final class ConscriptionEffect {
         if (!conscripted(event.getEntity()) || !(event.getOutcome() instanceof Mob converted)) return;
         CompoundTag from = event.getEntity().getPersistentData();
         CompoundTag to = converted.getPersistentData();
-        for (String key : new String[]{OWNER_TAG, STAYING_TAG, GUARD_TAG, HOSTILE_TAG, PASSIVE_TAG, ORDERED_TAG, MATERIAL_TAG}) {
+        for (String key : new String[]{OWNER_TAG, STAYING_TAG, WANDERING_TAG, GUARD_TAG, HOSTILE_TAG, PASSIVE_TAG, ORDERED_TAG, MATERIAL_TAG}) {
             if (from.contains(key)) to.put(key, from.get(key).copy());
         }
         // In case the conversion left the helmet behind
@@ -440,6 +567,7 @@ public final class ConscriptionEffect {
         CompoundTag data = mob.getPersistentData();
         data.remove(OWNER_TAG);
         data.remove(STAYING_TAG);
+        data.remove(WANDERING_TAG);
         data.remove(GUARD_TAG);
         data.remove(HOSTILE_TAG);
         data.remove(PASSIVE_TAG);
@@ -603,6 +731,7 @@ public final class ConscriptionEffect {
             }
         });
         mob.goalSelector.addGoal(2, new StayGoal(mob));
+        mob.goalSelector.addGoal(3, new WanderGoal(mob));
         mob.goalSelector.addGoal(3, new FollowOwnerGoal(mob));
         mob.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(mob, Mob.class, 10, true, false,
                 target -> conscripted(mob) && allowed(mob, target)) {
@@ -659,6 +788,64 @@ public final class ConscriptionEffect {
         }
     }
 
+    /**
+     * Told to wander: strolls about on its own, never straying further from where it was told to than the guard radius.
+     * Out past it, it heads back in; inside, it picks a new spot to amble to every so often. Fights as it would while
+     * following (this goal steps aside while it has a target).
+     */
+    private static final class WanderGoal extends Goal {
+        /** On average, one new stroll every this many ticks while it stands about. */
+        private static final int STROLL_INTERVAL = 100;
+        private static final double SPEED = 0.8;
+        private final PathfinderMob mob;
+
+        WanderGoal(PathfinderMob mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        private boolean idle() {
+            LivingEntity target = mob.getTarget();
+            return target == null || !target.isAlive();
+        }
+
+        @Override
+        public boolean canUse() {
+            return conscripted(mob) && wandering(mob) && idle();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return canUse();
+        }
+
+        @Override
+        public void stop() {
+            mob.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            if (!mob.getNavigation().isDone()) return;
+            BlockPos home = guardPost(mob);
+            double radius = FunkysConfig.TUNING_CONSCRIPTION_GUARD_RADIUS.get();
+            net.minecraft.world.phys.Vec3 homeCenter = home == null ? null : net.minecraft.world.phys.Vec3.atBottomCenterOf(home);
+            if (homeCenter != null && mob.position().distanceToSqr(homeCenter) > radius * radius) {
+                // Strayed (chasing something, say): back toward where it was told to wander
+                net.minecraft.world.phys.Vec3 back = net.minecraft.world.entity.ai.util.LandRandomPos.getPosTowards(
+                        mob, 10, 7, homeCenter);
+                mob.getNavigation().moveTo(back != null ? back.x : homeCenter.x, back != null ? back.y : homeCenter.y,
+                        back != null ? back.z : homeCenter.z, 1.0);
+                return;
+            }
+            if (mob.getRandom().nextInt(STROLL_INTERVAL) != 0) return;
+            net.minecraft.world.phys.Vec3 spot = net.minecraft.world.entity.ai.util.LandRandomPos.getPos(mob, 10, 7);
+            if (spot != null && (homeCenter == null || spot.distanceToSqr(homeCenter) <= radius * radius)) {
+                mob.getNavigation().moveTo(spot.x, spot.y, spot.z, SPEED);
+            }
+        }
+    }
+
     /** Follows its owner on foot as a wolf does, but never teleports to them: one left far behind stays behind. */
     private static final class FollowOwnerGoal extends Goal {
 
@@ -674,7 +861,7 @@ public final class ConscriptionEffect {
 
         @Override
         public boolean canUse() {
-            if (!conscripted(mob) || staying(mob)) return false;
+            if (!conscripted(mob) || staying(mob) || wandering(mob)) return false;
             owner = ownerPlayer(mob);
             if (owner == null || owner.isSpectator()) return false;
             if (mob.getTarget() != null && mob.getTarget().isAlive()) return false;
@@ -684,7 +871,7 @@ public final class ConscriptionEffect {
 
         @Override
         public boolean canContinueToUse() {
-            return conscripted(mob) && !staying(mob) && owner != null && owner.isAlive()
+            return conscripted(mob) && !staying(mob) && !wandering(mob) && owner != null && owner.isAlive()
                     && (mob.getTarget() == null || !mob.getTarget().isAlive())
                     && mob.distanceToSqr(owner) > Math.pow(FunkysConfig.TUNING_CONSCRIPTION_STOP_DISTANCE.get(), 2);
         }

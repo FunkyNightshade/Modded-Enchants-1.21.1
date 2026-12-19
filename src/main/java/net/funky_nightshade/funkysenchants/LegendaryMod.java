@@ -21,8 +21,10 @@ final class LegendaryMod extends ModDropTier {
                 mobMod("wither", "funkysenchants:deteriorating_aspect", 0.10F),
                 mobMod("ender_dragon", "funkysenchants:draconic_overguard", 0.10F),
                 mobMod("evoker", "funkysenchants:summoner", 0.10F),
+                mobMod("zombie", "funkysenchants:infecting_aspect"),
                 lootMod("woodland_mansion", "funkysenchants:conscription"),
                 lootMod("stronghold", "funkysenchants:conscription"),
+                mobMod("vex", "funkysenchants:conscription"),
                 lootMod("chests/end_city_treasure", "funkysenchants:containment"),
                 mobMod("shulker", "funkysenchants:containment", 0.10F)
         ));

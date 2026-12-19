@@ -238,6 +238,21 @@ public final class ConditionalModDrops {
         }
     }
 
+    /**
+     * Rarely, a wandering trader turns up with a tainted mod for sale, on top of its usual trades. Rolled once, when the
+     * trader first appears (not each time it's loaded).
+     */
+    @SubscribeEvent
+    public void onTraderJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide || event.loadedFromDisk()
+                || !(event.getEntity() instanceof net.minecraft.world.entity.npc.WanderingTrader trader)
+                || trader.getRandom().nextFloat() >= FunkysConfig.DROPS_TAINTED_WANDERING_TRADER_CHANCE.get()) return;
+        trader.getOffers().add(new net.minecraft.world.item.trading.MerchantOffer(
+                new net.minecraft.world.item.trading.ItemCost(Items.EMERALD,
+                        FunkysConfig.DROPS_TAINTED_WANDERING_TRADER_PRICE.get()),
+                new ItemStack(FunkysEnchants.TAINTED_MOD_ITEM.get()), 1, 1, 0.05F));
+    }
+
     @SubscribeEvent
     public void onEntityJoin(EntityJoinLevelEvent event) {
         if (fireArrowHits.isEmpty() || event.loadedFromDisk() || !(event.getEntity() instanceof PrimedTnt tnt)) return;
@@ -257,7 +272,7 @@ public final class ConditionalModDrops {
         event.getRareTrades().add((trader, random) -> {
             int price = FunkysConfig.DROPS_TRADES_WANDERING_TRADER_GAMBLER_PRICE.get();
             if (price < 0 || !FunkysConfig.isModEnabled(GAMBLER)) return null;
-            return new BasicItemListing(price, ModdedGear.modFor(GAMBLER, 1), 1, 1).getOffer(trader, random);
+            return new BasicItemListing(price, ModBooks.asBook(ModdedGear.modFor(GAMBLER, 1)), 1, 1).getOffer(trader, random);
         });
         // Now and then, a relic: one of the rare trades a trader can roll, its rarity picked by the configured weights
         event.getRareTrades().add((trader, random) -> {
@@ -300,7 +315,7 @@ public final class ConditionalModDrops {
                 .getKey(villager.getVillagerData().getProfession());
         List<ItemStack> unsold = FunkysConfig.VILLAGER_TRADES.get().stream()
                 .filter(trade -> trade.profession().equals(profession) && FunkysConfig.isModEnabled(trade.mod()))
-                .map(trade -> ModdedGear.modFor(trade.mod(), 1))
+                .map(trade -> ModBooks.asBook(ModdedGear.modFor(trade.mod(), 1)))
                 .filter(mod -> offers.stream()
                         .noneMatch(offer -> ItemStack.isSameItemSameComponents(offer.getResult(), mod)))
                 .toList();

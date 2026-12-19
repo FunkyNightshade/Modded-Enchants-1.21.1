@@ -79,7 +79,8 @@ public class CursingPotionItem extends Item {
      * Filled bound slots are never touched.
      */
     private static Holder<Enchantment> bindRandomCurse(ItemStack gear, Player player) {
-        return bindRandomCurse(gear, player, replaced -> player.getInventory().placeItemBackInInventory(replaced));
+        return bindRandomCurse(gear, player, replaced -> player.getInventory().placeItemBackInInventory(
+                net.funky_nightshade.funkysenchants.ModBooks.asBook(replaced, player.level().registryAccess())));
     }
 
     /** @param giveBack gets the unbound mod the curse replaced, if it replaced one */

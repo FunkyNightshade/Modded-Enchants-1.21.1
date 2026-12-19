@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.imprisoning_aspect",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:imprisoning_aspect'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 118,
+  "sortnum": 117,
   "read_by_default": true,
   "pages": [
     {

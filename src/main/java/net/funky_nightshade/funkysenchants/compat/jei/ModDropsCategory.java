@@ -80,7 +80,11 @@ final class ModDropsCategory implements IRecipeCategory<ModDropInfo> {
     public void setRecipe(IRecipeLayoutBuilder builder, ModDropInfo drop, IFocusGroup focuses) {
         var source = builder.addInputSlot(8, SLOT_Y).setStandardSlotBackground();
         sourceIcon(drop).ifPresent(source::addItemStack);
-        builder.addOutputSlot(52, SLOT_Y).setOutputSlotBackground().addItemStack(drop.result());
+        // With mods as books, the book is what drops
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        ItemStack result = level == null ? drop.result()
+                : net.funky_nightshade.funkysenchants.ModBooks.asBook(drop.result(), level.registryAccess());
+        builder.addOutputSlot(52, SLOT_Y).setOutputSlotBackground().addItemStack(result);
     }
 
     @Override
@@ -137,6 +141,7 @@ final class ModDropsCategory implements IRecipeCategory<ModDropInfo> {
         if (source.contains("trial_chambers")) return Optional.of(new ItemStack(Items.TRIAL_KEY));
         if (source.contains("end_city")) return Optional.of(new ItemStack(Items.PURPUR_BLOCK));
         if (source.contains("nether_bridge")) return Optional.of(new ItemStack(Items.NETHER_BRICKS));
+        if (source.contains("bastion")) return Optional.of(new ItemStack(Items.GILDED_BLACKSTONE));
         return Optional.of(new ItemStack(Items.CHEST));
     }
 

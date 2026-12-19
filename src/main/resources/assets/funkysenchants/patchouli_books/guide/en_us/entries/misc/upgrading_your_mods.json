@@ -1,0 +1,40 @@
+{
+    "name":  "book.funkysenchants.guide.misc.upgrading_your_mods",
+    "icon":  "funkysenchants:mod_infuser",
+    "category":  "funkysenchants:misc",
+    "sortnum":  1,
+    "read_by_default":  true,
+    "pages":  [
+                  {
+                      "type":  "funkysenchants:text_section",
+                      "title":  "Upgrading Your Mods",
+                      "text":  "Since mods can easily be transferred from one item to another and drop when a tool breaks, upgrading the mods is more expensive. Instead of requiring two mods and combining them in an anvil, or getting enchantments from an enchantment table, mods are now upgraded using experience levels."
+                  },
+                  {
+                      "type":  "patchouli:text",
+                      "text":  "For the final level of a mod the cost is 32 levels with every previous level costing half. An example of this is Luck of the Sea, which costs 16 levels to get to level 2, and 32 levels to reach the maximum level.$(br2)The mod infuser is now the way to level up these mods."
+                  },
+                  {
+                      "type":  "patchouli:crafting",
+                      "recipe":  "funkysenchants:mod_infuser",
+                      "text":  "To use a mod infuser, an allay needs to be trapped in it."
+                  },
+                  {
+                      "type":  "funkysenchants:infuser_preview",
+                      "title":  "Acquiring an Allay",
+                      "creature":  "allay",
+                      "text":  "There are two ways of acquiring an allay. The first method is to find one in the world and bring it to the infuser."
+                  },
+                  {
+                      "type":  "funkysenchants:infuser_showcase",
+                      "title":  "Converting a Vex",
+                      "creature":  "vex"
+                  },
+                  {
+                      "type":  "funkysenchants:item_pair",
+                      "first":  "minecraft:splash_potion[minecraft:potion_contents={potion:\u0027minecraft:weakness\u0027}]",
+                      "second":  "minecraft:amethyst_shard",
+                      "text":  "The second method is converting a vex using a potion of weakness and an amethyst shard once it has been captured in the mod infuser."
+                  }
+              ]
+}

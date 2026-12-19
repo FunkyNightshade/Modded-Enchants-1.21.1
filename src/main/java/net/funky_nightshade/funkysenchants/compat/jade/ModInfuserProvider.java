@@ -58,8 +58,10 @@ public enum ModInfuserProvider implements IBlockComponentProvider, IServerDataPr
             case "cost" -> {
                 long cost = data.getLong("Cost");
                 Player player = accessor.getPlayer();
-                boolean affordable = player.hasInfiniteMaterials() || player.experienceLevel >= cost;
-                tooltip.add(Component.translatable(LANG + "cost", data.getInt("NextLevel"),
+                boolean inPoints = data.getBoolean("CostInPoints");
+                boolean affordable = player.hasInfiniteMaterials() || (inPoints
+                        ? player.totalExperience >= cost : player.experienceLevel >= cost);
+                tooltip.add(Component.translatable(LANG + (inPoints ? "cost.points" : "cost"), data.getInt("NextLevel"),
                         Component.literal(String.valueOf(cost))
                                 .withStyle(affordable ? ChatFormatting.GREEN : ChatFormatting.RED)));
             }

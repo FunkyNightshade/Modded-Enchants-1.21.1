@@ -207,6 +207,10 @@ public final class ConscriptShields {
     public void onBlock(LivingShieldBlockEvent event) {
         if (!event.getBlocked() || !(event.getEntity() instanceof Mob mob) || mob.level().isClientSide
                 || !ConscriptionEffect.conscripted(mob) || !isShield(mob.getUseItem())) return;
+        // Vanilla's block sound only plays for players (the client plays a mob's to no one), so it's played here,
+        // as a player's shield sounds
+        mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.SHIELD_BLOCK, mob.getSoundSource(),
+                1.0F, 0.8F + mob.getRandom().nextFloat() * 0.4F);
         float damage = event.shieldDamage();
         if (damage >= 3.0F) {
             EquipmentSlot slot = mob.getUsedItemHand() == InteractionHand.OFF_HAND ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;

@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.quick_charge",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:quick_charge'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 213,
+  "sortnum": 214,
   "read_by_default": true,
   "pages": [
     {

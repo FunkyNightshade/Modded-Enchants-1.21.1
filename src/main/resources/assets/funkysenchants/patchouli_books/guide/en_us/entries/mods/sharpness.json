@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.sharpness",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:sharpness'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 133,
+  "sortnum": 132,
   "read_by_default": true,
   "pages": [
     {

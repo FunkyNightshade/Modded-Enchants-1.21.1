@@ -20,6 +20,7 @@ final class TaintedModDrops {
         if (path.contains("trial_chambers")) return rollTrialChamber(context, path);
         if (path.equals("chests/end_city_treasure")) return rollChance(context, FunkysConfig.DROPS_TAINTED_END_CITIES_CHANCE.get());
         if (path.equals("chests/nether_bridge")) return rollChance(context, FunkysConfig.DROPS_TAINTED_NETHER_FORTRESSES_CHANCE.get());
+        if (path.startsWith("chests/bastion_")) return rollChance(context, FunkysConfig.DROPS_TAINTED_BASTIONS_CHANCE.get());
 
         var entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
         if (entity == null || entity.getType() != EntityType.ENDER_DRAGON || !path.equals("entities/ender_dragon")) {

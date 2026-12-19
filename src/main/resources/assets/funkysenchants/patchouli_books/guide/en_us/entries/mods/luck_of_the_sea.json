@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.luck_of_the_sea",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:luck_of_the_sea'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 123,
+  "sortnum": 121,
   "read_by_default": true,
   "pages": [
     {

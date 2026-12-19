@@ -2,13 +2,13 @@
     "name":  "book.funkysenchants.guide.misc.workstations",
     "icon":  "funkysenchants:mod_point_upgrade",
     "category":  "funkysenchants:misc",
-    "sortnum":  0,
+    "sortnum": 0,
     "read_by_default":  true,
     "pages":  [
                   {
-                      "type":  "funkysenchants:item_section",
+                      "type":  "patchouli:crafting",
                       "title":  "Modding Bench",
-                      "item":  "funkysenchants:modding_bench_block",
+                      "recipe":  "funkysenchants:modding_bench_block",
                       "text":  "The modding bench is how enchantments, or mods, are now applied to gear."
                   },
                   {
@@ -53,7 +53,7 @@
                   {
                       "type":  "funkysenchants:bench_preview",
                       "state":  "upgraded",
-                      "text":  "After the upgrade, the same sword has 40 modding points instead of 20."
+                      "text":  "Using a smithing table, this diamond sword has its capacity increased to 40 modding points."
                   },
                   {
                       "type":  "patchouli:crafting",

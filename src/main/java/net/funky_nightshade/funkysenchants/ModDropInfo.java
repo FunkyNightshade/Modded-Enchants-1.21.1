@@ -60,6 +60,8 @@ public record ModDropInfo(boolean fromMob, String source, ItemStack result, floa
                 "tainted", null));
         all.add(new ModDropInfo(false, "chests/nether_bridge", tainted, FunkysConfig.DROPS_TAINTED_NETHER_FORTRESSES_CHANCE.get(),
                 "tainted", null));
+        all.add(new ModDropInfo(false, "chests/bastion_", tainted, FunkysConfig.DROPS_TAINTED_BASTIONS_CHANCE.get(),
+                "tainted", null));
         all.add(new ModDropInfo(true, "ender_dragon", tainted, 1.0F, "tainted", "ender_dragon"));
 
         for (String chest : FunkysConfig.MOB_ESSENCE_CHESTS.get()) {

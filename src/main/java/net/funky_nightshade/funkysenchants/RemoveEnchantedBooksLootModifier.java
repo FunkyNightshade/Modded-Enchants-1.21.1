@@ -52,14 +52,32 @@ public class RemoveEnchantedBooksLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        generatedLoot.removeIf(stack -> stack.is(Items.ENCHANTED_BOOK));
+        if (FunkysConfig.BOOKS_IN_LOOT.get()) {
+            // Books stay as their mods (books themselves while mods are books), one holding several enchantments
+            // split into a mod for each. Blank ones go.
+            ObjectArrayList<ItemStack> split = new ObjectArrayList<>();
+            for (ItemStack stack : generatedLoot) {
+                List<ItemStack> parts = ModBooks.split(stack, context.getLevel().registryAccess());
+                if (parts.isEmpty()) split.add(ModBooks.leftoverBookAsMod(stack));
+                else split.addAll(parts);
+            }
+            generatedLoot.clear();
+            generatedLoot.addAll(split);
+            generatedLoot.removeIf(stack -> stack.is(Items.ENCHANTED_BOOK) && !ModBooks.isModBook(stack)
+                    && !ModBooks.isVanillaBook(stack));
+        } else {
+            generatedLoot.removeIf(stack -> stack.is(Items.ENCHANTED_BOOK));
+        }
         var lookup = context.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         boolean end = context.getQueriedLootTableId().equals(END_CITY_TREASURE)
                 || context.getLevel().dimension() == net.minecraft.world.level.Level.END;
         float upgradedChance = UPGRADED_CHANCE;
         float reducerChance = end ? END_CHANCE : DRAIN_REDUCER_CHANCE;
         for (ItemStack stack : generatedLoot) {
-            if (!ModdedGear.hasUnmoddedEnchantments(stack)) continue;
+            if (!ModdedGear.hasUnmoddedEnchantments(stack) || ModBooks.isModBook(stack)
+                    || ModBooks.isVanillaBook(stack)) continue;
+            // Enchanted items that take no mods keep their enchantments, if they're allowed
+            if (!ModdedGear.isModdable(stack) && FunkysConfig.ALLOW_UNMODDABLE_ENCHANTED_ITEMS.get()) continue;
             if (stack.isDamageableItem() && ModdedGear.isModdable(stack)) {
                 RandomSource random = context.getRandom();
                 if (random.nextFloat() < upgradedChance) {
@@ -68,7 +86,12 @@ public class RemoveEnchantedBooksLootModifier extends LootModifier {
                 for (int slot = 0; slot < ModdingBenchMenu.modSlots(); slot++) {
                     if (random.nextFloat() < reducerChance) ModPointSystem.setSlotReductions(stack, slot, 1);
                 }
-                installWithinCapacity(stack, lookup, random);
+                if (FunkysConfig.LOOT_ENCHANTMENTS_WITHIN_MOD_POINTS.get()) {
+                    installWithinCapacity(stack, lookup, random);
+                } else {
+                    ModdedGear.installUnmoddedEnchantments(stack, lookup, FunkysConfig.BIND_FOUND_ENCHANTMENTS.get(),
+                            key -> true);
+                }
             }
             // What couldn't become a mod (no free slot, or an item that takes no mods) comes off
             var leftover = ModdedGear.unmoddedEnchantments(stack).keySet();

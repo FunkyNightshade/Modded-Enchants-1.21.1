@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.ender_eyes",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:ender_eyes'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 110,
+  "sortnum": 109,
   "read_by_default": true,
   "pages": [
     {

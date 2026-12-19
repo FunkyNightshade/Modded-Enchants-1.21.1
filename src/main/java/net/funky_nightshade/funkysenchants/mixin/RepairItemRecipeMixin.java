@@ -25,7 +25,8 @@ public abstract class RepairItemRecipeMixin {
             CraftingInput input, HolderLookup.Provider registries, CallbackInfoReturnable<ItemStack> callback) {
         ItemStack result = callback.getReturnValue();
         if (result.isEmpty()) return;
-        if (input.items().stream().anyMatch(ModdedGear::hasBoundMod)) {
+        if (net.funky_nightshade.funkysenchants.FunkysConfig.BOUND_MODS_BLOCK_CRAFTING_REPAIR.get()
+                && input.items().stream().anyMatch(ModdedGear::hasBoundMod)) {
             callback.setReturnValue(ItemStack.EMPTY);
         } else {
             // Cleared rather than removed: updateEnchantments ignores items without this component.

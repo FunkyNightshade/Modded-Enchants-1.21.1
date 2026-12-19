@@ -30,6 +30,7 @@
     "PiglinAiMixin",
     "PlayerMixin",
     "PowderSnowBlockMixin",
+    "ProjectileAccessor",
     "RegenerationMobEffectMixin",
     "RepairItemRecipeMixin",
     "ServerLevelMixin",

@@ -516,11 +516,11 @@ public class RelicMenu extends AbstractContainerMenu {
                 // Something from where it was found, in place of the usual reward
                 reward.set(0, REWARD_ITEM);
                 reward.set(1, held.getCount());
-                modHeld.setItem(0, held);
+                modHeld.setItem(0, net.funky_nightshade.funkysenchants.ModBooks.asBook(held, player.level().registryAccess()));
             } else if (!(held = rollItem(player)).isEmpty()) {
                 reward.set(0, REWARD_ITEM);
                 reward.set(1, held.getCount());
-                modHeld.setItem(0, held);
+                modHeld.setItem(0, net.funky_nightshade.funkysenchants.ModBooks.asBook(held, player.level().registryAccess()));
             } else if (random.nextFloat() < FunkysConfig.RELIC_LEVELS_CHANCE.get()) {
                 reward.set(0, REWARD_LEVELS);
                 reward.set(1, size <= 3 ? roll(random, FunkysConfig.RELIC_LEVELS_MIN_COMMON.get(), FunkysConfig.RELIC_LEVELS_MAX_COMMON.get())
@@ -644,7 +644,8 @@ public class RelicMenu extends AbstractContainerMenu {
         else if (reward.get(0) == REWARD_LEVELS) player.giveExperienceLevels(reward.get(1));
         else if (reward.get(0) == REWARD_CURSED) curse(player);
         else if (reward.get(0) == REWARD_ITEM) {
-            ItemStack mod = modHeld.removeItemNoUpdate(0);
+            ItemStack mod = net.funky_nightshade.funkysenchants.ModBooks.asBook(modHeld.removeItemNoUpdate(0),
+                    player.level().registryAccess());
             if (!mod.isEmpty() && !player.getInventory().add(mod)) player.drop(mod, false);
         }
     }

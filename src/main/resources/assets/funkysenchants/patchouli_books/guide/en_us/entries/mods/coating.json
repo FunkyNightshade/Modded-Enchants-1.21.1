@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.coating",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:coating'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 105,
+  "sortnum": 104,
   "read_by_default": true,
   "pages": [
     {

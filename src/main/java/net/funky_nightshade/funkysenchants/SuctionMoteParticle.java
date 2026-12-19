@@ -9,15 +9,15 @@ import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.particles.SimpleParticleType;
 
 /**
- * Attraction's mote: a white speck of redstone dust (dust's own sprites, shrinking as it goes) that flies in a straight
+ * Suction's mote: a white speck of redstone dust (dust's own sprites, shrinking as it goes) that flies in a straight
  * line at the speed it's sent with, for {@link ShulkerBoxBehaviour#MOTE_TICKS} ticks: sent from its start toward the box's middle at
  * (middle - start) / MOTE_TICKS, it ends there. Vanilla dust can't do this, since it scatters and slows what it's sent.
  */
-public class AttractionMoteParticle extends TextureSheetParticle {
+public class SuctionMoteParticle extends TextureSheetParticle {
 
     private final SpriteSet sprites;
 
-    protected AttractionMoteParticle(ClientLevel level, double x, double y, double z, double xd, double yd, double zd,
+    protected SuctionMoteParticle(ClientLevel level, double x, double y, double z, double xd, double yd, double zd,
                                      SpriteSet sprites, boolean varied) {
         super(level, x, y, z);
         this.sprites = sprites;
@@ -73,7 +73,7 @@ public class AttractionMoteParticle extends TextureSheetParticle {
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
                                        double xd, double yd, double zd) {
-            return new AttractionMoteParticle(level, x, y, z, xd, yd, zd, sprites, varied);
+            return new SuctionMoteParticle(level, x, y, z, xd, yd, zd, sprites, varied);
         }
     }
 }

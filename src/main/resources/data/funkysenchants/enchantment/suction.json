@@ -1,9 +1,9 @@
 {
   "description": {
-    "translate": "enchantment.funkysenchants.attraction"
+    "translate": "enchantment.funkysenchants.suction"
   },
-  "supported_items": "#funkysenchants:enchantable/attraction",
-  "primary_items": "#funkysenchants:enchantable/attraction",
+  "supported_items": "#funkysenchants:enchantable/suction",
+  "primary_items": "#funkysenchants:enchantable/suction",
   "weight": 1,
   "max_level": 3,
   "min_cost": {

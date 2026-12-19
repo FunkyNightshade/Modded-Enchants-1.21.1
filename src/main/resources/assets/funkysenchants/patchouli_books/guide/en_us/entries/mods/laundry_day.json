@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.laundry_day",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:laundry_day'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 121,
+  "sortnum": 119,
   "read_by_default": true,
   "pages": [
     {

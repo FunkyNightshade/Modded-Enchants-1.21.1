@@ -210,6 +210,11 @@ public final class SpotterEffect {
     public void onArrowTick(EntityTickEvent.Pre event) {
         if (!(event.getEntity() instanceof AbstractArrow arrow) || !(arrow.level() instanceof ServerLevel level)
                 || !arrow.getPersistentData().hasUUID(TARGET_TAG)) return;
+        // Sent back by Seeking Deflection: it's after its shooter now, not the spotted mark
+        if (SeekingDeflectionEffect.isSeeking(arrow)) {
+            arrow.getPersistentData().remove(TARGET_TAG);
+            return;
+        }
 
         Entity target = level.getEntity(arrow.getPersistentData().getUUID(TARGET_TAG));
         if (((AbstractArrowAccessor) arrow).funkysenchants$isInGround() || arrow.tickCount > MAX_GUIDED_TICKS

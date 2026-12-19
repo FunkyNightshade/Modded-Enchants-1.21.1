@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.breach",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:breach'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 102,
+  "sortnum": 101,
   "read_by_default": true,
   "pages": [
     {

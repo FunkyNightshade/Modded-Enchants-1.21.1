@@ -28,7 +28,7 @@ import java.util.List;
  * What a placed shulker box's mods do while it sits there, run each server tick (one per box, held by the shulker box
  * mixin):
  * <ul>
- *     <li>Attraction: when a dropped item it has room for lies within 5 blocks a level, the box opens, draws in every
+ *     <li>Suction: when a dropped item it has room for lies within 5 blocks a level, the box opens, draws in every
  *     such item, and closes once there are none left (or none it can reach).</li>
  *     <li>Curse of Eviction: every 5 to 15 seconds, a box holding anything opens, throws a random item out of its
  *     mouth, and closes.</li>
@@ -37,8 +37,8 @@ import java.util.List;
  * Endbound box, open onto its opener's ender chest, gives off an ender chest's particles while its lid is up.
  */
 public final class ShulkerBoxBehaviour {
-    public static final ResourceKey<Enchantment> ATTRACTION = ResourceKey.create(
-            Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "attraction"));
+    public static final ResourceKey<Enchantment> SUCTION = ResourceKey.create(
+            Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "suction"));
     public static final ResourceKey<Enchantment> EVICTION = ResourceKey.create(
             Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "curse_of_eviction"));
     public static final ResourceKey<Enchantment> DISORDER = ResourceKey.create(
@@ -46,7 +46,7 @@ public final class ShulkerBoxBehaviour {
     /** How many moves (swaps or splits) each shuffle makes, at most. */
     private static final int DISORDER_MOVES = 3;
 
-    /** How often an idle Attraction box looks around for items. */
+    /** How often an idle Suction box looks around for items. */
     private static final int SCAN_TICKS = 10;
     /** An open box closes once it's found nothing to draw in for this long... */
     private static final int IDLE_TICKS = 20;
@@ -62,7 +62,7 @@ public final class ShulkerBoxBehaviour {
     /** An evicting box waits this long, at most, for its lid to open, and stays open this long after the throw. */
     private static final int EVICT_OPEN_TICKS = 20;
     private static final int EVICT_CLOSE_TICKS = 10;
-    /** Ticks an Attraction mote takes to fly in (the client's particle lives exactly this long). */
+    /** Ticks a Suction mote takes to fly in (the client's particle lives exactly this long). */
     public static final int MOTE_TICKS = 10;
     /** How far from the box's middle the motes start, and how many start each tick. */
     private static final double MOTE_DISTANCE = 1.5;
@@ -104,7 +104,7 @@ public final class ShulkerBoxBehaviour {
 
     // The box's mod levels, read from its components once (they're set as it's placed or loaded)
     private boolean known;
-    private int attraction;
+    private int suction;
     private boolean eviction;
     private boolean disorder;
     private boolean endbound;
@@ -136,7 +136,7 @@ public final class ShulkerBoxBehaviour {
             known = true;
             ItemStack probe = new ItemStack(Items.SHULKER_BOX);
             probe.applyComponents(box.components());
-            attraction = ModdedGear.netLevel(probe, ATTRACTION);
+            suction = ModdedGear.netLevel(probe, SUCTION);
             eviction = ModdedGear.netLevel(probe, EVICTION) > 0;
             disorder = ModdedGear.netLevel(probe, DISORDER) > 0;
             endbound = ModdedGear.netLevel(probe, EndboundEffect.KEY) > 0;
@@ -155,7 +155,7 @@ public final class ShulkerBoxBehaviour {
             if (eviction) evictCreature(level, pos, state, box);
             return;
         }
-        attract(level, pos, state, box, lid);
+        drawIn(level, pos, state, box, lid);
         evict(level, pos, state, box, lid);
         disorder(level, pos, box);
         if (endbound && box.getAnimationStatus() != ShulkerBoxBlockEntity.AnimationStatus.CLOSED) enderParticles(level, pos);
@@ -209,7 +209,7 @@ public final class ShulkerBoxBehaviour {
         }
     }
 
-    // ---------------------------------------------------------------- Attraction
+    // ---------------------------------------------------------------- Suction
 
     /** Set when a drawing box shuts its lid: once it's fully shut, air puffs out of its seam. */
     private boolean sealing;
@@ -218,17 +218,17 @@ public final class ShulkerBoxBehaviour {
     /** What a sealing mote keeps of its speed each tick: it leaves the box fast and soon slows. */
     public static final float SEAL_FRICTION = 0.7F;
 
-    private void attract(ServerLevel level, BlockPos pos, BlockState state, ShulkerBoxBlockEntity box, Lid lid) {
+    private void drawIn(ServerLevel level, BlockPos pos, BlockState state, ShulkerBoxBlockEntity box, Lid lid) {
         if (sealing && box.getAnimationStatus() == ShulkerBoxBlockEntity.AnimationStatus.CLOSED) {
             sealing = false;
             seal(level, pos, state);
         }
         // An Endbound box's own contents are shut away, so it has nowhere to put anything
-        if (attraction <= 0 || endbound) {
+        if (suction <= 0 || endbound) {
             if (vacuuming) stopVacuuming(level, pos, state, lid);
             return;
         }
-        double range = attraction * FunkysConfig.TUNING_ATTRACTION_RANGE.get();
+        double range = suction * FunkysConfig.TUNING_SUCTION_RANGE.get();
         Vec3 middle = Vec3.atCenterOf(pos);
         if (!vacuuming) {
             if (rest > 0) {
@@ -304,7 +304,7 @@ public final class ShulkerBoxBehaviour {
             Vec3 start = middle.add(direction.normalize().scale(distance));
             Vec3 velocity = middle.subtract(start).scale(1.0 / MOTE_TICKS);
             // A count of 0 sends the offset as the mote's exact velocity
-            level.sendParticles(FunkysEnchants.ATTRACTION_MOTE.get(), start.x, start.y, start.z, 0,
+            level.sendParticles(FunkysEnchants.SUCTION_MOTE.get(), start.x, start.y, start.z, 0,
                     velocity.x, velocity.y, velocity.z, 1.0);
         }
     }
@@ -333,7 +333,7 @@ public final class ShulkerBoxBehaviour {
             double distance = 0.4 + level.random.nextDouble() * 0.15;
             Vec3 velocity = out.scale(distance * (1 - SEAL_FRICTION) / (1 - Math.pow(SEAL_FRICTION, MOTE_TICKS)));
             // A count of 0 sends the offset as the mote's exact velocity
-            level.sendParticles(FunkysEnchants.ATTRACTION_SEAL_MOTE.get(), at.x, at.y, at.z, 0,
+            level.sendParticles(FunkysEnchants.SUCTION_SEAL_MOTE.get(), at.x, at.y, at.z, 0,
                     velocity.x, velocity.y, velocity.z, 1.0);
         }
     }

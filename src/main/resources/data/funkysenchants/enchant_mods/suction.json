@@ -1,5 +1,5 @@
 {
-  "enchantment": "funkysenchants:attraction",
+  "enchantment": "funkysenchants:suction",
   "max_level": 3,
   "drain": 8,
   "drainPerLevel": 2,

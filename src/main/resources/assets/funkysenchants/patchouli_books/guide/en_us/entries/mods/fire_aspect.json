@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.fire_aspect",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:fire_aspect'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 114,
+  "sortnum": 113,
   "read_by_default": true,
   "pages": [
     {

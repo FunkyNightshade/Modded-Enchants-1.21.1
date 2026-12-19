@@ -2,7 +2,7 @@
     "name":  "book.funkysenchants.guide.misc.tainted_mods",
     "icon":  "funkysenchants:tainted_mod",
     "category":  "funkysenchants:misc",
-    "sortnum":  3,
+    "sortnum": 2,
     "read_by_default":  true,
     "pages":  [
                   {
@@ -40,16 +40,19 @@
                       "text":  "Right-click a remnant with a transmuter cage to trap it inside."
                   },
                   {
-                      "type":  "funkysenchants:item_section",
+                      "type":  "funkysenchants:transmuter_section",
                       "title":  "Tainted Transmuter",
-                      "item":  "funkysenchants:tainted_transmuter",
-                      "text":  "To reroll the card, first give the tainted transmuter lapis lazuli, then give it the tainted mod."
+                      "text":  "To reroll the card, first give the tainted transmuter lapis lazuli, then give it the tainted mod. The tainted transmuter can be renamed using a name tag and customized using dyes and armor trims."
                   },
                   {
                       "type":  "funkysenchants:model_section",
                       "title":  "Bartering",
                       "entity":  "funkysenchants:remnant",
                       "text":  "If the gear that a tainted mod applies to is undesired, it can be bartered to a remnant for an unrevealed one."
+                  },
+                  {
+                      "type":  "funkysenchants:acquisition",
+                      "text":  "Killing the Ender Dragon: one for each player at the fight|End City chests|Nether Fortress and Bastion chests|Trial Chamber loot and ominous vaults|Solving legendary relics|Rarely, bartering a mod with a remnant|Very rarely, from a wandering trader"
                   }
               ]
 }

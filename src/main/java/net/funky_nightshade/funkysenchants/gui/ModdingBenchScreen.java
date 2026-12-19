@@ -191,7 +191,8 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         Slot slot = hoveredSlot;
         ItemStack carried = menu.getCarried();
         // Only for mods: other items (a Drain Reducer, say, which is used by clicking a slot) are left alone
-        boolean isMod = carried.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) || carried.is(FunkysEnchants.TAINTED_MOD_ITEM.get());
+        boolean isMod = carried.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) || carried.is(FunkysEnchants.TAINTED_MOD_ITEM.get())
+                || net.funky_nightshade.funkysenchants.ModBooks.isModBook(carried);
         if (slot != null && slot.isActive()) {
             int modSlot = menu.modSlotIndex(slot);
             if (modSlot >= 0 && slot.hasItem() && (menu.isSlotBound(modSlot) || menu.capacityLocked(modSlot))

@@ -45,10 +45,10 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     public static final int MAX_MOD_SLOTS = 10;
     // Layout, shared with the screen (relative to the card's top-left): the gear in the middle, its mod slots in a
     // circle around it, the first at the top and the rest clockwise
-    public static final int GEAR_X = 80, GEAR_Y = 53;
+    public static final int GEAR_X = 80, GEAR_Y = 59;
     public static final int MOD_RING_RADIUS = 36;
     /** How much taller the bench is than vanilla's 166 to fit the ring, and how far the inventory moves down. */
-    public static final int EXTRA_HEIGHT = 60;
+    public static final int EXTRA_HEIGHT = 66;
     /** Where the inventory's top row of slots starts. */
     public static final int INVENTORY_Y = 84 + EXTRA_HEIGHT;
 
@@ -159,6 +159,25 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         public int getMaxStackSize() {
             return 1;
         }
+
+        /** A book standing for a mod is installed as that mod. */
+        @Override
+        public void set(ItemStack stack) {
+            super.set(net.funky_nightshade.funkysenchants.ModBooks.asMod(stack));
+        }
+
+        /** And taken back out as a book. */
+        @Override
+        public ItemStack remove(int amount) {
+            return net.funky_nightshade.funkysenchants.ModBooks.asBook(super.remove(amount),
+                    player.level().registryAccess());
+        }
+    }
+
+    /** With mods as books, a mod picked up off the bench is held as a book. */
+    @Override
+    public void setCarried(ItemStack stack) {
+        super.setCarried(net.funky_nightshade.funkysenchants.ModBooks.asBook(stack, player.level().registryAccess()));
     }
 
     /**
@@ -198,6 +217,32 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         return slot instanceof ModSlot ? slot.getContainerSlot() : -1;
     }
 
+    /**
+     * A copy of the gear with this mod (or a book standing for one) installed in its first free unbound slot the bench
+     * would take it in, by the bench's own rules; empty if no slot would. Works on a bench that's never opened.
+     */
+    public static ItemStack withModInstalled(Player player, ItemStack gear, ItemStack token) {
+        ItemStack mod = net.funky_nightshade.funkysenchants.ModBooks.asMod(token).copyWithCount(1);
+        ModdingBenchMenu bench = new ModdingBenchMenu(0, player.getInventory());
+        ItemStack copy = gear.copyWithCount(1);
+        List<ItemStack> installed = ModdedGear.installedMods(copy, bench.slotCount);
+        bench.busy = true;
+        bench.gearContainer.setItem(0, copy);
+        for (int i = 0; i < bench.slotCount; i++) {
+            bench.modContainer.setItem(i, i < installed.size() ? installed.get(i) : ItemStack.EMPTY);
+        }
+        for (int i = 0; i < bench.slotCount; i++) {
+            if (!bench.modContainer.getItem(i).isEmpty() || ModdedGear.isSlotBound(copy, i)
+                    || !bench.canInstall(mod, i)) continue;
+            List<ItemStack> after = new ArrayList<>(installed);
+            while (after.size() <= i) after.add(ItemStack.EMPTY);
+            after.set(i, mod);
+            applyMods(copy, installed, after, player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT));
+            return copy;
+        }
+        return ItemStack.EMPTY;
+    }
+
     /** Whether this mod could go in that mod slot, for the screen. */
     public boolean canInstallAt(ItemStack token, int slotIndex) {
         return canInstall(token, slotIndex);
@@ -223,6 +268,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
      * gear it can't go on.
      */
     public List<Integer> conflictingSlots(ItemStack token, int slotIndex) {
+        token = net.funky_nightshade.funkysenchants.ModBooks.asMod(token);
         List<Integer> conflicts = new ArrayList<>();
         if (!hasGear()) return conflicts;
         boolean tainted = token.has(FunkysEnchants.TAINTED_MOD.get());
@@ -284,6 +330,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     }
 
     private boolean canInstall(ItemStack token, int slotIndex) {
+        token = net.funky_nightshade.funkysenchants.ModBooks.asMod(token);
         ItemStack gear = gearContainer.getItem(0);
         if (gear.isEmpty()) return false;
         // A spyglass takes lenses and nothing else, in any of its slots; lenses go on nothing else
@@ -761,10 +808,20 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         boolean moved = false;
         batchingBenchChanges = true;
         try {
-            if (index < invStart) {                                   // bench -> inventory
+            if (index >= MOD_START && index < invStart) {             // mod slot -> inventory, as a book if mods are
+                ItemStack out = net.funky_nightshade.funkysenchants.ModBooks.asBook(stack,
+                        player.level().registryAccess());
+                if (out == stack) {
+                    moved = moveItemStackTo(stack, invStart, hotbarEnd, true);
+                } else {
+                    moved = moveItemStackTo(out, invStart, hotbarEnd, true);
+                    if (out.isEmpty()) stack.setCount(0);
+                }
+            } else if (index < invStart) {                            // bench -> inventory
                 moved = moveItemStackTo(stack, invStart, hotbarEnd, true);
             } else if (stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get())
                     || stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get())
+                    || net.funky_nightshade.funkysenchants.ModBooks.isModBook(stack)
                     || net.funky_nightshade.funkysenchants.SpyglassLenses.isLens(stack)) { // inventory -> mod slots
                 moved = moveItemStackTo(stack, MOD_START, invStart, false);
             } else {                                                    // inventory -> gear slot

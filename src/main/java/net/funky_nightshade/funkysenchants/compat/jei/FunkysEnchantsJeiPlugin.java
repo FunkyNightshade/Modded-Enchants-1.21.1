@@ -124,6 +124,8 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
         if (connection != null) {
             List<ItemStack> mods = FunkysEnchants.allMods(connection.registryAccess()).stream()
                     .filter(stack -> !MobEssence.isBlank(stack))
+                    // With mods as books, each shown as its book
+                    .map(stack -> net.funky_nightshade.funkysenchants.ModBooks.asBook(stack, connection.registryAccess()))
                     .toList();
             registration.addItemStackInfo(mods, Component.translatable("jei.funkysenchants.info.enchant_mod"));
 
@@ -142,9 +144,11 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
             icarus.set(FunkysEnchants.ENCHANT_MOD.get(), new EnchantMod(SpecialModType.ICARUS.enchantmentKey(), 1));
             icarus.set(FunkysEnchants.SPECIAL_MOD.get(), SpecialModType.ICARUS);
             registration.addRecipes(RecipeTypes.ANVIL, List.of(
-                    factory.createAnvilRecipe(new ItemStack(Items.TOTEM_OF_UNDYING), anyMod, List.of(phoenix),
+                    factory.createAnvilRecipe(new ItemStack(Items.TOTEM_OF_UNDYING), anyMod,
+                            List.of(net.funky_nightshade.funkysenchants.ModBooks.asBook(phoenix, connection.registryAccess())),
                             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "phoenix_anvil")),
-                    factory.createAnvilRecipe(new ItemStack(Items.ELYTRA), legendary, List.of(icarus),
+                    factory.createAnvilRecipe(new ItemStack(Items.ELYTRA), legendary,
+                            List.of(net.funky_nightshade.funkysenchants.ModBooks.asBook(icarus, connection.registryAccess())),
                             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "icarus_anvil"))));
         }
     }

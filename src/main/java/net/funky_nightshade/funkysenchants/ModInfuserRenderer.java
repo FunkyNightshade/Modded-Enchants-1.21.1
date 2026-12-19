@@ -226,6 +226,8 @@ public class ModInfuserRenderer extends InfuserBaseRenderer {
         ItemStack mod = floating ? ItemStack.EMPTY : infuser.getMod();
         // With no mod in its hands, the treasure it's keeping
         if (mod.isEmpty() && !floating) mod = infuser.getTreasure();
+        // With mods as books, the allay holds the book
+        mod = ModBooks.asBook(mod, level.registryAccess());
         if (!ItemStack.matches(allay.getMainHandItem(), mod)) allay.setItemInHand(InteractionHand.MAIN_HAND, mod.copy());
         float holding = mod.isEmpty() ? 0.0F : 5.0F;
         ObfuscationReflectionHelper.setPrivateValue(Allay.class, allay, holding, "holdingItemAnimationTicks");

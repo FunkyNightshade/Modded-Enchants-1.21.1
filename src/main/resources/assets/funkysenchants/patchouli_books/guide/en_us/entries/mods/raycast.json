@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.raycast",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:raycast'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 129,
+  "sortnum": 127,
   "read_by_default": true,
   "pages": [
     {

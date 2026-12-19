@@ -50,7 +50,9 @@ public final class HomingEffect {
                 || ((AbstractArrowAccessor) projectile).funkysenchants$isInGround()
                 // A trident that already hit something drops to the ground
                 || projectile instanceof ThrownTrident trident && ((ThrownTridentAccessor) trident).funkysenchants$hasDealtDamage()
-                || !(projectile.getOwner() instanceof Player owner)) return;
+                || !(projectile.getOwner() instanceof Player owner)
+                // An arrow sent back by Seeking Deflection steers itself
+                || SeekingDeflectionEffect.isSeeking(projectile)) return;
 
         Vec3 motion = projectile.getDeltaMovement();
         double horizontalSpeed = motion.horizontalDistance();
@@ -78,7 +80,7 @@ public final class HomingEffect {
     }
 
     /** Rotates {@code from} toward {@code to} around the vertical axis by up to {@code maxAngle} radians. */
-    private static Vec3 turnToward(Vec3 from, Vec3 to, double maxAngle) {
+    static Vec3 turnToward(Vec3 from, Vec3 to, double maxAngle) {
         double angle = Math.atan2(from.x * to.z - from.z * to.x, from.x * to.x + from.z * to.z);
         double turn = Mth.clamp(angle, -maxAngle, maxAngle);
         double cos = Math.cos(turn);

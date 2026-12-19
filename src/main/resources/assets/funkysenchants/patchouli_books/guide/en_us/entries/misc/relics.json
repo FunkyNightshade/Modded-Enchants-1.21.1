@@ -2,7 +2,7 @@
     "name":  "book.funkysenchants.guide.misc.relics",
     "icon":  "funkysenchants:epic_relic",
     "category":  "funkysenchants:misc",
-    "sortnum":  4,
+    "sortnum": 5,
     "read_by_default":  true,
     "pages":  [
                   {

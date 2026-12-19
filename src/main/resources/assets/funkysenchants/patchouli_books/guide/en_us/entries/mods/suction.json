@@ -1,13 +1,13 @@
 {
-  "name": "enchantment.funkysenchants.attraction",
-  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:attraction'}]",
+  "name": "enchantment.funkysenchants.suction",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:suction'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 101,
+  "sortnum": 137,
   "read_by_default": true,
   "pages": [
     {
       "type": "funkysenchants:mod_card",
-      "enchantment": "funkysenchants:attraction",
+      "enchantment": "funkysenchants:suction",
       "special": ""
     },
     {

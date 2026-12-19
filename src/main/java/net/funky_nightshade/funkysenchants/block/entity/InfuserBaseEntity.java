@@ -5,6 +5,7 @@ import net.funky_nightshade.funkysenchants.ModSettings;
 import net.funky_nightshade.funkysenchants.ModSettingsManager;
 import net.funky_nightshade.funkysenchants.ModRarity;
 import net.funky_nightshade.funkysenchants.FunkysEnchants;
+import net.funky_nightshade.funkysenchants.FunkysConfig;
 import net.funky_nightshade.funkysenchants.SpecialModType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -149,6 +150,7 @@ public abstract class InfuserBaseEntity extends BlockEntity {
 
     /** Any mod can sit in the infuser; tainted and cursed ones are only for show and can't be infused. */
     public static boolean accepts(ItemStack stack) {
+        stack = net.funky_nightshade.funkysenchants.ModBooks.asMod(stack);
         if (stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get())) return true;
         if (!stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get())) return false;
         // Mods switched off in the config can't be infused
@@ -176,6 +178,7 @@ public abstract class InfuserBaseEntity extends BlockEntity {
         } else {
             tag.putString("Upgrade", "cost");
             tag.putLong("Cost", upgradeCost(enchantMod));
+            tag.putBoolean("CostInPoints", costInPoints());
             tag.putInt("NextLevel", enchantMod.level() + 1);
         }
     }
@@ -189,7 +192,8 @@ public abstract class InfuserBaseEntity extends BlockEntity {
 
     /** Places one of {@code stack} into the empty infuser. */
     public void insert(ItemStack stack) {
-        mod = stack.copyWithCount(1);
+        // A book standing for a mod goes in as that mod (and comes back out a book: see ModBooks)
+        mod = net.funky_nightshade.funkysenchants.ModBooks.asMod(stack.copyWithCount(1));
         if (level != null) playInsertSound();
         sync();
     }
@@ -216,8 +220,8 @@ public abstract class InfuserBaseEntity extends BlockEntity {
         if (isLocked()) {
             return held;
         }
-        ItemStack old = mod;
-        mod = held.copyWithCount(1);
+        ItemStack old = net.funky_nightshade.funkysenchants.ModBooks.asBook(mod, player.level().registryAccess());
+        mod = net.funky_nightshade.funkysenchants.ModBooks.asMod(held.copyWithCount(1));
         playInsertSound();
         sync();
         // Takes one from the hand and puts the old mod there, or in the inventory if the hand still holds more
@@ -230,7 +234,7 @@ public abstract class InfuserBaseEntity extends BlockEntity {
         if (isLocked()) {
             return;
         }
-        ItemStack stack = mod;
+        ItemStack stack = net.funky_nightshade.funkysenchants.ModBooks.asBook(mod, player.level().registryAccess());
         mod = ItemStack.EMPTY;
         if (!player.getInventory().add(stack)) player.drop(stack, false);
         playRemoveSound();
@@ -250,14 +254,16 @@ public abstract class InfuserBaseEntity extends BlockEntity {
         }
         long cost = upgradeCost(enchantMod);
         boolean free = player.hasInfiniteMaterials();
-        if (!free && player.experienceLevel < cost) {
+        long has = pointsFor(player.experienceLevel, player.experienceProgress);
+        boolean inPoints = costInPoints();
+        if (!free && (inPoints ? has < cost : player.experienceLevel < cost)) {
             onRefused(player);
             return;
         }
 
-        // Creative players still get the show, but don't pay for it
-        long points = free ? 0 : pointsFor(player.experienceLevel, player.experienceProgress)
-                - pointsFor(player.experienceLevel - (int) cost, player.experienceProgress);
+        // Creative players still get the show, but don't pay for it. Either way it's drawn as points
+        long points = free ? 0 : inPoints ? cost
+                : has - pointsFor(player.experienceLevel - (int) cost, player.experienceProgress);
         beginInfusion(player, points);
     }
 
@@ -618,23 +624,32 @@ public abstract class InfuserBaseEntity extends BlockEntity {
                 .orElse(1);
     }
 
-    /** What the last upgrade, up to a mod's max level, costs. */
-    private static final long MAX_UPGRADE_COST = 32;
-
-    /**
-     * Counted back from the top: the upgrade to the mod's max level costs {@link #MAX_UPGRADE_COST} levels, and each
-     * one before it half the one after (32, 16, 8, 4...), never less than 1.
-     */
-    private long upgradeCost(EnchantMod mod) {
-        return level == null ? MAX_UPGRADE_COST : upgradeCost(this.mod, level);
+    /** Whether the infuser charges experience points rather than levels (config). */
+    public static boolean costInPoints() {
+        return FunkysConfig.INFUSER_COST_IN_POINTS.get();
     }
 
-    /** The levels raising this mod one level costs (the anvil charges the same, when it's allowed to upgrade mods). */
+    /** What raising the mod in it a level costs, in levels or in points (see {@link #costInPoints}). */
+    private long upgradeCost(EnchantMod mod) {
+        return upgradeCost(this.mod, level, costInPoints());
+    }
+
+    /** The levels raising this mod one level costs (the anvil charges these, when it's allowed to upgrade mods). */
     public static long upgradeCost(ItemStack stack, Level level) {
+        return upgradeCost(stack, level, false);
+    }
+
+    /**
+     * Counted back from the top: the upgrade to the mod's max level costs the configured amount, and each one before
+     * it half the one after (32, 16, 8, 4...), never less than 1. In points, or in levels.
+     */
+    public static long upgradeCost(ItemStack stack, @javax.annotation.Nullable Level level, boolean inPoints) {
+        long max = inPoints ? FunkysConfig.INFUSER_MAX_UPGRADE_POINTS.get() : FunkysConfig.INFUSER_MAX_UPGRADE_LEVELS.get();
         EnchantMod mod = stack.get(FunkysEnchants.ENCHANT_MOD.get());
-        int stepsBelowLast = mod == null ? 0 : Math.max(0, maxModLevel(stack, level) - 1 - mod.level());
-        if (stepsBelowLast >= 6) return 1;
-        return Math.max(1, MAX_UPGRADE_COST >> stepsBelowLast);
+        if (mod == null || level == null) return max;
+        int stepsBelowLast = Math.max(0, maxModLevel(stack, level) - 1 - mod.level());
+        if (stepsBelowLast >= 62) return 1;
+        return Math.max(1, max >> stepsBelowLast);
     }
 
     /** Whether this mod can go up a level: not tainted or a curse, and below its max level. */

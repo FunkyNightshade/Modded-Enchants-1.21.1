@@ -46,7 +46,8 @@ public final class PhoenixEffect {
     }
 
     private static boolean isMod(ItemStack stack) {
-        return stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) || stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get());
+        return stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) || stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get())
+                || ModBooks.isModBook(stack);
     }
 
     public static boolean hasPhoenix(ItemStack chestplate) {

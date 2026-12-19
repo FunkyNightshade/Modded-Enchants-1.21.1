@@ -126,7 +126,8 @@ public final class ExperienceDistillationEffect {
 
     /** Mods are among the rarest things a mob drops, so they count as rare. */
     private static boolean isMod(ItemStack stack) {
-        return stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) || stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get());
+        return stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) || stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get())
+                || ModBooks.isModBook(stack);
     }
 
     // ---------------------------------------------------------------- rare drops

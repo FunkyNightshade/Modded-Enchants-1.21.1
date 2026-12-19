@@ -1,0 +1,30 @@
+{
+    "components":  [
+                       {
+                           "type":  "patchouli:item",
+                           "item":  "#first#",
+                           "framed":  true,
+                           "x":  33,
+                           "y":  4
+                       },
+                       {
+                           "type":  "patchouli:text",
+                           "text":  "+",
+                           "x":  55,
+                           "y":  8
+                       },
+                       {
+                           "type":  "patchouli:item",
+                           "item":  "#second#",
+                           "framed":  true,
+                           "x":  67,
+                           "y":  4
+                       },
+                       {
+                           "type":  "patchouli:text",
+                           "text":  "#text#",
+                           "x":  0,
+                           "y":  32
+                       }
+                   ]
+}

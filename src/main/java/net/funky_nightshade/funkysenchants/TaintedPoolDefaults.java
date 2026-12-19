@@ -66,6 +66,7 @@ final class TaintedPoolDefaults {
             "minecraft:density 1-2 100",
             "minecraft:breach 1-2 100",
             "funkysenchants:disarming 1-2 100",
+            "funkysenchants:seeking_deflection 1-1 100",
             "funkysenchants:cat_aura 1-2 100");
 
     static final List<String> NEGATIVE_TRAITS = List.of(

@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.summoner",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:summoner'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 216,
+  "sortnum": 217,
   "read_by_default": true,
   "pages": [
     {

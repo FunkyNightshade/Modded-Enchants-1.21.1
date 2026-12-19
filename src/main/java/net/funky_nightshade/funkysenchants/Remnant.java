@@ -255,7 +255,8 @@ public final class Remnant extends AbstractSkeleton {
 
     private static boolean isMod(ItemStack stack) {
         return stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get())
-                || stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) && stack.has(FunkysEnchants.ENCHANT_MOD.get());
+                || stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) && stack.has(FunkysEnchants.ENCHANT_MOD.get())
+                || ModBooks.isModBook(stack);
     }
 
     private boolean isAdmiring() {
@@ -302,6 +303,7 @@ public final class Remnant extends AbstractSkeleton {
     }
 
     private void startAdmiring(ItemStack offered) {
+        // Held as it was given: a book standing for a mod stays a book in its hand
         setItemSlot(EquipmentSlot.OFFHAND, offered);
         setGuaranteedDrop(EquipmentSlot.OFFHAND);
         admireTicks = 0;
@@ -312,7 +314,8 @@ public final class Remnant extends AbstractSkeleton {
     private void finishBarter() {
         ItemStack offered = getOffhandItem();
         setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-        ItemStack reward = BarterRewards.roll(offered, level().registryAccess(), random);
+        // A book standing for a mod is bartered as that mod
+        ItemStack reward = BarterRewards.roll(ModBooks.asMod(offered), level().registryAccess(), random);
 
         Player nearest = level().getNearestPlayer(this, REWARD_THROW_RANGE);
         if (nearest != null && BarterRewards.isLegendary(offered) && BarterRewards.isCommon(reward)) {

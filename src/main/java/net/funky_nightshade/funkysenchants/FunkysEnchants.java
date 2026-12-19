@@ -109,6 +109,10 @@ public class FunkysEnchants {
     public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> GLOBAL_LOOT_MODIFIER_SERIALIZERS =
             DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
 
+    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<ModBooks.LootModifierImpl>>
+            MODS_AS_BOOKS_LOOT_MODIFIER = GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(
+                    "mods_as_books", () -> ModBooks.LootModifierImpl.CODEC);
+
     public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<RemoveEnchantedBooksLootModifier>>
             REMOVE_ENCHANTED_BOOKS_LOOT_MODIFIER = GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(
                     "remove_enchanted_books", () -> RemoveEnchantedBooksLootModifier.CODEC);
@@ -219,20 +223,20 @@ public class FunkysEnchants {
             java.util.stream.IntStream.rangeClosed(1, 3).mapToObj(i -> SOUND_EVENTS.register("relic_turn_" + i,
                     () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "relic_turn_" + i))))
                     .toList();
-    /** Attraction's pull: the elytra's wind (see sounds.json), carrying as far as any block sound. */
-    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> ATTRACTION_WIND =
-            SOUND_EVENTS.register("attraction_wind",
-                    () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "attraction_wind")));
+    /** Suction's pull: the elytra's wind (see sounds.json), carrying as far as any block sound. */
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> SUCTION_WIND =
+            SOUND_EVENTS.register("suction_wind",
+                    () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "suction_wind")));
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MODID);
 
     public static final DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLE_TYPES =
             DeferredRegister.create(Registries.PARTICLE_TYPE, MODID);
-    /** Attraction's white motes, drawn into an open shulker box (see {@link ShulkerBoxBehaviour}). */
+    /** Suction's white motes, drawn into an open shulker box (see {@link ShulkerBoxBehaviour}). */
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType>
-            ATTRACTION_MOTE = PARTICLE_TYPES.register("attraction_mote", () -> new net.minecraft.core.particles.SimpleParticleType(false));
-    /** Attraction's motes squeezed out of the seam as the lid seals: the same, each a random size. */
+            SUCTION_MOTE = PARTICLE_TYPES.register("suction_mote", () -> new net.minecraft.core.particles.SimpleParticleType(false));
+    /** Suction's motes squeezed out of the seam as the lid seals: the same, each a random size. */
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType>
-            ATTRACTION_SEAL_MOTE = PARTICLE_TYPES.register("attraction_seal_mote", () -> new net.minecraft.core.particles.SimpleParticleType(false));
+            SUCTION_SEAL_MOTE = PARTICLE_TYPES.register("suction_seal_mote", () -> new net.minecraft.core.particles.SimpleParticleType(false));
 
     public static final DeferredHolder<MenuType<?>, MenuType<ModMenu>> MOD_MENU =
             MENUS.register("mod_menu", () -> IMenuTypeExtension.create(ModMenu::fromNetwork));
@@ -332,6 +336,8 @@ public class FunkysEnchants {
                     () -> GearCapacityUpgradeRecipe.SERIALIZER);
     public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<TransmuterDyeRecipe>>
             TRANSMUTER_DYE = RECIPE_SERIALIZERS.register("transmuter_dye", () -> TransmuterDyeRecipe.SERIALIZER);
+    public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<ModBookShapedRecipe>>
+            MOD_SHAPED = RECIPE_SERIALIZERS.register("mod_shaped", () -> ModBookShapedRecipe.SERIALIZER);
 
     // Has no behavior of its own: DeteriorationEffect blocks the healing and the client turns the hearts black
     public static final DeferredHolder<MobEffect, SepsisMobEffect> SEPSIS =
@@ -481,6 +487,8 @@ public class FunkysEnchants {
                 List<ItemStack> mods = new ArrayList<>(allMods(parameters.holders()));
                 mods.sort(java.util.Comparator.comparingInt(
                         stack -> ModRarity.of(stack, parameters.holders()).ordinal()));
+                // With mods as books, each mod that has a book is shown as that book
+                if (ModBooks.enabled()) mods.replaceAll(stack -> ModBooks.asBook(stack, parameters.holders()));
                 output.acceptAll(mods);
             }).build());
 
@@ -614,6 +622,7 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new CoatingEffect());
         NeoForge.EVENT_BUS.register(new EnchantmentDescriptionsCompat());
         NeoForge.EVENT_BUS.register(new ExperienceDistillationEffect());
+        NeoForge.EVENT_BUS.register(new ModBooks());
         NeoForge.EVENT_BUS.register(new TracerEffect());
         NeoForge.EVENT_BUS.register(new DraconicOverguardEffect());
         NeoForge.EVENT_BUS.register(new OverguardEffect());
@@ -624,6 +633,7 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new DeteriorationEffect());
         NeoForge.EVENT_BUS.register(new SpectralSlashEffect());
         NeoForge.EVENT_BUS.register(new HomingEffect());
+        NeoForge.EVENT_BUS.register(new SeekingDeflectionEffect());
         NeoForge.EVENT_BUS.register(new SpotterEffect());
         NeoForge.EVENT_BUS.register(new ExplosiveArrowsEffect());
         NeoForge.EVENT_BUS.register(new ResidualHarmEffect());
@@ -707,6 +717,8 @@ public class FunkysEnchants {
 
     private void removeVanillaEnchantingItems(BuildCreativeModeTabContentsEvent event) {
         if (!FunkysConfig.ENCHANTING_TABLE_ENABLED.get()) removeCreativeItem(event, new ItemStack(Items.ENCHANTING_TABLE));
+        // With mods as books, vanilla's enchanted books stay in the Ingredients tab and search
+        if (ModBooks.enabled()) return;
         // Each book entry has its own stored enchantments, so a plain book stack wouldn't match them.
         java.util.List<ItemStack> entries = new java.util.ArrayList<>(event.getParentEntries());
         entries.addAll(event.getSearchEntries());
@@ -769,8 +781,9 @@ public class FunkysEnchants {
     /** With the config's say-so, two identical mods combine in an anvil into one a level higher. */
     @SubscribeEvent
     public void onModAnvilUpgrade(AnvilUpdateEvent event) {
-        ItemStack left = event.getLeft();
-        ItemStack right = event.getRight();
+        // Books standing for mods upgrade just as the mods do
+        ItemStack left = ModBooks.asMod(event.getLeft());
+        ItemStack right = ModBooks.asMod(event.getRight());
         if (!FunkysConfig.ANVIL_MOD_UPGRADING.get() || !left.is(ENCHANT_MOD_ITEM.get())
                 || left.getCount() != 1 || !ItemStack.isSameItemSameComponents(left, right)) return;
         net.minecraft.world.level.Level level = event.getPlayer().level();
@@ -783,9 +796,12 @@ public class FunkysEnchants {
         event.setMaterialCost(1);
     }
 
-    @SubscribeEvent
+    // Last, so that with mods as books a mod recipe (upgrading, Phoenix, Icarus) that took the books has made its
+    // output by now: that stands. Anything else done with a book, like putting it on gear, is turned away.
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     public void onEnchantedBookAnvilUse(AnvilUpdateEvent event) {
         if (event.getLeft().is(Items.ENCHANTED_BOOK) || event.getRight().is(Items.ENCHANTED_BOOK)) {
+            if (ModBooks.enabled() && !event.getOutput().isEmpty()) return;
             event.setCanceled(true);
         }
     }
@@ -793,6 +809,8 @@ public class FunkysEnchants {
     // Merging would copy the right item's enchantments without its mods, and the result would then be deleted.
     @SubscribeEvent
     public void onEnchantedGearAnvilMerge(AnvilUpdateEvent event) {
+        // Two books standing for mods are left to the mod recipes
+        if (ModBooks.isModBook(event.getLeft()) && ModBooks.isModBook(event.getRight())) return;
         if (event.getLeft().is(event.getRight().getItem())
                 && EnchantmentHelper.hasAnyEnchantments(event.getRight())) {
             event.setCanceled(true);
@@ -817,7 +835,7 @@ public class FunkysEnchants {
     @SubscribeEvent
     public void onIcarusAnvilCraft(AnvilRepairEvent event) {
         if (event.getEntity().level().isClientSide
-                || event.getOutput().get(SPECIAL_MOD.get()) != SpecialModType.ICARUS) return;
+                || ModBooks.asMod(event.getOutput()).get(SPECIAL_MOD.get()) != SpecialModType.ICARUS) return;
         ModAdvancements.award(event.getEntity(), ModAdvancements.ARMORED_FLIGHT);
 
         ItemStack elytra = findElytra(event.getLeft(), event.getRight());
@@ -846,6 +864,7 @@ public class FunkysEnchants {
 
     /** Any mod of legendary rarity (the same rarity its item shows), but not an Icarus mod itself. */
     public static boolean isLegendaryMod(ItemStack stack, HolderLookup.Provider registries) {
+        stack = ModBooks.asMod(stack);
         if (!stack.is(ENCHANT_MOD_ITEM.get()) || stack.get(SPECIAL_MOD.get()) == SpecialModType.ICARUS) return false;
         return ModRarity.of(stack, registries) == ModRarity.LEGENDARY;
     }
@@ -858,7 +877,14 @@ public class FunkysEnchants {
     @SubscribeEvent
     public void onVillagerTrades(VillagerTradesEvent event) {
         event.getTrades().values().forEach(trades -> {
-            trades.removeIf(trade -> trade instanceof VillagerTrades.EnchantBookForEmeralds);
+            // Librarians' book trades stay only with mods as books and the config allowing them. Trades are set up
+            // before a world's config loads, so it's read when the villager picks them; one it may not sell gives no
+            // offer.
+            trades.replaceAll(trade -> {
+                if (!(trade instanceof VillagerTrades.EnchantBookForEmeralds)) return trade;
+                return (trader, random) -> ModBooks.enabled() && FunkysConfig.LIBRARIAN_BOOK_TRADES.get()
+                        ? trade.getOffer(trader, random) : null;
+            });
             // Enchanted gear (an armorer's diamond armor, a toolsmith's tools...) is sold plain instead, if the config
             // says so. Trades are set up before a world's config loads, so it's read when the villager picks them.
             trades.replaceAll(trade -> {

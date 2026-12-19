@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "A placed shulker box chains up a creature within 5 blocks and pulls it inside: one with Weakness, a tamed pet, or one of your conscripts (anyone's, if it has Weakness)|It holds one creature, kept through breaking and placing the box|A wild creature bangs to get out; a pet or conscript sits quietly|Right-click the box to free it: it warps out to a spot within 2 blocks, and the box leaves it be, until the empty box is right-clicked with it in range|The box has no inventory: anything it held is thrown out when it's placed|Never players or bosses|With Curse of Eviction, the creature is freed every so often, even from a box you carry|Taking Containment off lets the creature out at once, as soon as the box is in your inventory or placed|Incompatible with Capacity, Endbound and Attraction",
+      "text": "A placed shulker box chains up a creature within 5 blocks and pulls it inside: one with Weakness, a tamed pet, or one of your conscripts (anyone's, if it has Weakness)|It holds one creature, kept through breaking and placing the box|A wild creature bangs to get out; a pet or conscript sits quietly|Right-click the box to free it: it warps out to a spot within 2 blocks, and the box leaves it be, until the empty box is right-clicked with it in range|The box has no inventory: anything it held is thrown out when it's placed|Never players or bosses|With Curse of Eviction, the creature is freed every so often, even from a box you carry|Taking Containment off lets the creature out at once, as soon as the box is in your inventory or placed|Incompatible with Capacity, Endbound and Suction",
       "items": ""
     },
     {

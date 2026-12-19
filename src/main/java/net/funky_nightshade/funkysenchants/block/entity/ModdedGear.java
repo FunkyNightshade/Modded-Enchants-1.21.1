@@ -573,14 +573,15 @@ public final class ModdedGear {
         dropInstalledMods(gear, entity.level(), entity.getX(), entity.getY(), entity.getZ());
     }
 
-    /** For gear that was destroyed: drops its mods there. Mods in bound slots are destroyed along with the gear. */
+    /** For gear that was destroyed: drops its mods there. Mods in bound slots are destroyed along with the gear, unless
+     *  the config has them drop too. */
     public static void dropInstalledMods(ItemStack gear, net.minecraft.world.level.Level level,
                                          double x, double y, double z) {
         if (level.isClientSide) return;
         List<ItemStack> mods = installedMods(gear);
         for (int slot = 0; slot < mods.size(); slot++) {
             ItemStack mod = mods.get(slot);
-            if (!mod.isEmpty() && !isSlotBound(gear, slot)) {
+            if (!mod.isEmpty() && (!isSlotBound(gear, slot) || !FunkysConfig.BOUND_MODS_BREAK_WITH_GEAR.get())) {
                 level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, x, y, z, mod.copy()));
             }
         }

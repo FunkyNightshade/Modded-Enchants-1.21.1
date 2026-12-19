@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.resurrection",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:resurrection'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 214,
+  "sortnum": 215,
   "read_by_default": true,
   "pages": [
     {

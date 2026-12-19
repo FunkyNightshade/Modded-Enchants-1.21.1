@@ -51,7 +51,7 @@ public final class Containment {
 
     /**
      * The box's own event for its chains setting out for a creature (its entity id), or drawn back in (-1), raised on
-     * clients by {@link ContainmentChainPayload} (vanilla's lid is 1, Attraction's sound 2).
+     * clients by {@link ContainmentChainPayload} (vanilla's lid is 1, Suction's sound 2).
      */
     public static final int CHAIN_EVENT = 3;
     /** Ticks the chains take to reach the creature, then to reel it in. */

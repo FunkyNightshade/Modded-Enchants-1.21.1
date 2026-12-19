@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.mending",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:mending'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 210,
+  "sortnum": 211,
   "read_by_default": true,
   "pages": [
     {

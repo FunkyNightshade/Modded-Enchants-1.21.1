@@ -43,7 +43,7 @@ public class BenchPreviewComponent implements ICustomComponent {
     // The bench's background texture: its top panel down to here, then a strip of plain panel repeated, then its edge
     private static final int WIDTH = 176, SPLIT_Y = 76, FILLER_V = 16, TEXTURE_HEIGHT = 166, BOTTOM_EDGE = 4;
     /** How much of the panel is shown: down past the points counter, stopping above the inventory. */
-    private static final int HEIGHT = 134;
+    private static final int HEIGHT = 140;
     private static final int ORB_SIZE = 5;
 
     private String state = "empty";

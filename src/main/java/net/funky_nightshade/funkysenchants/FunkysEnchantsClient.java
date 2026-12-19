@@ -62,8 +62,8 @@ public class FunkysEnchantsClient {
 
         @SubscribeEvent
         public static void registerParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
-            event.registerSpriteSet(FunkysEnchants.ATTRACTION_MOTE.get(), AttractionMoteParticle.Provider::new);
-        event.registerSpriteSet(FunkysEnchants.ATTRACTION_SEAL_MOTE.get(), AttractionMoteParticle.Provider::sealing);
+            event.registerSpriteSet(FunkysEnchants.SUCTION_MOTE.get(), SuctionMoteParticle.Provider::new);
+        event.registerSpriteSet(FunkysEnchants.SUCTION_SEAL_MOTE.get(), SuctionMoteParticle.Provider::sealing);
         }
 
         @SubscribeEvent
@@ -76,11 +76,6 @@ public class FunkysEnchantsClient {
                         var world = level != null ? level : Minecraft.getInstance().level;
                         return ModRarity.of(stack, world != null ? world.registryAccess() : null).modelValue();
                     }));
-            // A dyed bench item shows the neutral, tinted model; see the override in models/item/modding_bench_block.json
-            event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
-                    FunkysEnchants.MODDING_BENCH_ITEM.get(),
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "dyed"),
-                    (stack, level, entity, seed) -> benchDye(stack) != null ? 1.0F : 0.0F));
             // A tainted mod shows its unveiled texture once its traits are generated; see models/item/tainted_mod.json
             event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
                     FunkysEnchants.TAINTED_MOD_ITEM.get(),
@@ -94,22 +89,48 @@ public class FunkysEnchantsClient {
                             net.funky_nightshade.funkysenchants.item.TransmuterCageItem.isHeldUp(entity, stack) ? 1.0F : 0.0F));
         }
 
-        /** The dye on a modding bench item, carried in its block state component when a dyed bench is broken. */
-        @org.jetbrains.annotations.Nullable
+        /**
+         * The dye on a modding bench item, carried in its block state component when a dyed bench is broken: red for an
+         * undyed one, the bench's own colour.
+         */
         private static net.minecraft.world.item.DyeColor benchDye(net.minecraft.world.item.ItemStack stack) {
             var states = stack.get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
-            if (states == null) return null;
-            ModdingBenchBlock.Color color = states.get(ModdingBenchBlock.COLOR);
-            return color != null ? color.dye() : null;
+            ModdingBenchBlock.Color color = states == null ? null : states.get(ModdingBenchBlock.COLOR);
+            return benchDye(color);
+        }
+
+        /** The colour the bench's cloth is tinted: its dye, or red for an undyed bench. */
+        private static net.minecraft.world.item.DyeColor benchDye(@org.jetbrains.annotations.Nullable ModdingBenchBlock.Color color) {
+            var dye = color == null ? null : color.dye();
+            return dye != null ? dye : net.minecraft.world.item.DyeColor.RED;
+        }
+
+        /**
+         * How much brighter the drapes are than the cloth: every channel is scaled by this, so the colour keeps its
+         * saturation instead of washing out toward white (capped where the brightest channel reaches full).
+         */
+        private static final float DRAPE_BRIGHTEN = 1.35F;
+
+        /**
+         * The bench's tint for a model layer: tint 0 is the cloth, in the dye's colour; tint 1 is the drapes, the same
+         * hue made brighter.
+         */
+        private static int benchTint(net.minecraft.world.item.DyeColor dye, int tint) {
+            int rgb = dye.getTextureDiffuseColor();
+            if (tint == 1) {
+                int r = FastColor.ARGB32.red(rgb), g = FastColor.ARGB32.green(rgb), b = FastColor.ARGB32.blue(rgb);
+                int max = Math.max(1, Math.max(r, Math.max(g, b)));
+                float scale = Math.min(DRAPE_BRIGHTEN, 255F / max);
+                rgb = FastColor.ARGB32.color(0, Math.round(r * scale), Math.round(g * scale), Math.round(b * scale));
+            }
+            return FastColor.ARGB32.opaque(rgb);
         }
 
         @SubscribeEvent
         public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
-            // Tint 0 is the bench's cloth; undyed benches use the original red model, which isn't tinted
-            event.register((state, level, pos, tint) -> {
-                var dye = state.getValue(ModdingBenchBlock.COLOR).dye();
-                return dye != null ? FastColor.ARGB32.opaque(dye.getTextureDiffuseColor()) : -1;
-            }, FunkysEnchants.MODDING_BENCH_BLOCK.get());
+            // Tint 0 is the bench's cloth, tint 1 its drapes: one neutral model for every colour (red when undyed)
+            event.register((state, level, pos, tint) -> benchTint(benchDye(state.getValue(ModdingBenchBlock.COLOR)), tint),
+                    FunkysEnchants.MODDING_BENCH_BLOCK.get());
             // Tint 0 is the cage's wool cushion
             event.register((state, level, pos, tint) -> CageDye.tint(state.getValue(CageDye.COLOR)),
                     FunkysEnchants.TRANSMUTER_CAGE_BLOCK.get(), FunkysEnchants.TAINTED_TRANSMUTER_BLOCK.get());
@@ -190,10 +211,8 @@ public class FunkysEnchantsClient {
             event.register((stack, layer) -> layer == 0 ? FastColor.ARGB32.opaque(FunkysEnchants.CURSING_POTION_COLOR) : -1,
                     FunkysEnchants.CURSING_POTION_ITEM.get(), FunkysEnchants.CURSING_SPLASH_POTION_ITEM.get(),
                     FunkysEnchants.CURSING_ARROW_ITEM.get());
-            event.register((stack, tint) -> {
-                var dye = benchDye(stack);
-                return dye != null ? FastColor.ARGB32.opaque(dye.getTextureDiffuseColor()) : -1;
-            }, FunkysEnchants.MODDING_BENCH_ITEM.get());
+            event.register((stack, tint) -> benchTint(benchDye(stack), tint),
+                    FunkysEnchants.MODDING_BENCH_ITEM.get());
             event.register((stack, tint) -> CageDye.tint(CageDye.colorOf(stack)), FunkysEnchants.TRANSMUTER_CAGE_ITEM.get());
         }
 

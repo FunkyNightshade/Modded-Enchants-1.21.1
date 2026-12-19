@@ -21,7 +21,8 @@ import java.util.stream.Collectors;
 
 /**
  * The grindstone on modded gear: it grinds off the mods in unbound slots (and any stray enchantment no mod accounts
- * for, except curses), and never touches bound slots, which keep their mods and enchantments. The XP it gives is
+ * for, except curses), and never touches bound slots, which keep their mods and enchantments (unless the config has
+ * it grind bound mods too, curses aside). The XP it gives is
  * worked out from what actually came off. Two pieces of modded gear can't be combined on it, since the result would
  * lose their mods.
  */
@@ -44,11 +45,21 @@ public final class ModdedGrindstone {
             return;
         }
 
-        // Unbound slots are emptied; bound ones stay exactly as they are
+        // Unbound slots are emptied; bound ones stay exactly as they are, unless the config grinds them too (all but
+        // curses, which a grindstone never takes off)
+        boolean keepBound = FunkysConfig.GRINDSTONE_KEEPS_BOUND_MODS.get();
         List<ItemStack> before = ModdedGear.installedMods(gear);
         List<ItemStack> after = new ArrayList<>(before);
+        List<Integer> unbound = new ArrayList<>();
         for (int slot = 0; slot < before.size(); slot++) {
-            if (!before.get(slot).isEmpty() && !ModdedGear.isSlotBound(gear, slot)) after.set(slot, ItemStack.EMPTY);
+            ItemStack mod = before.get(slot);
+            if (mod.isEmpty()) continue;
+            if (!ModdedGear.isSlotBound(gear, slot)) {
+                after.set(slot, ItemStack.EMPTY);
+            } else if (!keepBound && !isCurse(mod)) {
+                after.set(slot, ItemStack.EMPTY);
+                unbound.add(slot);
+            }
         }
         Set<Holder<Enchantment>> stray = ModdedGear.unmoddedEnchantments(gear).keySet().stream()
                 .filter(holder -> !holder.is(EnchantmentTags.CURSE))
@@ -61,10 +72,18 @@ public final class ModdedGrindstone {
 
         ItemStack output = gear.copyWithCount(1);
         ModdingBenchMenu.applyMods(output, before, after, lookup);
+        unbound.forEach(slot -> ModdedGear.setSlotBound(output, slot, false));
         if (!stray.isEmpty()) EnchantmentHelper.updateEnchantments(output, enchantments -> enchantments.removeIf(stray::contains));
         output.set(DataComponents.REPAIR_COST, 0);
         event.setOutput(output);
         event.setXp(experience(gear, output));
+    }
+
+    /** A curse mod, or a tainted mod (whose negative traits are curses bound to it). */
+    private static boolean isCurse(ItemStack mod) {
+        if (mod.has(FunkysEnchants.TAINTED_MOD.get())) return true;
+        EnchantMod enchantMod = mod.get(FunkysEnchants.ENCHANT_MOD.get());
+        return enchantMod != null && ModdedGear.isCurse(enchantMod.enchantment());
     }
 
     private static boolean hasMods(ItemStack stack) {

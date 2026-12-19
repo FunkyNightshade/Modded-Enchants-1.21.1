@@ -32,7 +32,7 @@ import java.util.stream.IntStream;
 /**
  * Capacity's extra rows on a placed shulker box (see {@link CapacityShulker}): its storage grows to fit, saves its
  * size, opens in a menu that tall, and lets hoppers reach every row. An Endbound box lets hoppers reach none of its own,
- * since it opens onto an ender chest (see {@link EndboundEffect}). Attraction and Curse of Eviction run from its tick
+ * since it opens onto an ender chest (see {@link EndboundEffect}). Suction and Curse of Eviction run from its tick
  * (see {@link ShulkerBoxBehaviour}), opening and closing its lid as one more opener.
  */
 @Mixin(ShulkerBoxBlockEntity.class)
@@ -133,7 +133,7 @@ public abstract class ShulkerBoxBlockEntityMixin implements CapacityShulker, Shu
         return funkysenchants$vacuuming;
     }
 
-    // Attraction's start and stop, sent to clients nearby so its sound loops for as long as it pulls
+    // Suction's start and stop, sent to clients nearby so its sound loops for as long as it pulls
     @Inject(method = "triggerEvent", at = @At("HEAD"), cancellable = true)
     private void funkysenchants$vacuumEvent(int id, int param, CallbackInfoReturnable<Boolean> callback) {
         ShulkerBoxBlockEntity self = (ShulkerBoxBlockEntity) (Object) this;
@@ -150,7 +150,7 @@ public abstract class ShulkerBoxBlockEntityMixin implements CapacityShulker, Shu
         if (id != ShulkerBoxBehaviour.VACUUM_EVENT) return;
         funkysenchants$vacuuming = param != 0;
         if (funkysenchants$vacuuming && self.getLevel() != null && self.getLevel().isClientSide) {
-            net.funky_nightshade.funkysenchants.AttractionSound.play(self);
+            net.funky_nightshade.funkysenchants.SuctionSound.play(self);
         }
         callback.setReturnValue(true);
     }

@@ -159,6 +159,7 @@ public final class GiveModCommand {
 
     private static int give(CommandContext<CommandSourceStack> context, ItemStack mod) throws CommandSyntaxException {
         Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, "targets");
+        mod = ModBooks.asBook(mod, context.getSource().registryAccess());
         for (ServerPlayer player : targets) {
             ItemStack stack = mod.copy();
             if (!player.getInventory().add(stack)) player.drop(stack, false);

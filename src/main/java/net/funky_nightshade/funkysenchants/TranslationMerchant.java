@@ -248,6 +248,6 @@ public final class TranslationMerchant implements Merchant {
         stack.set(FunkysEnchants.ENCHANT_MOD.get(), new EnchantMod(
                 ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace(enchantment)),
                 1));
-        return stack;
+        return ModBooks.asBook(stack);
     }
 }

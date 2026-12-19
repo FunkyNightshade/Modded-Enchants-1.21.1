@@ -2,7 +2,7 @@
   "name": "book.funkysenchants.guide.misc.bound_slots",
   "icon": "funkysenchants:bound_cipher",
   "category": "funkysenchants:misc",
-  "sortnum": 5,
+  "sortnum": 4,
   "read_by_default": true,
   "pages": [
     {

@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.infecting_aspect",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:infecting_aspect'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 119,
+  "sortnum": 209,
   "read_by_default": true,
   "pages": [
     {

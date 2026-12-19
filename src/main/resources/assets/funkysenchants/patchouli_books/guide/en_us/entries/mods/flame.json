@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.flame",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:flame'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 115,
+  "sortnum": 114,
   "read_by_default": true,
   "pages": [
     {

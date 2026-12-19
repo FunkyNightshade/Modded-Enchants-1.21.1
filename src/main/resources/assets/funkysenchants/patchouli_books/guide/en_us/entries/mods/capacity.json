@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.capacity",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:capacity'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 103,
+  "sortnum": 102,
   "read_by_default": true,
   "pages": [
     {

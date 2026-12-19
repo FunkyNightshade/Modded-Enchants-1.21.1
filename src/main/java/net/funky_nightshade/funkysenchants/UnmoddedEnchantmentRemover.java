@@ -26,12 +26,25 @@ public class UnmoddedEnchantmentRemover {
     // Catches anything the other routes miss: commands, old items, chests filled before this was added.
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative()
+        if (!(event.getEntity() instanceof ServerPlayer player)
                 || player.tickCount % INVENTORY_SWEEP_INTERVAL_TICKS != 0) return;
 
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            if (!keepsForeignEnchantments(inventory.getItem(slot), player.level())) {
+            // Books left from when mods were books are those mods again, creative or not
+            ItemStack stack = inventory.getItem(slot);
+            // A book of several enchantments becomes all its mods: the first in its slot, the rest wherever they fit
+            // (dropped if the inventory's full)
+            java.util.List<ItemStack> parts = ModBooks.split(stack, player.registryAccess());
+            if (!parts.isEmpty()) {
+                inventory.setItem(slot, parts.getFirst());
+                parts.subList(1, parts.size()).forEach(inventory::placeItemBackInInventory);
+                continue;
+            }
+            ItemStack mod = ModBooks.leftoverBookAsMod(stack);
+            if (mod != stack) {
+                inventory.setItem(slot, mod);
+            } else if (!player.isCreative() && !keepsForeignEnchantments(stack, player.level())) {
                 inventory.setItem(slot, ItemStack.EMPTY);
             }
         }
@@ -57,8 +70,42 @@ public class UnmoddedEnchantmentRemover {
     @SubscribeEvent
     public void onMerchantInteract(PlayerInteractEvent.EntityInteract event) {
         if (!event.getLevel().isClientSide && event.getTarget() instanceof AbstractVillager merchant) {
-            merchant.getOffers().removeIf(offer -> !keepsForeignEnchantments(offer.getResult(), event.getLevel()));
+            // Enchanted book trades go, unless mods are books and librarians may sell them. Mod books from this mod's
+            // own trades stay either way.
+            boolean booksSold = ModBooks.enabled() && FunkysConfig.LIBRARIAN_BOOK_TRADES.get();
+            merchant.getOffers().removeIf(offer -> {
+                ItemStack result = offer.getResult();
+                if (result.is(net.minecraft.world.item.Items.ENCHANTED_BOOK)) {
+                    return !ModBooks.isModBook(result) || !(booksSold || isOwnModTrade(merchant, result));
+                }
+                return !keepsForeignEnchantments(result, event.getLevel());
+            });
         }
+    }
+
+    /**
+     * Whether a mod book on offer is one of this mod's own mod trades: a villager's configured mod for its profession,
+     * or the wandering trader's Gambler.
+     */
+    private static boolean isOwnModTrade(AbstractVillager merchant, ItemStack book) {
+        var key = ModBooks.asMod(book).get(FunkysEnchants.ENCHANT_MOD.get());
+        if (key == null) return false;
+        if (merchant instanceof net.minecraft.world.entity.npc.Villager villager) {
+            var profession = net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION
+                    .getKey(villager.getVillagerData().getProfession());
+            return FunkysConfig.VILLAGER_TRADES.get().stream().anyMatch(trade ->
+                    trade.profession().equals(profession) && trade.mod().equals(key.enchantment()));
+        }
+        return key.enchantment().location().getPath().equals("gambler");
+    }
+
+    /**
+     * An enchanted item that can't take mods, kept as it is while the config allows them. Not an enchanted book: one
+     * that isn't a mod (blank, or a vanilla book while books are off) still goes, as books aren't items of this mod.
+     */
+    private static boolean allowedUnmoddable(ItemStack stack) {
+        return FunkysConfig.ALLOW_UNMODDABLE_ENCHANTED_ITEMS.get() && !ModdedGear.isModdable(stack)
+                && !stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK);
     }
 
     /**
@@ -67,6 +114,7 @@ public class UnmoddedEnchantmentRemover {
      */
     static boolean keepsMobEnchantments(ItemStack stack, Level level) {
         if (!ModdedGear.hasUnmoddedEnchantments(stack)) return true;
+        if (allowedUnmoddable(stack)) return true;
         if (ModdedGear.isModdable(stack)) {
             ModdedGear.installUnmoddedEnchantments(stack, level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT),
                     FunkysConfig.BIND_FOUND_ENCHANTMENTS.get(), key -> true);
@@ -79,7 +127,10 @@ public class UnmoddedEnchantmentRemover {
      * false if it still has enchantments outside the mod system (vanilla ones, or an enchanted book).
      */
     private static boolean keepsForeignEnchantments(ItemStack stack, Level level) {
+        // With mods as books, a one-enchantment book is a mod
+        if (ModBooks.isModBook(stack) || ModBooks.isVanillaBook(stack)) return true;
         if (!ModdedGear.hasUnmoddedEnchantments(stack)) return true;
+        if (allowedUnmoddable(stack)) return true;
         if (ModdedGear.isModdable(stack)) {
             ModdedGear.installUnmoddedEnchantments(stack, level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT),
                     FunkysConfig.BIND_FOUND_ENCHANTMENTS.get(), key -> true);

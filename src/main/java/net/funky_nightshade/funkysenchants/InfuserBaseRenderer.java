@@ -118,7 +118,9 @@ public class InfuserBaseRenderer implements BlockEntityRenderer<InfuserBaseEntit
             // Turns the face of the mod toward the angle the bench is tracking, spinning on top of that while infusing
             poseStack.mulPose(Axis.YP.rotation(Mth.HALF_PI - rot + modSpin(bench, elapsed, partialTick)));
             poseStack.scale(0.6F, 0.6F, 0.6F);
-            itemRenderer.renderStatic(mod, ItemDisplayContext.FIXED, packedLight, OverlayTexture.NO_OVERLAY,
+            // With mods as books, the book is what floats there
+            ItemStack shown = level == null ? mod : ModBooks.asBook(mod, level.registryAccess());
+            itemRenderer.renderStatic(shown, ItemDisplayContext.FIXED, packedLight, OverlayTexture.NO_OVERLAY,
                     poseStack, buffer, level, (int) bench.getBlockPos().asLong());
             poseStack.popPose();
         }

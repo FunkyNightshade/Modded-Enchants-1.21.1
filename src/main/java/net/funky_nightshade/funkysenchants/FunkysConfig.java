@@ -269,7 +269,7 @@ public final class FunkysConfig {
             "minecraft:soul_speed", "minecraft:sweeping_edge", "minecraft:swift_sneak", "minecraft:thorns",
             "minecraft:unbreaking", "minecraft:vanishing_curse", "minecraft:wind_burst",
 
-            "funkysenchants:animal_husbandry", "funkysenchants:attraction", "funkysenchants:augmenting_protection", "funkysenchants:backstabber",
+            "funkysenchants:animal_husbandry", "funkysenchants:augmenting_protection", "funkysenchants:backstabber",
             "funkysenchants:bridging", "funkysenchants:capacity", "funkysenchants:cat_aura", "funkysenchants:coating", "funkysenchants:conscription", "funkysenchants:containment",
             "funkysenchants:curse_of_affiliation", "funkysenchants:curse_of_buoyancy",
             "funkysenchants:curse_of_clumsiness", "funkysenchants:curse_of_deconstruction",
@@ -287,8 +287,9 @@ public final class FunkysConfig {
             "funkysenchants:phase", "funkysenchants:phoenix", "funkysenchants:protective_steed",
             "funkysenchants:raycast", "funkysenchants:reaping", "funkysenchants:reconstruction",
             "funkysenchants:residual_harm", "funkysenchants:resurrection", "funkysenchants:sacrificial_pawn",
+            "funkysenchants:seeking_deflection",
             "funkysenchants:spectral_slash", "funkysenchants:spectral_stride", "funkysenchants:spider_legs",
-            "funkysenchants:spotter", "funkysenchants:stowing", "funkysenchants:summoner",
+            "funkysenchants:spotter", "funkysenchants:stowing", "funkysenchants:suction", "funkysenchants:summoner",
             "funkysenchants:swift_reload", "funkysenchants:tracer", "funkysenchants:translation",
             "funkysenchants:tree_feller"
     );
@@ -339,7 +340,7 @@ public final class FunkysConfig {
      */
     private static final Map<String, String> DRAIN_DEFAULTS = Map.ofEntries(
             Map.entry("minecraft:binding_curse", "5 0"), Map.entry("minecraft:vanishing_curse", "5 0"),
-            Map.entry("funkysenchants:animal_husbandry", "8 0"), Map.entry("funkysenchants:attraction", "8 2"), Map.entry("funkysenchants:augmenting_protection", "10 2"),
+            Map.entry("funkysenchants:animal_husbandry", "8 0"), Map.entry("funkysenchants:augmenting_protection", "10 2"),
             Map.entry("funkysenchants:backstabber", "10 2"), Map.entry("funkysenchants:bridging", "10 0"),
             Map.entry("funkysenchants:capacity", "6 3"), Map.entry("funkysenchants:cat_aura", "8 2"), Map.entry("funkysenchants:coating", "10 0"), Map.entry("funkysenchants:conscription", "12 0"), Map.entry("funkysenchants:containment", "15 0"),
             Map.entry("funkysenchants:curse_of_affiliation", "5 0"), Map.entry("funkysenchants:curse_of_buoyancy", "5 0"),
@@ -364,9 +365,11 @@ public final class FunkysConfig {
             Map.entry("funkysenchants:raycast", "8 0"), Map.entry("funkysenchants:reaping", "8 0"),
             Map.entry("funkysenchants:reconstruction", "8 0"), Map.entry("funkysenchants:residual_harm", "10 0"),
             Map.entry("funkysenchants:resurrection", "10 0"), Map.entry("funkysenchants:sacrificial_pawn", "10 0"),
+            Map.entry("funkysenchants:seeking_deflection", "10 0"),
             Map.entry("funkysenchants:spectral_slash", "10 2"), Map.entry("funkysenchants:spectral_stride", "8 2"),
             Map.entry("funkysenchants:spider_legs", "8 0"), Map.entry("funkysenchants:spotter", "12 0"),
-            Map.entry("funkysenchants:stowing", "10 0"), Map.entry("funkysenchants:summoner", "20 0"),
+            Map.entry("funkysenchants:stowing", "10 0"), Map.entry("funkysenchants:suction", "8 2"),
+            Map.entry("funkysenchants:summoner", "20 0"),
             Map.entry("funkysenchants:swift_reload", "10 0"), Map.entry("funkysenchants:tracer", "6 0"),
             Map.entry("funkysenchants:translation", "8 2"), Map.entry("funkysenchants:tree_feller", "12 0"));
 
@@ -506,6 +509,22 @@ public final class FunkysConfig {
             "Whether curses on found gear are bound: the ones it was found with, and the ones loot gear is cursed "
                     + "with. Off, they can be taken off at a modding bench like any mod. Potions of Cursing and cursed "
                     + "dragon fireballs always bind theirs");
+    public static final B ALLOW_UNMODDABLE_ENCHANTED_ITEMS = b("gear.allow_unmoddable_enchanted_items", true,
+            "Whether enchanted items that can't take mods (no durability, like an enchanted stick from a command or "
+                    + "another mod's charm) are kept as they are. Off, they're deleted wherever they turn up: in "
+                    + "inventories (outside creative), on the ground, on mobs and in villager trades");
+    public static final B BOUND_MODS_BREAK_WITH_GEAR = b("gear.bound_mods_break_with_gear", true,
+            "Whether the mods in bound slots are destroyed when their gear breaks. Off, they drop with the rest");
+    public static final B LOOT_ENCHANTMENTS_WITHIN_MOD_POINTS = b("gear.loot_enchantments_within_mod_points", true,
+            "Whether enchanted loot gear keeps within its mod points: an enchantment that won't fit drops a level at a "
+                    + "time until it does, and comes off if even level 1 won't. Off, loot keeps every enchantment that "
+                    + "finds a slot, at its level, even past its mod points");
+    public static final B GRINDSTONE_KEEPS_BOUND_MODS = b("gear.grindstone_keeps_bound_mods", true,
+            "Whether the grindstone leaves bound slots alone. Off, it grinds off bound mods too (except curses, as in "
+                    + "vanilla) and unbinds their slots");
+    public static final B BOUND_MODS_BLOCK_CRAFTING_REPAIR = b("gear.bound_mods_block_crafting_repair", true,
+            "Whether gear with a bound mod can't be repaired by combining two in a crafting grid. Off, it can, and "
+                    + "the result loses every mod, bound ones included, as it does unbound ones");
 
     // ---------------------------------------------------------------- vanilla enchanting
 
@@ -515,9 +534,43 @@ public final class FunkysConfig {
                     + "enchanted books");
     public static final B ENCHANTING_TABLE_BINDS = b("vanilla_enchanting.enchanting_table.bind_enchantments", true,
             "Whether the mods an enchanting table installs are bound, taking an Unbinding Compound to take off");
+    public static final B MODS_AS_ENCHANTED_BOOKS = b("vanilla_enchanting.mods_as_enchanted_books", false,
+            "Whether mods are vanilla enchanted books instead: every mod a player finds, is given, crafts or takes off "
+                    + "gear is a book holding its one enchantment at its level, and the mod item is never seen. Books "
+                    + "follow the mod rules: they install at a modding bench, level up at a Mod Infuser (or in an "
+                    + "anvil, if Anvil Mod Upgrading is on), barter with Remnants and work in the anvil's mod recipes. "
+                    + "Special mods and Mob Essences are books too, keeping everything they hold. Tainted mods stay "
+                    + "tainted mods");
+    public static final B BOOKS_IN_LOOT = b("vanilla_enchanting.enchanted_books_in_loot", false,
+            "Whether vanilla's enchanted books stay in loot (chests, fishing, mob drops). Each comes as its mod: a book "
+                    + "with mods as enchanted books on, the mod item otherwise. One with several enchantments stays "
+                    + "that book while mods are books, and otherwise comes as a mod for each");
+    public static final B LIBRARIAN_BOOK_TRADES = b("vanilla_enchanting.librarian_book_trades", false,
+            "With mods as enchanted books on: whether librarians sell enchanted books, as in vanilla");
+    public static final B BOOKS_ONTO_GEAR_IN_ANVIL = b("vanilla_enchanting.enchanted_books_onto_gear_in_anvil", false,
+            "With mods as enchanted books on: whether a book can be put on gear in an anvil, as in vanilla. It's "
+                    + "installed as a mod in the first free unbound slot, by the modding bench's rules (mod points, "
+                    + "incompatibilities), for what vanilla would charge");
+    public static final B MULTI_ENCHANTMENT_BOOKS_ONTO_GEAR = b("vanilla_enchanting.multi_enchantment_books_onto_gear",
+            false, "With mods as enchanted books and books onto gear in the anvil on: whether a book holding several "
+                    + "enchantments can be put on gear too. Each enchantment is installed as its own mod in a free "
+                    + "unbound slot; if any of them won't fit, the book can't be used. Costs what each would on its own");
     public static final B ANVIL_MOD_UPGRADING = b("vanilla_enchanting.anvil_mod_upgrading", false,
             "Whether two identical mods combine in an anvil into one a level higher (up to the mod's max level), for "
                     + "the levels a Mod Infuser would charge. Tainted and curse mods can't be");
+
+    // ---------------------------------------------------------------- mod infuser
+
+    public static final B INFUSER_COST_IN_POINTS = b("mod_infuser.cost_in_experience_points", false,
+            "Whether raising a mod a level at a Mod Infuser costs experience points instead of levels. Points cost the "
+                    + "same whatever level the player is at; levels cost more points the higher the player is");
+    public static final I INFUSER_MAX_UPGRADE_LEVELS = i("mod_infuser.max_upgrade_levels", 32, 1, 2147483647,
+            "Levels the last upgrade (up to the mod's max level) costs, when paying in levels. Each upgrade before it "
+                    + "costs half the one after (32, 16, 8...), never less than 1. Anvil mod upgrading charges these "
+                    + "too, since anvils only take levels", false, 0);
+    public static final I INFUSER_MAX_UPGRADE_POINTS = i("mod_infuser.max_upgrade_experience_points", 1000, 1, 2147483647,
+            "Experience points the last upgrade (up to the mod's max level) costs, when paying in points. Each upgrade "
+                    + "before it costs half the one after, never less than 1", false, 0);
 
     // ---------------------------------------------------------------- card descriptions
 
@@ -688,6 +741,9 @@ public final class FunkysConfig {
     public static final F DROPS_TAINTED_OMINOUS_VAULTS_CHANCE = f("drops.tainted.ominous_vaults.chance", 0.15, 0, 1, "Chance an ominous vault gives a tainted mod", true);
     public static final F DROPS_TAINTED_END_CITIES_CHANCE = f("drops.tainted.end_cities.chance", 0.1, 0, 1, "Chance an end city treasure chest holds a tainted mod", true);
     public static final F DROPS_TAINTED_NETHER_FORTRESSES_CHANCE = f("drops.tainted.nether_fortresses.chance", 0.05, 0, 1, "Chance a nether fortress chest holds a tainted mod", true);
+    public static final F DROPS_TAINTED_WANDERING_TRADER_CHANCE = f("drops.tainted.wandering_trader.chance", 0.02, 0, 1, "Chance a wandering trader turns up selling a tainted mod (on top of its usual trades)", true);
+    public static final I DROPS_TAINTED_WANDERING_TRADER_PRICE = i("drops.tainted.wandering_trader.price", 64, 1, 64, "Emeralds a wandering trader asks for a tainted mod", false, 0);
+    public static final F DROPS_TAINTED_BASTIONS_CHANCE = f("drops.tainted.bastions.chance", 0.05, 0, 1, "Chance a bastion chest (any of them) holds a tainted mod", true);
     public static final F DROPS_TAINTED_ENDER_DRAGON_SECOND_CHANCE = f("drops.tainted.ender_dragon.second_chance", 0.5, 0, 1, "For each player at the fight, chance of a second tainted mod", false);
     public static final F DROPS_TAINTED_ENDER_DRAGON_THIRD_CHANCE = f("drops.tainted.ender_dragon.third_chance", 0.05, 0, 1, "For each player at the fight, chance of a third tainted mod", false);
     public static final D DROPS_TAINTED_ENDER_DRAGON_FIGHT_RANGE = d("drops.tainted.ender_dragon.fight_range", 192, 0, 4096, "How near the dragon a player must be when it dies to get rolls", false);
@@ -713,8 +769,6 @@ public final class FunkysConfig {
     public static final D TUNING_CONSCRIPTION_SHIELD_ARROW_RANGE = d("tuning.conscription.shield_arrow_range", 16, 0, 128, "How far away an arrow coming at a conscript makes it raise its shield", false);
     public static final D TUNING_CONSCRIPTION_SHIELD_AIM_RANGE = d("tuning.conscription.shield_aim_range", 24, 0, 128, "How far away someone aiming a bow or crossbow at a conscript makes it raise its shield", false);
     public static final D TUNING_CONSCRIPTION_SHIELD_MELEE_RANGE = d("tuning.conscription.shield_melee_range", 3.5, 0, 16, "How close something after a conscript comes before it raises its shield", false);
-    public static final I TUNING_CONSCRIPTION_HELMET_DAMAGE = i("tuning.conscription.helmet_damage", 1, 0, 10000, "Durability a conscript's Conscription helmet loses each interval (0: it never wears)", false, 0);
-    public static final I TUNING_CONSCRIPTION_HELMET_DAMAGE_INTERVAL = ticks("tuning.conscription.helmet_damage_interval", 600, "How often a conscript's Conscription helmet loses durability");
     public static final D TUNING_CONSCRIPTION_COMMAND_RANGE = d("tuning.conscription.command_range", 32, 0, 4096, "How far away you can command conscripts", false);
     public static final F TUNING_CURSE_OF_AFFILIATION_GROUP_CHANCE = f("tuning.curse_of_affiliation.group_chance", 0.5, 0, 1, "Chance it pulls in a group", false);
     public static final F TUNING_CURSE_OF_CLUMSINESS_DROP_CHANCE = f("tuning.curse_of_clumsiness.drop_chance", 0.2, 0, 1, "Chance you drop what you're holding", false);
@@ -752,6 +806,9 @@ public final class FunkysConfig {
     public static final F TUNING_EXPLOSIVE_ARROWS_KNOCKBACK_MULTIPLIER = f("tuning.explosive_arrows.knockback_multiplier", 0.3, 0, 100000, "Knockback multiplier", false);
     public static final F TUNING_GAMBLER_MULTIPLIER_STEP = f("tuning.gambler.multiplier_step", 0.25, 0, 100000, "Size of each damage multiplier step", false);
     public static final I TUNING_GAMBLER_MULTIPLIER_STEPS = i("tuning.gambler.multiplier_steps", 7, 0, 2147483647, "Number of steps", false, 0);
+    public static final D TUNING_SEEKING_DEFLECTION_SPEED = d("tuning.seeking_deflection.speed", 1.5, 0.1, 3.8,
+            "Average speed, in blocks per tick, an arrow flies back to its shooter at (a fully drawn bow shoots at about 3)",
+            false);
     public static final D TUNING_HOMING_SEARCH_RADIUS = d("tuning.homing.search_radius", 32, 0, 4096, "Radius arrows look for targets in", false);
     public static final F TUNING_HORSE_COMPANIONS_KICK_DAMAGE = f("tuning.horse_companions.kick_damage", 6, 0, 100000, "Damage a horse's kick does", false);
     public static final I TUNING_HORSE_COMPANIONS_KICK_COOLDOWN = ticks("tuning.horse_companions.kick_cooldown", 20, "Time between kicks");
@@ -800,7 +857,7 @@ public final class FunkysConfig {
     public static final I TUNING_COATING_USES = i("tuning.coating.uses", 8, 1, 10000, "Hits a potion coating lasts (a Potion of Cursing's always lasts one)", false, 0);
     public static final I TUNING_COATING_DURATION = ticks("tuning.coating.duration", 100, "How long each effect a coated hit puts on its target lasts");
     public static final D TUNING_CONTAINMENT_RANGE = d("tuning.containment.range", 5, 0, 32, "Blocks a placed Containment shulker box reaches out to chain a creature from", false);
-    public static final D TUNING_ATTRACTION_RANGE = d("tuning.attraction.range_per_level", 5, 0, 64, "Blocks a placed Attraction shulker box draws items in from, per level", false);
+    public static final D TUNING_SUCTION_RANGE = d("tuning.suction.range_per_level", 5, 0, 64, "Blocks a placed Suction shulker box draws items in from, per level", false);
     public static final I TUNING_CURSE_OF_EVICTION_MIN = ticks("tuning.curse_of_eviction.min_interval", 100, "Shortest time between a Curse of Eviction shulker box throwing an item out");
     public static final I TUNING_CURSE_OF_EVICTION_MAX = ticks("tuning.curse_of_eviction.max_interval", 300, "Longest time between a Curse of Eviction shulker box throwing an item out");
     public static final I TUNING_STOWING_TRIDENT_RETURN_TIME = ticks("tuning.stowing.trident_return_time", 100, "Time before a thrown trident returns to the stow");

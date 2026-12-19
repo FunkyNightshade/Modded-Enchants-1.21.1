@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.respiration",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:respiration'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 131,
+  "sortnum": 129,
   "read_by_default": true,
   "pages": [
     {
