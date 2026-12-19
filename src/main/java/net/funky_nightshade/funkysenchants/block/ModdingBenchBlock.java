@@ -22,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -32,12 +33,15 @@ import net.minecraft.world.level.BlockGetter;
 import javax.annotation.Nullable;
 
 /**
- * Right-click with a dye to recolour the bench's cloth (the top medallion, the drapes and the trim). An undyed bench
- * keeps its original red texture; a dyed one uses the neutral texture, tinted by the block colour handler.
+ * Right-click with a dye to recolour the bench's cloth (the top medallion, the drapes and the trim): red when undyed,
+ * any other dye's colour otherwise, tinted by the block colour handler. Shears cut the cloth off; the bench comes back
+ * with it when it's broken and placed again.
  */
 public class ModdingBenchBlock extends Block {
     public static final MapCodec<ModdingBenchBlock> CODEC = simpleCodec(ModdingBenchBlock::new);
     public static final EnumProperty<Color> COLOR = EnumProperty.create("color", Color.class);
+    /** Whether the tablecloth is on: shears take it off, and a bench placed again always has it (it isn't dropped). */
+    public static final BooleanProperty CLOTH = BooleanProperty.create("cloth");
     // Follows the model: the tabletop and the steps under it, the pillar, and the foot it stands on (the drapes are
     // left out, being flat)
     private static final VoxelShape SHAPE = Shapes.or(
@@ -50,7 +54,7 @@ public class ModdingBenchBlock extends Block {
 
     public ModdingBenchBlock(Properties props) {
         super(props);
-        registerDefaultState(stateDefinition.any().setValue(COLOR, Color.NONE));
+        registerDefaultState(stateDefinition.any().setValue(COLOR, Color.NONE).setValue(CLOTH, true));
     }
 
     @Override
@@ -70,13 +74,26 @@ public class ModdingBenchBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(COLOR);
+        builder.add(COLOR, CLOTH);
     }
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_SHEAR)) {
+            // Shears cut the tablecloth off; with none left, they open the menu as anything else does
+            if (!state.getValue(CLOTH)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            if (!level.isClientSide) {
+                level.setBlock(pos, state.setValue(CLOTH, false), Block.UPDATE_ALL);
+                level.playSound(null, pos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.gameEvent(player, net.minecraft.world.level.gameevent.GameEvent.SHEAR, pos);
+                stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!(stack.getItem() instanceof DyeItem dye)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        // No cloth to dye
+        if (!state.getValue(CLOTH)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         Color color = Color.of(dye.getDyeColor());  // red dye gives NONE, the original red
         // Already this colour: open the menu as usual rather than wasting the dye
         if (state.getValue(COLOR) == color) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

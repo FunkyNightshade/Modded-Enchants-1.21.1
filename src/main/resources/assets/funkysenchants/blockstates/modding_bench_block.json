@@ -1,5 +1,6 @@
 {
   "variants": {
-    "": { "model": "funkysenchants:block/modding_bench" }
+    "cloth=true": { "model": "funkysenchants:block/modding_bench" },
+    "cloth=false": { "model": "funkysenchants:block/modding_bench_bare" }
   }
 }
