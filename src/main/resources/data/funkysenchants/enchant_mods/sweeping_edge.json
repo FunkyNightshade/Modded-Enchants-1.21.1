@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Increases the damage of sweeping attacks from a sword."
-  ],
-  "per_level": "more sweep damage"
+    "Increases the damage of sweeping attacks from a sword.",
+    "Per level: more sweep damage"
+  ]
 }

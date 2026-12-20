@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Every kill blows the mob apart, away from you|Each body part has a 5% × level chance to be severed: another roll of loot|A head severed by a killing blow to the head drops the mob's head instead|Can't be combined with Looting|Bosses are never dismembered",
+      "text": "Every kill blows mobs apart|Each body part has a 5% × level chance to roll extra mob loot|Severed heads have a chance to be dropped",
       "items": ""
     },
     {

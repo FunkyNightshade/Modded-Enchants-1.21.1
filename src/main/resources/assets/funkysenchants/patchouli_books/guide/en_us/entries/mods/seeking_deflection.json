@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Blocked arrows have a 25%, 50% or 75% chance to be launched back on an arc that lands them on whoever shot them|They curve toward the shooter as Homing arrows do, so moving won't shake them|The arrow becomes yours, along with anything it kills|Thrown tridents bounce off as normal",
+      "text": "Arrows are returned to sender|There is a 25% chance per level for an arrow to be deflected",
       "items": ""
     },
     {

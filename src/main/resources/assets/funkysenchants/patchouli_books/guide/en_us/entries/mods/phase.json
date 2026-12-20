@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Arrows pass through up to level blocks|Blocks that can't be broken still stop them|They leave with most of their speed",
+      "text": "Arrows pass through 1 extra block per level",
       "items": ""
     },
     {
@@ -23,7 +23,7 @@
     },
     {
       "type": "funkysenchants:acquisition",
-      "text": "Any mob a player kills through a block not with a Phase arrow"
+      "text": "Any mob a player kills without a direct line of sight"
     }
   ]
 }

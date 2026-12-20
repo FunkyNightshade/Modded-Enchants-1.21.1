@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Move faster on soul sand and soul soil|Faster with each level; wears down the boots",
+      "text": "Move faster on soul sand and soul soil|Faster with each level",
       "items": ""
     },
     {
@@ -22,7 +22,7 @@
     },
     {
       "type": "funkysenchants:acquisition",
-      "text": "Killing Wither Skeletons"
+      "text": "Killing Skeletons in the Nether"
     }
   ]
 }

@@ -7,7 +7,7 @@
     "minecraft:riptide"
   ],
   "description": [
-    "Tridents return after being thrown."
-  ],
-  "per_level": "faster trident return"
+    "Tridents return after being thrown.",
+    "Per level: faster trident return"
+  ]
 }

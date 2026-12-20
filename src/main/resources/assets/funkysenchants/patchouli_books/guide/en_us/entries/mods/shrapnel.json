@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "A blocked arrow has a 15%, 30% or 45% chance to burst on the shield|The burst sprays a shotgun blast of debris out the front of the shield, where you're facing|Each piece hits the first block or creature in its path, out to 8 blocks|Thrown tridents bounce off as normal",
+      "text": "Arrows have a chance to shatter in a blast of debris out the front of the shield|15% chance per level, 45% at level III",
       "items": ""
     },
     {
@@ -21,8 +21,10 @@
       "item0": "minecraft:shield"
     },
     {
-      "type": "funkysenchants:acquisition",
-      "text": "Killing Skeletons"
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:armorer\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Armorer",
+      "workstation": "minecraft:blast_furnace"
     }
   ]
 }

@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "When you die, the gear goes into your ender chest instead of dropping, if there's room|Gear you dropped that's about to despawn, or falls into the void, goes into your ender chest instead, while you're online|A shulker box with it opens the ender chest of whoever opens it, not its own contents: anything it held is thrown out when it's placed|Hoppers can't reach an Endbound shulker box|Incompatible with Capacity",
+      "text": "Gear goes to your ender chest on death|Gear that falls in the void goes into your ender chest|Gear that is about to despawn goes into your ender chest|A shulker box with it opens the ender chest",
       "items": ""
     },
     {

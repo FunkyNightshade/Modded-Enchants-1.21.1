@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Push enemies back when struck"
-  ],
-  "per_level": "+3 blocks of knockback"
+    "Push enemies back when struck",
+    "Per level: +3 blocks of knockback"
+  ]
 }

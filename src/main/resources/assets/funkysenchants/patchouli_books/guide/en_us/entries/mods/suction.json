@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "A placed shulker box draws in dropped items within 5 blocks per level: 5, 10 or 15|It opens when an item is in range, pulls in everything it can fit, then closes|Only items it has room for, and never other shulker boxes|A freshly dropped item waits out its pickup delay first|Incompatible with Endbound",
+      "text": "A placed shulker box draws in dropped items within 5 blocks per level",
       "items": ""
     },
     {

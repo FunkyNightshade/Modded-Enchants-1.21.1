@@ -7,7 +7,7 @@
     "minecraft:multishot"
   ],
   "description": [
-    "Projectile can pass through mobs."
-  ],
-  "per_level": "+1 mob pierced"
+    "Projectile can pass through mobs.",
+    "Per level: +1 mob pierced"
+  ]
 }

@@ -13,13 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Creepers within 4 + 2 × level blocks flee from you|6 blocks at level I, 14 at V",
-      "items": ""
-    },
-    {
-      "type": "funkysenchants:summary_equips",
-      "title": "When Tainted",
-      "text": "As a negative trait, creepers notice you from farther away",
+      "text": "Creepers within 4 + 2 × level blocks flee from you|Up to 14 blocks at level V",
       "items": ""
     },
     {

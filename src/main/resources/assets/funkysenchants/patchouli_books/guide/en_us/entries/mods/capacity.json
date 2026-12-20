@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Each level adds a row to a shulker box, up to 8 rows at level V|Hoppers reach every row|Taking it off keeps the contents: a box placed with more than its rows hold opens with enough rows to show them|Incompatible with Endbound",
+      "text": "Each level adds a row to a shulker box inventory",
       "items": ""
     },
     {

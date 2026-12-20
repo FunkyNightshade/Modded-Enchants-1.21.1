@@ -47,10 +47,10 @@ public record ModCard(Component title, CardArt art, int level, int maxLevel, int
                     mod.level(),
                     maxLevel(mod, special, settings, registries),
                     ModPointSystem.drain(stack),
-                    // What each level adds, except on special mods that borrow a vanilla enchantment's settings
+                    // Without what each level adds on special mods that borrow a vanilla enchantment's settings
                     special == null || special.hasCustomEnchantment()
-                            ? settings.withPerLevel(description)
-                            : description,
+                            ? settings.cardDescription(description)
+                            : ModSettings.withoutPerLevel(description),
                     settings.overlays(),
                     List.of(),
                     "");

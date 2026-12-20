@@ -16,7 +16,7 @@
                       "text":  "The most common reward for these is experience, which can be points or levels.$(br2)There are three tiers, common, epic, and legendary, with the rewards increasing by tier."
                   },
                   {
-                      "type":  "patchouli:text",
+                      "type":  "funkysenchants:text_section",
                       "title":  "Relic Cracking",
                       "text":  "To obtain the reward hidden within the relic, it first needs to be opened. When right clicking a relic, a timed minigame appears.$(br2)To solve it, three new items are required, the emerald, amethyst, and diamond lenses."
                   },
@@ -32,7 +32,7 @@
                       "text":  "From an emitter tile with a lens, a beam will appear and follow the path traced by the tiles."
                   },
                   {
-                      "type":  "patchouli:text",
+                      "type":  "funkysenchants:text_section",
                       "title":  "Hindrances",
                       "text":  "In the way of solving the puzzle are two hindrances: rusted tiles and cobwebs.$(br2)Rusted tiles are dislodged by clicking multiple times, and cobwebs can be burned using a lens\u0027s beam."
                   },

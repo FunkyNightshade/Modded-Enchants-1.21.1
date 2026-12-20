@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Every 2 hits in a row halve your reload time|Down to an eighth after 6 hits|A miss resets the streak",
+      "text": "Every successive hit without missing halves your reload time|A miss resets the streak",
       "items": ""
     },
     {

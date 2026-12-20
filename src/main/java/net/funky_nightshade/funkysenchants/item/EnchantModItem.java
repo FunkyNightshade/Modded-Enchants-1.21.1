@@ -136,12 +136,15 @@ public class EnchantModItem extends Item {
 
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
             ModSettings base = ModSettingsManager.get(t.enchantment());
-            // A Curse of Affiliation mod's card names the mob it's bound to; a Mob Essence's lists its traits
+            // A Curse of Affiliation mod's card names the mob it's bound to; a Mob Essence's lists its traits. A special
+            // mod borrowing a vanilla enchantment leaves out what that enchantment's levels add.
+            List<String> description = special == null || special.hasCustomEnchantment()
+                    ? base.description() : ModSettings.withoutPerLevel(base.description());
             ModSettings s = new ModSettings(base.enchantment(), base.maxLevel(), base.drain(), base.drainPerLevel(),
                     base.incompatible(),
                     net.funky_nightshade.funkysenchants.MobEssence.describe(stack,
-                            net.funky_nightshade.funkysenchants.CurseOfAffiliationEffect.describe(stack, base.description())),
-                    base.overlays(), special == null || special.hasCustomEnchantment() ? base.perLevel() : "",
+                            net.funky_nightshade.funkysenchants.CurseOfAffiliationEffect.describe(stack, description)),
+                    base.overlays(),
                     // A special mod borrowing a vanilla enchantment isn't that enchantment, so it keeps its own text
                     base.bookDescription() && (special == null || special.hasCustomEnchantment()));
 

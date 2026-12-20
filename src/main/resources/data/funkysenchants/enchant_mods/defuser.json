@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Reset a creeper's fuse wen hit"
-  ],
-  "per_level": "+25% defuse chance"
+    "Reset a creeper's fuse wen hit",
+    "Per level: +25% defuse chance"
+  ]
 }

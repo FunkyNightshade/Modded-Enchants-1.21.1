@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Sneaking speed is increase."
-  ],
-  "per_level": "+15% sneaking speed"
+    "Sneaking speed is increase.",
+    "Per level: +15% sneaking speed"
+  ]
 }

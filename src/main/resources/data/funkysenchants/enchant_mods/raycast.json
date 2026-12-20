@@ -3,7 +3,7 @@
   "max_level": 1,
   "drain": 8,
   "drainPerLevel": 0,
-  "incompatible": ["minecraft:infinity", "minecraft:mending"],
+  "incompatible": ["minecraft:infinity", "minecraft:mending", "funkysenchants:spotter"],
   "description": [
     "Arrows and thrown tridents fly in a straight line."
   ]

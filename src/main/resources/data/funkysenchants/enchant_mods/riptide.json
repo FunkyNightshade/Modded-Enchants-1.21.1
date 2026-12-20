@@ -8,7 +8,7 @@
     "minecraft:channeling"
   ],
   "description": [
-    "Thrust yourself forward with the trident while in water or rain."
-  ],
-  "per_level": "+3 blocks of launch"
+    "Thrust yourself forward with the trident while in water or rain.",
+    "Per level: +3 blocks of launch"
+  ]
 }

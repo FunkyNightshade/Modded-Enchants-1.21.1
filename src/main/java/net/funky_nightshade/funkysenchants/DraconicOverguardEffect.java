@@ -23,8 +23,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * health. A hit the hearts can't fully take still stops at them: nothing spills over onto real health.
  * <p>
  * The hearts start empty. Once they're used up and the player has been at full health for more than 15 seconds, the
- * Draconic Overguard effect starts by itself; drinking Dragon's Breath while wearing the chestplate (only then can it
- * be drunk) starts it any time the hearts aren't full. The effect drains health like Poison (1 every 25 ticks)
+ * Draconic Overguard effect starts by itself. Drinking Dragon's Breath while wearing the chestplate (only then, and
+ * only with the hearts not full, can it be drunk) puts 3 hearts straight into them, costing no health. The effect drains health like Poison (1 every 25 ticks)
  * and turns every bit of health lost into dragon hearts. It ends once they're full, the player is down to half a
  * heart, the chestplate comes off or the player takes other damage.
  * <p>
@@ -87,26 +87,26 @@ public final class DraconicOverguardEffect {
 
     // ---------------------------------------------------------------- drinking Dragon's Breath
 
-    /**
-     * Dragon's Breath can only be drunk with the mod on, the hearts not full, not already filling them and more than
-     * half a heart of health to fill them with.
-     */
+    /** Dragon's Breath can only be drunk with the mod on and the hearts not full. */
     public static boolean canDrink(Player player) {
         ItemStack chestplate = chestplate(player);
-        return capacity(chestplate) > 0 && !isFull(stored(chestplate), capacity(chestplate))
-                && player.getHealth() > HALF_HEART
-                && !player.hasEffect(FunkysEnchants.DRACONIC_OVERGUARD_EFFECT);
+        return capacity(chestplate) > 0 && !isFull(stored(chestplate), capacity(chestplate));
     }
 
     /**
-     * Finishing a drink of Dragon's Breath: the effect starts and the bottle is left behind. Nothing happens (and none
-     * is used up) if it can't be drunk any more, say the chestplate came off mid-drink.
+     * Finishing a drink of Dragon's Breath: it fills the hearts straight away (3 hearts a bottle by default, costing
+     * no health) and the bottle is left behind. Filling them up ends the effect if it was running. Nothing happens
+     * (and none is used up) if it can't be drunk any more, say the chestplate came off mid-drink.
      */
     public static ItemStack finishDrinking(ItemStack stack, Player player) {
         if (!canDrink(player)) return stack;
         if (!player.level().isClientSide) {
-            player.addEffect(new MobEffectInstance(FunkysEnchants.DRACONIC_OVERGUARD_EFFECT,
-                    MobEffectInstance.INFINITE_DURATION, 0, false, true, true));
+            ItemStack chestplate = chestplate(player);
+            float capacity = capacity(chestplate);
+            float stored = Math.min(capacity,
+                    stored(chestplate) + FunkysConfig.TUNING_DRACONIC_OVERGUARD_DRAGON_BREATH_HEALTH.get());
+            if (isFull(stored, capacity)) fill(player, chestplate, capacity);
+            else setStored(chestplate, stored);
             player.awardStat(Stats.ITEM_USED.get(Items.DRAGON_BREATH));
         }
         if (player.hasInfiniteMaterials()) return stack;

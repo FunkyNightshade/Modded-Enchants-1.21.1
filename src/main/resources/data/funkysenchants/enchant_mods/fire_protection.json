@@ -10,7 +10,7 @@
     "funkysenchants:augmenting_protection"
   ],
   "description": [
-    "Fire damage is reduced."
-  ],
-  "per_level": "+8% fire protection"
+    "Fire damage is reduced.",
+    "Per level: +8% fire protection"
+  ]
 }

@@ -5,7 +5,7 @@
   "drainPerLevel": 5,
   "incompatible": [],
   "description": [
-    "Sneaking turns the user into a destructive force"
-  ],
-  "per_level": "2x blast size, +100 durability cost"
+    "Sneaking turns the user into a destructive force",
+    "Per level: 2x blast size, +100 durability cost"
+  ]
 }

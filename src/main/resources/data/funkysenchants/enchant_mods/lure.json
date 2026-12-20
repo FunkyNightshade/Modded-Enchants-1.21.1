@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Reduces the time it takes for a fish to bite."
-  ],
-  "per_level": "-5s fishing wait"
+    "Reduces the time it takes for a fish to bite.",
+    "Per level: -5s fishing wait"
+  ]
 }

@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": ["funkysenchants:overguard", "funkysenchants:mob_essence"],
   "description": [
-    "Dragon hearts take damage before your health. Drink Dragon's Breath to fill them."
-  ],
-  "per_level": "+2 dragon hearts"
+    "Dragon hearts take damage before your health. Drink Dragon's Breath to fill them.",
+    "Per level: +2 dragon hearts"
+  ]
 }

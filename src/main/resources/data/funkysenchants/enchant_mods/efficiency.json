@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Increases the speed of tools."
-  ],
-  "per_level": "faster mining"
+    "Increases the speed of tools.",
+    "Per level: faster mining"
+  ]
 }

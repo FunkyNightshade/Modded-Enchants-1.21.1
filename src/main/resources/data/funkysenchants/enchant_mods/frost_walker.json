@@ -8,7 +8,7 @@
     "funkysenchants:light_footed"
   ],
   "description": [
-    "Freeze water in your path."
-  ],
-  "per_level": "+1 block freeze radius"
+    "Freeze water in your path.",
+    "Per level: +1 block freeze radius"
+  ]
 }

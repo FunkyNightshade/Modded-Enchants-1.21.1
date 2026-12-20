@@ -13,13 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Trade with piglins and witches|Each has 5 trades, with stock that never restocks|Remnants no longer flee from you",
-      "items": ""
-    },
-    {
-      "type": "funkysenchants:summary_equips",
-      "title": "When Tainted",
-      "text": "As a negative trait, villagers refuse to trade with you|Iron golems attack you",
+      "text": "Trade with piglins and witches|Each has 5 finite trades|Remnants no longer flee from you",
       "items": ""
     },
     {

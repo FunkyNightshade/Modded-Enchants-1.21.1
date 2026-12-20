@@ -10,7 +10,7 @@
     "funkysenchants:augmenting_protection"
   ],
   "description": [
-    "Reduces damage from all sources."
-  ],
-  "per_level": "+4% protection"
+    "Reduces damage from all sources.",
+    "Per level: +4% protection"
+  ]
 }

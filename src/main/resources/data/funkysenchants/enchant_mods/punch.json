@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Projectiles push back enemies."
-  ],
-  "per_level": "+3 blocks of arrow knockback"
+    "Projectiles push back enemies.",
+    "Per level: +3 blocks of arrow knockback"
+  ]
 }

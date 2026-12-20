@@ -10,7 +10,7 @@
     "funkysenchants:augmenting_protection"
   ],
   "description": [
-    "Reduced damage from projectiles."
-  ],
-  "per_level": "+8% projectile protection"
+    "Reduced damage from projectiles.",
+    "Per level: +8% projectile protection"
+  ]
 }

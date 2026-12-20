@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Increases the value of loot when fishing."
-  ],
-  "per_level": "+1 fishing luck"
+    "Increases the value of loot when fishing.",
+    "Per level: +1 fishing luck"
+  ]
 }

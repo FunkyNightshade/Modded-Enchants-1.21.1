@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Raise the shield twice quickly to be thrust forward 2, 4 or 6 blocks in a low arc|Holding the shield up through the dash, the first creature you run into is knocked back and the dash stops there; let go, and you pass them by|The shield can be held up through the dash; once it ends, the shield is lowered and can't be raised for 2.5 seconds|The dash kicks up a trail of dust from the ground, as a breeze's jump does",
+      "text": "Raise the shield twice in quick succession to be thrust forward|Keep the shield raised to bash enemies|After bashing the shield can't be raised for 2.5 seconds",
       "items": ""
     },
     {
@@ -22,7 +22,7 @@
     },
     {
       "type": "funkysenchants:acquisition",
-      "text": "Killing Piglin Brutes"
+      "text": "Killing Piglin Brutes|Killing goats whose ram was blocked with a shield"
     }
   ]
 }

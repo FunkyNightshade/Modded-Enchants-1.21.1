@@ -7,7 +7,7 @@
     "funkysenchants:ignition"
   ],
   "description": [
-    "Damage is reflected back to the attacker."
-  ],
-  "per_level": "+15% chance to reflect damage"
+    "Damage is reflected back to the attacker.",
+    "Per level: +15% chance to reflect damage"
+  ]
 }

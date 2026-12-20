@@ -11,7 +11,7 @@
     "minecraft:breach"
   ],
   "description": [
-    "Increased damage to arthropods."
-  ],
-  "per_level": "+2.5 damage to arthropods"
+    "Increased damage to arthropods.",
+    "Per level: +2.5 damage to arthropods"
+  ]
 }

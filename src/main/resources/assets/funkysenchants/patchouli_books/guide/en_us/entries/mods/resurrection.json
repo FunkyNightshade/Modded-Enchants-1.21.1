@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "On death, respawn where you fell with your items and XP|Come back at half a heart, with Regeneration to heal|Used up on respawn; also works on pet armor",
+      "text": "Respawn where you died with your items and XP|Come back at half a heart with Regeneration|Used up on respawn",
       "items": ""
     },
     {
@@ -24,16 +24,16 @@
     },
     {
       "type": "funkysenchants:crafting_recipe",
-      "slot1": "minecraft:nether_star",
-      "slot3": "minecraft:dragon_breath",
+      "slot1": "funkysenchants:nether_star_shard",
+      "slot3": "funkysenchants:nether_star_shard",
       "slot4": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:phoenix'}]",
-      "slot5": "minecraft:dragon_breath",
-      "slot7": "minecraft:totem_of_undying",
+      "slot5": "funkysenchants:nether_star_shard",
+      "slot7": "funkysenchants:nether_star_shard",
       "result": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:resurrection'}]",
-      "slot0": "minecraft:air",
-      "slot2": "minecraft:air",
-      "slot6": "minecraft:air",
-      "slot8": "minecraft:air",
+      "slot0": "minecraft:dragon_breath",
+      "slot2": "minecraft:dragon_breath",
+      "slot6": "minecraft:dragon_breath",
+      "slot8": "minecraft:dragon_breath",
       "funkysenchants_recipe": true
     }
   ]

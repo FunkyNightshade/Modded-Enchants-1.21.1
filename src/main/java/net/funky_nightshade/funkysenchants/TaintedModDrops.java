@@ -39,7 +39,7 @@ final class TaintedModDrops {
     }
 
     /** Living, non-spectator players near the dragon. */
-    private static int playersAtFight(LootContext context, Entity dragon) {
+    static int playersAtFight(LootContext context, Entity dragon) {
         double rangeSqr = FunkysConfig.DROPS_TAINTED_ENDER_DRAGON_FIGHT_RANGE.get() * FunkysConfig.DROPS_TAINTED_ENDER_DRAGON_FIGHT_RANGE.get();
         int count = 0;
         for (Player player : context.getLevel().players()) {

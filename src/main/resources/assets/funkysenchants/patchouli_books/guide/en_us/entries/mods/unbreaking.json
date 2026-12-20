@@ -46,10 +46,6 @@
       "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:toolsmith\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
       "name": "Toolsmith",
       "workstation": "minecraft:smithing_table"
-    },
-    {
-      "type": "funkysenchants:acquisition_continued",
-      "text": "Killing Iron Golems"
     }
   ]
 }

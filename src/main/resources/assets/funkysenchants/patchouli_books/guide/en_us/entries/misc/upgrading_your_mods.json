@@ -15,8 +15,18 @@
                       "text":  "For the final level of a mod the cost is 32 levels with every previous level costing half. An example of this is Luck of the Sea, which costs 16 levels to get to level 2, and 32 levels to reach the maximum level.$(br2)The mod infuser is now the way to level up these mods."
                   },
                   {
-                      "type":  "patchouli:crafting",
-                      "recipe":  "funkysenchants:mod_infuser",
+                      "type":  "funkysenchants:crafting_section",
+                      "title":  "Mod Infuser",
+                      "slot0":  "minecraft:iron_bars",
+                      "slot1":  "minecraft:amethyst_shard",
+                      "slot2":  "minecraft:iron_bars",
+                      "slot3":  "minecraft:iron_bars",
+                      "slot4":  "minecraft:amethyst_shard",
+                      "slot5":  "minecraft:iron_bars",
+                      "slot6":  "minecraft:obsidian",
+                      "slot7":  "minecraft:obsidian",
+                      "slot8":  "minecraft:obsidian",
+                      "result":  "funkysenchants:mod_infuser",
                       "text":  "To use a mod infuser, an allay needs to be trapped in it."
                   },
                   {

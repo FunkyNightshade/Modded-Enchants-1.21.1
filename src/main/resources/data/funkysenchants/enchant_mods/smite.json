@@ -11,7 +11,7 @@
     "minecraft:breach"
   ],
   "description": [
-    "Increase damage to the undead"
-  ],
-  "per_level": "+2.5 damage to undead"
+    "Increase damage to the undead",
+    "Per level: +2.5 damage to undead"
+  ]
 }

@@ -87,12 +87,18 @@ public final class ConditionalModDrops {
 
     private static final ResourceKey<Enchantment> RECONSTRUCTION = key("reconstruction");
     private static final ResourceKey<Enchantment> TRACER = key("tracer");
+    private static final ResourceKey<Enchantment> DEFUSER = key("defuser");
+    private static final ResourceKey<Enchantment> SHIELD_BASH = key("shield_bash");
+    private static final ResourceKey<Enchantment> SWEEPING_EDGE = net.minecraft.world.item.enchantment.Enchantments.SWEEPING_EDGE;
+    private static final ResourceKey<Enchantment> SOUL_SPEED = net.minecraft.world.item.enchantment.Enchantments.SOUL_SPEED;
     private static final ResourceKey<Enchantment> FEATHER_FALLING = net.minecraft.world.item.enchantment.Enchantments.FEATHER_FALLING;
 
     // The mods villagers can sell, by profession, are in the config (drops.trades.villagers.mods)
 
     /** On an iron golem: the players who have healed it with an iron ingot. */
     private static final String REPAIRED_BY_TAG = FunkysEnchants.MODID + ":repaired_by";
+    /** On a goat that has had a ram blocked by a player's shield. */
+    private static final String RAM_BLOCKED_TAG = FunkysEnchants.MODID + ":ram_blocked";
 
     /** Marks TNT that a flaming arrow lit, so its kills can drop Explosive Arrows. */
     private static final String FIRE_ARROW_TNT_TAG = FunkysEnchants.MODID + ":fire_arrow_tnt";
@@ -133,7 +139,9 @@ public final class ConditionalModDrops {
                 && !hasDetected(victim, killer)) {
             maybeDrop(event, CAT_AURA, FunkysConfig.DROPS_CONDITIONAL_CAT_AURA_CHANCE.get());
         }
-        if (victim instanceof Phantom && source.is(DamageTypeTags.IS_FIRE)) {
+        // A phantom burned to death at night (standing in fire, or set alight), not by daylight
+        if (victim instanceof Phantom && source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)
+                && victim.level().isNight()) {
             maybeDrop(event, SPECTRAL_STRIDE, FunkysConfig.DROPS_CONDITIONAL_SPECTRAL_STRIDE_CHANCE.get());
         }
         if (source.getDirectEntity() instanceof PrimedTnt tnt && tnt.getPersistentData().getBoolean(FIRE_ARROW_TNT_TAG)) {
@@ -153,6 +161,23 @@ public final class ConditionalModDrops {
         if (victim instanceof net.minecraft.world.entity.animal.Chicken && !victim.onGround() && !victim.isInWater()
                 && source.getEntity() instanceof net.minecraft.world.entity.animal.Wolf) {
             maybeDrop(event, FEATHER_FALLING, FunkysConfig.DROPS_CONDITIONAL_FEATHER_FALLING_CHANCE.get());
+        }
+        // A creeper killed with a quarter or less of its fuse left, moments from going off
+        if (victim instanceof Creeper creeper
+                && creeper.getSwelling(1.0F) >= 1.0F - FunkysConfig.DROPS_CONDITIONAL_DEFUSER_FUSE_LEFT.get()) {
+            maybeDrop(event, DEFUSER, FunkysConfig.DROPS_CONDITIONAL_DEFUSER_CHANCE.get());
+        }
+        // A goat that has had a ram blocked by a player's shield, however it dies
+        if (victim instanceof net.minecraft.world.entity.animal.goat.Goat
+                && victim.getPersistentData().getBoolean(RAM_BLOCKED_TAG)) {
+            maybeDrop(event, SHIELD_BASH, FunkysConfig.DROPS_CONDITIONAL_SHIELD_BASH_CHANCE.get());
+        }
+        // A plain skeleton (not a wither skeleton, stray or bogged) killed in the Nether, as in soul sand valleys.
+        // Looting raises it as it does the tier drops.
+        if (victim instanceof net.minecraft.world.entity.monster.Skeleton
+                && victim.level().dimension() == net.minecraft.world.level.Level.NETHER) {
+            float looting = 1.0F + FunkysConfig.DROPS_LOOTING_BONUS_PER_LEVEL.get() * lootingLevel(victim, source);
+            maybeDrop(event, SOUL_SPEED, FunkysConfig.DROPS_CONDITIONAL_SOUL_SPEED_CHANCE.get() * looting);
         }
         // Any mob killed by a spectral arrow, whoever shot it
         if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.SpectralArrow) {
@@ -215,6 +240,27 @@ public final class ConditionalModDrops {
         if (toPlayer.lengthSqr() < 1.0E-6) return true;
         Vec3 facing = Vec3.directionFromRotation(0.0F, animal.getYHeadRot());
         return facing.dot(toPlayer.normalize()) >= 0.0;
+    }
+
+    /**
+     * A goat's ram stopped by a player's shield: the goat remembers it, and may drop Shield Bash when it dies. Lowest
+     * priority, so another mod's listener has already decided whether this counts as a block.
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public void onShieldBlock(net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent event) {
+        if (event.getBlocked() && event.getEntity() instanceof Player player && !player.level().isClientSide
+                && event.getDamageSource().getDirectEntity() instanceof net.minecraft.world.entity.animal.goat.Goat goat) {
+            goat.getPersistentData().putBoolean(RAM_BLOCKED_TAG, true);
+        }
+    }
+
+    /** The Looting level of whatever made the kill (its main hand), or 0. */
+    private static int lootingLevel(LivingEntity victim, DamageSource source) {
+        if (!(source.getEntity() instanceof LivingEntity killer)) return 0;
+        return victim.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .get(net.minecraft.world.item.enchantment.Enchantments.LOOTING)
+                .map(holder -> net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel(holder, killer))
+                .orElse(0);
     }
 
     private static void maybeDrop(LivingDropsEvent event, ResourceKey<Enchantment> enchantment, float chance) {
@@ -285,6 +331,11 @@ public final class ConditionalModDrops {
             if (price < 0 || !FunkysConfig.isModEnabled(GAMBLER)) return null;
             return new BasicItemListing(price, ModBooks.asBook(ModdedGear.modFor(GAMBLER, 1)), 1, 1).getOffer(trader, random);
         });
+        event.getRareTrades().add((trader, random) -> {
+            int price = FunkysConfig.DROPS_TRADES_WANDERING_TRADER_SWEEPING_EDGE_PRICE.get();
+            if (price < 0 || !FunkysConfig.isModEnabled(SWEEPING_EDGE)) return null;
+            return new BasicItemListing(price, ModBooks.asBook(ModdedGear.modFor(SWEEPING_EDGE, 1)), 1, 1).getOffer(trader, random);
+        });
         // Now and then, a relic: one of the rare trades a trader can roll, its rarity picked by the configured weights
         event.getRareTrades().add((trader, random) -> {
             List<net.minecraft.world.item.Item> relics = List.of(FunkysEnchants.COMMON_RELIC_ITEM.get(),
@@ -342,24 +393,37 @@ public final class ConditionalModDrops {
 
     /** These drops as JEI's Mod Drops shows them. Trades are left to JEI's villager trade view. */
     static List<ModDropInfo> describe() {
-        return List.of(
+        List<ModDropInfo> drops = new java.util.ArrayList<>(List.of(
                 info(true, "skeleton", RAYCAST, FunkysConfig.DROPS_CONDITIONAL_RAYCAST_CHANCE.get(), "raycast"),
                 info(true, "enderman", ENDER_EYES, FunkysConfig.DROPS_CONDITIONAL_ENDER_EYES_CHANCE.get(), "water"),
                 info(true, "creeper", DESTRUCTIVE_SNEAK, FunkysConfig.DROPS_CONDITIONAL_DESTRUCTIVE_SNEAK_CHANCE.get(), "creeper_explosion"),
                 info(true, "cat", CAT_AURA, FunkysConfig.DROPS_CONDITIONAL_CAT_AURA_CHANCE.get(), "undetected"),
                 info(true, "ocelot", CAT_AURA, FunkysConfig.DROPS_CONDITIONAL_CAT_AURA_CHANCE.get(), "undetected"),
-                info(true, "phantom", SPECTRAL_STRIDE, FunkysConfig.DROPS_CONDITIONAL_SPECTRAL_STRIDE_CHANCE.get(), "burned"),
+                info(true, "phantom", SPECTRAL_STRIDE, FunkysConfig.DROPS_CONDITIONAL_SPECTRAL_STRIDE_CHANCE.get(), "burned_at_night"),
                 info(true, "witch", IMBIBITION, FunkysConfig.DROPS_CONDITIONAL_IMBIBITION_CHANCE.get(), "potion"),
                 info(false, "fire_arrow_tnt", EXPLOSIVE_ARROWS, FunkysConfig.DROPS_CONDITIONAL_EXPLOSIVE_ARROWS_CHANCE.get(), null),
                 info(false, "cobweb", IMPRISONING_ASPECT, FunkysConfig.DROPS_CONDITIONAL_IMPRISONING_ASPECT_CHANCE.get(), null),
                 info(false, "lightning", LIGHTNING_ASPECT, FunkysConfig.DROPS_CONDITIONAL_LIGHTNING_ASPECT_CHANCE.get(), null),
                 info(false, "behind_block", PHASE, FunkysConfig.DROPS_CONDITIONAL_PHASE_CHANCE.get(), "no_phase_arrow"),
                 info(true, "iron_golem", RECONSTRUCTION, FunkysConfig.DROPS_CONDITIONAL_RECONSTRUCTION_CHANCE.get(), "repaired"),
+                new ModDropInfo(true, "creeper", ModdedGear.modFor(DEFUSER, 1),
+                        FunkysConfig.DROPS_CONDITIONAL_DEFUSER_CHANCE.get(), "common", "almost_exploded"),
+                new ModDropInfo(true, "goat", ModdedGear.modFor(SHIELD_BASH, 1),
+                        FunkysConfig.DROPS_CONDITIONAL_SHIELD_BASH_CHANCE.get(), "common", "ram_blocked"),
+                new ModDropInfo(true, "skeleton", ModdedGear.modFor(SOUL_SPEED, 1),
+                        FunkysConfig.DROPS_CONDITIONAL_SOUL_SPEED_CHANCE.get(), "common", "in_nether"),
                 new ModDropInfo(false, "spectral_arrow", ModdedGear.modFor(TRACER, 1),
                         FunkysConfig.DROPS_CONDITIONAL_TRACER_CHANCE.get(), "common", null),
                 info(true, "chicken", FEATHER_FALLING, FunkysConfig.DROPS_CONDITIONAL_FEATHER_FALLING_CHANCE.get(), "wolf_in_flight"),
                 new ModDropInfo(false, "hundredth_kill", ModdedGear.modFor(ExperiencedHunterEffect.KEY, 1), 1.0F,
-                        "legendary", null));
+                        "legendary", null)));
+        // Fished up with a Luck of the Sea III rod, each at its rarity's chance
+        for (ResourceKey<Enchantment> key : FunkysConfig.DROPS_SPECIAL_LUCK_ROD_MODS.get()) {
+            ItemStack mod = ModdedGear.modFor(key, 1);
+            drops.add(new ModDropInfo(false, "luck_of_the_sea_fishing", mod, ModDropsLootModifier.rarityChance(mod, null),
+                    ModRarity.of(mod, null).id(), null));
+        }
+        return drops;
     }
 
     private static ModDropInfo info(boolean fromMob, String source, ResourceKey<Enchantment> enchantment,

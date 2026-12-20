@@ -399,7 +399,7 @@ public final class FunkysConfig {
         int base = drain.base().get(), perLevel = drain.perLevel().get();
         if (base == settings.drain() && perLevel == settings.drainPerLevel()) return settings;
         return new ModSettings(settings.enchantment(), settings.maxLevel(), base, perLevel, settings.incompatible(),
-                settings.description(), settings.overlays(), settings.perLevel(), settings.bookDescription());
+                settings.description(), settings.overlays(), settings.bookDescription());
     }
 
     // ---------------------------------------------------------------- mob essences on and off
@@ -484,7 +484,7 @@ public final class FunkysConfig {
                     "cleric funkysenchants:imbibition", "cleric funkysenchants:neat_freak", "fisherman minecraft:lure",
                     "farmer funkysenchants:reaping", "mason funkysenchants:bridging",
                     "fletcher funkysenchants:residual_harm", "armorer minecraft:thorns",
-                    "armorer minecraft:projectile_protection", "armorer funkysenchants:heating",
+                    "armorer minecraft:projectile_protection", "armorer funkysenchants:heating", "armorer funkysenchants:shrapnel",
                     "toolsmith minecraft:unbreaking", "toolsmith funkysenchants:tree_feller",
                     "weaponsmith funkysenchants:laundry_day", "butcher funkysenchants:dismemberment"),
             "Mods villagers can sell: \"<profession> <mod>\"", s -> {
@@ -496,6 +496,9 @@ public final class FunkysConfig {
             "Whether villagers sell their enchanted gear plain. Off, they sell it enchanted, and the enchantments become "
                     + "bound mods like any other enchanted gear. Enchanted book trades are always removed, since this mod "
                     + "has no enchanted books");
+    public static final F DROPS_TRADES_VILLAGERS_GEAR_MOD_CHANCE = f("drops.trades.villagers.gear_mod.chance", 0.1, 0, 1,
+            "Chance gear a villager sells plain comes with one of its profession's mods (from the list above) that fits "
+                    + "it, at level I and bound", true);
 
     public static final B DRAGON_GUARANTEED_TAINTED = b("drops.tainted.ender_dragon.guaranteed", true,
             "Whether each player at the fight is guaranteed one tainted mod from the Ender Dragon");
@@ -723,20 +726,25 @@ public final class FunkysConfig {
     public static final F DROPS_CONDITIONAL_RAYCAST_CHANCE = f("drops.conditional.raycast.chance", 0.1, 0, 1, "Chance a skeleton shot from far enough away drops Raycast", true);
     public static final D DROPS_CONDITIONAL_RAYCAST_MIN_DISTANCE = d("drops.conditional.raycast.min_distance", 50, 0, 4096, "How far the shot must be, in blocks", false);
     public static final F DROPS_CONDITIONAL_ENDER_EYES_CHANCE = f("drops.conditional.ender_eyes.chance", 0.3, 0, 1, "Chance an enderman killed by water drops Ender Eyes", true);
-    public static final F DROPS_CONDITIONAL_DESTRUCTIVE_SNEAK_CHANCE = f("drops.conditional.destructive_sneak.chance", 0.1, 0, 1, "Chance a creeper killed by another creeper's explosion drops Destructive Sneak", true);
+    public static final F DROPS_CONDITIONAL_DESTRUCTIVE_SNEAK_CHANCE = f("drops.conditional.destructive_sneak.chance", 0.05, 0, 1, "Chance a creeper killed by another creeper's explosion drops Destructive Sneak", true);
     public static final F DROPS_CONDITIONAL_CAT_AURA_CHANCE = f("drops.conditional.cat_aura.chance", 0.1, 0, 1, "Chance a cat or ocelot killed without noticing you drops Cat Aura", true);
-    public static final F DROPS_CONDITIONAL_SPECTRAL_STRIDE_CHANCE = f("drops.conditional.spectral_stride.chance", 0.1, 0, 1, "Chance a phantom killed by fire drops Spectral Stride", true);
+    public static final F DROPS_CONDITIONAL_SPECTRAL_STRIDE_CHANCE = f("drops.conditional.spectral_stride.chance", 0.075, 0, 1, "Chance a phantom that burns to death at night drops Spectral Stride", true);
     public static final F DROPS_CONDITIONAL_EXPLOSIVE_ARROWS_CHANCE = f("drops.conditional.explosive_arrows.chance", 0.1, 0, 1, "Chance a mob killed by TNT a flaming arrow lit drops Explosive Arrows", true);
     public static final F DROPS_CONDITIONAL_IMBIBITION_CHANCE = f("drops.conditional.imbibition.chance", 0.1, 0, 1, "Chance a witch hurt by your thrown potion drops Imbibition", true);
     public static final F DROPS_CONDITIONAL_IMPRISONING_ASPECT_CHANCE = f("drops.conditional.imprisoning_aspect.chance", 0.05, 0, 1, "Chance a mob killed in a cobweb drops Imprisoning Aspect", true);
     public static final F DROPS_CONDITIONAL_LIGHTNING_ASPECT_CHANCE = f("drops.conditional.lightning_aspect.chance", 0.05, 0, 1, "Chance a mob struck by lightning drops Lightning Aspect", true);
     public static final F DROPS_CONDITIONAL_PHASE_CHANCE = f("drops.conditional.phase.chance", 0.1, 0, 1, "Chance a mob killed through a block drops Phase", true);
     public static final F DROPS_CONDITIONAL_FEATHER_FALLING_CHANCE = f("drops.conditional.feather_falling.chance", 0.1, 0, 1, "Chance a chicken a wolf kills while it's in the air drops Feather Falling", true);
-    public static final F DROPS_CONDITIONAL_TRACER_CHANCE = f("drops.conditional.tracer.chance", 0.05, 0, 1, "Chance any mob killed by a spectral arrow drops Tracer", true);
+    public static final F DROPS_CONDITIONAL_DEFUSER_CHANCE = f("drops.conditional.defuser.chance", 0.075, 0, 1, "Chance a creeper killed with little of its fuse left drops Defuser", true);
+    public static final D DROPS_CONDITIONAL_DEFUSER_FUSE_LEFT = d("drops.conditional.defuser.fuse_left", 0.25, 0, 1, "Share of the fuse that may be left at most when it dies (0.25 = the last quarter)", false);
+    public static final F DROPS_CONDITIONAL_SHIELD_BASH_CHANCE = f("drops.conditional.shield_bash.chance", 0.15, 0, 1, "Chance a goat that has had a ram blocked by a player's shield drops Shield Bash when it dies", true);
+    public static final F DROPS_CONDITIONAL_SOUL_SPEED_CHANCE = f("drops.conditional.soul_speed.chance", 0.025, 0, 1, "Chance a skeleton killed in the Nether drops Soul Speed (Looting raises it, as it does the tier drops)", true);
+    public static final F DROPS_CONDITIONAL_TRACER_CHANCE = f("drops.conditional.tracer.chance", 0.1, 0, 1, "Chance any mob killed by a spectral arrow drops Tracer", true);
     public static final F DROPS_CONDITIONAL_RECONSTRUCTION_CHANCE = f("drops.conditional.reconstruction.chance", 0.1, 0, 1, "Chance an iron golem you repaired drops Reconstruction when you kill it", true);
     public static final F DROPS_CONDITIONAL_ANIMAL_HUSBANDRY_CHANCE = f("drops.conditional.animal_husbandry.chance", 0.01, 0, 1, "Chance breeding animals drops Animal Husbandry", true);
     public static final I DROPS_CONDITIONAL_EXPERIENCED_HUNTER_FIRST_KILL = i("drops.conditional.experienced_hunter.first_kill", 100, 0, 2147483647, "The kill count of a mob type that first drops Experienced Hunter (then every tenfold after)", true, 2147483647);
     public static final I DROPS_TRADES_WANDERING_TRADER_GAMBLER_PRICE = i("drops.trades.wandering_trader.gambler_price", 32, 0, 2147483647, "Emeralds the wandering trader asks for Gambler", true, -1);
+    public static final I DROPS_TRADES_WANDERING_TRADER_SWEEPING_EDGE_PRICE = i("drops.trades.wandering_trader.sweeping_edge_price", 24, 0, 2147483647, "Emeralds the wandering trader asks for Sweeping Edge", true, -1);
     public static final F DROPS_TRADES_VILLAGERS_CHANCE = f("drops.trades.villagers.chance", 0.2, 0, 1, "Chance a villager reaching journeyman or master offers one of its profession's mods", true);
     public static final I DROPS_TRADES_VILLAGERS_PRICE = i("drops.trades.villagers.price", 20, 0, 2147483647, "Emeralds a villager asks for a mod", false, 0);
     public static final I DROPS_TRADES_VILLAGERS_USES = i("drops.trades.villagers.uses", 1, 0, 2147483647, "How many times a mod trade can be used", false, 0);
@@ -744,7 +752,12 @@ public final class FunkysConfig {
     public static final F DROPS_SPECIAL_MOB_ESSENCE_CHANCE = f("drops.special.mob_essence.chance", 0.01, 0, 1, "Chance a listed chest holds a blank Mob Essence", true);
     public static final F DROPS_SPECIAL_SPECTRAL_SLASH_CHANCE = f("drops.special.spectral_slash.chance", 0.01, 0, 1, "Chance a listed chest holds Spectral Slash", true);
     public static final F DROPS_SPECIAL_MOD_CAPACITY_UPGRADE_CHANCE = f("drops.special.mod_capacity_upgrade.chance", 0.333, 0, 1, "Chance a listed boss drops a Mod Capacity Upgrade", true);
-    public static final F DROPS_SPECIAL_LUCKY_LURE_CHANCE = f("drops.special.lucky_lure.chance", 0.01, 0, 1, "Chance a catch with a Lure III, Luck of the Sea III rod is a Lucky Lure mod", true);
+    public static final F DROPS_SPECIAL_LUCKY_LURE_CHANCE = f("drops.special.lucky_lure.chance", 0.01, 0, 1, "Chance a catch with a Luck of the Sea III rod is a Lucky Lure mod", true);
+    public static final L<ResourceKey<Enchantment>> DROPS_SPECIAL_LUCK_ROD_MODS = list("drops.special.luck_of_the_sea_rod_mods",
+            "luck_of_the_sea_rod_mods", List.of("minecraft:aqua_affinity", "minecraft:impaling", "minecraft:loyalty",
+                    "minecraft:riptide", "minecraft:respiration"),
+            "Mods a catch with a Luck of the Sea III rod can also be, each at its rarity's chance (drops.common.chance, "
+                    + "drops.epic.chance or drops.legendary.chance)", FunkysConfig::enchantment);
     public static final F DROPS_FALLBACK_CHANCE = f("drops.fallback.chance", 0.10, 0, 1, "Chance a chest holds a mod for another mod's enchantment that has no drop source of its own (each such mod equally likely)", true);
     public static final B DROPS_FALLBACK_EVERY_CHEST = b("drops.fallback.every_chest", true, "Whether every container's loot (any loot table under chests/, other mods' included) can hold one. Off, only the listed chests can");
     public static final F DROPS_LOOTING_BONUS_PER_LEVEL = f("drops.looting_bonus_per_level", 0.4, 0, 100000, "Share of a tier's chance each Looting level adds (0.4 = +40% of it per level)", false);
@@ -792,6 +805,7 @@ public final class FunkysConfig {
     public static final F TUNING_CURSE_OF_DUPLICATION_CHANCE_PER_HEART = f("tuning.curse_of_duplication.chance_per_heart", 0.05, 0, 1, "Extra chance per heart of health it's missing", false);
     public static final F TUNING_CURSE_OF_DUPLICATION_MAX_CHANCE = f("tuning.curse_of_duplication.max_chance", 0.3, 0, 1, "Highest chance", false);
     public static final I TUNING_CURSE_OF_DUPLICATION_LIFETIME = ticks("tuning.curse_of_duplication.lifetime", 600, "How long a duplicate lasts");
+    public static final I TUNING_CURSE_OF_HOSTILITY_GOAT_RAM_COOLDOWN = ticks("tuning.curse_of_hostility.goat_ram_cooldown", 60, "Longest a goat waits between rams while a cursed player, wolf or horse is in sight (vanilla waits 30 seconds to 5 minutes)");
     public static final I TUNING_CURSE_OF_ENCUMBERMENT_SLOTS_PER_LEVEL = i("tuning.curse_of_encumberment.slots_per_level", 9, 0, 2147483647, "Inventory slots each level locks", false, 0);
     public static final F TUNING_CURSE_OF_GLUTTONY_EXHAUSTION_MULTIPLIER = f("tuning.curse_of_gluttony.exhaustion_multiplier", 2, 0, 100000, "How much faster you get hungry", false);
     public static final D TUNING_CURSE_OF_MAGNETISM_RANGE = d("tuning.curse_of_magnetism.range", 16, 0, 4096, "Range items are pulled from", false);
@@ -809,6 +823,7 @@ public final class FunkysConfig {
     public static final I TUNING_DRACONIC_OVERGUARD_DRAIN_INTERVAL = ticks("tuning.draconic_overguard.drain_interval", 25, "Time between drains while filling");
     public static final F TUNING_DRACONIC_OVERGUARD_DRAIN_AMOUNT = f("tuning.draconic_overguard.drain_amount", 1, 0, 100000, "Health each drain moves into the hearts", false);
     public static final I TUNING_DRACONIC_OVERGUARD_REFILL_DELAY = ticks("tuning.draconic_overguard.refill_delay", 300, "Time at full health, with the hearts used up, before they refill by themselves");
+    public static final F TUNING_DRACONIC_OVERGUARD_DRAGON_BREATH_HEALTH = f("tuning.draconic_overguard.dragon_breath_health", 6, 0, 100000, "Health a bottle of Dragon's Breath puts straight into the hearts (2 = 1 heart)", false);
     public static final I TUNING_EXPERIENCE_DISTILLATION_COMMON_XP = i("tuning.experience_distillation.common_xp", 1, 0, 2147483647, "Experience from common blocks", false, 0);
     public static final I TUNING_EXPERIENCE_DISTILLATION_RARE_XP = i("tuning.experience_distillation.rare_xp", 2, 0, 2147483647, "Experience from rare blocks", false, 0);
     public static final I TUNING_EXPERIENCED_HUNTER_FIRST_BONUS_PERCENT = i("tuning.experienced_hunter.first_bonus_percent", 25, 0, 2147483647, "Bonus XP percent at 10 kills, doubling every tenfold after", false, 0);

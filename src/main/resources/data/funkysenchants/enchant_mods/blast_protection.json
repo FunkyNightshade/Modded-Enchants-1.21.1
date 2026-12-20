@@ -10,7 +10,7 @@
     "funkysenchants:augmenting_protection"
   ],
   "description": [
-    "Increased resistance to explosions."
-  ],
-  "per_level": "+8% explosion protection"
+    "Increased resistance to explosions.",
+    "Per level: +8% explosion protection"
+  ]
 }

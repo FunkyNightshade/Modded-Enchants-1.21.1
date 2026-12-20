@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "More damage and XP against a mob type the more of it you've killed|Damage: +5% at 10 kills, +5% more every tenfold (+10% at 100, +15% at 1,000)|XP: +25% at 10 kills, doubling every tenfold (+50% at 100, +100% at 1,000)|Counts your kill statistics",
+      "text": "More damage and XP against a mob type the more of it you've killed|Damage: +5% at 10 kills, +5% more every tenfold (+10% at 100, +15% at 1,000)|XP: +25% at 10 kills, doubling every tenfold (+50% at 100, +100% at 1,000)",
       "items": ""
     },
     {
@@ -27,7 +27,7 @@
     },
     {
       "type": "funkysenchants:acquisition",
-      "text": "Your 100th, 1,000th, 10,000th... kill of any mob type: guaranteed"
+      "text": "Guaranteed drop on your 100th, 1,000th, 10,000th, etc... kill"
     }
   ]
 }

@@ -12,7 +12,7 @@
     "funkysenchants:light_footed"
   ],
   "description": [
-    "Crouch off of an edge enables one to walk in the air."
-  ],
-  "per_level": "+1 block over air"
+    "Crouch off of an edge enables one to walk in the air.",
+    "Per level: +1 block over air"
+  ]
 }

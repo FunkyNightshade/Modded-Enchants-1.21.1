@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": ["funkysenchants:draconic_overguard", "funkysenchants:mob_essence"],
   "description": [
-    "Extra hearts take damage before your health. Regeneration and Instant Health past full health fill them."
-  ],
-  "per_level": "+1 extra heart"
+    "Extra hearts take damage before your health. Regeneration and Instant Health past full health fill them.",
+    "Per level: +1 extra heart"
+  ]
 }

@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Increased damage when attacking from behind."
-  ],
-  "per_level": "+5% damage from behind"
+    "Increased damage when attacking from behind.",
+    "Per level: +5% damage from behind"
+  ]
 }

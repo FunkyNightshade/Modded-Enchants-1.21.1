@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Decreases durability usage."
-  ],
-  "per_level": "+1x durability"
+    "Decreases durability usage.",
+    "Per level: +1x durability"
+  ]
 }

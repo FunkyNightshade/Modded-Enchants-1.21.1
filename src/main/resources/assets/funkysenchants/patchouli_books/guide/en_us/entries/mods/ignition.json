@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "A shield's Fire Aspect: sets attackers on fire for 4 seconds × level|Goes off when the shield blocks a melee hit, and when it bashes a creature with Shield Bash|Arrows it blocks bounce off on fire, as a Flame bow's do",
+      "text": "Sets attackers on fire for 4 seconds × level|Arrows it blocks bounce off on fire",
       "items": ""
     },
     {

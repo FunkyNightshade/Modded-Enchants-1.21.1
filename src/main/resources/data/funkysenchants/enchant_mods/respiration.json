@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Increases the time the wearer can stay submerged."
-  ],
-  "per_level": "+15s of breath underwater"
+    "Increases the time the wearer can stay submerged.",
+    "Per level: +15s of breath underwater"
+  ]
 }

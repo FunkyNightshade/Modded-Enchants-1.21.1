@@ -43,7 +43,7 @@ import java.util.WeakHashMap;
 /**
  * Bow mod. On impact, a plain arrow sets off a tiny explosion that doesn't break blocks, and is used up by it.
  * A tipped or spectral arrow instead silently bursts its effect (Glowing, for spectral) over everything within
- * {@link #BURST_RADIUS} blocks, then carries on as a plain arrow that can still be picked up.
+ * {@link #BURST_RADIUS} blocks; one that lands in a block stays there as a plain arrow that can be picked up.
  */
 public final class ExplosiveArrowsEffect {
     public static final ResourceKey<Enchantment> EXPLOSIVE_ARROWS_KEY = ResourceKey.create(
@@ -117,18 +117,31 @@ public final class ExplosiveArrowsEffect {
             } else {
                 burst(level, arrow, arrowEffects(coating), coating.getColor(), impact);
             }
-            // Not used up: it goes on as a plain arrow, stuck where it landed or dropped where it hit
+            // Not used up when it lands in a block: it stays there as a plain arrow. One that hit a mob is gone, as in
+            // vanilla
             arrow.getSlot(0).set(new ItemStack(Items.ARROW));
-            if (arrow.isRemoved() && arrow.pickup == AbstractArrow.Pickup.ALLOWED) {
-                Vec3 at = impact.position();
-                level.addFreshEntity(new ItemEntity(level, at.x, at.y, at.z, new ItemStack(Items.ARROW)));
-            }
+            if (spectral && !arrow.isRemoved()) becomePlainArrow(level, arrow);
         } else {
             Vec3 at = impact.position();
             level.explode(arrow, level.damageSources().explosion(arrow, arrow.getOwner()), SPARE_ITEMS,
                     at.x, at.y, at.z, FunkysConfig.TUNING_EXPLOSIVE_ARROWS_EXPLOSION_POWER.get(), false, Level.ExplosionInteraction.NONE);
             arrow.discard();
         }
+    }
+
+    /**
+     * Swaps a spectral arrow that burst for a plain arrow in the same state (where it sits or flies, its owner,
+     * damage, pickup rules), so it looks like one and no longer makes what it hits glow.
+     */
+    private static void becomePlainArrow(ServerLevel level, AbstractArrow spectral) {
+        net.minecraft.nbt.CompoundTag state = new net.minecraft.nbt.CompoundTag();
+        spectral.saveWithoutId(state);
+        state.remove("UUID");
+        net.minecraft.world.entity.projectile.Arrow plain =
+                new net.minecraft.world.entity.projectile.Arrow(net.minecraft.world.entity.EntityType.ARROW, level);
+        plain.load(state);
+        spectral.discard();
+        level.addFreshEntity(plain);
     }
 
     static PotionContents coatingOf(AbstractArrow arrow) {

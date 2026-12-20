@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "15% × level chance to deal 1-5 damage back to attackers|Costs extra durability when it triggers|On a shield, it goes off when the shield blocks a melee hit, and when it bashes a creature with Shield Bash",
+      "text": "15% × level chance to deal 1-5 damage back to attackers|Costs extra durability when it triggers|Can now be equipped to shields",
       "items": ""
     },
     {

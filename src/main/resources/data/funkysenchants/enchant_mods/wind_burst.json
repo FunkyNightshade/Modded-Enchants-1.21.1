@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Smash attacks launch the user into the air."
-  ],
-  "per_level": "higher launch"
+    "Smash attacks launch the user into the air.",
+    "Per level: higher launch"
+  ]
 }

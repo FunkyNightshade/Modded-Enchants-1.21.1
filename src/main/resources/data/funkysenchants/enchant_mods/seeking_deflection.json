@@ -7,7 +7,7 @@
     "funkysenchants:shrapnel"
   ],
   "description": [
-    "Arrows blocked with this shield can fly back and curve towards whoever shot them."
-  ],
-  "per_level": "+25% chance to send an arrow back"
+    "Arrows blocked with this shield can fly back and curve towards whoever shot them.",
+    "Per level: +25% chance to send an arrow back"
+  ]
 }

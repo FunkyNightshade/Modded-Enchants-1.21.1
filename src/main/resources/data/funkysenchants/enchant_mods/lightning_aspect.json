@@ -7,11 +7,10 @@
     "minecraft:fire_aspect",
     "minecraft:sweeping_edge",
     "funkysenchants:deteriorating_aspect",
-    "funkysenchants:infecting_aspect"
-  ],
+    "funkysenchants:infecting_aspect", "funkysenchants:spectral_slash"],
   "description": [
     "Enemies are struck with lightning.",
-    "Lightning chains between enemies."
-  ],
-  "per_level": "lightning branches out to 2 more enemies"
+    "Lightning chains between enemies.",
+    "Per level: lightning branches out to 2 more enemies"
+  ]
 }

@@ -7,10 +7,9 @@
     "minecraft:fire_aspect",
     "funkysenchants:lightning_aspect",
     "funkysenchants:deteriorating_aspect",
-    "funkysenchants:infecting_aspect"
-  ],
+    "funkysenchants:infecting_aspect", "funkysenchants:spectral_slash"],
   "description": [
-    "Binds enemies when struck."
-  ],
-  "per_level": "2x chain time"
+    "Binds enemies when struck.",
+    "Per level: 2x chain time"
+  ]
 }

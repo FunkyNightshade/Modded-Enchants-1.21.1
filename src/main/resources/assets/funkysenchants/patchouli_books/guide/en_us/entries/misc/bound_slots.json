@@ -16,24 +16,34 @@
       "text": "When a curse is applied to equipment, the slot bearing the curse will also be bound."
     },
     {
-      "type": "funkysenchants:item_section",
+      "type": "funkysenchants:crafting_section",
       "title": "Unbinding Compound",
-      "item": "funkysenchants:unbinding_compound",
+      "slot0": "minecraft:nether_wart",
+      "slot1": "minecraft:fermented_spider_eye",
+      "slot2": "minecraft:blaze_powder",
+      "slot3": "minecraft:glow_ink_sac",
+      "slot4": "funkysenchants:cursing_potion",
+      "slot5": "minecraft:ghast_tear",
+      "slot6": "minecraft:glowstone_dust",
+      "slot7": "minecraft:rabbit_foot",
+      "slot8": "minecraft:phantom_membrane",
+      "result": "funkysenchants:unbinding_compound",
       "text": "To unbind a slot, there are two tools available. The first is the unbinding compound. This can be crafted, traded for from witches, or found in pillager outposts."
     },
     {
-      "type": "patchouli:crafting",
-      "recipe": "funkysenchants:unbinding_compound"
-    },
-    {
-      "type": "funkysenchants:item_section",
+      "type": "funkysenchants:crafting_section",
       "title": "Bound Cipher",
-      "item": "funkysenchants:bound_cipher",
+      "slot0": "minecraft:air",
+      "slot1": "minecraft:nether_star",
+      "slot2": "minecraft:air",
+      "slot3": "minecraft:netherite_ingot",
+      "slot4": "minecraft:ominous_trial_key",
+      "slot5": "minecraft:netherite_ingot",
+      "slot6": "minecraft:blaze_rod",
+      "slot7": "funkysenchants:cursing_potion",
+      "slot8": "minecraft:blaze_rod",
+      "result": "funkysenchants:bound_cipher",
       "text": "The other one is the bound cipher. The cipher can both bind and unbind slots."
-    },
-    {
-      "type": "patchouli:crafting",
-      "recipe": "funkysenchants:bound_cipher"
     },
     {
       "type": "funkysenchants:combine_simple",
@@ -45,7 +55,7 @@
     },
     {
       "type": "funkysenchants:item_section",
-      "title": "Protected from Cursing",
+      "title": "Curse Prevention",
       "item": "funkysenchants:cursing_splash_potion",
       "text": "Bound slots are protected from cursing."
     }

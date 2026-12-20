@@ -55,9 +55,18 @@
                       "text":  "These can be drunk, brewed into a splash potion, or used to make tipped arrows."
                   },
                   {
-                      "type":  "patchouli:crafting",
+                      "type":  "funkysenchants:crafting_section",
                       "title":  "Arrows of Cursing",
-                      "recipe":  "funkysenchants:cursing_arrow",
+                      "slot0":  "minecraft:arrow",
+                      "slot1":  "minecraft:arrow",
+                      "slot2":  "minecraft:arrow",
+                      "slot3":  "minecraft:arrow",
+                      "slot4":  "funkysenchants:cursing_splash_potion",
+                      "slot5":  "minecraft:arrow",
+                      "slot6":  "minecraft:arrow",
+                      "slot7":  "minecraft:arrow",
+                      "slot8":  "minecraft:arrow",
+                      "result":  "funkysenchants:cursing_arrow#8",
                       "text":  "Arrows of cursing bind a random curse to the equipment of whatever they hit."
                   }
               ]

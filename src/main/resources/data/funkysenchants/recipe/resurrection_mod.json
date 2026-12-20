@@ -1,9 +1,9 @@
 {
   "type": "funkysenchants:mod_shaped",
   "category": "misc",
-  "pattern": [" N ", "BPB", " T "],
+  "pattern": ["BNB", "NPN", "BNB"],
   "key": {
-    "N": { "item": "minecraft:nether_star" },
+    "N": { "item": "funkysenchants:nether_star_shard" },
     "B": { "item": "minecraft:dragon_breath" },
     "P": [
       {
@@ -20,8 +20,7 @@
           "minecraft:stored_enchantments": { "levels": { "funkysenchants:phoenix": 1 } }
         }
       }
-    ],
-    "T": { "item": "minecraft:totem_of_undying" }
+    ]
   },
   "result": {
     "id": "funkysenchants:enchant_mod",

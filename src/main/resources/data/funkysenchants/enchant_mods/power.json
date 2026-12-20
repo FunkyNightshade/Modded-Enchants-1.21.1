@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Bow damage is increased."
-  ],
-  "per_level": "+25% arrow damage"
+    "Bow damage is increased.",
+    "Per level: +25% arrow damage"
+  ]
 }

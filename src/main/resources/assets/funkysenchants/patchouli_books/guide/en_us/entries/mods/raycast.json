@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Arrows and thrown tridents fly in a straight line, ignoring gravity|A trident that hits nothing drops once it slows down, so it isn't left hanging in the air|Can't be combined with Homing",
+      "text": "Arrows and thrown tridents fly in a straight line, ignoring gravity",
       "items": ""
     },
     {

@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Arrows pass through walls."
-  ],
-  "per_level": "+1 block phased through"
+    "Arrows pass through walls.",
+    "Per level: +1 block phased through"
+  ]
 }

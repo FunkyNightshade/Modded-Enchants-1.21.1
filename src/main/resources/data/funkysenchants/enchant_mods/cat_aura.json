@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Instills terror within nearby creepers."
-  ],
-  "per_level": "+2 block radius"
+    "Instills terror within nearby creepers.",
+    "Per level: +2 block radius"
+  ]
 }

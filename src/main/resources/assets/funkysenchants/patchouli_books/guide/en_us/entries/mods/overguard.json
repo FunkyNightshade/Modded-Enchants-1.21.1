@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "A row of extra hearts, one per level (5 at level V), that takes damage before your health|Damage the hearts can't hold goes on to your health|Regeneration and Instant Health fill them with whatever they'd heal past full health|With Imbibition, empty extra hearts count as missing health, so potions are drunk to fill them without wasting any|The hearts are kept in the chestplate; taking the mod out loses them|Can't be combined with Draconic Overguard or Mob Essence",
+      "text": "Extra hearts, one per level|Can only be filled by Regeneration and Instant Health",
       "items": ""
     },
     {

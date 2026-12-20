@@ -7,7 +7,7 @@
     "funkysenchants:reaping"
   ],
   "description": [
-    "Drops from enemies are more bountiful."
-  ],
-  "per_level": "+1 max loot item"
+    "Drops from enemies are more bountiful.",
+    "Per level: +1 max loot item"
+  ]
 }

@@ -35,10 +35,16 @@ public final class ModDropsLootModifier extends LootModifier {
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
         int before = generatedLoot.size();
-        for (ModDropTier tier : ModDropTiers.ALL) {
-            generatedLoot.addAll(tier.roll(context));
+        // The ender dragon's mods roll once for each player at the fight
+        int rolls = isDragonKill(context)
+                ? Math.max(1, TaintedModDrops.playersAtFight(context, context.getParamOrNull(LootContextParams.THIS_ENTITY)))
+                : 1;
+        for (int roll = 0; roll < rolls; roll++) {
+            for (ModDropTier tier : ModDropTiers.ALL) {
+                generatedLoot.addAll(tier.roll(context));
+            }
+            ModDropTiers.rollFallback(context).ifPresent(generatedLoot::add);
         }
-        ModDropTiers.rollFallback(context).ifPresent(generatedLoot::add);
         generatedLoot.addAll(TaintedModDrops.roll(context));
         // Lucky Lure: only fished up with a rod that has both Lure and Luck of the Sea at their max level
         if (context.getQueriedLootTableId().getPath().startsWith("gameplay/fishing")
@@ -47,6 +53,16 @@ public final class ModDropsLootModifier extends LootModifier {
             ItemStack luckyLure = ModdedGear.modFor(net.minecraft.world.item.enchantment.Enchantments.LURE, 1);
             luckyLure.set(FunkysEnchants.SPECIAL_MOD.get(), SpecialModType.LUCKY_LURE);
             generatedLoot.add(luckyLure);
+        }
+        // A Luck of the Sea III rod can also fish up the sea's own mods, each at its rarity's chance
+        if (context.getQueriedLootTableId().getPath().startsWith("gameplay/fishing") && maxedFishingRod(context)) {
+            for (ResourceKey<Enchantment> key : FunkysConfig.DROPS_SPECIAL_LUCK_ROD_MODS.get()) {
+                if (!FunkysConfig.isModEnabled(key)) continue;
+                ItemStack mod = ModdedGear.modFor(key, 1);
+                if (context.getRandom().nextFloat() < rarityChance(mod, context.getLevel().registryAccess())) {
+                    generatedLoot.add(mod);
+                }
+            }
         }
         // A fished mod is the whole catch: it replaces the fish (or junk, or treasure) rather than coming with it
         if (generatedLoot.size() > before && context.getQueriedLootTableId().getPath().startsWith("gameplay/fishing")) {
@@ -115,12 +131,27 @@ public final class ModDropsLootModifier extends LootModifier {
         return java.util.Optional.of(stack);
     }
 
-    /** Lure III and Luck of the Sea III on the rod that made this catch. */
+    /** The drop chance of a mod's rarity tier: common, epic or legendary (a curse counts as common). */
+    static float rarityChance(ItemStack mod, @javax.annotation.Nullable net.minecraft.core.HolderLookup.Provider registries) {
+        return switch (ModRarity.of(mod, registries)) {
+            case EPIC -> FunkysConfig.EPIC_CHANCE.get();
+            case LEGENDARY -> FunkysConfig.LEGENDARY_CHANCE.get();
+            default -> FunkysConfig.COMMON_CHANCE.get();
+        };
+    }
+
+    /** Luck of the Sea III on the rod that made this catch. */
     private static boolean maxedFishingRod(LootContext context) {
         ItemStack rod = context.getParamOrNull(LootContextParams.TOOL);
         if (rod == null || rod.isEmpty()) return false;
-        return ModdedGear.netLevel(rod, net.minecraft.world.item.enchantment.Enchantments.LURE) >= 3
-                && ModdedGear.netLevel(rod, net.minecraft.world.item.enchantment.Enchantments.LUCK_OF_THE_SEA) >= 3;
+        return ModdedGear.netLevel(rod, net.minecraft.world.item.enchantment.Enchantments.LUCK_OF_THE_SEA) >= 3;
+    }
+
+    /** The ender dragon's own death loot. */
+    private static boolean isDragonKill(LootContext context) {
+        return context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof LivingEntity dragon
+                && dragon.getType() == net.minecraft.world.entity.EntityType.ENDER_DRAGON
+                && dragon.getLootTable().location().equals(context.getQueriedLootTableId());
     }
 
     /** A boss's own death loot, not blocks or other tables it rolls with itself as the entity. */

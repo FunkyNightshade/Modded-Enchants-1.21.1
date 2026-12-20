@@ -4,10 +4,15 @@
   "drain": 10,
   "drainPerLevel": 2,
   "incompatible": [
-    "minecraft:sweeping_edge"
+    "minecraft:sweeping_edge",
+    "minecraft:fire_aspect",
+    "funkysenchants:lightning_aspect",
+    "funkysenchants:imprisoning_aspect",
+    "funkysenchants:deteriorating_aspect",
+    "funkysenchants:infecting_aspect"
   ],
   "description": [
-    "Each swing generates a slash of spectral energy."
-  ],
-  "per_level": "+5 blocks of slash range"
+    "Each swing generates a slash of spectral energy.",
+    "Per level: +5 blocks of slash range"
+  ]
 }

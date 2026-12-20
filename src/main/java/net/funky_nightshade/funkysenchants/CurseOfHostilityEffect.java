@@ -33,7 +33,7 @@ public final class CurseOfHostilityEffect {
     @SubscribeEvent
     public void onMobJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide) return;
-        if (event.getEntity() instanceof Mob mob && isNeutral(mob)) {
+        if (event.getEntity() instanceof Mob mob && (isNeutral(mob) || isHunter(mob))) {
             mob.targetSelector.addGoal(0, new TargetCursedGoal<>(mob, Player.class));
             mob.targetSelector.addGoal(0, new TargetCursedGoal<>(mob, Wolf.class));
             mob.targetSelector.addGoal(0, new TargetCursedGoal<>(mob, net.minecraft.world.entity.animal.horse.AbstractHorse.class));
@@ -43,6 +43,40 @@ public final class CurseOfHostilityEffect {
             mob.targetSelector.addGoal(1, new TargetCursedGoal<>(mob, Wolf.class));
             mob.targetSelector.addGoal(1, new TargetCursedGoal<>(mob, net.minecraft.world.entity.animal.horse.AbstractHorse.class));
         }
+    }
+
+    /**
+     * Goats choose whom to ram with a brain rather than goals: PrepareRamNearestTargetMixin points them at a cursed
+     * target first, and here a goat with one in sight waits no longer than the configured cooldown between rams
+     * (instead of vanilla's 30 seconds to 5 minutes).
+     */
+    @SubscribeEvent
+    public void onGoatTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.animal.goat.Goat goat)
+                || goat.level().isClientSide || goat.tickCount % 20 != 0) return;
+        var brain = goat.getBrain();
+        int cooldown = brain.getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.RAM_COOLDOWN_TICKS).orElse(0);
+        int cap = FunkysConfig.TUNING_CURSE_OF_HOSTILITY_GOAT_RAM_COOLDOWN.get();
+        if (cooldown <= cap) return;
+        boolean cursedInSight = brain.getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
+                .map(visible -> visible.contains(target -> hasCurse(target)
+                        && !(target instanceof Player player && (player.isCreative() || player.isSpectator()))))
+                .orElse(false);
+        if (cursedInSight) {
+            brain.setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.RAM_COOLDOWN_TICKS, cap);
+        }
+    }
+
+    /**
+     * Mobs that never fight players but attack other creatures (snow golems pelt monsters; foxes, cats and ocelots
+     * hunt small animals): the curse makes them go for the cursed too. A tamed cat leaves its owner's alone, as any
+     * tamed mob does. (Axolotls hunt with a brain: AxolotlAttackablesSensorMixin.)
+     */
+    private static boolean isHunter(Mob mob) {
+        return mob instanceof net.minecraft.world.entity.animal.SnowGolem
+                || mob instanceof net.minecraft.world.entity.animal.Fox
+                || mob instanceof net.minecraft.world.entity.animal.Cat
+                || mob instanceof net.minecraft.world.entity.animal.Ocelot;
     }
 
     // Spiders, dolphins, llamas and pandas act neutral without implementing NeutralMob

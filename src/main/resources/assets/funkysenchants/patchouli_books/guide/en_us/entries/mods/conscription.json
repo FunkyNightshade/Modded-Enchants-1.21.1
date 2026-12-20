@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Right-click a zombie, skeleton or piglin that has Weakness with the helmet to make it yours|Right-click: follow, stay or wander; sneak + right-click: neutral, hostile or passive (fights nothing)|It fights what you hit and what hits you|It never despawns, even in Peaceful|Drop armor, weapons or shields on it to equip it|It blocks with a shield against melee and arrows|Drop a Reconstruction repair material on it to keep in a hidden slot|Its armor wears from hits and sunlight, as yours does; it's free again when the helmet breaks",
+      "text": "Conscript a weakened zombie, skeleton, or piglin with a conscription enchanted helmet|Right-click or shift right-click conscripts to change their behaviour|Equip them with gear by dropping it at their feet|Can hold onto reconstruction materials",
       "items": ""
     },
     {
@@ -22,7 +22,7 @@
     },
     {
       "type": "funkysenchants:acquisition",
-      "text": "Woodland Mansion chests|Stronghold chests|Vexes"
+      "text": "Woodland Mansion chests|Stronghold chests|Pillager Outpost chests|Vexes"
     }
   ]
 }

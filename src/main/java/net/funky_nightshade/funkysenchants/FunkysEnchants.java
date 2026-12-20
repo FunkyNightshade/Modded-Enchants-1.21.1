@@ -611,6 +611,7 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new StackStatus());
         NeoForge.EVENT_BUS.register(new HeatingEffect());
         NeoForge.EVENT_BUS.register(new ModdedGrindstone());
+        NeoForge.EVENT_BUS.register(new CapacityEviction());
         NeoForge.EVENT_BUS.register(new UnmoddedEnchantmentRemover());
         NeoForge.EVENT_BUS.register(new AnimalHusbandryEffect());
         NeoForge.EVENT_BUS.register(new ReapingEffect());
@@ -910,10 +911,35 @@ public class FunkysEnchants {
             net.minecraft.world.item.trading.MerchantOffer offer = enchanted.getOffer(trader, random);
             if (offer == null) return null;
             ItemStack plain = new ItemStack(offer.getResult().getItem());
+            maybeAddVillagerMod(trader, plain, random);
             return new net.minecraft.world.item.trading.MerchantOffer(
                     new net.minecraft.world.item.trading.ItemCost(Items.EMERALD, Math.min(baseCost, 64)),
                     plain, offer.getMaxUses(), offer.getXp(), offer.getPriceMultiplier());
         };
+    }
+
+    /**
+     * Now and then, gear a villager sells plain comes with one of the mods that villager's profession can sell
+     * (drops.trades.villagers.mods) that fits it, at level I and bound, so it's part of the item rather than a mod to
+     * take off.
+     */
+    private static void maybeAddVillagerMod(net.minecraft.world.entity.Entity trader, ItemStack gear,
+                                            net.minecraft.util.RandomSource random) {
+        if (!(trader instanceof net.minecraft.world.entity.npc.Villager villager)
+                || random.nextFloat() >= FunkysConfig.DROPS_TRADES_VILLAGERS_GEAR_MOD_CHANCE.get()) return;
+        ResourceLocation profession = net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION
+                .getKey(villager.getVillagerData().getProfession());
+        var lookup = villager.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        List<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>> fitting = new ArrayList<>();
+        for (FunkysConfig.VillagerTrade trade : FunkysConfig.VILLAGER_TRADES.get()) {
+            if (!trade.profession().equals(profession) || !FunkysConfig.isModEnabled(trade.mod())) continue;
+            lookup.get(trade.mod()).filter(holder -> ModdedGear.supports(holder, gear)).ifPresent(fitting::add);
+        }
+        if (fitting.isEmpty()) return;
+        var chosen = fitting.get(random.nextInt(fitting.size()));
+        gear.enchant(chosen, 1);
+        var key = chosen.unwrapKey().orElseThrow();
+        ModdedGear.installUnmoddedEnchantments(gear, lookup, true, key::equals);
     }
 
     public static java.util.Optional<TaintedMod> generateTaintedMod(net.minecraft.core.RegistryAccess registryAccess) {

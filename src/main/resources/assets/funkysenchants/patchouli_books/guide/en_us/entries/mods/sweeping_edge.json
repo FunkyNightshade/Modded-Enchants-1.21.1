@@ -21,8 +21,9 @@
       "item0": "minecraft:diamond_sword"
     },
     {
-      "type": "funkysenchants:acquisition",
-      "text": "Killing Husks"
+      "type": "funkysenchants:acquisition_trader",
+      "villager": "minecraft:wandering_trader{NoAI:1b}",
+      "name": "Wandering Trader (rare trade)"
     }
   ]
 }

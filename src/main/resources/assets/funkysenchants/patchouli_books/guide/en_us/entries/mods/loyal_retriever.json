@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Your wolf fetches items on the ground, one stack at a time|Fighting comes first; a sitting wolf doesn't fetch|Leaves items you threw alone",
+      "text": "Your wolf fetches items on the ground|Items thrown by the player are ignored",
       "items": ""
     },
     {

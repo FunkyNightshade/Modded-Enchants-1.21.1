@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Your nearest armored pet within 32 blocks takes a killing blow in your place|The pet dies instead (unless its own Phoenix or Resurrection saves it)|The mod isn't used up",
+      "text": "Your nearest armored pet within 32 blocks takes a killing blow in your place",
       "items": ""
     },
     {

@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "You never freeze: powder snow doesn't chill, slow or hurt you|Blocks all freezing damage|A piglin wearing it stays warm in the Overworld, never zombifies and never despawns|Piglins pick up chestplates, so you can drop one for them",
+      "text": "Immune to freezing|A piglin wearing it stays warm in the Overworld and never zombifies or despawns",
       "items": ""
     },
     {

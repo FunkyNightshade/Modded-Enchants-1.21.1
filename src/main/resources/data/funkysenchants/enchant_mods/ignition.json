@@ -7,7 +7,7 @@
     "minecraft:thorns"
   ],
   "description": [
-    "Sets melee attackers struck against this shield, and creatures bashed with it, on fire."
-  ],
-  "per_level": "+4 seconds of fire"
+    "Sets melee attackers struck against this shield, and creatures bashed with it, on fire.",
+    "Per level: +4 seconds of fire"
+  ]
 }

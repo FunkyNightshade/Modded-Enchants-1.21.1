@@ -13,13 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Arrows and thrown tridents curve toward the target nearest their flight path, within 32 blocks|They turn in an arc rather than snapping on|Gravity still pulls them down",
-      "items": ""
-    },
-    {
-      "type": "funkysenchants:summary_equips",
-      "title": "When Tainted",
-      "text": "As a negative trait, arrows and thrown tridents veer away from targets and toward your pets",
+      "text": "Arrows and thrown tridents curve toward the target nearest their flight path, within 32 blocks|Gravity still pulls them down",
       "items": ""
     },
     {
@@ -29,7 +23,7 @@
     },
     {
       "type": "funkysenchants:acquisition",
-      "text": "Killing Shulkers"
+      "text": "Killing Breezes|Trial Chamber loot"
     }
   ]
 }

@@ -11,7 +11,7 @@
     "minecraft:breach"
   ],
   "description": [
-    "Increases attack damage proportionally to blocks fallen."
-  ],
-  "per_level": "+0.5 damage per block fallen"
+    "Increases attack damage proportionally to blocks fallen.",
+    "Per level: +0.5 damage per block fallen"
+  ]
 }

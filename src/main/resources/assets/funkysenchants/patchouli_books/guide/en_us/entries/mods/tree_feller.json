@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Chopping a log fells the whole tree, bottom to top|Up to 512 logs, with its leaves|Each log costs durability; sneak to chop just one",
+      "text": "Chopping a log fells the whole tree|Up to 512 logs|Each log costs durability|Sneak to chop a single log",
       "items": ""
     },
     {

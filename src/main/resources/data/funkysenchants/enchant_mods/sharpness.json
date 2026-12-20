@@ -8,7 +8,7 @@
     "minecraft:bane_of_arthropods"
   ],
   "description": [
-    "Increases melee damage."
-  ],
-  "per_level": "+0.5 damage"
+    "Increases melee damage.",
+    "Per level: +0.5 damage"
+  ]
 }

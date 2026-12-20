@@ -12,7 +12,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.List;
 
-public record ModSettings(ResourceKey<Enchantment> enchantment, int maxLevel, int drain, int drainPerLevel, List<ResourceKey<Enchantment>> incompatible, List<String> description, List<Overlay> overlays, String perLevel, boolean bookDescription) {
+public record ModSettings(ResourceKey<Enchantment> enchantment, int maxLevel, int drain, int drainPerLevel, List<ResourceKey<Enchantment>> incompatible, List<String> description, List<Overlay> overlays, boolean bookDescription) {
     /** Point drain for a mod whose settings file leaves it out, or that has no settings file at all. */
     public static final int DEFAULT_DRAIN = 8;
     public static final int DEFAULT_DRAIN_PER_LEVEL = 2;
@@ -25,34 +25,27 @@ public record ModSettings(ResourceKey<Enchantment> enchantment, int maxLevel, in
             ResourceKey.codec(Registries.ENCHANTMENT).listOf().optionalFieldOf("incompatible", List.of()).forGetter(ModSettings::incompatible),
             Codec.STRING.listOf().optionalFieldOf("description", List.of()).forGetter(ModSettings::description),
             Overlay.CODEC.listOf().optionalFieldOf("overlays", List.of()).forGetter(ModSettings::overlays),
-            // A curt line on what each level adds, shown on the card (e.g. "+1 max loot item")
-            Codec.STRING.optionalFieldOf("per_level", "").forGetter(ModSettings::perLevel),
             // Whether the card may show the enchantment's own book description (see cardDescription)
             Codec.BOOL.optionalFieldOf("book_description", true).forGetter(ModSettings::bookDescription)
     ).apply(i, ModSettings::new));
 
     public ModSettings(ResourceKey<Enchantment> enchantment, int maxLevel, int drain, int drainPerLevel,
-                       List<ResourceKey<Enchantment>> incompatible, List<String> description, List<Overlay> overlays,
-                       String perLevel) {
-        this(enchantment, maxLevel, drain, drainPerLevel, incompatible, description, overlays, perLevel, true);
+                       List<ResourceKey<Enchantment>> incompatible, List<String> description, List<Overlay> overlays) {
+        this(enchantment, maxLevel, drain, drainPerLevel, incompatible, description, overlays, true);
     }
 
     public static final StreamCodec<ByteBuf, ModSettings> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
 
-    /** The card's description: {@code description}, then what each level adds, if the mod has more than one. */
-    public List<String> withPerLevel(List<String> description) {
-        description = cardDescription(description);
-        if (perLevel.isEmpty() || maxLevel <= 1) return description;
-        List<String> lines = new java.util.ArrayList<>(description);
-        lines.add("Per level: " + perLevel);
-        return lines;
+    /** The description's lines without its "Per level: ..." line, for a special mod borrowing another enchantment's. */
+    public static List<String> withoutPerLevel(List<String> description) {
+        return description.stream().filter(line -> !line.startsWith("Per level:")).toList();
     }
 
     /**
      * Picks between the description written for the mod and the enchantment's own book description: the book's by
      * default, this mod's when the config prefers it, and whichever one isn't empty either way.
      */
-    private List<String> cardDescription(List<String> written) {
+    public List<String> cardDescription(List<String> written) {
         List<String> book = bookDescription ? bookText() : List.of();
         if (book.isEmpty()) return written;
         if (written.isEmpty() || !FunkysConfig.PREFER_WRITTEN_DESCRIPTIONS.get()) return book;

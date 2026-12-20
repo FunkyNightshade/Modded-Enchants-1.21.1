@@ -11,7 +11,7 @@
     "minecraft:density"
   ],
   "description": [
-    "Reduces the effectiveness of enemy armor."
-  ],
-  "per_level": "-15% target armor"
+    "Reduces the effectiveness of enemy armor.",
+    "Per level: -15% target armor"
+  ]
 }
