@@ -517,7 +517,9 @@ public final class ConscriptionEffect {
         if (!piglin.getBrain().hasMemoryValue(MemoryModuleType.ADMIRING_ITEM)) return;
         piglin.getBrain().eraseMemory(MemoryModuleType.ADMIRING_ITEM);
         ItemStack held = piglin.getOffhandItem();
-        if (!held.isEmpty() && !held.is(Items.SHIELD) && !repairsOwnGear(piglin, held)) {
+        // Any shield it carries stays, other mods' included
+        if (!held.isEmpty() && !held.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHIELD_BLOCK)
+                && !repairsOwnGear(piglin, held)) {
             piglin.spawnAtLocation(held.copy());
             piglin.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
         }

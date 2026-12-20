@@ -2,7 +2,7 @@
     "name":  "book.funkysenchants.guide.misc.tainted_mods",
     "icon":  "funkysenchants:tainted_mod",
     "category":  "funkysenchants:misc",
-    "sortnum": 2,
+    "sortnum":  2,
     "read_by_default":  true,
     "pages":  [
                   {
@@ -25,24 +25,7 @@
                   {
                       "type":  "funkysenchants:text_section",
                       "title":  "Rerolling",
-                      "text":  "If a tainted mod\u0027s traits are not desired they can be rerolled. This is done using a tainted transmuter.$(br2)A tainted transmuter is obtained by first crafting a transmuter cage, then capturing a remnant."
-                  },
-                  {
-                      "type":  "patchouli:crafting",
-                      "recipe":  "funkysenchants:transmuter_cage"
-                  },
-                  {
-                      "type":  "funkysenchants:combine_simple",
-                      "title":  "Capturing a Remnant",
-                      "left":  "funkysenchants:transmuter_cage",
-                      "right":  "funkysenchants:remnant_spawn_egg",
-                      "result":  "funkysenchants:tainted_transmuter",
-                      "text":  "Right-click a remnant with a transmuter cage to trap it inside."
-                  },
-                  {
-                      "type":  "funkysenchants:transmuter_section",
-                      "title":  "Tainted Transmuter",
-                      "text":  "To reroll the card, first give the tainted transmuter lapis lazuli, then give it the tainted mod. The tainted transmuter can be renamed using a name tag and customized using dyes and armor trims."
+                      "text":  "If a tainted mod\u0027s traits are not desired they can be rerolled. This is done using a tainted transmuter."
                   },
                   {
                       "type":  "funkysenchants:model_section",

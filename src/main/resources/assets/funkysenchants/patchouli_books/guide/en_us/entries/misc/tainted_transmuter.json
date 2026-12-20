@@ -1,0 +1,56 @@
+{
+    "name":  "book.funkysenchants.guide.misc.tainted_transmuter",
+    "icon":  "funkysenchants:tainted_transmuter",
+    "category":  "funkysenchants:misc",
+    "sortnum":  3,
+    "read_by_default":  true,
+    "pages":  [
+                  {
+                      "type":  "funkysenchants:transmuter_still_section",
+                      "title":  "Tainted Transmuter",
+                      "text":  "The tainted transmuter is a useful tool to do various things relating to mods. Its primary function is to reroll tainted mods."
+                  },
+                  {
+                      "type":  "patchouli:text",
+                      "text":  "To do this, the transmuter must first have lapis lazuli and be given a tainted mod.$(br2)The first roll costs 1 lapis, then doubles every subsequent reroll to a maximum cost of 16 lapis."
+                  },
+                  {
+                      "type":  "funkysenchants:crafting_section",
+                      "title":  "Transmuter Cage",
+                      "slot0":  "minecraft:iron_bars",
+                      "slot1":  "minecraft:white_wool",
+                      "slot2":  "minecraft:iron_bars",
+                      "slot3":  "minecraft:iron_bars",
+                      "slot4":  "minecraft:netherite_scrap",
+                      "slot5":  "minecraft:iron_bars",
+                      "slot6":  "minecraft:iron_bars",
+                      "slot7":  "minecraft:iron_bars",
+                      "slot8":  "minecraft:iron_bars",
+                      "result":  "funkysenchants:transmuter_cage",
+                      "text":  "A tainted transmuter is obtained by first crafting a transmuter cage, then capturing a remnant."
+                  },
+                  {
+                      "type":  "funkysenchants:combine_simple",
+                      "title":  "Capturing a Remnant",
+                      "left":  "funkysenchants:transmuter_cage",
+                      "right":  "funkysenchants:remnant_spawn_egg",
+                      "result":  "funkysenchants:tainted_transmuter",
+                      "text":  "Right-click a remnant with a transmuter cage to trap it inside."
+                  },
+                  {
+                      "type":  "funkysenchants:transmuter_section",
+                      "title":  "Tainted Transmuter",
+                      "text":  "To reroll the card, first give the tainted transmuter lapis lazuli, then give it the tainted mod. The tainted transmuter can be renamed using a name tag and customized using dyes and armor trims."
+                  },
+                  {
+                      "type":  "funkysenchants:text_section",
+                      "title":  "Grinding Mods",
+                      "text":  "Although mods can be ground off on a grindstone as long as they are not bound, they can also be given to a Tainted Transmuter. The transmuter then breaks the mods into a higher yield of experience. Tainted mods cannot be ground in either case."
+                  },
+                  {
+                      "type":  "funkysenchants:text_section",
+                      "title":  "Feeding",
+                      "text":  "Tainted Transmuters do not need to eat in order to function. They do, however, have a hard time controlling themselves when it comes to sweets. If any sweets are available to them they may attempt to eat them."
+                  }
+              ]
+}

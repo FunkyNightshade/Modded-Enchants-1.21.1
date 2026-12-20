@@ -65,8 +65,11 @@ public enum TransmuterStatusProvider implements IBlockComponentProvider, IServer
             Component name = status.equals("transmuting")
                     ? Component.translatable("item.funkysenchants.tainted_mod") : mod.getHoverName();
             tooltip.append(elements.text(name.copy().withStyle(ChatFormatting.DARK_PURPLE)));
-            tooltip.append(elements.text(Component.translatable(LANG + "cost", data.getInt("Cost"))
-                    .withStyle(ChatFormatting.GRAY)));
+            // Only a tainted mod has a reroll cost; a mod handed over to grind doesn't
+            if (data.contains("Cost")) {
+                tooltip.append(elements.text(Component.translatable(LANG + "cost", data.getInt("Cost"))
+                        .withStyle(ChatFormatting.GRAY)));
+            }
         }
 
         tooltip.add(icon(elements, new ItemStack(Items.LAPIS_LAZULI)));
@@ -86,7 +89,8 @@ public enum TransmuterStatusProvider implements IBlockComponentProvider, IServer
 
     private static ChatFormatting statusColor(String status) {
         return switch (status) {
-            case "transmuting" -> ChatFormatting.LIGHT_PURPLE;
+            case "transmuting", "grinding" -> ChatFormatting.LIGHT_PURPLE;
+            case "awaiting_grind" -> ChatFormatting.GREEN;
             case "needs_lapis", "cant_transmute", "refusing" -> ChatFormatting.RED;
             case "sugar_rush" -> ChatFormatting.GOLD;
             case "idle" -> ChatFormatting.GRAY;

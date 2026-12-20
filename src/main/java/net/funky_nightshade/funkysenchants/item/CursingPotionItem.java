@@ -64,8 +64,10 @@ public class CursingPotionItem extends Item {
         List<ItemStack> targets = new ArrayList<>();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
+            // Shields and elytra, other mods' included: anything that blocks as a shield or glides as elytra
             boolean eligible = ModdedGear.isCursable(stack)
-                    || stack.getItem() instanceof ShieldItem || stack.getItem() instanceof ElytraItem;
+                    || stack.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHIELD_BLOCK)
+                    || stack.getItem() instanceof ElytraItem || stack.canElytraFly(player);
             if (eligible && ModdedGear.hasSlotForCurse(stack)
                     && !availableCurses(stack, player.level()).isEmpty()) {
                 targets.add(stack);

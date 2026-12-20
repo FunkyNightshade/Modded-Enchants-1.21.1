@@ -1,20 +1,20 @@
 {
   "variants": {
-    "color=white": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=orange": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=magenta": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=light_blue": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=yellow": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=lime": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=pink": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=gray": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=light_gray": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=cyan": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=purple": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=blue": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=brown": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=green": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=red": { "model": "funkysenchants:block/transmuter_cage" },
-    "color=black": { "model": "funkysenchants:block/transmuter_cage" }
+    "color=white": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=orange": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=magenta": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=light_blue": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=yellow": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=lime": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=pink": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=gray": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=light_gray": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=cyan": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=purple": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=blue": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=brown": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=green": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=red": { "model": "funkysenchants:block/tainted_transmuter" },
+    "color=black": { "model": "funkysenchants:block/tainted_transmuter" }
   }
 }

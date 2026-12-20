@@ -266,7 +266,7 @@ public final class TaintedNegativeEffects {
      * loses gravity and is multiplied by 0.98. Starting on the ground, the first tick's horizontal drag is the block's
      * friction instead. Both are linear in the starting speed, so stepping the physics once gives the answer.
      */
-    private static Vec3 launchVelocity(Player player, Vec3 offset, int ticks) {
+    static Vec3 launchVelocity(Player player, Vec3 offset, int ticks) {
         double groundDrag = player.onGround()
                 ? player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement())
                         .getFriction(player.level(), player.getBlockPosBelowThatAffectsMyMovement(), player)

@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.shrapnel",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:shrapnel'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 31,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:shrapnel",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "A blocked arrow has a 15%, 30% or 45% chance to burst on the shield|The burst sprays a shotgun blast of debris out the front of the shield, where you're facing|Each piece hits the first block or creature in its path, out to 8 blocks|Thrown tridents bounce off as normal",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:shield"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Skeletons"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.multishot",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:multishot'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 122,
+  "sortnum": 123,
   "read_by_default": true,
   "pages": [
     {

@@ -6,9 +6,18 @@
     "read_by_default":  true,
     "pages":  [
                   {
-                      "type":  "patchouli:crafting",
+                      "type":  "funkysenchants:crafting_section",
                       "title":  "Modding Bench",
-                      "recipe":  "funkysenchants:modding_bench_block",
+                      "slot0":  "minecraft:red_wool",
+                      "slot1":  "minecraft:red_wool",
+                      "slot2":  "minecraft:red_wool",
+                      "slot3":  "minecraft:stone_bricks",
+                      "slot4":  "funkysenchants:enchant_mod,funkysenchants:tainted_mod",
+                      "slot5":  "minecraft:stone_bricks",
+                      "slot6":  "minecraft:stone_bricks",
+                      "slot7":  "minecraft:gold_block",
+                      "slot8":  "minecraft:stone_bricks",
+                      "result":  "funkysenchants:modding_bench_block",
                       "text":  "The modding bench is how enchantments, or mods, are now applied to gear."
                   },
                   {
@@ -22,24 +31,29 @@
                       "text":  "Mod slots will appear around this slot with the enchantments that are currently equipped to the item."
                   },
                   {
-                      "type":  "patchouli:text",
+                      "type":  "funkysenchants:text_section",
                       "title":  "Modding Points",
                       "text":  "All gear comes with a set amount of modding points which determine how many mods can be equipped at one time.$(br2)More enchantments can be equipped to gear through two ways. The first is to apply drain reducers, and the second is to obtain a mod capacity upgrade in addition to a capacity augment."
                   },
                   {
-                      "type":  "funkysenchants:item_section",
+                      "type":  "funkysenchants:crafting_section",
                       "title":  "Reducing Drain",
-                      "item":  "funkysenchants:drain_reducer",
+                      "slot0":  "minecraft:air",
+                      "slot1":  "minecraft:ender_pearl",
+                      "slot2":  "minecraft:air",
+                      "slot3":  "minecraft:ender_pearl",
+                      "slot4":  "minecraft:diamond",
+                      "slot5":  "minecraft:ender_pearl",
+                      "slot6":  "minecraft:air",
+                      "slot7":  "minecraft:ender_pearl",
+                      "slot8":  "minecraft:air",
+                      "result":  "funkysenchants:drain_reducer#2",
                       "text":  "Drain reducers are applied within the modding bench by clicking on a mod slot. This permanently halves the drain of a mod within this slot."
                   },
                   {
                       "type":  "funkysenchants:bench_preview",
                       "state":  "reduced",
                       "text":  "A slot with a drain reducer applied is marked with an experience orb. Here the Sharpness slot drains half as much."
-                  },
-                  {
-                      "type":  "patchouli:crafting",
-                      "recipe":  "funkysenchants:drain_reducer"
                   },
                   {
                       "type":  "funkysenchants:smithing_upgrade",
@@ -56,8 +70,19 @@
                       "text":  "Using a smithing table, this diamond sword has its capacity increased to 40 modding points."
                   },
                   {
-                      "type":  "patchouli:crafting",
-                      "recipe":  "funkysenchants:capacity_augment"
+                      "type":  "funkysenchants:crafting_section",
+                      "title":  "Capacity Augment",
+                      "slot0":  "funkysenchants:nether_star_shard",
+                      "slot1":  "minecraft:netherite_scrap",
+                      "slot2":  "funkysenchants:nether_star_shard",
+                      "slot3":  "minecraft:netherite_scrap",
+                      "slot4":  "minecraft:ender_eye",
+                      "slot5":  "minecraft:netherite_scrap",
+                      "slot6":  "funkysenchants:nether_star_shard",
+                      "slot7":  "minecraft:netherite_scrap",
+                      "slot8":  "funkysenchants:nether_star_shard",
+                      "result":  "funkysenchants:capacity_augment",
+                      "text":  ""
                   }
               ]
 }

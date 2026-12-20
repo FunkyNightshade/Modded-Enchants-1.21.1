@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.tree_feller",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:tree_feller'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 139,
+  "sortnum": 140,
   "read_by_default": true,
   "pages": [
     {

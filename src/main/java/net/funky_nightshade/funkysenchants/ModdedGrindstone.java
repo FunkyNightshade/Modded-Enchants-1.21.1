@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 
 /**
  * The grindstone on modded gear: it grinds off the mods in unbound slots (and any stray enchantment no mod accounts
- * for, except curses), and never touches bound slots, which keep their mods and enchantments (unless the config has
+ * for, except curses), and never touches tainted mods or bound slots, which keep their mods and enchantments (unless the config has
  * it grind bound mods too, curses aside). The XP it gives is
  * worked out from what actually came off. Two pieces of modded gear can't be combined on it, since the result would
  * lose their mods.
@@ -39,7 +39,11 @@ public final class ModdedGrindstone {
             return;
         }
         ItemStack gear = top.isEmpty() ? bottom : top;
-        var lookup = CommonHooks.resolveLookup(Registries.ENCHANTMENT);
+        // In singleplayer CommonHooks returns the server's registry on the client thread too, and a client stack
+        // holding server enchantments can't be encoded, which disconnects the player
+        var lookup = net.neoforged.fml.util.thread.EffectiveSide.get().isClient()
+                ? net.neoforged.neoforge.client.ClientHooks.resolveLookup(Registries.ENCHANTMENT)
+                : CommonHooks.resolveLookup(Registries.ENCHANTMENT);
         if (lookup == null) {
             event.setCanceled(true);
             return;
@@ -53,7 +57,8 @@ public final class ModdedGrindstone {
         List<Integer> unbound = new ArrayList<>();
         for (int slot = 0; slot < before.size(); slot++) {
             ItemStack mod = before.get(slot);
-            if (mod.isEmpty()) continue;
+            // Tainted mods never come off at a grindstone, bound or not
+            if (mod.isEmpty() || mod.has(FunkysEnchants.TAINTED_MOD.get())) continue;
             if (!ModdedGear.isSlotBound(gear, slot)) {
                 after.set(slot, ItemStack.EMPTY);
             } else if (!keepBound && !isCurse(mod)) {
@@ -90,7 +95,10 @@ public final class ModdedGrindstone {
         return !stack.isEmpty() && ModdedGear.installedMods(stack).stream().anyMatch(mod -> !mod.isEmpty());
     }
 
-    /** As vanilla works it out, but only for the levels that came off: half their enchanting cost, rounded up. */
+    /**
+     * As vanilla works it out, but only for the levels that came off (curses never do): half their enchanting cost,
+     * rounded up, plus a random bonus of up to as much again.
+     */
     private static int experience(ItemStack before, ItemStack after) {
         ItemEnchantments was = EnchantmentHelper.getEnchantmentsForCrafting(before);
         ItemEnchantments now = EnchantmentHelper.getEnchantmentsForCrafting(after);
@@ -101,6 +109,8 @@ public final class ModdedGrindstone {
             int removed = entry.getIntValue() - now.getLevel(holder);
             if (removed > 0) cost += holder.value().getMinCost(removed);
         }
-        return cost <= 0 ? 0 : (int) Math.ceil(cost / 2.0);
+        if (cost <= 0) return 0;
+        int half = (int) Math.ceil(cost / 2.0);
+        return half + net.minecraft.util.RandomSource.create().nextInt(half);
     }
 }

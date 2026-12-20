@@ -38,7 +38,7 @@ import java.util.stream.Stream;
  * that share a vanilla enchantment go by their own names: {@code funkysenchants:berserkers_edge} and
  * {@code funkysenchants:lucky_lure}. The namespace can be left off ({@code /givemod @s spider_legs}) when only one
  * enchantment has that name. {@code /givemod <targets> tainted <gear> [traits]} gives a tainted mod (see
- * {@link #giveTainted}).
+ * {@link #giveTainted}), and {@code /givemod <targets> tainted} on its own a veiled one, still to be revealed.
  */
 public final class GiveModCommand {
     private static final DynamicCommandExceptionType UNKNOWN = new DynamicCommandExceptionType(
@@ -55,6 +55,9 @@ public final class GiveModCommand {
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.argument("targets", EntityArgument.players())
                         .then(Commands.literal("tainted")
+                                // On its own, a veiled one: unrevealed, its gear and traits rolled when it's first used
+                                .executes(context -> give(context,
+                                        new ItemStack(FunkysEnchants.TAINTED_MOD_ITEM.get())))
                                 .then(Commands.argument("gear", StringArgumentType.word())
                                         .suggests((context, builder) -> SharedSuggestionProvider.suggest(
                                                 taintedGear(context.getSource()), builder))

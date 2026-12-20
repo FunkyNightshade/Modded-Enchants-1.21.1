@@ -8,7 +8,7 @@
 		"0": "funkysenchants:block/modding_bench",
 		"neutral": "funkysenchants:block/modding_bench_neutral",
 		"cloth": "funkysenchants:block/modding_bench_cloth",
-		"particle": "funkysenchants:block/modding_bench"
+		"particle": "minecraft:block/stone_bricks"
 	},
 	"elements": [
 		{

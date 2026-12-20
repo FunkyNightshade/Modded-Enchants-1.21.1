@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.thorns",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:thorns'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 35,
+  "sortnum": 37,
   "read_by_default": true,
   "pages": [
     {
@@ -13,17 +13,18 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "15% × level chance to deal 1-4 damage back to attackers|Costs extra durability when it triggers",
+      "text": "15% × level chance to deal 1-5 damage back to attackers|Costs extra durability when it triggers|On a shield, it goes off when the shield blocks a melee hit, and when it bashes a creature with Shield Bash",
       "items": ""
     },
     {
-      "type": "funkysenchants:equips_6",
+      "type": "funkysenchants:equips_7",
       "item0": "minecraft:diamond_helmet",
       "item1": "minecraft:diamond_chestplate",
       "item2": "minecraft:diamond_leggings",
       "item3": "minecraft:diamond_boots",
       "item4": "minecraft:wolf_armor",
-      "item5": "minecraft:diamond_horse_armor"
+      "item5": "minecraft:diamond_horse_armor",
+      "item6": "minecraft:shield"
     },
     {
       "type": "funkysenchants:acquisition_villager",

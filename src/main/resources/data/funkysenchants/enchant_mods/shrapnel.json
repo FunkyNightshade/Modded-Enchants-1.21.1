@@ -1,0 +1,12 @@
+{
+  "enchantment": "funkysenchants:shrapnel",
+  "max_level": 3,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": [
+    "funkysenchants:seeking_deflection"
+  ],
+  "description": [
+    "Arrows blocked with this shield can burst into a spray of debris."
+  ]
+}

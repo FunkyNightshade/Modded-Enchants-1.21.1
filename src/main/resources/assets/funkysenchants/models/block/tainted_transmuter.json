@@ -1,0 +1,6 @@
+{
+  "parent": "funkysenchants:block/transmuter_cage",
+  "textures": {
+    "particle": "minecraft:block/netherite_block"
+  }
+}

@@ -132,7 +132,8 @@ public final class ModdedGear {
 
     /**
      * Whether this enchantment can go on this gear. Wolf armor takes exactly {@link #WOLF_ARMOR_ENCHANTMENTS} and
-     * horse armor {@link #HORSE_ARMOR_ENCHANTMENTS}; everything else follows the enchantment's own supported items.
+     * horse armor {@link #HORSE_ARMOR_ENCHANTMENTS}; everything else follows the enchantment's own supported items,
+     * plus Thorns on shields.
      */
     public static boolean supports(Holder<Enchantment> enchantment, ItemStack gear) {
         if (gear.is(Items.WOLF_ARMOR)) {
@@ -141,6 +142,9 @@ public final class ModdedGear {
         if (net.funky_nightshade.funkysenchants.ArmoredPets.isHorseArmor(gear)) {
             return enchantment.unwrapKey().map(HORSE_ARMOR_ENCHANTMENTS::contains).orElse(false);
         }
+        // Thorns goes on shields as well as armor (see ShieldRetaliationEffect)
+        if (enchantment.is(net.minecraft.world.item.enchantment.Enchantments.THORNS)
+                && gear.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHIELD_BLOCK)) return true;
         return enchantment.value().isSupportedItem(gear);
     }
 

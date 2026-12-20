@@ -2,11 +2,11 @@
     "name":  "book.funkysenchants.guide.curses.cursing",
     "icon":  "funkysenchants:cursing_potion",
     "category": "funkysenchants:misc",
-    "sortnum": 3,
+    "sortnum": 4,
     "read_by_default":  true,
     "pages":  [
                   {
-                      "type":  "patchouli:text",
+                      "type":  "funkysenchants:text_section",
                       "title":  "Cursing",
                       "text":  "In addition to adding a variety of curses to the game, this mod also expands on the ways curses are obtained. Curses can still be found on gear, but there are a few new ways that curses can be applied. There is a new effect that applies a randomized curse to a piece of equipment."
                   },

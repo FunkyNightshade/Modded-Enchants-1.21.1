@@ -40,12 +40,14 @@ public class TransmuterPreviewComponent implements ICustomComponent {
     private static final float YAW = -30F, PITCH = 20F;
     /** Pixels a block takes up. */
     private float blockSize = 40F;
+    /** False for the plain transmuter, as crafted, instead of a new random look every couple of seconds. */
+    private boolean cycle = true;
 
     private transient int x, y;
     private transient TransmuterItemRenderer renderer;
     private transient ItemStack shown = ItemStack.EMPTY;
     private transient int shownLook = -1;
-    private transient final RandomSource random = RandomSource.create();
+    private static final RandomSource RANDOM = RandomSource.create();
 
     @Override
     public void build(int componentX, int componentY, int pageNum) {
@@ -65,7 +67,7 @@ public class TransmuterPreviewComponent implements ICustomComponent {
         int look = context.getTicksInBook() / TICKS_PER_LOOK;
         if (look != shownLook || shown.isEmpty()) {
             shownLook = look;
-            shown = randomLook(level.registryAccess());
+            shown = cycle ? randomLook(level.registryAccess()) : new ItemStack(FunkysEnchants.TAINTED_TRANSMUTER_ITEM.get());
         }
         if (renderer == null) renderer = new TransmuterItemRenderer();
 
@@ -89,19 +91,19 @@ public class TransmuterPreviewComponent implements ICustomComponent {
     }
 
     /** A transmuter with a random cushion colour, skull and helmet trim. */
-    private ItemStack randomLook(HolderLookup.Provider registries) {
+    static ItemStack randomLook(HolderLookup.Provider registries) {
         ItemStack stack = new ItemStack(FunkysEnchants.TAINTED_TRANSMUTER_ITEM.get());
         DyeColor[] colors = DyeColor.values();
-        CageDye.setColor(stack, colors[random.nextInt(colors.length)]);
+        CageDye.setColor(stack, colors[RANDOM.nextInt(colors.length)]);
         RemnantSkin[] skins = RemnantSkin.values();
-        stack.set(FunkysEnchants.SKULL_SKIN.get(), skins[random.nextInt(skins.length)]);
+        stack.set(FunkysEnchants.SKULL_SKIN.get(), skins[RANDOM.nextInt(skins.length)]);
         List<Holder.Reference<TrimPattern>> patterns =
                 registries.lookupOrThrow(Registries.TRIM_PATTERN).listElements().toList();
         List<Holder.Reference<TrimMaterial>> materials =
                 registries.lookupOrThrow(Registries.TRIM_MATERIAL).listElements().toList();
         if (!patterns.isEmpty() && !materials.isEmpty()) {
-            stack.set(DataComponents.TRIM, new ArmorTrim(materials.get(random.nextInt(materials.size())),
-                    patterns.get(random.nextInt(patterns.size()))));
+            stack.set(DataComponents.TRIM, new ArmorTrim(materials.get(RANDOM.nextInt(materials.size())),
+                    patterns.get(RANDOM.nextInt(patterns.size()))));
         }
         return stack;
     }

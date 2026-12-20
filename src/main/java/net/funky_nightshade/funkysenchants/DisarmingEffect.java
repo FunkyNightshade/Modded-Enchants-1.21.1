@@ -37,16 +37,22 @@ public final class DisarmingEffect {
         Entity attackerEntity = source.getDirectEntity();
         if (!(attackerEntity instanceof LivingEntity attacker)) return;
 
-        // Only a player blocking with the shield
-        if (!(victim instanceof Player player) || !player.isUsingItem() || !player.getUseItem().is(Items.SHIELD)) return;
-        ItemStack gear = player.getUseItem();
+        // Only a player blocking with a shield (any shield, other mods' included)
+        if (!(victim instanceof Player player) || !player.isUsingItem()
+                || !player.getUseItem().canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHIELD_BLOCK)) return;
+        tryDisarm(player, player.getUseItem(), attacker);
+    }
 
-        int disarmingLevel = getDisarmingLevel(gear);
+    /**
+     * Rolls {@code shield}'s Disarming against {@code attacker}: a chance per level (5% by default, so 15% at level 3)
+     * to knock the item out of its main hand. For a melee hit on the raised shield, and a Shield Bash.
+     */
+    static void tryDisarm(Player player, ItemStack shield, LivingEntity attacker) {
+        int disarmingLevel = getDisarmingLevel(shield);
         if (disarmingLevel <= 0) return;
 
-        // A chance per level (5% by default, so 15% at level 3)
         double chance = disarmingLevel * FunkysConfig.TUNING_DISARMING_CHANCE_PER_LEVEL.get();
-        if (victim.getRandom().nextDouble() >= chance) return;
+        if (player.getRandom().nextDouble() >= chance) return;
 
         // Disarm the attacker: drop the item in their main hand
         ItemStack weapon = attacker.getMainHandItem();

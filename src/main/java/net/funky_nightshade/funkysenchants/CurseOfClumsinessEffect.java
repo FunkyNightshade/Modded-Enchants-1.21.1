@@ -91,7 +91,7 @@ public final class CurseOfClumsinessEffect {
                 || !event.getBlocked() || !player.isUsingItem()) return;
 
         InteractionHand hand = player.getUsedItemHand();
-        if (player.getItemInHand(hand).getItem() instanceof ShieldItem) dropOnChance(player, hand);
+        if (isShield(player.getItemInHand(hand))) dropOnChance(player, hand);
     }
 
     private static boolean changesBlock(PlayerInteractEvent.RightClickBlock event) {
@@ -108,8 +108,13 @@ public final class CurseOfClumsinessEffect {
 
     private static boolean tryDrop(Player player, InteractionHand hand) {
         // Shields have their own trigger, so raising one or swinging it does nothing
-        if (player.getItemInHand(hand).getItem() instanceof ShieldItem) return false;
+        if (isShield(player.getItemInHand(hand))) return false;
         return dropOnChance(player, hand);
+    }
+
+    /** Any shield, other mods' included: anything that blocks as one. */
+    private static boolean isShield(ItemStack stack) {
+        return stack.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHIELD_BLOCK);
     }
 
     private static boolean dropOnChance(Player player, InteractionHand hand) {

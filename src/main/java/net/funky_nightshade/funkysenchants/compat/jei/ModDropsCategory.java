@@ -132,6 +132,7 @@ final class ModDropsCategory implements IRecipeCategory<ModDropInfo> {
         if (source.equals("cobweb")) return Optional.of(new ItemStack(Items.COBWEB));
         if (source.equals("behind_block")) return Optional.of(new ItemStack(Items.STONE));
         if (source.equals("hundredth_kill")) return Optional.of(new ItemStack(Items.SKELETON_SKULL));
+        if (source.equals("spectral_arrow")) return Optional.of(new ItemStack(Items.SPECTRAL_ARROW));
         if (source.equals("lightning")) return Optional.of(new ItemStack(Items.LIGHTNING_ROD));
         if (source.contains("buried_treasure")) return Optional.of(new ItemStack(Items.HEART_OF_THE_SEA));
         if (source.contains("bastion")) return Optional.of(new ItemStack(Items.GILDED_BLACKSTONE));

@@ -158,6 +158,14 @@ public class TaintedTransmuterBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
+        // Holding a mod handed over to grind: right-clicking again grinds it, sneaking takes it back
+        if (level.getBlockEntity(pos) instanceof TaintedTransmuterEntity offering && offering.isOffering()) {
+            if (!level.isClientSide) {
+                if (player.isSecondaryUseActive()) offering.returnOffered(player);
+                else offering.startGrind();
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         // Sneaking calls off a roll under way, handing the mod back as it was
         if (player.isSecondaryUseActive() && level.getBlockEntity(pos) instanceof TaintedTransmuterEntity rolling
                 && rolling.isRolling()) {

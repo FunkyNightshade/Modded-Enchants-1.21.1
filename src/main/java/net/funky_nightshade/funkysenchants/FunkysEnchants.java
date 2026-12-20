@@ -634,6 +634,9 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new SpectralSlashEffect());
         NeoForge.EVENT_BUS.register(new HomingEffect());
         NeoForge.EVENT_BUS.register(new SeekingDeflectionEffect());
+        NeoForge.EVENT_BUS.register(new ShrapnelEffect());
+        NeoForge.EVENT_BUS.register(new ShieldBashEffect());
+        NeoForge.EVENT_BUS.register(new ShieldRetaliationEffect());
         NeoForge.EVENT_BUS.register(new SpotterEffect());
         NeoForge.EVENT_BUS.register(new ExplosiveArrowsEffect());
         NeoForge.EVENT_BUS.register(new ResidualHarmEffect());

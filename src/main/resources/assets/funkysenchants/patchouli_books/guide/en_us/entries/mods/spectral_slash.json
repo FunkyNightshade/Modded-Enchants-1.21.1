@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.spectral_slash",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:spectral_slash'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 133,
+  "sortnum": 134,
   "read_by_default": true,
   "pages": [
     {

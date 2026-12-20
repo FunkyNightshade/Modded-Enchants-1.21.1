@@ -6,7 +6,7 @@
 	"texture_size": [64, 64],
 	"textures": {
 		"0": "funkysenchants:block/modding_bench",
-		"particle": "funkysenchants:block/modding_bench"
+		"particle": "minecraft:block/stone_bricks"
 	},
 	"elements": [
 		{

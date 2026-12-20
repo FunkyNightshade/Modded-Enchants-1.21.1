@@ -86,6 +86,8 @@ public final class ConditionalModDrops {
     private static final ResourceKey<Enchantment> PHASE = PhaseEffect.PHASE_KEY;
 
     private static final ResourceKey<Enchantment> RECONSTRUCTION = key("reconstruction");
+    private static final ResourceKey<Enchantment> TRACER = key("tracer");
+    private static final ResourceKey<Enchantment> FEATHER_FALLING = net.minecraft.world.item.enchantment.Enchantments.FEATHER_FALLING;
 
     // The mods villagers can sell, by profession, are in the config (drops.trades.villagers.mods)
 
@@ -146,6 +148,15 @@ public final class ConditionalModDrops {
         }
         if (source.getEntity() instanceof Player killer && !firedWithPhase(source) && isBlockBetween(killer, victim)) {
             maybeDrop(event, PHASE, FunkysConfig.DROPS_CONDITIONAL_PHASE_CHANCE.get());
+        }
+        // A chicken caught by a wolf mid-flap, off the ground and out of the water
+        if (victim instanceof net.minecraft.world.entity.animal.Chicken && !victim.onGround() && !victim.isInWater()
+                && source.getEntity() instanceof net.minecraft.world.entity.animal.Wolf) {
+            maybeDrop(event, FEATHER_FALLING, FunkysConfig.DROPS_CONDITIONAL_FEATHER_FALLING_CHANCE.get());
+        }
+        // Any mob killed by a spectral arrow, whoever shot it
+        if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.SpectralArrow) {
+            maybeDrop(event, TRACER, FunkysConfig.DROPS_CONDITIONAL_TRACER_CHANCE.get());
         }
         if (victim instanceof IronGolem && source.getEntity() instanceof Player killer
                 && victim.getPersistentData().getList(REPAIRED_BY_TAG, Tag.TAG_INT_ARRAY)
@@ -344,6 +355,9 @@ public final class ConditionalModDrops {
                 info(false, "lightning", LIGHTNING_ASPECT, FunkysConfig.DROPS_CONDITIONAL_LIGHTNING_ASPECT_CHANCE.get(), null),
                 info(false, "behind_block", PHASE, FunkysConfig.DROPS_CONDITIONAL_PHASE_CHANCE.get(), "no_phase_arrow"),
                 info(true, "iron_golem", RECONSTRUCTION, FunkysConfig.DROPS_CONDITIONAL_RECONSTRUCTION_CHANCE.get(), "repaired"),
+                new ModDropInfo(false, "spectral_arrow", ModdedGear.modFor(TRACER, 1),
+                        FunkysConfig.DROPS_CONDITIONAL_TRACER_CHANCE.get(), "common", null),
+                info(true, "chicken", FEATHER_FALLING, FunkysConfig.DROPS_CONDITIONAL_FEATHER_FALLING_CHANCE.get(), "wolf_in_flight"),
                 new ModDropInfo(false, "hundredth_kill", ModdedGear.modFor(ExperiencedHunterEffect.KEY, 1), 1.0F,
                         "legendary", null));
     }

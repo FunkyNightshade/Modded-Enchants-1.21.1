@@ -1,6 +1,8 @@
 package net.funky_nightshade.funkysenchants.block.entity;
 
 import net.funky_nightshade.funkysenchants.ModAdvancements;
+import net.funky_nightshade.funkysenchants.FunkysConfig;
+import net.funky_nightshade.funkysenchants.ModRarity;
 import net.funky_nightshade.funkysenchants.FunkysEnchants;
 import net.funky_nightshade.funkysenchants.RemnantSkin;
 import net.funky_nightshade.funkysenchants.TaintedMod;
@@ -92,7 +94,27 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
     private static final String DONE_TAG = FunkysEnchants.MODID + ":transmuted";
     private static final String NEEDS_LAPIS_TAG = FunkysEnchants.MODID + ":transmuter_needs_lapis";
 
-    private enum State { IDLE, FETCH, RETURN, ROLL, SHAKE, RUSH, DRINK, REFUSE, CAKE, NIBBLE }
+    // (new states go on the end: the state is saved by its position)
+    private enum State { IDLE, FETCH, RETURN, ROLL, SHAKE, RUSH, DRINK, REFUSE, CAKE, NIBBLE, OFFER, GRIND }
+
+    // Grinding a mod handed to it (not a tainted one, which it rerolls): holds it in its mouth (OFFER) until it's
+    // right-clicked again, then takes GRIND_SMALL_BITES small bites, each with a fox's bite, and one big one,
+    // tipping its head up and chomping down: the mod is gone on the big chomp, and it shoots out XP by the mod's
+    // rarity once it's done
+    private static final int GRIND_SMALL_BITES = 3;
+    private static final int GRIND_SMALL_BITE_TICKS = 6;
+    private static final int GRIND_SMALL_CHOMP_TICK = 4;
+    // How far a small bite tips and bobs, as a share of the big one
+    private static final float GRIND_SMALL_BITE_SCALE = 0.35F;
+    private static final int GRIND_BITES_END = GRIND_SMALL_BITES * GRIND_SMALL_BITE_TICKS;
+    private static final int GRIND_MUNCH_TICKS = 10;
+    // How far into the big bite it chomps down
+    private static final int GRIND_CHOMP_TICK = 7;
+    private static final int GRIND_VANISH_TICKS = GRIND_BITES_END + GRIND_CHOMP_TICK;
+    private static final int GRIND_SETTLE_TICKS = 4;
+    private static final int GRIND_TICKS = GRIND_BITES_END + GRIND_MUNCH_TICKS + GRIND_SETTLE_TICKS;
+    private static final float GRIND_MUNCH_TIP = 25.0F * Mth.DEG_TO_RAD;
+    private static final double GRIND_MUNCH_BOB = 0.08;
 
     // Potions: it drinks swiftness and slowness, which speed up and slow down its rerolls, and milk, which clears them.
     // Drinks for DRINK_TICKS with its head tipped back, gulping every DRINK_GULP_TICKS, then holds the empty bottle or
@@ -223,6 +245,8 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
     /** While rolling: the mod as it was handed over, and the lapis paid, both given back if the roll is called off. */
     private ItemStack beforeRoll = ItemStack.EMPTY;
     private int rollPaid;
+    /** While grinding: the XP it'll shoot out, worked out when it starts. */
+    private int grindXp;
     // What the head shows in its mouth on the way back
     private ItemStack carried = ItemStack.EMPTY;
     // Who threw the mod being rolled, for the advancement
@@ -331,6 +355,8 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
             }
             case CAKE -> table.tickCake(level);
             case NIBBLE -> table.tickNibble(level);
+            case OFFER -> { }
+            case GRIND -> table.tickGrind(level);
         }
     }
 
@@ -606,6 +632,11 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
         }
         if (heldMod.isEmpty()) {
             setState(State.IDLE);
+            return;
+        }
+        // A mod to grind: held until it's right-clicked again
+        if (isGrindableMod(heldMod)) {
+            setState(State.OFFER);
             return;
         }
 
@@ -1182,7 +1213,134 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
 
     /** Whether {@code stack} is something that can be handed to the skull directly. */
     public static boolean accepts(ItemStack stack) {
-        return stack.is(Items.LAPIS_LAZULI) || isRollableMod(stack);
+        return stack.is(Items.LAPIS_LAZULI) || isRollableMod(stack) || isGrindableMod(stack);
+    }
+
+    /** A mod (curses included, but not a tainted one) it will grind down to XP; only ever handed over, never fetched. */
+    private static boolean isGrindableMod(ItemStack stack) {
+        return stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) && stack.has(FunkysEnchants.ENCHANT_MOD.get())
+                && !stack.has(FunkysEnchants.TAINTED_MOD.get());
+    }
+
+    /** Whether it's holding a mod handed over to grind, waiting to be right-clicked again. */
+    public boolean isOffering() {
+        return state == State.OFFER;
+    }
+
+    /** Starts grinding the mod it's holding: a few bites and a big one, then XP by the mod's rarity. */
+    public void startGrind() {
+        if (state != State.OFFER || heldMod.isEmpty()) return;
+        grindXp = grindExperience(heldMod, level.registryAccess(), level.random);
+        setState(State.GRIND);
+    }
+
+    /**
+     * What grinding a mod gives, by rarity, as configured (by default common 10-15, epic 20-30, legendary 40-50, and
+     * a curse anywhere from 10 to 100).
+     */
+    private static int grindExperience(ItemStack mod, HolderLookup.Provider registries, RandomSource random) {
+        return switch (ModRarity.of(mod, registries)) {
+            case COMMON -> between(random, FunkysConfig.GRIND_XP_MIN_COMMON.get(), FunkysConfig.GRIND_XP_MAX_COMMON.get());
+            case EPIC -> between(random, FunkysConfig.GRIND_XP_MIN_EPIC.get(), FunkysConfig.GRIND_XP_MAX_EPIC.get());
+            case LEGENDARY -> between(random, FunkysConfig.GRIND_XP_MIN_LEGENDARY.get(), FunkysConfig.GRIND_XP_MAX_LEGENDARY.get());
+            case CURSE -> between(random, FunkysConfig.GRIND_XP_MIN_CURSE.get(), FunkysConfig.GRIND_XP_MAX_CURSE.get());
+        };
+    }
+
+    /** A random amount from {@code min} to {@code max}, either way round if they were set backwards. */
+    private static int between(RandomSource random, int min, int max) {
+        return random.nextIntBetweenInclusive(Math.min(min, max), Math.max(min, max));
+    }
+
+    /** Hands the mod it's holding to grind back to {@code player}, ungrinded. */
+    public void returnOffered(Player player) {
+        if (state != State.OFFER) return;
+        player.getInventory().placeItemBackInInventory(heldMod);
+        heldMod = ItemStack.EMPTY;
+        roller = null;
+        level.playSound(null, getBlockPos(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.3F,
+                ((level.random.nextFloat() - level.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+        setState(State.IDLE);
+    }
+
+    private void tickGrind(Level level) {
+        Vec3 at = headCenter();
+        // A bite, and a few crumbs of the mod, from each small bite
+        if (stateTicks < GRIND_BITES_END && stateTicks % GRIND_SMALL_BITE_TICKS == GRIND_SMALL_CHOMP_TICK
+                && !heldMod.isEmpty()) {
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.FOX_BITE, SoundSource.BLOCKS, 0.6F,
+                    1.1F + level.random.nextFloat() * 0.2F);
+            if (level instanceof ServerLevel server) {
+                server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, heldMod), at.x, at.y - 0.2, at.z,
+                        3, 0.08, 0.04, 0.08, 0.03);
+            }
+        }
+        // Chomps the mod down on the big bite: a burst of bits of it, and it's gone from its mouth
+        if (stateTicks == GRIND_VANISH_TICKS && !heldMod.isEmpty()) {
+            if (level instanceof ServerLevel server) {
+                server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, heldMod), at.x, at.y - 0.2, at.z,
+                        12, 0.1, 0.05, 0.1, 0.05);
+            }
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 0.8F,
+                    0.8F + level.random.nextFloat() * 0.4F);
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.FOX_BITE, SoundSource.BLOCKS, 1.0F,
+                    0.8F + level.random.nextFloat() * 0.1F);
+            heldMod = ItemStack.EMPTY;
+            carried = ItemStack.EMPTY;
+            setChanged();
+        }
+        if (stateTicks >= GRIND_TICKS) {
+            shootXp(level, grindXp);
+            grindXp = 0;
+            roller = null;
+            finishBusy();
+        }
+    }
+
+    /** Shoots {@code xp} out of its mouth as a spray of orbs, toward the nearest player (or the way it faces). */
+    private void shootXp(Level level, int xp) {
+        if (xp <= 0) return;
+        Vec3 from = headCenter();
+        Player target = level.getNearestPlayer(from.x, from.y, from.z, SPIT_RANGE, false);
+        Vec3 dir = target == null ? Vec3.ZERO : new Vec3(target.getX() - from.x, 0.0, target.getZ() - from.z);
+        if (dir.lengthSqr() < 1.0E-4) dir = facing(aimYaw);
+        dir = dir.normalize();
+        Vec3 mouth = from.add(dir.scale(0.3)).add(0.0, -0.1, 0.0);
+        RandomSource random = level.random;
+        while (xp > 0) {
+            int value = net.minecraft.world.entity.ExperienceOrb.getExperienceValue(xp);
+            xp -= value;
+            net.minecraft.world.entity.ExperienceOrb orb =
+                    new net.minecraft.world.entity.ExperienceOrb(level, mouth.x, mouth.y, mouth.z, value);
+            orb.setDeltaMovement(dir.x * 0.25 + random.triangle(0.0, 0.08), 0.2 + random.nextDouble() * 0.1,
+                    dir.z * 0.25 + random.triangle(0.0, 0.08));
+            level.addFreshEntity(orb);
+        }
+        level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.5F,
+                0.6F + random.nextFloat() * 0.2F);
+    }
+
+    /**
+     * Where the head is in its bites, {@code ticks} into grinding: the small bites, then the big one (see
+     * {@link #bite}).
+     */
+    private static float munch(float ticks) {
+        if (ticks <= 0.0F) return 0.0F;
+        if (ticks < GRIND_BITES_END) {
+            return GRIND_SMALL_BITE_SCALE * bite(ticks % GRIND_SMALL_BITE_TICKS, GRIND_SMALL_BITE_TICKS, GRIND_SMALL_CHOMP_TICK);
+        }
+        return bite(ticks - GRIND_BITES_END, GRIND_MUNCH_TICKS, GRIND_CHOMP_TICK);
+    }
+
+    /**
+     * One bite, {@code p} ticks into one lasting {@code length}: rising from 0 to 1 as it tips up, snapping down past
+     * level (to -0.4) in a tick on the chomp at {@code chomp}, then settling back to 0.
+     */
+    private static float bite(float p, int length, int chomp) {
+        if (p <= 0.0F || p >= length) return 0.0F;
+        if (p < chomp) return Mth.sin(Mth.HALF_PI * p / chomp);
+        if (p < chomp + 1) return Mth.lerp(p - chomp, 1.0F, -0.4F);
+        return Mth.lerp((p - chomp - 1) / (length - chomp - 1), -0.4F, 0.0F);
     }
 
     /**
@@ -1194,7 +1352,7 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
             int taken = Math.min(stack.getCount(), MAX_LAPIS - lapis);
             lapis += taken;
             stack.consume(taken, player);
-        } else if (isRollableMod(stack) && heldMod.isEmpty()) {
+        } else if ((isRollableMod(stack) || isGrindableMod(stack)) && heldMod.isEmpty()) {
             heldMod = stack.copyWithCount(1);
             stack.consume(1, player);
             roller = player.getUUID();
@@ -1229,6 +1387,8 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
             case RUSH -> "sugar_rush";
             case DRINK -> "drinking";
             case REFUSE -> "refusing";
+            case OFFER -> "awaiting_grind";
+            case GRIND -> "grinding";
         };
         tag.putString("Status", status);
         if (state == State.SHAKE && shakeNeeds > 0) tag.putInt("Needs", shakeNeeds);
@@ -1236,7 +1396,7 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
         tag.putInt("MaxLapis", MAX_LAPIS);
         if (!heldMod.isEmpty()) {
             tag.put("Mod", heldMod.save(registries));
-            tag.putInt("Cost", rerollCost(heldMod));
+            if (isRollableMod(heldMod)) tag.putInt("Cost", rerollCost(heldMod));
         }
         if ((state == State.DRINK || state == State.REFUSE) && !drinking.isEmpty()) {
             tag.put("Drinking", drinking.save(registries));
@@ -1289,7 +1449,11 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
         if (!heldMod.isEmpty()) {
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), heldMod);
             heldMod = ItemStack.EMPTY;
+        } else if (state == State.GRIND && grindXp > 0 && level instanceof ServerLevel server) {
+            // Already ground: the XP it was about to shoot out spills where it stood
+            net.minecraft.world.entity.ExperienceOrb.award(server, Vec3.atCenterOf(pos), grindXp);
         }
+        grindXp = 0;
         // A potion it hadn't started on, or hadn't finished
         ItemStack undrunk = !pendingDrink.isEmpty() ? pendingDrink
                 : (state == State.DRINK && stateTicks < DRINK_TICKS) || state == State.REFUSE ? drinking
@@ -1305,8 +1469,11 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
         this.state = state;
         stateTicks = 0;
         // Keeps the mod in its mouth while rolling or refusing it, until it's spat out
-        if (state == State.ROLL || state == State.SHAKE) carried = heldMod.copy();
-        else if (state == State.IDLE) carried = ItemStack.EMPTY;
+        if (state == State.ROLL || state == State.SHAKE || state == State.OFFER || state == State.GRIND) {
+            carried = heldMod.copy();
+        } else if (state == State.IDLE) {
+            carried = ItemStack.EMPTY;
+        }
         // Only a roll under way can be called off
         if (state != State.ROLL) {
             beforeRoll = ItemStack.EMPTY;
@@ -1315,8 +1482,8 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
         if (state != State.FETCH) targetId = -1;
         if (state != State.CAKE && state != State.NIBBLE) cakePos = null;
         // Everything that ends in a throw picks where it'll throw if nobody's about, so it can face there meanwhile
-        if ((state == State.ROLL || state == State.SHAKE || state == State.REFUSE || state == State.DRINK)
-                && level != null && !level.isClientSide) {
+        if ((state == State.ROLL || state == State.SHAKE || state == State.REFUSE || state == State.DRINK
+                || state == State.OFFER) && level != null && !level.isClientSide) {
             aimYaw = pickAimYaw(level);
         }
         sync();
@@ -1474,6 +1641,7 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
             tag.put("BeforeRoll", beforeRoll.save(registries));
             tag.putInt("RollPaid", rollPaid);
         }
+        if (state == State.GRIND && grindXp > 0) tag.putInt("GrindXp", grindXp);
         // The item it was after won't have the same id after a reload, so it heads home instead; a sugar rush is
         // over by the time anyone comes back
         State saved = state == State.FETCH || state == State.CAKE || state == State.NIBBLE ? State.RETURN : state == State.RUSH ? State.IDLE : state;
@@ -1503,6 +1671,8 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
         beforeRoll = tag.contains("BeforeRoll")
                 ? ItemStack.parseOptional(registries, tag.getCompound("BeforeRoll")) : ItemStack.EMPTY;
         rollPaid = tag.getInt("RollPaid");
+        // Only in the saved data, never sent to clients
+        if (tag.contains("GrindXp")) grindXp = tag.getInt("GrindXp");
         State[] states = State.values();
         state = states[Mth.clamp(tag.getInt("State"), 0, states.length - 1)];
         stateTicks = tag.getInt("StateTicks");
@@ -1620,8 +1790,9 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
                 return SPIT_LOOK_STIFFNESS;
             }
         }
-        if (state == State.ROLL || state == State.SHAKE || state == State.REFUSE) {
-            // Faces whoever, or wherever, it will spit the mod or potion at
+        if (state == State.ROLL || state == State.SHAKE || state == State.REFUSE || state == State.OFFER
+                || state == State.GRIND) {
+            // Faces whoever, or wherever, it will spit the mod, potion or XP at
             return faceThrowDirection(level, eye);
         }
         return 0.0F;
@@ -1630,7 +1801,8 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
     @Override
     public Vec3 renderOffset(float partialTick) {
         // Cowers down toward its cushion when frightened
-        double nibble = state == State.NIBBLE ? NIBBLE_DROP * nibbleDip(stateTicks + partialTick) : 0.0;
+        double nibble = state == State.NIBBLE ? NIBBLE_DROP * nibbleDip(stateTicks + partialTick)
+                : state == State.GRIND ? GRIND_MUNCH_BOB * munch(stateTicks + partialTick) : 0.0;
         return oOffset.lerp(offset, partialTick).add(0.0, FEAR_DROP * fear(partialTick) + nibble, 0.0);
     }
 
@@ -1642,6 +1814,8 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
     private float actionPitch(float partialTick) {
         // Spins forward: the face tips down and over
         if (state == State.ROLL) return -spinAngle((stateTicks + partialTick) / rollTimeScale);
+        // Tips its head up to take a bite of the mod, then chomps down
+        if (state == State.GRIND) return GRIND_MUNCH_TIP * munch(stateTicks + partialTick);
         if (state == State.DRINK) {
             // Tips its head back to drink, gulping, and brings it level again once the bottle is empty
             float t = stateTicks + partialTick;
@@ -1717,6 +1891,8 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
         if (state == State.REFUSE) return drinking;
         // The sugar sits in its mouth for a moment before it's eaten
         if (state == State.RUSH) return stateTicks < RUSH_EAT_TICKS ? SUGAR : ItemStack.EMPTY;
+        // The mod being ground is gone halfway through the second turn
+        if (state == State.GRIND && stateTicks >= GRIND_VANISH_TICKS) return ItemStack.EMPTY;
         return state == State.IDLE || state == State.FETCH || state == State.CAKE || state == State.NIBBLE
                 ? ItemStack.EMPTY : carried;
     }

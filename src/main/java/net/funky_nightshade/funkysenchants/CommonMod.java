@@ -35,7 +35,9 @@ final class CommonMod extends ModDropTier {
                 mobMod("iron_golem", "funkysenchants:disarming"),
                 mobMod("vindicator", "funkysenchants:disarming"),
                 mobMod("creeper", "funkysenchants:defuser"),
-                mobMod("drowned", "funkysenchants:tracer")
+                mobMod("drowned", "funkysenchants:tracer"),
+                mobMod("skeleton", "funkysenchants:shrapnel"),
+                mobMod("piglin_brute", "funkysenchants:shield_bash", 0.10F)
         ));
     }
 }

@@ -97,7 +97,8 @@ public final class SwiftReloadEffect {
         int shot = projectile.getPersistentData().getInt(SHOT_TAG);
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack crossbow = shooter.getItemInHand(hand);
-            if (!crossbow.is(Items.CROSSBOW)) continue;
+            // Any crossbow, other mods' included
+            if (!(crossbow.getItem() instanceof net.minecraft.world.item.CrossbowItem)) continue;
             State state = crossbow.get(FunkysEnchants.SWIFT_RELOAD_STATE.get());
             // Multishot bolts all share one shot id, so a volley only adds one to the streak
             if (state != null && state.shot() == shot && !state.hit()) {

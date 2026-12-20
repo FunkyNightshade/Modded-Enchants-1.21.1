@@ -280,14 +280,14 @@ public final class FunkysConfig {
             "funkysenchants:dismemberment", "funkysenchants:draconic_overguard", "funkysenchants:endbound", "funkysenchants:ender_eyes",
             "funkysenchants:equine_tether", "funkysenchants:experience_distillation",
             "funkysenchants:experienced_hunter", "funkysenchants:explosive_arrows", "funkysenchants:gambler",
-            "funkysenchants:heating", "funkysenchants:homing", "funkysenchants:icarus", "funkysenchants:imbibition",
+            "funkysenchants:heating", "funkysenchants:homing", "funkysenchants:icarus", "funkysenchants:ignition", "funkysenchants:imbibition",
             "funkysenchants:imprisoning_aspect", "funkysenchants:infecting_aspect", "funkysenchants:laundry_day",
             "funkysenchants:light_footed", "funkysenchants:lightning_aspect", "funkysenchants:loyal_retriever",
             "funkysenchants:mob_essence", "funkysenchants:neat_freak", "funkysenchants:overguard",
             "funkysenchants:phase", "funkysenchants:phoenix", "funkysenchants:protective_steed",
             "funkysenchants:raycast", "funkysenchants:reaping", "funkysenchants:reconstruction",
             "funkysenchants:residual_harm", "funkysenchants:resurrection", "funkysenchants:sacrificial_pawn",
-            "funkysenchants:seeking_deflection",
+            "funkysenchants:seeking_deflection", "funkysenchants:shield_bash", "funkysenchants:shrapnel",
             "funkysenchants:spectral_slash", "funkysenchants:spectral_stride", "funkysenchants:spider_legs",
             "funkysenchants:spotter", "funkysenchants:stowing", "funkysenchants:suction", "funkysenchants:summoner",
             "funkysenchants:swift_reload", "funkysenchants:tracer", "funkysenchants:translation",
@@ -355,7 +355,8 @@ public final class FunkysConfig {
             Map.entry("funkysenchants:experience_distillation", "10 0"), Map.entry("funkysenchants:experienced_hunter", "10 0"),
             Map.entry("funkysenchants:explosive_arrows", "12 0"), Map.entry("funkysenchants:gambler", "10 0"),
             Map.entry("funkysenchants:heating", "4 0"), Map.entry("funkysenchants:homing", "12 0"),
-            Map.entry("funkysenchants:icarus", "8 0"), Map.entry("funkysenchants:imbibition", "10 0"),
+            Map.entry("funkysenchants:icarus", "8 0"), Map.entry("funkysenchants:ignition", "10 2"),
+            Map.entry("funkysenchants:imbibition", "10 0"),
             Map.entry("funkysenchants:imprisoning_aspect", "10 2"), Map.entry("funkysenchants:infecting_aspect", "10 0"),
             Map.entry("funkysenchants:laundry_day", "8 0"), Map.entry("funkysenchants:light_footed", "6 0"),
             Map.entry("funkysenchants:lightning_aspect", "10 4"), Map.entry("funkysenchants:loyal_retriever", "8 0"),
@@ -365,7 +366,7 @@ public final class FunkysConfig {
             Map.entry("funkysenchants:raycast", "8 0"), Map.entry("funkysenchants:reaping", "8 0"),
             Map.entry("funkysenchants:reconstruction", "8 0"), Map.entry("funkysenchants:residual_harm", "10 0"),
             Map.entry("funkysenchants:resurrection", "10 0"), Map.entry("funkysenchants:sacrificial_pawn", "10 0"),
-            Map.entry("funkysenchants:seeking_deflection", "10 0"),
+            Map.entry("funkysenchants:seeking_deflection", "10 2"), Map.entry("funkysenchants:shield_bash", "8 2"), Map.entry("funkysenchants:shrapnel", "8 2"),
             Map.entry("funkysenchants:spectral_slash", "10 2"), Map.entry("funkysenchants:spectral_stride", "8 2"),
             Map.entry("funkysenchants:spider_legs", "8 0"), Map.entry("funkysenchants:spotter", "12 0"),
             Map.entry("funkysenchants:stowing", "10 0"), Map.entry("funkysenchants:suction", "8 2"),
@@ -522,6 +523,14 @@ public final class FunkysConfig {
     public static final B GRINDSTONE_KEEPS_BOUND_MODS = b("gear.grindstone_keeps_bound_mods", true,
             "Whether the grindstone leaves bound slots alone. Off, it grinds off bound mods too (except curses, as in "
                     + "vanilla) and unbinds their slots");
+    public static final I GRIND_XP_MIN_COMMON = i("tainted_transmuter.grind_experience.common.min", 10, 0, 100000, "Fewest experience points a tainted transmuter gives for grinding a common mod", false, 0);
+    public static final I GRIND_XP_MAX_COMMON = i("tainted_transmuter.grind_experience.common.max", 15, 0, 100000, "Most experience points grinding a common mod gives", false, 0);
+    public static final I GRIND_XP_MIN_EPIC = i("tainted_transmuter.grind_experience.epic.min", 20, 0, 100000, "Fewest experience points grinding an epic mod gives", false, 0);
+    public static final I GRIND_XP_MAX_EPIC = i("tainted_transmuter.grind_experience.epic.max", 30, 0, 100000, "Most experience points grinding an epic mod gives", false, 0);
+    public static final I GRIND_XP_MIN_LEGENDARY = i("tainted_transmuter.grind_experience.legendary.min", 40, 0, 100000, "Fewest experience points grinding a legendary mod gives", false, 0);
+    public static final I GRIND_XP_MAX_LEGENDARY = i("tainted_transmuter.grind_experience.legendary.max", 50, 0, 100000, "Most experience points grinding a legendary mod gives", false, 0);
+    public static final I GRIND_XP_MIN_CURSE = i("tainted_transmuter.grind_experience.curse.min", 10, 0, 100000, "Fewest experience points grinding a curse mod gives", false, 0);
+    public static final I GRIND_XP_MAX_CURSE = i("tainted_transmuter.grind_experience.curse.max", 100, 0, 100000, "Most experience points grinding a curse mod gives", false, 0);
     public static final B BOUND_MODS_BLOCK_CRAFTING_REPAIR = b("gear.bound_mods_block_crafting_repair", true,
             "Whether gear with a bound mod can't be repaired by combining two in a crafting grid. Off, it can, and "
                     + "the result loses every mod, bound ones included, as it does unbound ones");
@@ -722,6 +731,8 @@ public final class FunkysConfig {
     public static final F DROPS_CONDITIONAL_IMPRISONING_ASPECT_CHANCE = f("drops.conditional.imprisoning_aspect.chance", 0.05, 0, 1, "Chance a mob killed in a cobweb drops Imprisoning Aspect", true);
     public static final F DROPS_CONDITIONAL_LIGHTNING_ASPECT_CHANCE = f("drops.conditional.lightning_aspect.chance", 0.05, 0, 1, "Chance a mob struck by lightning drops Lightning Aspect", true);
     public static final F DROPS_CONDITIONAL_PHASE_CHANCE = f("drops.conditional.phase.chance", 0.1, 0, 1, "Chance a mob killed through a block drops Phase", true);
+    public static final F DROPS_CONDITIONAL_FEATHER_FALLING_CHANCE = f("drops.conditional.feather_falling.chance", 0.1, 0, 1, "Chance a chicken a wolf kills while it's in the air drops Feather Falling", true);
+    public static final F DROPS_CONDITIONAL_TRACER_CHANCE = f("drops.conditional.tracer.chance", 0.05, 0, 1, "Chance any mob killed by a spectral arrow drops Tracer", true);
     public static final F DROPS_CONDITIONAL_RECONSTRUCTION_CHANCE = f("drops.conditional.reconstruction.chance", 0.1, 0, 1, "Chance an iron golem you repaired drops Reconstruction when you kill it", true);
     public static final F DROPS_CONDITIONAL_ANIMAL_HUSBANDRY_CHANCE = f("drops.conditional.animal_husbandry.chance", 0.01, 0, 1, "Chance breeding animals drops Animal Husbandry", true);
     public static final I DROPS_CONDITIONAL_EXPERIENCED_HUNTER_FIRST_KILL = i("drops.conditional.experienced_hunter.first_kill", 100, 0, 2147483647, "The kill count of a mob type that first drops Experienced Hunter (then every tenfold after)", true, 2147483647);
@@ -806,9 +817,23 @@ public final class FunkysConfig {
     public static final F TUNING_EXPLOSIVE_ARROWS_KNOCKBACK_MULTIPLIER = f("tuning.explosive_arrows.knockback_multiplier", 0.3, 0, 100000, "Knockback multiplier", false);
     public static final F TUNING_GAMBLER_MULTIPLIER_STEP = f("tuning.gambler.multiplier_step", 0.25, 0, 100000, "Size of each damage multiplier step", false);
     public static final I TUNING_GAMBLER_MULTIPLIER_STEPS = i("tuning.gambler.multiplier_steps", 7, 0, 2147483647, "Number of steps", false, 0);
+    public static final D TUNING_SEEKING_DEFLECTION_CHANCE = d("tuning.seeking_deflection.chance_per_level", 0.25, 0, 1, "Chance per level that a blocked arrow is sent back at its shooter", false);
     public static final D TUNING_SEEKING_DEFLECTION_SPEED = d("tuning.seeking_deflection.speed", 1.5, 0.1, 3.8,
             "Average speed, in blocks per tick, an arrow flies back to its shooter at (a fully drawn bow shoots at about 3)",
             false);
+    public static final I TUNING_SHIELD_BASH_DOUBLE_CLICK_WINDOW = i("tuning.shield_bash.double_click_window", 6, 1, 40, "Ticks the second raise of the shield has to come within to dash", false, 0);
+    public static final D TUNING_SHIELD_BASH_DASH_LENGTH = d("tuning.shield_bash.dash_length_per_level", 2, 0, 64, "Blocks dashed per level", false);
+    public static final D TUNING_SHIELD_BASH_DASH_SPEED = d("tuning.shield_bash.dash_speed", 1, 0.1, 3.8, "Average dash speed, in blocks per tick (faster is a flatter arc)", false);
+    public static final I TUNING_SHIELD_BASH_SHIELD_COOLDOWN = i("tuning.shield_bash.shield_cooldown", 50, 0, 1200, "Ticks the shield can't be raised after a dash (an axe knocking it down is 100)", false, 0);
+    public static final D TUNING_SHIELD_BASH_KNOCKBACK = d("tuning.shield_bash.knockback", 1, 0, 10, "Knockback given to the creature the dash runs into", false);
+    public static final D TUNING_SHIELD_BASH_RECOIL = d("tuning.shield_bash.recoil", 0.4, 0, 4, "How hard the player bounces back off the creature they bash, in blocks per tick", false);
+    public static final I TUNING_IGNITION_SECONDS = i("tuning.ignition.seconds_per_level", 4, 0, 600, "Seconds a shield with Ignition sets an attacker alight for, per level", false, 0);
+    public static final D TUNING_SHIELD_THORNS_CHANCE = d("tuning.shield_thorns.chance_per_level", 0.15, 0, 1, "Chance per level that Thorns on a shield strikes back at a melee attacker or a bashed creature", false);
+    public static final D TUNING_SHRAPNEL_CHANCE = d("tuning.shrapnel.chance_per_level", 0.15, 0, 1, "Chance per level that a blocked arrow bursts into shrapnel", false);
+    public static final I TUNING_SHRAPNEL_PIECES = i("tuning.shrapnel.pieces", 8, 1, 64, "Pieces of debris each burst sprays", false, 0);
+    public static final F TUNING_SHRAPNEL_PIECE_DAMAGE = f("tuning.shrapnel.piece_damage", 2, 0, 100000, "Damage each piece of debris does", false);
+    public static final D TUNING_SHRAPNEL_RANGE = d("tuning.shrapnel.range", 8, 1, 64, "How far the debris flies, in blocks", false);
+    public static final D TUNING_SHRAPNEL_SPREAD = d("tuning.shrapnel.spread_degrees", 20, 0, 90, "How widely the debris scatters, in degrees", false);
     public static final D TUNING_HOMING_SEARCH_RADIUS = d("tuning.homing.search_radius", 32, 0, 4096, "Radius arrows look for targets in", false);
     public static final F TUNING_HORSE_COMPANIONS_KICK_DAMAGE = f("tuning.horse_companions.kick_damage", 6, 0, 100000, "Damage a horse's kick does", false);
     public static final I TUNING_HORSE_COMPANIONS_KICK_COOLDOWN = ticks("tuning.horse_companions.kick_cooldown", 20, "Time between kicks");

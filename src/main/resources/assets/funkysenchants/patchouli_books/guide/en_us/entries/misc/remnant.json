@@ -2,7 +2,7 @@
   "name": "book.funkysenchants.guide.misc.remnants",
   "icon": "funkysenchants:remnant_spawn_egg",
   "category": "funkysenchants:misc",
-  "sortnum": 6,
+  "sortnum": 7,
   "read_by_default": true,
   "pages": [
     {

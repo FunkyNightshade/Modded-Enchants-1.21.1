@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.infinity",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:infinity'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 118,
+  "sortnum": 119,
   "read_by_default": true,
   "pages": [
     {

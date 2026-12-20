@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.ignition",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:ignition'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 116,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:ignition",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "A shield's Fire Aspect: sets attackers on fire for 4 seconds × level|Goes off when the shield blocks a melee hit, and when it bashes a creature with Shield Bash|Arrows it blocks bounce off on fire, as a Flame bow's do",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:shield"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Blazes"
+    }
+  ]
+}

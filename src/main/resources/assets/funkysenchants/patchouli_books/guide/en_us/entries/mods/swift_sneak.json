@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.swift_sneak",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:swift_sneak'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 34,
+  "sortnum": 36,
   "read_by_default": true,
   "pages": [
     {

@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.lightning_aspect",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:lightning_aspect'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 120,
+  "sortnum": 121,
   "read_by_default": true,
   "pages": [
     {

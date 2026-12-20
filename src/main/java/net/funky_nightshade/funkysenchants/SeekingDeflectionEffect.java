@@ -22,7 +22,8 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Seeking Deflection (shields): an arrow blocked with the shield is sent back at whoever shot it. It's launched on the
+ * Seeking Deflection (shields): an arrow blocked with the shield has a 25% chance a level to be sent back at whoever
+ * shot it. It's launched on the
  * arc that lands it on the shooter, worked out from the arrow's own flight physics (the way negative Loyalty lands its
  * thrower on the trident), then curves sideways toward them the way Homing does, so a shooter who moves is still
  * followed. The arrow becomes the blocker's: they get the credit for what it hits. Thrown tridents bounce off as normal,
@@ -72,7 +73,10 @@ public final class SeekingDeflectionEffect {
                 || !(arrow.getOwner() instanceof LivingEntity shooter) || shooter == blocker || !shooter.isAlive()
                 || shooter.level() != blocker.level()) return;
         ItemStack shield = blocker.getUseItem();
-        if (ModdedGear.netLevel(shield, KEY) <= 0) return;
+        int level = ModdedGear.netLevel(shield, KEY);
+        if (level <= 0) return;
+        // 25% a level; the rest bounce off as normal
+        if (blocker.getRandom().nextDouble() >= FunkysConfig.TUNING_SEEKING_DEFLECTION_CHANCE.get() * level) return;
         // Vanilla bounces it off weakly once this returns; the launch is next tick, from wherever that leaves it
         SEEKING.put(arrow, new Seeking(shooter));
         arrow.setOwner(blocker);

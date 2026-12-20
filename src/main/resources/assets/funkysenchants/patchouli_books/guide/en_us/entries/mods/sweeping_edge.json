@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.sweeping_edge",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:sweeping_edge'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 33,
+  "sortnum": 35,
   "read_by_default": true,
   "pages": [
     {

@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.wind_burst",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:wind_burst'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 38,
+  "sortnum": 40,
   "read_by_default": true,
   "pages": [
     {

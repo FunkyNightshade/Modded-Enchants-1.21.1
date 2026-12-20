@@ -1,10 +1,13 @@
 {
   "enchantment": "funkysenchants:seeking_deflection",
-  "max_level": 1,
+  "max_level": 3,
   "drain": 10,
-  "drainPerLevel": 0,
-  "incompatible": [],
+  "drainPerLevel": 2,
+  "incompatible": [
+    "funkysenchants:shrapnel"
+  ],
   "description": [
-    "Arrows blocked with this shield fly back and curve towards whoever shot them."
-  ]
+    "Arrows blocked with this shield can fly back and curve towards whoever shot them."
+  ],
+  "per_level": "+25% chance to send an arrow back"
 }

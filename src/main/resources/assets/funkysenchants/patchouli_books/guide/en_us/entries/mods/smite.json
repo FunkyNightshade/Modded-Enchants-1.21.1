@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.smite",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:smite'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 30,
+  "sortnum": 32,
   "read_by_default": true,
   "pages": [
     {
