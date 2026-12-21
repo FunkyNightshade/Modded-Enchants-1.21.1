@@ -67,6 +67,16 @@ abstract class ModDropTier {
         return new Drop(tablePath, SourceType.LOOT_TABLE, ResourceLocation.parse(enchantment), -1.0F, null);
     }
 
+    /** A loot table drop with its own chance. */
+    protected static Drop lootMod(String tablePath, String enchantment, float chance) {
+        return new Drop(tablePath, SourceType.LOOT_TABLE, ResourceLocation.parse(enchantment), chance, null);
+    }
+
+    /** A mob drop of one of this mod's mods, with its own chance that Looting still raises. */
+    protected static Drop mobModLooting(String entity, String enchantment, float chance) {
+        return new Drop(entity, SourceType.MOB, ResourceLocation.parse(enchantment), chance, null, true);
+    }
+
     protected static Drop mobMod(String entity, String enchantment) {
         return new Drop(entity, SourceType.MOB, ResourceLocation.parse(enchantment), -1.0F, null);
     }

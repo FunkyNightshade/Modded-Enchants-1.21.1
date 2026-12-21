@@ -51,6 +51,7 @@
   "client": [
     "client.ClientLanguageMixin",
     "client.ElytraLayerMixin",
+    "client.ElytraModelMixin",
     "client.GameRendererMixin",
     "client.GuiAccessor",
     "client.GuiHeartMixin",

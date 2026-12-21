@@ -4,6 +4,7 @@
   },
   "supported_items": "#minecraft:enchantable/weapon",
   "primary_items": "#minecraft:enchantable/weapon",
+  "exclusive_set": ["funkysenchants:coating", "funkysenchants:imprisoning_aspect", "funkysenchants:lightning_aspect", "funkysenchants:spectral_slash"],
   "weight": 1,
   "max_level": 1,
   "min_cost": {

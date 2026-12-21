@@ -4,6 +4,7 @@
   },
   "supported_items": "#funkysenchants:enchantable/curse_of_disorder",
   "primary_items": "#funkysenchants:enchantable/curse_of_disorder",
+  "exclusive_set": ["funkysenchants:containment", "funkysenchants:endbound"],
   "weight": 1,
   "max_level": 1,
   "min_cost": {

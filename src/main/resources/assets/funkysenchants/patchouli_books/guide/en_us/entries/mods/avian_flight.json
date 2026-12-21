@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.avian_flight",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:avian_flight'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 102,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:avian_flight",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Jump to get launched into the air|Flap mid flight for a small boost|Strength leads to more powerful strokes|Fireworks no longer work",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:elytra"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "End City chests"
+    }
+  ]
+}

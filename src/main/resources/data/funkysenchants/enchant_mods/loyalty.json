@@ -3,9 +3,7 @@
   "max_level": 3,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": [
-    "minecraft:riptide"
-  ],
+  "incompatible": ["minecraft:riptide", "funkysenchants:homing"],
   "description": [
     "Tridents return after being thrown.",
     "Per level: faster trident return"

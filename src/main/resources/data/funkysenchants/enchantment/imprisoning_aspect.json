@@ -4,12 +4,7 @@
   },
   "supported_items": "#funkysenchants:melee_weapons",
   "primary_items": "#funkysenchants:melee_weapons",
-  "exclusive_set": [
-    "minecraft:fire_aspect",
-    "funkysenchants:lightning_aspect",
-    "funkysenchants:deteriorating_aspect",
-    "funkysenchants:infecting_aspect"
-  ],
+  "exclusive_set": ["minecraft:fire_aspect", "funkysenchants:lightning_aspect", "funkysenchants:deteriorating_aspect", "funkysenchants:infecting_aspect", "funkysenchants:spectral_slash"],
   "weight": 1,
   "max_level": 3,
   "min_cost": {

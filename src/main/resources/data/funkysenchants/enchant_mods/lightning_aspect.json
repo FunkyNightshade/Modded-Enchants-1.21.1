@@ -3,11 +3,7 @@
   "max_level": 2,
   "drain": 10,
   "drainPerLevel": 4,
-  "incompatible": [
-    "minecraft:fire_aspect",
-    "minecraft:sweeping_edge",
-    "funkysenchants:deteriorating_aspect",
-    "funkysenchants:infecting_aspect", "funkysenchants:spectral_slash"],
+  "incompatible": ["minecraft:fire_aspect", "minecraft:sweeping_edge", "funkysenchants:deteriorating_aspect", "funkysenchants:infecting_aspect", "funkysenchants:spectral_slash", "funkysenchants:coating", "funkysenchants:imprisoning_aspect"],
   "description": [
     "Enemies are struck with lightning.",
     "Lightning chains between enemies.",

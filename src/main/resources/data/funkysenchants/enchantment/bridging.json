@@ -4,7 +4,7 @@
   },
   "supported_items": "#minecraft:enchantable/foot_armor",
   "primary_items": "#minecraft:enchantable/foot_armor",
-  "exclusive_set": ["minecraft:frost_walker"],
+  "exclusive_set": ["minecraft:frost_walker", "funkysenchants:spectral_stride"],
   "weight": 1,
   "max_level": 1,
   "min_cost": {

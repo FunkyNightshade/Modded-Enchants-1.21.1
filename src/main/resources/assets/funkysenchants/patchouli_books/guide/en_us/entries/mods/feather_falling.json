@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.feather_falling",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:feather_falling'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 112,
+  "sortnum": 114,
   "read_by_default": true,
   "pages": [
     {

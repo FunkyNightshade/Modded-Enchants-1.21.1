@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:afterburner",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": ["funkysenchants:avian_flight"],
+  "description": [
+    "Uses fireworks in hand to keep thrust going."
+  ]
+}

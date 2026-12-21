@@ -4,7 +4,7 @@
   },
   "supported_items": ["minecraft:bow", "minecraft:trident"],
   "primary_items": ["minecraft:bow", "minecraft:trident"],
-  "exclusive_set": ["funkysenchants:spotter"],
+  "exclusive_set": ["funkysenchants:spotter", "funkysenchants:homing", "minecraft:infinity", "minecraft:mending"],
   "weight": 1,
   "max_level": 1,
   "min_cost": {

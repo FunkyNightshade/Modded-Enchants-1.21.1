@@ -4,6 +4,7 @@
   },
   "supported_items": "#funkysenchants:enchantable/suction",
   "primary_items": "#funkysenchants:enchantable/suction",
+  "exclusive_set": ["funkysenchants:containment", "funkysenchants:endbound"],
   "weight": 1,
   "max_level": 3,
   "min_cost": {

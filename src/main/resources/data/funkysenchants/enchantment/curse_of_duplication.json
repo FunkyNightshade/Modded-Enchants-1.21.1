@@ -2,8 +2,8 @@
   "description": {
     "translate": "enchantment.funkysenchants.curse_of_duplication"
   },
-  "supported_items": "#funkysenchants:melee_weapons",
-  "primary_items": "#funkysenchants:melee_weapons",
+  "supported_items": "#funkysenchants:enchantable/curse_of_duplication",
+  "primary_items": "#funkysenchants:enchantable/curse_of_duplication",
   "weight": 1,
   "max_level": 1,
   "min_cost": {
@@ -16,7 +16,7 @@
   },
   "anvil_cost": 1,
   "slots": [
-    "mainhand"
+    "mainhand", "offhand"
   ],
   "effects": {}
 }

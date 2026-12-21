@@ -4,6 +4,7 @@
   },
   "supported_items": "minecraft:shield",
   "primary_items": "minecraft:shield",
+  "exclusive_set": ["funkysenchants:shrapnel"],
   "weight": 1,
   "max_level": 3,
   "min_cost": {

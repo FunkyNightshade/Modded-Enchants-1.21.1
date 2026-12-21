@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.afterburner",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:afterburner'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 100,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:afterburner",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Uses fireworks in your offhand or main hand to maintain continuous thrust",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:elytra"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "End City chests"
+    }
+  ]
+}

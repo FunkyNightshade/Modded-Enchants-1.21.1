@@ -3,6 +3,6 @@
   "max_level": 1,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": ["minecraft:infinity"],
+  "incompatible": ["minecraft:infinity", "funkysenchants:experience_distillation", "funkysenchants:raycast", "funkysenchants:reconstruction", "funkysenchants:spectral_stride"],
   "description": ["Experience repairs equipment."]
 }

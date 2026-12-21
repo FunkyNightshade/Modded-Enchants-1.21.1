@@ -1,0 +1,23 @@
+{
+  "description": {
+    "translate": "enchantment.funkysenchants.avian_flight"
+  },
+  "supported_items": "minecraft:elytra",
+  "primary_items": "minecraft:elytra",
+  "exclusive_set": ["funkysenchants:afterburner"],
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 5,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 1,
+  "slots": [
+    "chest"
+  ],
+  "effects": {}
+}

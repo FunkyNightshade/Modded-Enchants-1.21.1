@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:avian_flight",
+  "max_level": 1,
+  "drain": 12,
+  "drainPerLevel": 0,
+  "incompatible": ["funkysenchants:afterburner"],
+  "description": [
+    "Jump to be boosted into the air or to power your flight. Fireworks can no longer be used."
+  ]
+}

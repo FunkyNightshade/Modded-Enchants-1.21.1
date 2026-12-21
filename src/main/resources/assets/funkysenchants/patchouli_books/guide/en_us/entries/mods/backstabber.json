@@ -24,6 +24,12 @@
       "item3": "minecraft:trident",
       "item4": "minecraft:wolf_armor",
       "item5": "minecraft:diamond_horse_armor"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:weaponsmith\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Weaponsmith",
+      "workstation": "minecraft:grindstone"
     }
   ]
 }

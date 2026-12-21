@@ -4,10 +4,7 @@
   },
   "supported_items": "#funkysenchants:repairable",
   "primary_items": "#funkysenchants:repairable",
-  "exclusive_set": [
-    "minecraft:mending",
-    "minecraft:infinity"
-  ],
+  "exclusive_set": ["minecraft:mending", "minecraft:infinity", "funkysenchants:spectral_stride"],
   "weight": 1,
   "max_level": 1,
   "min_cost": {

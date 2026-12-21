@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.infinity",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:infinity'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 119,
+  "sortnum": 121,
   "read_by_default": true,
   "pages": [
     {
@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Shooting needs one arrow, which is never used up|Tipped and spectral arrows are still used up",
+      "text": "Shooting needs one arrow which is infinitely duplicated|Tipped and spectral arrows are still used up",
       "items": ""
     },
     {

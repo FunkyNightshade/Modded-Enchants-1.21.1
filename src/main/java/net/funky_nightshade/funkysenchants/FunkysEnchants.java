@@ -529,6 +529,7 @@ public class FunkysEnchants {
         modEventBus.addListener(DisorientationWobblePayload::register);
         modEventBus.addListener(NegativeLoyaltyFlight::register);
         modEventBus.addListener(SpectralSlashSwingPayload::register);
+        modEventBus.addListener(AvianFlightEffect::register);
         modEventBus.addListener(GamblerHitPayload::register);
         modEventBus.addListener(LightningAspectPayload::register);
         modEventBus.addListener(ImprisonmentPayload::register);
@@ -612,6 +613,8 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new HeatingEffect());
         NeoForge.EVENT_BUS.register(new ModdedGrindstone());
         NeoForge.EVENT_BUS.register(new CapacityEviction());
+        NeoForge.EVENT_BUS.register(new AfterburnerEffect());
+        NeoForge.EVENT_BUS.register(new AvianFlightEffect());
         NeoForge.EVENT_BUS.register(new UnmoddedEnchantmentRemover());
         NeoForge.EVENT_BUS.register(new AnimalHusbandryEffect());
         NeoForge.EVENT_BUS.register(new ReapingEffect());

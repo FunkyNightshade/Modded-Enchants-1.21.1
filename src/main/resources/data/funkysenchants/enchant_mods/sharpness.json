@@ -3,10 +3,7 @@
   "max_level": 5,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": [
-    "minecraft:smite",
-    "minecraft:bane_of_arthropods"
-  ],
+  "incompatible": ["minecraft:smite", "minecraft:bane_of_arthropods", "minecraft:breach", "minecraft:density", "minecraft:impaling"],
   "description": [
     "Increases melee damage.",
     "Per level: +0.5 damage"

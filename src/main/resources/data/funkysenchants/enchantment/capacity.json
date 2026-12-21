@@ -4,6 +4,7 @@
   },
   "supported_items": "#funkysenchants:enchantable/capacity",
   "primary_items": "#funkysenchants:enchantable/capacity",
+  "exclusive_set": ["funkysenchants:containment", "funkysenchants:endbound"],
   "weight": 1,
   "max_level": 5,
   "min_cost": {

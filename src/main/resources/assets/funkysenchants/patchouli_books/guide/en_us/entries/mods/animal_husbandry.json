@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.animal_husbandry",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:animal_husbandry'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 100,
+  "sortnum": 101,
   "read_by_default": true,
   "pages": [
     {

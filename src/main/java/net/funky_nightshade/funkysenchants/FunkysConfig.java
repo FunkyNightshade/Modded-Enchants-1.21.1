@@ -269,7 +269,7 @@ public final class FunkysConfig {
             "minecraft:soul_speed", "minecraft:sweeping_edge", "minecraft:swift_sneak", "minecraft:thorns",
             "minecraft:unbreaking", "minecraft:vanishing_curse", "minecraft:wind_burst",
 
-            "funkysenchants:animal_husbandry", "funkysenchants:augmenting_protection", "funkysenchants:backstabber",
+            "funkysenchants:afterburner", "funkysenchants:animal_husbandry", "funkysenchants:augmenting_protection", "funkysenchants:avian_flight", "funkysenchants:backstabber",
             "funkysenchants:bridging", "funkysenchants:capacity", "funkysenchants:cat_aura", "funkysenchants:coating", "funkysenchants:conscription", "funkysenchants:containment",
             "funkysenchants:curse_of_affiliation", "funkysenchants:curse_of_buoyancy",
             "funkysenchants:curse_of_clumsiness", "funkysenchants:curse_of_deconstruction",
@@ -340,7 +340,7 @@ public final class FunkysConfig {
      */
     private static final Map<String, String> DRAIN_DEFAULTS = Map.ofEntries(
             Map.entry("minecraft:binding_curse", "5 0"), Map.entry("minecraft:vanishing_curse", "5 0"),
-            Map.entry("funkysenchants:animal_husbandry", "8 0"), Map.entry("funkysenchants:augmenting_protection", "10 2"),
+            Map.entry("funkysenchants:afterburner", "10 0"), Map.entry("funkysenchants:animal_husbandry", "8 0"), Map.entry("funkysenchants:augmenting_protection", "10 2"), Map.entry("funkysenchants:avian_flight", "12 0"),
             Map.entry("funkysenchants:backstabber", "10 2"), Map.entry("funkysenchants:bridging", "10 0"),
             Map.entry("funkysenchants:capacity", "6 3"), Map.entry("funkysenchants:cat_aura", "8 2"), Map.entry("funkysenchants:coating", "10 0"), Map.entry("funkysenchants:conscription", "12 0"), Map.entry("funkysenchants:containment", "15 0"),
             Map.entry("funkysenchants:curse_of_affiliation", "5 0"), Map.entry("funkysenchants:curse_of_buoyancy", "5 0"),
@@ -481,12 +481,12 @@ public final class FunkysConfig {
             List.of("leatherworker funkysenchants:light_footed", "shepherd funkysenchants:equine_tether",
                     "shepherd funkysenchants:protective_steed", "shepherd funkysenchants:loyal_retriever",
                     "librarian funkysenchants:sacrificial_pawn", "librarian funkysenchants:stowing",
-                    "cleric funkysenchants:imbibition", "cleric funkysenchants:neat_freak", "fisherman minecraft:lure",
+                    "cleric funkysenchants:neat_freak", "cleric funkysenchants:experience_distillation", "fisherman minecraft:lure",
                     "farmer funkysenchants:reaping", "mason funkysenchants:bridging",
                     "fletcher funkysenchants:residual_harm", "armorer minecraft:thorns",
                     "armorer minecraft:projectile_protection", "armorer funkysenchants:heating", "armorer funkysenchants:shrapnel",
                     "toolsmith minecraft:unbreaking", "toolsmith funkysenchants:tree_feller",
-                    "weaponsmith funkysenchants:laundry_day", "butcher funkysenchants:dismemberment"),
+                    "weaponsmith funkysenchants:laundry_day", "weaponsmith funkysenchants:backstabber", "butcher funkysenchants:dismemberment"),
             "Mods villagers can sell: \"<profession> <mod>\"", s -> {
                 String[] parts = s.split("\\s+");
                 return new VillagerTrade(id(parts[0]), enchantment(parts[1]));
@@ -602,7 +602,8 @@ public final class FunkysConfig {
                     "funkysenchants:sacrificial_pawn epic", "funkysenchants:reaping common",
                     "funkysenchants:light_footed common", "funkysenchants:tree_feller epic", "funkysenchants:stowing epic",
                     "funkysenchants:cat_aura epic", "funkysenchants:spectral_stride epic", "funkysenchants:ender_eyes epic",
-                    "funkysenchants:laundry_day epic", "funkysenchants:dismemberment epic"),
+                    "funkysenchants:laundry_day epic", "funkysenchants:dismemberment epic",
+                    "funkysenchants:experience_distillation epic"),
             "Rarities for single mods: \"<mod> <common|epic|legendary>\". This is how other mods' enchantments are "
                     + "ranked (\"othermod:frenzy legendary\"), and it overrides the rarity this mod's own mods get from "
                     + "their drops. Rarity sets a mod's look, how likely the Remnant is to hand it out, and for other "
@@ -738,7 +739,7 @@ public final class FunkysConfig {
     public static final F DROPS_CONDITIONAL_DEFUSER_CHANCE = f("drops.conditional.defuser.chance", 0.075, 0, 1, "Chance a creeper killed with little of its fuse left drops Defuser", true);
     public static final D DROPS_CONDITIONAL_DEFUSER_FUSE_LEFT = d("drops.conditional.defuser.fuse_left", 0.25, 0, 1, "Share of the fuse that may be left at most when it dies (0.25 = the last quarter)", false);
     public static final F DROPS_CONDITIONAL_SHIELD_BASH_CHANCE = f("drops.conditional.shield_bash.chance", 0.15, 0, 1, "Chance a goat that has had a ram blocked by a player's shield drops Shield Bash when it dies", true);
-    public static final F DROPS_CONDITIONAL_SOUL_SPEED_CHANCE = f("drops.conditional.soul_speed.chance", 0.025, 0, 1, "Chance a skeleton killed in the Nether drops Soul Speed (Looting raises it, as it does the tier drops)", true);
+    public static final F DROPS_CONDITIONAL_SOUL_SPEED_CHANCE = f("drops.conditional.soul_speed.chance", 0.075, 0, 1, "Chance a skeleton killed in the Nether drops Soul Speed (Looting raises it, as it does the tier drops)", true);
     public static final F DROPS_CONDITIONAL_TRACER_CHANCE = f("drops.conditional.tracer.chance", 0.1, 0, 1, "Chance any mob killed by a spectral arrow drops Tracer", true);
     public static final F DROPS_CONDITIONAL_RECONSTRUCTION_CHANCE = f("drops.conditional.reconstruction.chance", 0.1, 0, 1, "Chance an iron golem you repaired drops Reconstruction when you kill it", true);
     public static final F DROPS_CONDITIONAL_ANIMAL_HUSBANDRY_CHANCE = f("drops.conditional.animal_husbandry.chance", 0.01, 0, 1, "Chance breeding animals drops Animal Husbandry", true);
@@ -750,7 +751,7 @@ public final class FunkysConfig {
     public static final I DROPS_TRADES_VILLAGERS_USES = i("drops.trades.villagers.uses", 1, 0, 2147483647, "How many times a mod trade can be used", false, 0);
     public static final I DROPS_TRADES_VILLAGERS_XP = i("drops.trades.villagers.xp", 10, 0, 2147483647, "Villager experience a mod trade gives", false, 0);
     public static final F DROPS_SPECIAL_MOB_ESSENCE_CHANCE = f("drops.special.mob_essence.chance", 0.01, 0, 1, "Chance a listed chest holds a blank Mob Essence", true);
-    public static final F DROPS_SPECIAL_SPECTRAL_SLASH_CHANCE = f("drops.special.spectral_slash.chance", 0.01, 0, 1, "Chance a listed chest holds Spectral Slash", true);
+    public static final F DROPS_SPECIAL_SPECTRAL_SLASH_CHANCE = f("drops.special.spectral_slash.chance", 0.05, 0, 1, "Chance a listed chest holds Spectral Slash", true);
     public static final F DROPS_SPECIAL_MOD_CAPACITY_UPGRADE_CHANCE = f("drops.special.mod_capacity_upgrade.chance", 0.333, 0, 1, "Chance a listed boss drops a Mod Capacity Upgrade", true);
     public static final F DROPS_SPECIAL_LUCKY_LURE_CHANCE = f("drops.special.lucky_lure.chance", 0.01, 0, 1, "Chance a catch with a Luck of the Sea III rod is a Lucky Lure mod", true);
     public static final L<ResourceKey<Enchantment>> DROPS_SPECIAL_LUCK_ROD_MODS = list("drops.special.luck_of_the_sea_rod_mods",
@@ -782,6 +783,7 @@ public final class FunkysConfig {
     public static final F TUNING_AUGMENTING_PROTECTION_MAX_TOTAL_REDUCTION = f("tuning.augmenting_protection.max_total_reduction", 0.9, 0, 1, "Most damage it can take off, with everything else counted (0.9 = 90%)", false);
     public static final I TUNING_AUGMENTING_PROTECTION_STACK_DURATION = ticks("tuning.augmenting_protection.stack_duration", 600, "How long a stack lasts");
     public static final I TUNING_AUGMENTING_PROTECTION_STACK_DELAY = ticks("tuning.augmenting_protection.stack_delay", 60, "Least time between gaining stacks");
+    public static final I TUNING_AVIAN_FLIGHT_COOLDOWN = ticks("tuning.avian_flight.cooldown", 60, "Least time between flaps");
     public static final F TUNING_BACKSTABBER_BONUS_PER_LEVEL = f("tuning.backstabber.bonus_per_level", 0.05, 0, 100000, "Damage bonus per level from behind (0.05 = +5%)", false);
     public static final D TUNING_CONSCRIPTION_GUARD_RADIUS = d("tuning.conscription.guard_radius", 16, 0, 4096, "Radius conscripts guard you in", false);
     public static final I TUNING_CONSCRIPTION_REEQUIP_DELAY = ticks("tuning.conscription.reequip_delay", 200, "How long a conscript won't pick back up gear it just swapped out");
@@ -801,9 +803,9 @@ public final class FunkysConfig {
     public static final I TUNING_CURSE_OF_DISORDER_MIN = ticks("tuning.curse_of_disorder.min_interval", 100, "Shortest time between a Curse of Disorder shulker box shuffling its items");
     public static final I TUNING_CURSE_OF_DISORDER_MAX = ticks("tuning.curse_of_disorder.max_interval", 300, "Longest time between a Curse of Disorder shulker box shuffling its items");
     public static final I TUNING_CURSE_OF_DISORIENTATION_COOLDOWN = ticks("tuning.curse_of_disorientation.cooldown", 60, "Least time between teleports from damage");
-    public static final F TUNING_CURSE_OF_DUPLICATION_BASE_CHANCE = f("tuning.curse_of_duplication.base_chance", 0.1, 0, 1, "Base chance a hit mob duplicates", false);
-    public static final F TUNING_CURSE_OF_DUPLICATION_CHANCE_PER_HEART = f("tuning.curse_of_duplication.chance_per_heart", 0.05, 0, 1, "Extra chance per heart of health it's missing", false);
-    public static final F TUNING_CURSE_OF_DUPLICATION_MAX_CHANCE = f("tuning.curse_of_duplication.max_chance", 0.3, 0, 1, "Highest chance", false);
+    public static final F TUNING_CURSE_OF_DUPLICATION_BASE_CHANCE = f("tuning.curse_of_duplication.base_chance", 0, 0, 1, "Chance a hit mob duplicates, before any for its missing health", false);
+    public static final F TUNING_CURSE_OF_DUPLICATION_CHANCE_PER_STEP = f("tuning.curse_of_duplication.chance_per_step", 0.05, 0, 1, "Extra chance for every 10% of its health it's missing", false);
+    public static final F TUNING_CURSE_OF_DUPLICATION_MAX_CHANCE = f("tuning.curse_of_duplication.max_chance", 0.5, 0, 1, "Highest chance", false);
     public static final I TUNING_CURSE_OF_DUPLICATION_LIFETIME = ticks("tuning.curse_of_duplication.lifetime", 600, "How long a duplicate lasts");
     public static final I TUNING_CURSE_OF_HOSTILITY_GOAT_RAM_COOLDOWN = ticks("tuning.curse_of_hostility.goat_ram_cooldown", 60, "Longest a goat waits between rams while a cursed player, wolf or horse is in sight (vanilla waits 30 seconds to 5 minutes)");
     public static final I TUNING_CURSE_OF_ENCUMBERMENT_SLOTS_PER_LEVEL = i("tuning.curse_of_encumberment.slots_per_level", 9, 0, 2147483647, "Inventory slots each level locks", false, 0);

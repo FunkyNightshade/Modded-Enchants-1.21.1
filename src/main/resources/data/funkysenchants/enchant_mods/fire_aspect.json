@@ -3,7 +3,7 @@
   "max_level": 2,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": ["funkysenchants:spectral_slash"],
+  "incompatible": ["funkysenchants:spectral_slash", "funkysenchants:coating", "funkysenchants:imprisoning_aspect", "funkysenchants:lightning_aspect"],
   "description": [
     "Engulf your enemies in flames.",
     "Per level: +4s of burning"

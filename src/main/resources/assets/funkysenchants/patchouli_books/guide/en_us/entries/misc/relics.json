@@ -1,6 +1,6 @@
 {
     "name":  "book.funkysenchants.guide.misc.relics",
-    "icon":  "funkysenchants:epic_relic",
+    "icon":  "funkysenchants:common_relic",
     "category":  "funkysenchants:misc",
     "sortnum": 6,
     "read_by_default":  true,

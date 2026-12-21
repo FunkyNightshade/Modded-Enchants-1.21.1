@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.phase",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:phase'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 125,
+  "sortnum": 127,
   "read_by_default": true,
   "pages": [
     {

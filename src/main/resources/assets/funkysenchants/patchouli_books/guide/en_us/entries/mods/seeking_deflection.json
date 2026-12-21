@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.seeking_deflection",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:seeking_deflection'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 132,
+  "sortnum": 134,
   "read_by_default": true,
   "pages": [
     {

@@ -3,6 +3,6 @@
   "max_level": 1,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": ["minecraft:fortune"],
+  "incompatible": ["minecraft:fortune", "funkysenchants:experience_distillation"],
   "description": ["Blocks retain their original form when broken."]
 }

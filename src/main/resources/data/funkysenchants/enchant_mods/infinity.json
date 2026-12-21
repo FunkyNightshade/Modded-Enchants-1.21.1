@@ -3,6 +3,6 @@
   "max_level": 1,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": ["minecraft:mending"],
+  "incompatible": ["minecraft:mending", "funkysenchants:explosive_arrows", "funkysenchants:raycast", "funkysenchants:reconstruction", "funkysenchants:spotter"],
   "description": ["Arrows are no longer consumed."]
 }

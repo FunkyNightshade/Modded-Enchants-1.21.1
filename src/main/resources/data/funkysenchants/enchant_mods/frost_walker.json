@@ -3,10 +3,7 @@
   "max_level": 2,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": [
-    "minecraft:depth_strider",
-    "funkysenchants:light_footed"
-  ],
+  "incompatible": ["minecraft:depth_strider", "funkysenchants:light_footed", "funkysenchants:bridging", "funkysenchants:spectral_stride"],
   "description": [
     "Freeze water in your path.",
     "Per level: +1 block freeze radius"

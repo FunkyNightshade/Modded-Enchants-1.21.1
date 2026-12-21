@@ -4,6 +4,7 @@
   },
   "supported_items": "minecraft:shield",
   "primary_items": "minecraft:shield",
+  "exclusive_set": ["minecraft:thorns"],
   "weight": 1,
   "max_level": 2,
   "min_cost": {

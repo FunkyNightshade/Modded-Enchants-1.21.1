@@ -4,7 +4,7 @@
   },
   "supported_items": "#minecraft:enchantable/chest_armor",
   "primary_items": "#minecraft:enchantable/chest_armor",
-  "exclusive_set": ["funkysenchants:icarus", "funkysenchants:summoner"],
+  "exclusive_set": ["funkysenchants:icarus", "funkysenchants:summoner", "funkysenchants:draconic_overguard", "funkysenchants:overguard"],
   "weight": 1,
   "max_level": 1,
   "min_cost": {

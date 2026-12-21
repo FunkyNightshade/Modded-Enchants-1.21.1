@@ -4,6 +4,7 @@
   },
   "supported_items": "#minecraft:enchantable/armor",
   "primary_items": "#minecraft:enchantable/armor",
+  "exclusive_set": ["minecraft:blast_protection", "minecraft:fire_protection", "minecraft:projectile_protection", "minecraft:protection"],
   "weight": 1,
   "max_level": 4,
   "min_cost": {

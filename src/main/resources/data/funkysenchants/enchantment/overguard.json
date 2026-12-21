@@ -4,6 +4,7 @@
   },
   "supported_items": "#minecraft:enchantable/chest_armor",
   "primary_items": "#minecraft:enchantable/chest_armor",
+  "exclusive_set": ["funkysenchants:draconic_overguard", "funkysenchants:mob_essence"],
   "weight": 1,
   "max_level": 5,
   "min_cost": {

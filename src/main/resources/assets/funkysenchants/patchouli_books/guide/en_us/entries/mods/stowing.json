@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.stowing",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:stowing'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 137,
+  "sortnum": 139,
   "read_by_default": true,
   "pages": [
     {

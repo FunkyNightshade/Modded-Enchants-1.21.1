@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.imbibition",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:imbibition'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 117,
+  "sortnum": 119,
   "read_by_default": true,
   "pages": [
     {
@@ -21,13 +21,7 @@
       "item0": "minecraft:diamond_helmet"
     },
     {
-      "type": "funkysenchants:acquisition_villager",
-      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:cleric\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
-      "name": "Cleric",
-      "workstation": "minecraft:brewing_stand"
-    },
-    {
-      "type": "funkysenchants:acquisition_continued",
+      "type": "funkysenchants:acquisition",
       "text": "Witches hurt by a player's thrown potion"
     }
   ]

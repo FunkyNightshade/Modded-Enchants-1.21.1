@@ -3,7 +3,7 @@
   "max_level": 1,
   "drain": 10,
   "drainPerLevel": 0,
-  "incompatible": [],
+  "incompatible": ["funkysenchants:resurrection"],
   "description": [
     "Wearable Totem of Undying."
   ]

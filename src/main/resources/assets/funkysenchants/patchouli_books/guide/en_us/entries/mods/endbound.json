@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.endbound",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:endbound'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 108,
+  "sortnum": 110,
   "read_by_default": true,
   "pages": [
     {

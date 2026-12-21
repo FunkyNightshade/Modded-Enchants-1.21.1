@@ -4,6 +4,7 @@
   },
   "supported_items": "#funkysenchants:melee_weapons",
   "primary_items": "#funkysenchants:melee_weapons",
+  "exclusive_set": ["funkysenchants:coating", "funkysenchants:imprisoning_aspect", "funkysenchants:lightning_aspect", "funkysenchants:spectral_slash"],
   "weight": 1,
   "max_level": 1,
   "min_cost": {

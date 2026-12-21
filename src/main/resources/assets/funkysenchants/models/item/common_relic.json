@@ -1,4 +1,4 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "funkysenchants:item/capacity_augment" }
+  "textures": { "layer0": "funkysenchants:item/common_relic" }
 }

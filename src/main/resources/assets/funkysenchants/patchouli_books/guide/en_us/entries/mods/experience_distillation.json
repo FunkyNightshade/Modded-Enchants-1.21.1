@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.experience_distillation",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:experience_distillation'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 110,
+  "sortnum": 112,
   "read_by_default": true,
   "pages": [
     {
@@ -26,8 +26,10 @@
       "item5": "minecraft:crossbow"
     },
     {
-      "type": "funkysenchants:acquisition",
-      "text": "Killing Witches"
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:cleric\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Cleric",
+      "workstation": "minecraft:brewing_stand"
     }
   ]
 }

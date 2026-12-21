@@ -3,7 +3,7 @@
   "max_level": 1,
   "drain": 10,
   "drainPerLevel": 0,
-  "incompatible": ["funkysenchants:spectral_slash"],
+  "incompatible": ["funkysenchants:spectral_slash", "funkysenchants:coating", "funkysenchants:imprisoning_aspect", "funkysenchants:lightning_aspect"],
   "description": [
     "Inflicts the deterioration effect",
     "When affected all healing is stopped."

@@ -3,7 +3,7 @@
   "max_level": 3,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": [],
+  "incompatible": ["funkysenchants:spectral_stride"],
   "description": [
     "Decreases durability usage.",
     "Per level: +1x durability"

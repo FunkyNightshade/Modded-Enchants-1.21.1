@@ -4,6 +4,7 @@
   },
   "supported_items": "#funkysenchants:enchantable/containment",
   "primary_items": "#funkysenchants:enchantable/containment",
+  "exclusive_set": ["funkysenchants:capacity", "funkysenchants:curse_of_disorder", "funkysenchants:endbound", "funkysenchants:suction"],
   "weight": 1,
   "max_level": 1,
   "min_cost": {

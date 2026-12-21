@@ -28,11 +28,11 @@ public class RelicItem extends Item {
 
     /**
      * The name, in the colour of the matching rarity's card (see CardLayout): diamond for common, amethyst for epic,
-     * emerald for legendary. The puzzle's title takes it too.
+     * emerald for legendary, except common, which is gold. The puzzle's title takes it too.
      */
     @Override
     public net.minecraft.network.chat.Component getName(ItemStack stack) {
-        int color = size <= 3 ? 0x59EED5 : size == 4 ? 0xDA8CFF : 0x41F384;
+        int color = size <= 3 ? 0xFFAA00 : size == 4 ? 0xDA8CFF : 0x41F384;
         return super.getName(stack).copy().withStyle(style -> style.withColor(color));
     }
 

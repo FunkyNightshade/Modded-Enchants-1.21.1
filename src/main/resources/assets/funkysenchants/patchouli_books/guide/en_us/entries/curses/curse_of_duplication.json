@@ -21,17 +21,18 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Summary",
-      "text": "Hits that leave a hostile mob under half health may copy it, gear and all|10%, +5% per heart below half, up to 30%|Copies vanish after 30 seconds or when killed, and drop nothing|Bosses are never copied",
+      "text": "Hits on a hostile mob may copy it, gear and all|5% for every 10% of its health missing, up to 50%|Copies vanish after 30 seconds or when killed, and drop nothing|Blocking a melee hit with a cursed shield may copy the attacker the same way|Bosses are never copied",
       "items": ""
     },
     {
-      "type": "funkysenchants:equips_6",
+      "type": "funkysenchants:equips_7",
       "item0": "minecraft:diamond_sword",
       "item1": "minecraft:diamond_axe",
       "item2": "minecraft:mace",
       "item3": "minecraft:trident",
       "item4": "minecraft:wolf_armor",
-      "item5": "minecraft:diamond_horse_armor"
+      "item5": "minecraft:diamond_horse_armor",
+      "item6": "minecraft:shield"
     }
   ]
 }

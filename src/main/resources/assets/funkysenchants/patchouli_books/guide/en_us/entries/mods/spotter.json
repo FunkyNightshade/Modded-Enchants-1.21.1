@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.spotter",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:spotter'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 136,
+  "sortnum": 138,
   "read_by_default": true,
   "pages": [
     {

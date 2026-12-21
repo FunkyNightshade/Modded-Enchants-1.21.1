@@ -33,8 +33,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Melee hits that leave a hostile mob below half health may split off an exact copy of it, equipment and all.
- * The chance starts at 10% and grows by 5% for each full heart below half, up to 30%. Bosses are never copied.
+ * Melee hits on a hostile mob may split off an exact copy of it, equipment and all. The chance is 5% for every 10%
+ * of its health it's missing, up to 50%. Bosses are never copied.
+ * On a shield, blocking a melee strike copies the attacker the same way, by its own health.
  * <p>
  * Copies are phantoms: they vanish in a puff of smoke when killed or after 30 seconds, and never drop anything,
  * so the curse can't be used to duplicate items or farm loot.
@@ -46,7 +47,8 @@ public final class CurseOfDuplicationEffect {
     );
     static final Set<EntityType<?>> BOSSES = Set.of(
             EntityType.ENDER_DRAGON, EntityType.WITHER, EntityType.ELDER_GUARDIAN, EntityType.WARDEN);
-    private static final float HEALTH_PER_HEART = 2.0F;
+    /** The chance grows for every this much of a mob's max health it's missing. */
+    private static final float HEALTH_STEP = 0.1F;
     // Stored in the copy's persistent data, so it survives the chunk unloading. Holds the ticks it has existed.
     private static final String DUPLICATE_TAG = FunkysEnchants.MODID + ":duplicate_age";
 
@@ -58,21 +60,47 @@ public final class CurseOfDuplicationEffect {
 
     @SubscribeEvent
     public void onDamage(LivingDamageEvent.Post event) {
-        if (!(event.getEntity() instanceof Mob victim) || !(victim.level() instanceof ServerLevel level)
-                || !(victim instanceof Enemy) || BOSSES.contains(victim.getType())
-                // A copied remnant could finish a barter or drop the mod it's holding
-                || victim instanceof Remnant
-                // A copy of a summon would carry its tags and vanish at once, so it isn't made at all
-                || SummonerEffect.isSummon(victim)
-                || !victim.isAlive() || event.getNewDamage() <= 0.0F) return;
+        if (!(event.getEntity() instanceof Mob victim) || !canCopy(victim) || event.getNewDamage() <= 0.0F) return;
 
         DamageSource source = event.getSource();
-        boolean melee = source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK);
-        if (!melee || !(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker
-                || !ModdedGear.modKeys(ModdedGear.attackGear(attacker)).contains(CURSE_KEY)) return;
+        if (!isMelee(source) || !(source.getEntity() instanceof LivingEntity attacker)) return;
+        ItemStack gear = ModdedGear.attackGear(attacker);
+        // A cursed shield copies what it blocks, not what it's swung at
+        if (gear.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHIELD_BLOCK)
+                || !ModdedGear.modKeys(gear).contains(CURSE_KEY)) return;
+        maybeDuplicate(victim, attacker);
+    }
 
-        float chance = duplicationChance(victim);
-        if (chance > 0.0F && victim.getRandom().nextFloat() < chance) duplicate(level, victim, attacker);
+    /** A cursed shield that blocks a melee strike may copy the attacker, at the chance its own health gives. */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public void onShieldBlock(net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent event) {
+        if (!event.getBlocked()) return;
+        LivingEntity blocker = event.getEntity();
+        DamageSource source = event.getDamageSource();
+        if (!isMelee(source) || !(source.getEntity() instanceof Mob attacker) || !canCopy(attacker)
+                || !ModdedGear.modKeys(blocker.getUseItem()).contains(CURSE_KEY)) return;
+        maybeDuplicate(attacker, blocker);
+    }
+
+    /** A melee hit: a player's or mob's attack, landed by the attacker itself rather than a projectile. */
+    private static boolean isMelee(DamageSource source) {
+        return (source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK))
+                && source.getEntity() != null && source.getDirectEntity() == source.getEntity();
+    }
+
+    /** A living hostile mob that may be copied: not a boss, a remnant or a summon, and not already gone. */
+    private static boolean canCopy(Mob mob) {
+        return mob.level() instanceof ServerLevel && mob instanceof Enemy && !BOSSES.contains(mob.getType())
+                // A copied remnant could finish a barter or drop the mod it's holding
+                && !(mob instanceof Remnant)
+                // A copy of a summon would carry its tags and vanish at once, so it isn't made at all
+                && !SummonerEffect.isSummon(mob)
+                && mob.isAlive();
+    }
+
+    private static void maybeDuplicate(Mob mob, LivingEntity cursed) {
+        float chance = duplicationChance(mob);
+        if (chance > 0.0F && mob.getRandom().nextFloat() < chance) duplicate((ServerLevel) mob.level(), mob, cursed);
     }
 
     // Counts down each copy's 30 seconds, and swaps the death animation for a puff of smoke
@@ -108,12 +136,14 @@ public final class CurseOfDuplicationEffect {
         if (isDuplicate(event.getParent())) event.setCanceled(true);
     }
 
-    /** 0 at half health or above, otherwise 10% plus 5% for every full heart below half, capped at 30%. */
+    /** 5% for every full 10% of its max health the mob is missing: 5% at 90% health, up to 50%. */
     private static float duplicationChance(LivingEntity victim) {
-        float half = victim.getMaxHealth() / 2.0F;
-        if (victim.getHealth() >= half) return 0.0F;
-        int heartsBelowHalf = Mth.floor((half - victim.getHealth()) / HEALTH_PER_HEART);
-        return Math.min(FunkysConfig.TUNING_CURSE_OF_DUPLICATION_BASE_CHANCE.get() + FunkysConfig.TUNING_CURSE_OF_DUPLICATION_CHANCE_PER_HEART.get() * heartsBelowHalf, FunkysConfig.TUNING_CURSE_OF_DUPLICATION_MAX_CHANCE.get());
+        float max = victim.getMaxHealth();
+        if (max <= 0.0F) return 0.0F;
+        int steps = Mth.floor((max - victim.getHealth()) / (max * HEALTH_STEP));
+        return Math.min(FunkysConfig.TUNING_CURSE_OF_DUPLICATION_BASE_CHANCE.get()
+                        + FunkysConfig.TUNING_CURSE_OF_DUPLICATION_CHANCE_PER_STEP.get() * steps,
+                FunkysConfig.TUNING_CURSE_OF_DUPLICATION_MAX_CHANCE.get());
     }
 
     /** Everything is copied: equipment, health, effects, size, variant, name and so on. */

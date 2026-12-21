@@ -3,7 +3,7 @@
   "max_level": 3,
   "drain": 8,
   "drainPerLevel": 2,
-  "incompatible": [],
+  "incompatible": ["funkysenchants:swift_reload"],
   "description": [
     "Reduces the time it takes to load a crossbow.",
     "Per level: -0.25s charge time"
