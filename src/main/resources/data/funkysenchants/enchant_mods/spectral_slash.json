@@ -1,8 +1,8 @@
 {
   "enchantment": "funkysenchants:spectral_slash",
   "max_level": 3,
-  "drain": 10,
-  "drainPerLevel": 2,
+  "drain": 12,
+  "drainPerLevel": 4,
   "incompatible": ["minecraft:sweeping_edge", "minecraft:fire_aspect", "funkysenchants:lightning_aspect", "funkysenchants:imprisoning_aspect", "funkysenchants:deteriorating_aspect", "funkysenchants:infecting_aspect", "funkysenchants:coating"],
   "description": [
     "Each swing generates a slash of spectral energy.",

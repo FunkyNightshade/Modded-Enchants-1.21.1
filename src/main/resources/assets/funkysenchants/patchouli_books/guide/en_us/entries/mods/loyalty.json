@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.loyalty",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:loyalty'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 19,
+  "sortnum": 20,
   "read_by_default": true,
   "pages": [
     {

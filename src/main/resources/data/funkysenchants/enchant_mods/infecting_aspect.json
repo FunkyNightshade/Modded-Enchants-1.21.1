@@ -1,7 +1,7 @@
 {
   "enchantment": "funkysenchants:infecting_aspect",
   "max_level": 1,
-  "drain": 10,
+  "drain": 16,
   "drainPerLevel": 0,
   "incompatible": ["funkysenchants:spectral_slash", "funkysenchants:coating", "funkysenchants:imprisoning_aspect", "funkysenchants:lightning_aspect"],
   "description": [

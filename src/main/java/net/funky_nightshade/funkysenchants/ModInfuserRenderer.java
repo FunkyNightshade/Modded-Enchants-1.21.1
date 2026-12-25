@@ -105,7 +105,7 @@ public class ModInfuserRenderer extends InfuserBaseRenderer {
                 renderName(infuser, at, EntityType.ALLAY.getHeight(), poseStack, buffer);
                 renderTether(infuser, at, poseStack, buffer);
                 renderExperienceBolts(infuser, at, partialTick, poseStack, buffer);
-                // The guardian's laser under the first stage
+                // The guardian's laser whine under the first stage (kept, though only orbs fly from the player now)
                 AllayBeamSound.keepPlaying(infuser);
             } else if (infuser.hasVex()) {
                 Vec3 at = infuser.oAllayPos.lerp(infuser.allayPos, partialTick);
@@ -392,8 +392,10 @@ public class ModInfuserRenderer extends InfuserBaseRenderer {
         if (player != null) {
             Vec3 chest = player.getPosition(partialTick).add(0.0, player.getBbHeight() * 0.55, 0.0)
                     .subtract(Vec3.atLowerCornerOf(infuser.getBlockPos()));
-            renderBolt(infuser, chest.toVector3f(), allayMiddle, 1, BOLT_STEP, BOLT_JITTER, TETHER_WIDTHS,
-                    red, green, blue, poseStack, buffer);
+            // The experience lightning: off for now, so only its orbs fly from the player into the allay (they still
+            // follow its path, unseen)
+            // renderBolt(infuser, chest.toVector3f(), allayMiddle, 1, BOLT_STEP, BOLT_JITTER, TETHER_WIDTHS,
+            //         red, green, blue, poseStack, buffer);
             renderBoltOrbs(infuser, boltPoints(infuser, chest.toVector3f(), null, allayMiddle, 1, BOLT_STEP, BOLT_JITTER),
                     partialTick, poseStack, buffer);
         }

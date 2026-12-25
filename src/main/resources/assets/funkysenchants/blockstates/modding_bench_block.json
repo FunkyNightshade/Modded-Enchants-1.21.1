@@ -1,6 +1,21 @@
 {
   "variants": {
-    "cloth=true": { "model": "funkysenchants:block/modding_bench" },
-    "cloth=false": { "model": "funkysenchants:block/modding_bench_bare" }
+    "cloth=false": { "model": "funkysenchants:block/modding_bench_bare" },
+    "cloth=true,color=none": { "model": "funkysenchants:block/modding_bench_red" },
+    "cloth=true,color=white": { "model": "funkysenchants:block/modding_bench_white" },
+    "cloth=true,color=orange": { "model": "funkysenchants:block/modding_bench_orange" },
+    "cloth=true,color=magenta": { "model": "funkysenchants:block/modding_bench_magenta" },
+    "cloth=true,color=light_blue": { "model": "funkysenchants:block/modding_bench_light_blue" },
+    "cloth=true,color=yellow": { "model": "funkysenchants:block/modding_bench_yellow" },
+    "cloth=true,color=lime": { "model": "funkysenchants:block/modding_bench_lime" },
+    "cloth=true,color=pink": { "model": "funkysenchants:block/modding_bench_pink" },
+    "cloth=true,color=gray": { "model": "funkysenchants:block/modding_bench_gray" },
+    "cloth=true,color=light_gray": { "model": "funkysenchants:block/modding_bench_light_gray" },
+    "cloth=true,color=cyan": { "model": "funkysenchants:block/modding_bench_cyan" },
+    "cloth=true,color=purple": { "model": "funkysenchants:block/modding_bench_purple" },
+    "cloth=true,color=blue": { "model": "funkysenchants:block/modding_bench_blue" },
+    "cloth=true,color=brown": { "model": "funkysenchants:block/modding_bench_brown" },
+    "cloth=true,color=green": { "model": "funkysenchants:block/modding_bench_green" },
+    "cloth=true,color=black": { "model": "funkysenchants:block/modding_bench_black" }
   }
 }

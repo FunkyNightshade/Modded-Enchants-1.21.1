@@ -94,6 +94,7 @@ public final class ModdedGear {
             curse("funkysenchants:backstabber"),
             curse("funkysenchants:sacrificial_pawn"),
             curse("funkysenchants:loyal_retriever"),
+            curse("funkysenchants:endbound"),
             curse("minecraft:vanishing_curse"),
             curse("minecraft:binding_curse"),
             curse("funkysenchants:curse_of_affiliation"),
@@ -104,7 +105,8 @@ public final class ModdedGear {
     /**
      * The only enchantments horse armor can carry: wolf armor's, minus Loyal Retriever (horses can't carry items)
      * and the durability mods (Unbreaking, Mending, Reconstruction), since horse armor never wears out. Plus the two
-     * horse-only mods. The bite mods (Backstabber, Duplication, Affiliation) work on a Protective Steed's kicks.
+     * horse-only mods, and Endbound (the armor goes to the owner's ender chest when the horse dies). The bite mods
+     * (Backstabber, Duplication, Affiliation) work on a Protective Steed's kicks.
      */
     public static final Set<ResourceKey<Enchantment>> HORSE_ARMOR_ENCHANTMENTS = Set.of(
             curse("minecraft:thorns"),
@@ -116,6 +118,7 @@ public final class ModdedGear {
             curse("funkysenchants:sacrificial_pawn"),
             curse("funkysenchants:equine_tether"),
             curse("funkysenchants:protective_steed"),
+            curse("funkysenchants:endbound"),
             curse("minecraft:vanishing_curse"),
             curse("minecraft:binding_curse"),
             curse("funkysenchants:curse_of_affiliation"),
@@ -515,15 +518,22 @@ public final class ModdedGear {
     }
 
     /** {@link #installUnmoddedEnchantments(ItemStack, HolderLookup.RegistryLookup, boolean, java.util.function.Predicate)}
-     *  for every enchantment, leaving regular ones unbound, as /enchant does. */
+     *  for every enchantment, binding nothing, curses included, as /enchant does. */
     public static boolean installUnmoddedEnchantments(ItemStack gear, HolderLookup.RegistryLookup<Enchantment> lookup) {
-        return installUnmoddedEnchantments(gear, lookup, false, key -> true);
+        return installUnmoddedEnchantments(gear, lookup, false, false, key -> true);
+    }
+
+    /** As below, with curses bound or not as the config says for found curses. */
+    public static boolean installUnmoddedEnchantments(ItemStack gear, HolderLookup.RegistryLookup<Enchantment> lookup,
+                                                      boolean bindAll,
+                                                      java.util.function.Predicate<ResourceKey<Enchantment>> which) {
+        return installUnmoddedEnchantments(gear, lookup, bindAll, FunkysConfig.BIND_FOUND_CURSES.get(), which);
     }
 
     /**
      * Turns enchantments the installed mods don't account for into installed mods, so gear enchanted by
-     * /enchant or loot plays by the mod rules. Curses always take any empty slot and bind it, like every other
-     * curse (if the config binds found curses). Regular enchantments do the same when {@code bindAll} is set, which is
+     * /enchant or loot plays by the mod rules. Curses take any empty slot and bind it when {@code bindCurses} is set
+     * (the config's choice for found curses; /enchant binds nothing). Regular enchantments do the same when {@code bindAll} is set, which is
      * how enchantments that came on an item are kept: as part of it, not as mods to take off. Otherwise they take the
      * first empty unbound slot. Callers decide {@code bindAll} from the config that covers them.
      * Whatever doesn't fit is taken off the item.
@@ -532,7 +542,7 @@ public final class ModdedGear {
      * @return true if every enchantment found a slot
      */
     public static boolean installUnmoddedEnchantments(ItemStack gear, HolderLookup.RegistryLookup<Enchantment> lookup,
-                                                      boolean bindAll,
+                                                      boolean bindAll, boolean bindCurses,
                                                       java.util.function.Predicate<ResourceKey<Enchantment>> which) {
         if (gear.isEmpty() || gear.is(Items.ENCHANTED_BOOK)) return true;
         Map<Holder<Enchantment>, Integer> unmodded = new LinkedHashMap<>(unmoddedEnchantments(gear));
@@ -547,7 +557,7 @@ public final class ModdedGear {
             ResourceKey<Enchantment> key = holder.unwrapKey().orElse(null);
             if (key == null) return;
             boolean curse = isCurse(key);
-            boolean bind = curse ? FunkysConfig.BIND_FOUND_CURSES.get() : bindAll;
+            boolean bind = curse ? bindCurses : bindAll;
             int slot = -1;
             // Only the slots the bench shows: one past them would be a mod nobody could reach
             for (int i = 0; i < Math.min(after.size(), ModdingBenchMenu.modSlots()) && slot < 0; i++) {

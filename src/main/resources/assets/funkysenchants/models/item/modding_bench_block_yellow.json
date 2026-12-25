@@ -1,0 +1,7 @@
+{
+  "parent": "funkysenchants:item/modding_bench_block",
+  "textures": {
+    "cloth": "funkysenchants:block/modding_bench_cloth_yellow",
+    "neutral": "funkysenchants:block/modding_bench_neutral_yellow"
+  }
+}

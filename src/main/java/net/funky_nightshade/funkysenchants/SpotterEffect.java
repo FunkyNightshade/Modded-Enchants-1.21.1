@@ -39,11 +39,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Bow mod. With a Spotter bow anywhere in the inventory, looking through a spyglass straight at a creature for
+ * Bow and crossbow mod (a crossbow counts as a "bow" below). With a Spotter bow anywhere in the inventory, looking through a spyglass straight at a creature for
  * {@link #LOCK_TICKS} without looking away marks it for {@link #MARK_TICKS}. The marked target glows for the
  * player who marked it, and gets the Marked effect, which does nothing but let a marked player know.
  * <p>
- * Arrows the Spotter bow fires while its owner has a mark ignore gravity and curve toward the mark at the same turn
+ * Arrows the Spotter bow fires while its owner has a mark (and fire charges and firework rockets from a Spotter crossbow) ignore gravity and curve toward the mark at the same turn
  * rate as Homing, but up and down as well as sideways, so they almost always land. The arrow keeps chasing the mark
  * it was fired at even if the mark runs out mid-flight.
  */
@@ -173,8 +173,9 @@ public final class SpotterEffect {
         return false;
     }
 
-    private static boolean isSpotterBow(@Nullable ItemStack stack) {
-        return stack != null && stack.getItem() instanceof BowItem && ModdedGear.netLevel(stack, SPOTTER_KEY) > 0;
+    static boolean isSpotterBow(@Nullable ItemStack stack) {
+        return stack != null && (stack.getItem() instanceof BowItem || stack.getItem() instanceof net.minecraft.world.item.CrossbowItem)
+                && ModdedGear.netLevel(stack, SPOTTER_KEY) > 0;
     }
 
     @Nullable
@@ -194,31 +195,37 @@ public final class SpotterEffect {
 
     // ---------------------------------------------------------------- guided arrows
 
+    /** Arrows from a Spotter bow or crossbow, and fire charges and firework rockets from a Spotter crossbow (see BlazeChamberEffect). */
     @SubscribeEvent
     public void onArrowJoin(EntityJoinLevelEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || event.loadedFromDisk()
-                || !(event.getEntity() instanceof AbstractArrow arrow) || arrow instanceof ThrownTrident
-                || !(arrow.getOwner() instanceof Player owner) || !isSpotterBow(arrow.getWeaponItem())) return;
+        if (!(event.getLevel() instanceof ServerLevel level) || event.loadedFromDisk()) return;
+        boolean guided = event.getEntity() instanceof AbstractArrow arrow && !(arrow instanceof ThrownTrident)
+                && isSpotterBow(arrow.getWeaponItem())
+                || event.getEntity() instanceof net.minecraft.world.entity.projectile.Projectile shot
+                && !(shot instanceof AbstractArrow) && BlazeChamberEffect.spotterShot(shot);
+        if (!guided || !(((net.minecraft.world.entity.projectile.Projectile) event.getEntity()).getOwner() instanceof Player owner)) return;
         UUID target = activeMark(level, owner);
         if (target == null) return;
-        arrow.getPersistentData().putUUID(TARGET_TAG, target);
-        arrow.setNoGravity(true);
+        event.getEntity().getPersistentData().putUUID(TARGET_TAG, target);
+        // Fireballs and rockets shot from a crossbow already fly without gravity
+        if (event.getEntity() instanceof AbstractArrow arrow) arrow.setNoGravity(true);
     }
 
     // Before the tick so the arrow moves along the new heading right away
     @SubscribeEvent
     public void onArrowTick(EntityTickEvent.Pre event) {
-        if (!(event.getEntity() instanceof AbstractArrow arrow) || !(arrow.level() instanceof ServerLevel level)
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.projectile.Projectile arrow)
+                || !(arrow.level() instanceof ServerLevel level)
                 || !arrow.getPersistentData().hasUUID(TARGET_TAG)) return;
         // Sent back by Seeking Deflection: it's after its shooter now, not the spotted mark
-        if (SeekingDeflectionEffect.isSeeking(arrow)) {
+        if (arrow instanceof AbstractArrow sent && SeekingDeflectionEffect.isSeeking(sent)) {
             arrow.getPersistentData().remove(TARGET_TAG);
             return;
         }
 
         Entity target = level.getEntity(arrow.getPersistentData().getUUID(TARGET_TAG));
-        if (((AbstractArrowAccessor) arrow).funkysenchants$isInGround() || arrow.tickCount > MAX_GUIDED_TICKS
-                || target == null || !target.isAlive()) {
+        boolean stuck = arrow instanceof AbstractArrow stuckArrow && ((AbstractArrowAccessor) stuckArrow).funkysenchants$isInGround();
+        if (stuck || arrow.tickCount > MAX_GUIDED_TICKS || target == null || !target.isAlive()) {
             release(arrow);
             return;
         }
@@ -233,10 +240,10 @@ public final class SpotterEffect {
         arrow.hurtMarked = true;
     }
 
-    /** Back to a normal arrow, falling with gravity. */
-    private static void release(AbstractArrow arrow) {
+    /** Back to a normal arrow, falling with gravity (a fireball just flies straight on). */
+    private static void release(net.minecraft.world.entity.projectile.Projectile arrow) {
         arrow.getPersistentData().remove(TARGET_TAG);
-        arrow.setNoGravity(false);
+        if (arrow instanceof AbstractArrow) arrow.setNoGravity(false);
     }
 
     /** Rotates the unit vector {@code from} toward the unit vector {@code to} by at most {@code maxAngle} radians. */

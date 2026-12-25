@@ -35,7 +35,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * Experience Distillation (epic, weapons; not with Mending): each item a mob killed with the weapon would drop becomes
+ * Experience Distillation (epic, weapons, pickaxes and fishing rods; not with Mending): each item a mob killed with the weapon would drop becomes
  * experience instead: 1 for each item, or {@link #RARE_XP} for a rare drop. A stack of three counts as three items.
  * The mob's own experience drops as usual. Dismemberment's extra drops from severed parts are distilled the same way
  * where they land (see {@link DismembermentEffect}). Bosses are left alone.
@@ -93,6 +93,49 @@ public final class ExperienceDistillationEffect {
             iterator.remove();
         }
     }
+
+    /**
+     * Fishing with an Experience Distillation rod: each item caught becomes experience instead, rare for treasure (and
+     * mods). The catch's own experience still drops. Incompatible with Live Reel. Runs late, so other mods see the
+     * catch first.
+     */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public void onItemFished(net.neoforged.neoforge.event.entity.player.ItemFishedEvent event) {
+        if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer player)
+                || !(player.level() instanceof ServerLevel level)) return;
+        ItemStack rod = LiveReelEffect.rod(player);
+        if (rod.isEmpty() || ModdedGear.netLevel(rod, KEY) <= 0) return;
+        event.setCanceled(true);
+        distillCatch(level, player, event.getDrops());
+        LiveReelEffect.catchRewards(level, player, rod, event.getHookEntity(), event.getDrops());
+    }
+
+
+    /** Turns caught items into experience at the player, rare for treasure and mods. */
+    private static void distillCatch(ServerLevel level, ServerPlayer player, List<ItemStack> caught) {
+        Set<Item> treasure = fishingTreasure(level);
+        for (ItemStack stack : caught) {
+            if (stack.isEmpty()) continue;
+            // A fishing rod or boots is treasure only when enchanted: plain ones are junk
+            boolean rare = isMod(stack) || treasure.contains(stack.getItem())
+                    && (!stack.is(LiveReelEffect.FISHING_JUNK) || stack.isEnchanted());
+            award(level, player.position().add(0, 0.5, 0), stack, rare);
+        }
+    }
+
+    /** Every item fishing's treasure table can give. */
+    private static Set<Item> fishingTreasure(ServerLevel level) {
+        LootTable table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.FISHING_TREASURE);
+        synchronized (FISHING_TREASURE) {
+            return FISHING_TREASURE.computeIfAbsent(table, t -> {
+                Set<Item> items = new HashSet<>();
+                for (LootPool pool : t.pools) for (LootPoolEntryContainer entry : pool.entries) collect(entry, false, items, items);
+                return Set.copyOf(items);
+            });
+        }
+    }
+
+    private static final Map<LootTable, Set<Item>> FISHING_TREASURE = new WeakHashMap<>();
 
     /** Whether this kill was made with an Experience Distillation weapon by a player (not of a player or a boss). */
     static boolean distills(LivingEntity victim, DamageSource source) {

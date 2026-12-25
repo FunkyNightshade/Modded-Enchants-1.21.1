@@ -1,13 +1,14 @@
 {
   "enchantment": "funkysenchants:experience_distillation",
   "max_level": 1,
-  "drain": 10,
+  "drain": 20,
   "drainPerLevel": 0,
   "incompatible": [
     "minecraft:mending",
-    "minecraft:silk_touch"
+    "minecraft:silk_touch",
+    "funkysenchants:live_reel"
   ],
   "description": [
-    "Mobs you kill and ores you mine drop experience instead of items."
+    "Mobs you kill, ores you mine and fish you catch drop experience instead of items."
   ]
 }

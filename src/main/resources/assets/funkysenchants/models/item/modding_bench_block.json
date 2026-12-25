@@ -1,5 +1,9 @@
 {
   "parent": "funkysenchants:block/modding_bench",
+  "textures": {
+    "cloth": "funkysenchants:block/modding_bench_cloth_red",
+    "neutral": "funkysenchants:block/modding_bench_neutral_red"
+  },
   "display": {
     "thirdperson_righthand": {
       "rotation": [75, 45, 0],
@@ -21,5 +25,22 @@
       "translation": [0, 0, 0],
       "scale": [0.4, 0.4, 0.4]
     }
-  }
+  },
+  "overrides": [
+    { "predicate": { "funkysenchants:cloth_color": 1 }, "model": "funkysenchants:item/modding_bench_block_white" },
+    { "predicate": { "funkysenchants:cloth_color": 2 }, "model": "funkysenchants:item/modding_bench_block_orange" },
+    { "predicate": { "funkysenchants:cloth_color": 3 }, "model": "funkysenchants:item/modding_bench_block_magenta" },
+    { "predicate": { "funkysenchants:cloth_color": 4 }, "model": "funkysenchants:item/modding_bench_block_light_blue" },
+    { "predicate": { "funkysenchants:cloth_color": 5 }, "model": "funkysenchants:item/modding_bench_block_yellow" },
+    { "predicate": { "funkysenchants:cloth_color": 6 }, "model": "funkysenchants:item/modding_bench_block_lime" },
+    { "predicate": { "funkysenchants:cloth_color": 7 }, "model": "funkysenchants:item/modding_bench_block_pink" },
+    { "predicate": { "funkysenchants:cloth_color": 8 }, "model": "funkysenchants:item/modding_bench_block_gray" },
+    { "predicate": { "funkysenchants:cloth_color": 9 }, "model": "funkysenchants:item/modding_bench_block_light_gray" },
+    { "predicate": { "funkysenchants:cloth_color": 10 }, "model": "funkysenchants:item/modding_bench_block_cyan" },
+    { "predicate": { "funkysenchants:cloth_color": 11 }, "model": "funkysenchants:item/modding_bench_block_purple" },
+    { "predicate": { "funkysenchants:cloth_color": 12 }, "model": "funkysenchants:item/modding_bench_block_blue" },
+    { "predicate": { "funkysenchants:cloth_color": 13 }, "model": "funkysenchants:item/modding_bench_block_brown" },
+    { "predicate": { "funkysenchants:cloth_color": 14 }, "model": "funkysenchants:item/modding_bench_block_green" },
+    { "predicate": { "funkysenchants:cloth_color": 15 }, "model": "funkysenchants:item/modding_bench_block_black" }
+  ]
 }

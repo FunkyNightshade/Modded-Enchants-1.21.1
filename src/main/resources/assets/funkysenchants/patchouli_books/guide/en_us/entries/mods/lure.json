@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.lure",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:lure'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 21,
+  "sortnum": 22,
   "read_by_default": true,
   "pages": [
     {

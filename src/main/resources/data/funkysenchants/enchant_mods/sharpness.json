@@ -1,7 +1,7 @@
 {
   "enchantment": "minecraft:sharpness",
   "max_level": 5,
-  "drain": 8,
+  "drain": 12,
   "drainPerLevel": 2,
   "incompatible": ["minecraft:smite", "minecraft:bane_of_arthropods", "minecraft:breach", "minecraft:density", "minecraft:impaling"],
   "description": [

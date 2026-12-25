@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.heating",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:heating'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 14,
+  "sortnum": 15,
   "read_by_default": true,
   "pages": [
     {

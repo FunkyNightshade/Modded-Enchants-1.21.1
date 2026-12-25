@@ -34,7 +34,7 @@ import javax.annotation.Nullable;
 
 /**
  * Right-click with a dye to recolour the bench's cloth (the top medallion, the drapes and the trim): red when undyed,
- * any other dye's colour otherwise, tinted by the block colour handler. Shears cut the cloth off; the bench comes back
+ * any other dye's colour otherwise, each colour with its own textures from its wool's colours. Shears cut the cloth off; the bench comes back
  * with it when it's broken and placed again.
  */
 public class ModdingBenchBlock extends Block {

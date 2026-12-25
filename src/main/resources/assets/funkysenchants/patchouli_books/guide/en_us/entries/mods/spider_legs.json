@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.spider_legs",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:spider_legs'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 34,
+  "sortnum": 35,
   "read_by_default": true,
   "pages": [
     {

@@ -1,8 +1,8 @@
 {
   "enchantment": "minecraft:infinity",
   "max_level": 1,
-  "drain": 8,
+  "drain": 16,
   "drainPerLevel": 2,
-  "incompatible": ["minecraft:mending", "funkysenchants:explosive_arrows", "funkysenchants:raycast", "funkysenchants:reconstruction", "funkysenchants:spotter"],
+  "incompatible": ["minecraft:mending", "funkysenchants:explosive_arrows", "funkysenchants:reconstruction", "funkysenchants:spotter"],
   "description": ["Arrows are no longer consumed."]
 }

@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.fire_protection",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:fire_protection'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 11,
+  "sortnum": 12,
   "read_by_default": true,
   "pages": [
     {

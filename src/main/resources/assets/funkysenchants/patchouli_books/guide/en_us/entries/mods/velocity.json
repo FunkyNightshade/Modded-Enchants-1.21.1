@@ -1,0 +1,30 @@
+{
+  "name": "enchantment.funkysenchants.velocity",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:velocity'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 143,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:velocity",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Arrows and thrown tridents are pulled down less by gravity, dropping off less over distance|15% less per level, 75% less at level V",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_3",
+      "item0": "minecraft:bow",
+      "item1": "minecraft:crossbow",
+      "item2": "minecraft:trident"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Skeletons shot by a player 50+ blocks away|Illusioners"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "enchantment": "funkysenchants:dismemberment",
   "max_level": 4,
-  "drain": 8,
+  "drain": 10,
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [

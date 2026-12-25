@@ -2,7 +2,7 @@
   "description": {
     "translate": "enchantment.funkysenchants.coating"
   },
-  "supported_items": "#minecraft:enchantable/sword",
+  "supported_items": "#funkysenchants:enchantable/coating",
   "primary_items": "#minecraft:enchantable/sword",
   "exclusive_set": ["funkysenchants:deteriorating_aspect", "funkysenchants:infecting_aspect", "funkysenchants:lightning_aspect", "funkysenchants:spectral_slash", "minecraft:fire_aspect"],
   "weight": 1,
@@ -17,7 +17,8 @@
   },
   "anvil_cost": 2,
   "slots": [
-    "mainhand"
+    "mainhand",
+    "chest"
   ],
   "effects": {}
 }

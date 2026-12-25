@@ -17,9 +17,10 @@
       "items": ""
     },
     {
-      "type": "funkysenchants:equips_2",
+      "type": "funkysenchants:equips_3",
       "item0": "minecraft:trident",
-      "item1": "minecraft:bow"
+      "item1": "minecraft:bow",
+      "item2": "minecraft:crossbow"
     },
     {
       "type": "funkysenchants:acquisition",

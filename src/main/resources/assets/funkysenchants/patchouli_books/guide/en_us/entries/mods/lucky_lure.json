@@ -2,7 +2,7 @@
   "name": "item.funkysenchants.special_mod.lucky_lure",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:lure'},funkysenchants:special_mod='LUCKY_LURE']",
   "category": "funkysenchants:mods",
-  "sortnum": 20,
+  "sortnum": 21,
   "read_by_default": true,
   "pages": [
     {

@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.density",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:density'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 7,
+  "sortnum": 8,
   "read_by_default": true,
   "pages": [
     {

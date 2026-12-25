@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.unbreaking",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:unbreaking'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 39,
+  "sortnum": 40,
   "read_by_default": true,
   "pages": [
     {

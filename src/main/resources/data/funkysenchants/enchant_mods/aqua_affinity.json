@@ -1,7 +1,7 @@
 {
   "enchantment": "minecraft:aqua_affinity",
   "max_level": 1,
-  "drain": 8,
+  "drain": 12,
   "drainPerLevel": 2,
   "incompatible": [],
   "description": ["Mine faster while submerged in water."]

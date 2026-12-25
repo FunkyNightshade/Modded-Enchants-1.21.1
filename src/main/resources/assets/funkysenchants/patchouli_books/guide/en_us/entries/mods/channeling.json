@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.channeling",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:channeling'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 5,
+  "sortnum": 6,
   "read_by_default": true,
   "pages": [
     {

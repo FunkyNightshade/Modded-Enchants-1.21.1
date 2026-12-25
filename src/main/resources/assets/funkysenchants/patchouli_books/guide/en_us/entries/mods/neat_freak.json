@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.neat_freak",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:neat_freak'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 22,
+  "sortnum": 23,
   "read_by_default": true,
   "pages": [
     {

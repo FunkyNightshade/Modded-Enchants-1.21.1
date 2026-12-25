@@ -52,7 +52,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     /** Where the inventory's top row of slots starts. */
     public static final int INVENTORY_Y = 84 + EXTRA_HEIGHT;
 
-    private static final int MOD_START = 1;
+    static final int MOD_START = 1;
 
     /** How many mod slots gear has (the config's, 1 to {@link #MAX_MOD_SLOTS}). */
     public static int modSlots() {
@@ -61,13 +61,51 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
 
     /** Where mod slot {@code slot} of {@code count} sits: around the gear, the first at the top, then clockwise. */
     public static int modSlotX(int slot, int count) {
-        double angle = -Math.PI / 2 + 2 * Math.PI * slot / count;
-        return GEAR_X + (int) Math.round(Math.cos(angle) * MOD_RING_RADIUS);
+        return GEAR_X + ringX(slot, count, ringRadius(count));
     }
 
     public static int modSlotY(int slot, int count) {
-        double angle = -Math.PI / 2 + 2 * Math.PI * slot / count;
-        return GEAR_Y + (int) Math.round(Math.sin(angle) * MOD_RING_RADIUS);
+        return GEAR_Y + ringY(slot, count, ringRadius(count));
+    }
+
+    private static int ringX(int slot, int count, int radius) {
+        return (int) Math.round(Math.cos(-Math.PI / 2 + 2 * Math.PI * slot / count) * radius);
+    }
+
+    private static int ringY(int slot, int count, int radius) {
+        return (int) Math.round(Math.sin(-Math.PI / 2 + 2 * Math.PI * slot / count) * radius);
+    }
+
+    /** The size of a slot's frame on the bench (24 x 24): no two frames may overlap. */
+    private static final int FRAME_SIZE = 24;
+    /** The ring's radius for each slot count, worked out once. */
+    private static final int[] RING_RADII = new int[MAX_MOD_SLOTS + 1];
+
+    /**
+     * How far the mod slots sit from the gear: {@link #MOD_RING_RADIUS} if that many slots' frames fit around it
+     * without overlapping each other or the gear's, otherwise the smallest wider ring that does (9 slots need 45, 10
+     * need 48).
+     */
+    public static int ringRadius(int count) {
+        if (count < 1 || count > MAX_MOD_SLOTS) return MOD_RING_RADIUS;
+        if (RING_RADII[count] == 0) {
+            int radius = MOD_RING_RADIUS;
+            while (!ringFits(count, radius)) radius++;
+            RING_RADII[count] = radius;
+        }
+        return RING_RADII[count];
+    }
+
+    private static boolean ringFits(int count, int radius) {
+        for (int i = 0; i < count; i++) {
+            int x = ringX(i, count, radius), y = ringY(i, count, radius);
+            if (Math.abs(x) < FRAME_SIZE && Math.abs(y) < FRAME_SIZE) return false; // the gear's frame
+            for (int j = i + 1; j < count; j++) {
+                if (Math.abs(x - ringX(j, count, radius)) < FRAME_SIZE
+                        && Math.abs(y - ringY(j, count, radius)) < FRAME_SIZE) return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -131,6 +169,34 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                 addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, INVENTORY_Y + r * 18));
         for (int c = 0; c < 9; c++)
             addSlot(new Slot(inv, c, 8 + c * 18, INVENTORY_Y + 58));
+
+        // The bench's colour, sent to the screen so it can match (sheared or not): the colour's ordinal
+        addDataSlot(new net.minecraft.world.inventory.DataSlot() {
+            @Override
+            public int get() {
+                return access.evaluate((level, pos) -> {
+                    var state = level.getBlockState(pos);
+                    if (!(state.getBlock() instanceof net.funky_nightshade.funkysenchants.block.ModdingBenchBlock)) {
+                        return NO_CLOTH;
+                    }
+                    return state.getValue(net.funky_nightshade.funkysenchants.block.ModdingBenchBlock.COLOR).ordinal();
+                }, cloth);
+            }
+
+            @Override
+            public void set(int value) {
+                cloth = value;
+            }
+        });
+    }
+
+    /** {@link #cloth()} until the server has said (or if the block is somehow no longer a bench). */
+    public static final int NO_CLOTH = -1;
+    private int cloth = NO_CLOTH; // until the server says
+
+    /** The bench's colour (kept when sheared), as an ordinal of {@link net.funky_nightshade.funkysenchants.block.ModdingBenchBlock.Color}, or {@link #NO_CLOTH}. */
+    public int cloth() {
+        return cloth;
     }
 
     // ---- slots ----
@@ -152,7 +218,11 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPickup(Player player) {
-            return !isSlotBound(getContainerSlot()) && !capacityLocked(getContainerSlot()) && super.mayPickup(player);
+            if (isSlotBound(getContainerSlot()) || capacityLocked(getContainerSlot()) || !super.mayPickup(player)) return false;
+            ItemStack mod = getItem();
+            return mod.isEmpty() || !net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
+                    new net.funky_nightshade.funkysenchants.api.event.ModRemoveEvent.Pre(player, gearContainer.getItem(0),
+                            mod, getContainerSlot())).isCanceled();
         }
 
         @Override
@@ -329,7 +399,15 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         return ModdedGear.isModdable(s) || s.is(net.minecraft.world.item.Items.SPYGLASS);
     }
 
+    /** By the mod's own rules, and then as long as no {@link net.funky_nightshade.funkysenchants.api.event.ModInstallEvent.Pre} refuses it. */
     private boolean canInstall(ItemStack token, int slotIndex) {
+        if (!canInstallByRules(token, slotIndex)) return false;
+        return !net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
+                new net.funky_nightshade.funkysenchants.api.event.ModInstallEvent.Pre(player, gearContainer.getItem(0),
+                        net.funky_nightshade.funkysenchants.ModBooks.asMod(token), slotIndex)).isCanceled();
+    }
+
+    private boolean canInstallByRules(ItemStack token, int slotIndex) {
         token = net.funky_nightshade.funkysenchants.ModBooks.asMod(token);
         ItemStack gear = gearContainer.getItem(0);
         if (gear.isEmpty()) return false;
@@ -566,6 +644,19 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         }
         if (removed) {
             playSound(SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+        // Removals first, so a swap reads as the old mod out, then the new one in
+        for (int i = 0; i < Math.min(before.size(), after.size()); i++) {
+            if (!before.get(i).isEmpty() && !ItemStack.matches(before.get(i), after.get(i))) {
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
+                        new net.funky_nightshade.funkysenchants.api.event.ModRemoveEvent.Post(player, gear, before.get(i).copy(), i));
+            }
+        }
+        for (int i = 0; i < Math.min(before.size(), after.size()); i++) {
+            if (!after.get(i).isEmpty() && !ItemStack.matches(before.get(i), after.get(i))) {
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
+                        new net.funky_nightshade.funkysenchants.api.event.ModInstallEvent.Post(player, gear, after.get(i).copy(), i));
+            }
         }
         broadcastChanges();
     }

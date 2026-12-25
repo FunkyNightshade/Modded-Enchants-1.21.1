@@ -29,11 +29,11 @@
 			"from": [0, 13, 0],
 			"to": [16, 16, 16],
 			"faces": {
-				"north": {"uv": [5, 7, 9, 7.75], "texture": "#cloth", "tintindex": 0},
-				"east": {"uv": [5, 7, 9, 7.75], "texture": "#cloth", "tintindex": 0},
-				"south": {"uv": [5, 7, 9, 7.75], "texture": "#cloth", "tintindex": 0},
-				"west": {"uv": [5, 7, 9, 7.75], "texture": "#cloth", "tintindex": 0},
-				"up": {"uv": [0, 0, 4, 4], "texture": "#cloth", "tintindex": 0}
+				"north": {"uv": [5, 7, 9, 7.75], "texture": "#cloth"},
+				"east": {"uv": [5, 7, 9, 7.75], "texture": "#cloth"},
+				"south": {"uv": [5, 7, 9, 7.75], "texture": "#cloth"},
+				"west": {"uv": [5, 7, 9, 7.75], "texture": "#cloth"},
+				"up": {"uv": [0, 0, 4, 4], "texture": "#cloth"}
 			}
 		},
 		{
@@ -111,8 +111,8 @@
 			"from": [5, 3, 0.1],
 			"to": [11, 13, 0.1],
 			"faces": {
-				"north": {"uv": [7, 0, 8.5, 2.5], "texture": "#neutral", "tintindex": 1},
-				"south": {"uv": [7, 0, 8.5, 2.5], "texture": "#neutral", "tintindex": 1}
+				"north": {"uv": [7, 0, 8.5, 2.5], "texture": "#neutral"},
+				"south": {"uv": [7, 0, 8.5, 2.5], "texture": "#neutral"}
 			}
 		},
 		{
@@ -120,8 +120,8 @@
 			"from": [5, 3, 15.9],
 			"to": [11, 13, 15.9],
 			"faces": {
-				"north": {"uv": [7, 0, 8.5, 2.5], "texture": "#neutral", "tintindex": 1},
-				"south": {"uv": [3.5, 7, 5, 9.5], "texture": "#neutral", "tintindex": 1}
+				"north": {"uv": [7, 0, 8.5, 2.5], "texture": "#neutral"},
+				"south": {"uv": [3.5, 7, 5, 9.5], "texture": "#neutral"}
 			}
 		},
 		{
@@ -129,8 +129,8 @@
 			"from": [0.1, 3, 5],
 			"to": [0.1, 13, 11],
 			"faces": {
-				"east": {"uv": [7, 0, 8.5, 2.5], "texture": "#neutral", "tintindex": 1},
-				"west": {"uv": [3.5, 7, 5, 9.5], "texture": "#neutral", "tintindex": 1}
+				"east": {"uv": [7, 0, 8.5, 2.5], "texture": "#neutral"},
+				"west": {"uv": [3.5, 7, 5, 9.5], "texture": "#neutral"}
 			}
 		},
 		{
@@ -138,8 +138,8 @@
 			"from": [15.9, 3, 5],
 			"to": [15.9, 13, 11],
 			"faces": {
-				"east": {"uv": [7, 0, 8.5, 2.5], "texture": "#neutral", "tintindex": 1},
-				"west": {"uv": [7, 0, 8.5, 2.5], "texture": "#neutral", "tintindex": 1}
+				"east": {"uv": [7, 0, 8.5, 2.5], "texture": "#neutral"},
+				"west": {"uv": [7, 0, 8.5, 2.5], "texture": "#neutral"}
 			}
 		}
 	],

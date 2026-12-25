@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.thorns",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:thorns'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 37,
+  "sortnum": 38,
   "read_by_default": true,
   "pages": [
     {

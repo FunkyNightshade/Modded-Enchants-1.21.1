@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.defuser",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:defuser'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 6,
+  "sortnum": 7,
   "read_by_default": true,
   "pages": [
     {

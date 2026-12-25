@@ -1,12 +1,11 @@
 {
   "enchantment": "funkysenchants:stowing",
   "max_level": 1,
-  "drain": 10,
+  "drain": 12,
   "drainPerLevel": 0,
   "incompatible": [],
   "description": [
     "Drops go straight to your inventory.",
-    "Stowing costs an enderpearl for ranged kills.",
-    "Stowing returns a lost trident."
+    "Stowing costs an enderpearl for ranged kills."
   ]
 }

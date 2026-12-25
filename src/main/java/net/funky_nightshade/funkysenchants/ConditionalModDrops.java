@@ -66,7 +66,7 @@ public final class ConditionalModDrops {
     /** The levels a villager rolls for a mod trade on reaching: Journeyman and Master. */
     private static final java.util.Set<Integer> VILLAGER_MOD_LEVELS = java.util.Set.of(3, 5);
 
-    private static final ResourceKey<Enchantment> RAYCAST = key("raycast");
+    private static final ResourceKey<Enchantment> VELOCITY = key("velocity");
     private static final ResourceKey<Enchantment> ENDER_EYES = key("ender_eyes");
     private static final ResourceKey<Enchantment> DESTRUCTIVE_SNEAK = key("destructive_sneak");
     private static final ResourceKey<Enchantment> CAT_AURA = key("cat_aura");
@@ -124,8 +124,8 @@ public final class ConditionalModDrops {
 
         if (victim instanceof Skeleton && source.getDirectEntity() instanceof AbstractArrow
                 && source.getEntity() instanceof Player shooter
-                && shooter.distanceTo(victim) >= FunkysConfig.DROPS_CONDITIONAL_RAYCAST_MIN_DISTANCE.get()) {
-            maybeDrop(event, RAYCAST, FunkysConfig.DROPS_CONDITIONAL_RAYCAST_CHANCE.get());
+                && shooter.distanceTo(victim) >= FunkysConfig.DROPS_CONDITIONAL_VELOCITY_MIN_DISTANCE.get()) {
+            maybeDrop(event, VELOCITY, FunkysConfig.DROPS_CONDITIONAL_VELOCITY_CHANCE.get());
         }
         // Water, rain included, hurts endermen with drowning damage
         if (victim instanceof EnderMan && source.is(DamageTypes.DROWN)) {
@@ -394,7 +394,7 @@ public final class ConditionalModDrops {
     /** These drops as JEI's Mod Drops shows them. Trades are left to JEI's villager trade view. */
     static List<ModDropInfo> describe() {
         List<ModDropInfo> drops = new java.util.ArrayList<>(List.of(
-                info(true, "skeleton", RAYCAST, FunkysConfig.DROPS_CONDITIONAL_RAYCAST_CHANCE.get(), "raycast"),
+                info(true, "skeleton", VELOCITY, FunkysConfig.DROPS_CONDITIONAL_VELOCITY_CHANCE.get(), "long_shot"),
                 info(true, "enderman", ENDER_EYES, FunkysConfig.DROPS_CONDITIONAL_ENDER_EYES_CHANCE.get(), "water"),
                 info(true, "creeper", DESTRUCTIVE_SNEAK, FunkysConfig.DROPS_CONDITIONAL_DESTRUCTIVE_SNEAK_CHANCE.get(), "creeper_explosion"),
                 info(true, "cat", CAT_AURA, FunkysConfig.DROPS_CONDITIONAL_CAT_AURA_CHANCE.get(), "undetected"),

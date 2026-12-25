@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.shield_bash",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:shield_bash'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 30,
+  "sortnum": 31,
   "read_by_default": true,
   "pages": [
     {

@@ -126,7 +126,7 @@
                                                                 "function":  "minecraft:set_components",
                                                                 "components":  {
                                                                                    "funkysenchants:enchant_mod":  {
-                                                                                                                      "enchantment":  "funkysenchants:raycast",
+                                                                                                                      "enchantment":  "funkysenchants:velocity",
                                                                                                                       "level":  1
                                                                                                                   }
                                                                                }

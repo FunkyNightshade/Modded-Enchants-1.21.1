@@ -1,7 +1,7 @@
 {
   "enchantment": "minecraft:frost_walker",
   "max_level": 2,
-  "drain": 8,
+  "drain": 10,
   "drainPerLevel": 2,
   "incompatible": ["minecraft:depth_strider", "funkysenchants:light_footed", "funkysenchants:bridging", "funkysenchants:spectral_stride"],
   "description": [

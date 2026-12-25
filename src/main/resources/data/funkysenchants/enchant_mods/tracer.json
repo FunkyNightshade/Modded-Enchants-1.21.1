@@ -1,7 +1,7 @@
 {
   "enchantment": "funkysenchants:tracer",
   "max_level": 1,
-  "drain": 6,
+  "drain": 16,
   "drainPerLevel": 0,
   "incompatible": [],
   "description": [

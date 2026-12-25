@@ -2,9 +2,9 @@
   "description": {
     "translate": "enchantment.funkysenchants.homing"
   },
-  "supported_items": ["minecraft:bow", "minecraft:trident"],
-  "primary_items": ["minecraft:bow", "minecraft:trident"],
-  "exclusive_set": ["minecraft:loyalty", "funkysenchants:raycast", "funkysenchants:explosive_arrows", "funkysenchants:spotter"],
+  "supported_items": ["minecraft:bow", "minecraft:crossbow", "minecraft:trident"],
+  "primary_items": ["minecraft:bow", "minecraft:crossbow", "minecraft:trident"],
+  "exclusive_set": ["minecraft:loyalty", "funkysenchants:explosive_arrows", "funkysenchants:spotter"],
   "weight": 1,
   "max_level": 1,
   "min_cost": {

@@ -80,8 +80,11 @@ public abstract class InfuserBaseEntity extends BlockEntity {
     /** ...speeding up as it goes: the lower this (below 1), the slower it starts and the faster it ends. */
     private static final double CHARGE_BUILD_UP = 0.5;
 
-    /** The player stops paying (and gets back what they've paid) if they wander further than this. */
-    private static final double MAX_PLAYER_DISTANCE = 32.0;
+    /**
+     * The player stops paying if they wander further than this: what's been taken so far drops as orbs at the
+     * infuser. Once it's all been taken the infusion finishes wherever they are.
+     */
+    private static final double MAX_PLAYER_DISTANCE = 8.0;
 
     private ItemStack mod = ItemStack.EMPTY;
 

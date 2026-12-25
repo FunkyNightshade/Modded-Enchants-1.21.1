@@ -1216,7 +1216,11 @@ public class ModInfuserEntity extends InfuserBaseEntity {
     }
 
     /** The first stage gives up if the player gets further away than this. */
-    private static final double MAX_GATHER_DISTANCE = 32.0;
+    /**
+     * The player has to stay this close while their experience is drawn: wander further and what's been taken so far
+     * drops as orbs at the infuser. Once it's all been taken the infusion carries on wherever they are.
+     */
+    private static final double MAX_GATHER_DISTANCE = 8.0;
 
     /** The allay casting as it enchants the mod over its head. */
     @Override

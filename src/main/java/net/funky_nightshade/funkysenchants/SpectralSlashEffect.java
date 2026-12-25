@@ -5,6 +5,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -62,8 +63,9 @@ public final class SpectralSlashEffect {
         level.addFreshEntity(new SpectralSlash(level, player, weapon,
                 (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE),
                 level(weapon) * FunkysConfig.TUNING_SPECTRAL_SLASH_RANGE_PER_LEVEL.get(), center, direction, tilt, meleeTarget));
+        // A ghostly wisp
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 0.7F, 1.4F);
+                SoundEvents.SOUL_ESCAPE, SoundSource.PLAYERS, 2.0F, 2.0F);
     }
 
     private static int level(ItemStack sword) {

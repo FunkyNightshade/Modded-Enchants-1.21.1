@@ -1,7 +1,7 @@
 {
   "enchantment": "funkysenchants:icarus",
   "max_level": 1,
-  "drain": 8,
+  "drain": 16,
   "drainPerLevel": 0,
   "incompatible": ["funkysenchants:mob_essence", "funkysenchants:summoner"],
   "description": [

@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.gambler",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:gambler'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 13,
+  "sortnum": 14,
   "read_by_default": true,
   "pages": [
     {
@@ -28,7 +28,7 @@
     {
       "type": "funkysenchants:acquisition_trader",
       "villager": "minecraft:wandering_trader{NoAI:1b}",
-      "name": "Wandering Trader (rare trade)"
+      "name": "Wandering Trader"
     }
   ]
 }

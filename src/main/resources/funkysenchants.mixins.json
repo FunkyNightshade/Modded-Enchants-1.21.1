@@ -12,6 +12,7 @@
     "AxolotlAttackablesSensorMixin",
     "BlockEntityMixin",
     "BookItemMixin",
+    "ProjectileWeaponItemMixin",
     "CreeperAccessor",
     "CrossbowItemMixin",
     "EnchantCommandMixin",

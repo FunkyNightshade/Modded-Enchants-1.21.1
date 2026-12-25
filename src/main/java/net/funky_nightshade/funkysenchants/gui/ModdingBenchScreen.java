@@ -16,6 +16,9 @@ import net.minecraft.world.entity.player.Inventory;
 public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu> {
     private static final ResourceLocation BG =
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "textures/gui/modding_bench.png");
+    /** The bench in its original red cloth. */
+    private static final ResourceLocation BG_RED =
+            ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "textures/gui/modding_bench_red.png");
     private static final ResourceLocation LOCK_SPRITE =
             ResourceLocation.withDefaultNamespace("container/cartography_table/locked");
     private static final int LOCK_WIDTH = 10, LOCK_HEIGHT = 14; // the sprite's size
@@ -25,11 +28,16 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
     private static final float LOCK_DROP = 1.5F;
     private static final ResourceLocation CHAIN_TEXTURE =
             ResourceLocation.withDefaultNamespace("textures/item/chain.png");
-    // The chain in the chain item's icon: a column 3 pixels wide, from y 1 to 14
-    private static final int CHAIN_U = 6, CHAIN_V = 1, CHAIN_W = 3, CHAIN_H = 14;
-    /** Each chain runs corner to corner across the slot's 16x16, made of this many of the icon's chains end to end. */
-    private static final int CHAIN_LENGTHS = 2;
-    private static final float CHAIN_SCALE = 16.0F * Mth.SQRT_OF_TWO / (CHAIN_H * CHAIN_LENGTHS);
+    // The chain in the chain item's icon: a column 3 pixels wide, x 6 to 8
+    private static final int CHAIN_U = 6, CHAIN_W = 3;
+    /**
+     * The chain drawn over a bound slot, row by row from the icon: only half loops (the icon's rows 1-2, its prongs
+     * and the bar closing them), joined by its narrow side-on links (row 3, rows 8-9). The first four open toward the
+     * near end and the last four, turned over, toward the far end, so the chain ends on prongs at both ends.
+     */
+    private static final int[] CHAIN_ROWS = {1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 8, 9, 2, 1, 3, 2, 1, 3, 2, 1, 3, 2, 1};
+    /** Scaled so the chain runs corner to corner across the slot's 16x16. */
+    private static final float CHAIN_SCALE = 16.0F * Mth.SQRT_OF_TWO / CHAIN_ROWS.length;
     private static final int LOCK_Z = 300;
     private static final ResourceLocation XP_ORB_TEXTURE =
             ResourceLocation.withDefaultNamespace("textures/entity/experience_orb.png");
@@ -51,6 +59,11 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
      * slots mid-flash (another taken out or put in quickly, the server catching up) isn't caught up in it.
      */
     private java.util.Map<Integer, ItemStack> flashItems = java.util.Map.of();
+    /** Whether the flash is for a mod that needs more points than are free: the points counter flashes with it. */
+    private boolean flashPoints;
+    /** A mod shift-clicked from the inventory that couldn't go in, flashed in its slot, and what it held then. */
+    private Slot flashInventorySlot;
+    private ItemStack flashInventoryItem = ItemStack.EMPTY;
 
     public ModdingBenchScreen(ModdingBenchMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -59,21 +72,36 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         this.inventoryLabelY = imageHeight - 94;
     }
 
-    // The background texture is vanilla-sized: its plain top panel is stretched to fit the ring of mod slots by
-    // drawing it in three pieces, a strip of the plain grey repeated between the top and the inventory
+    /** Vanilla's container height; the bench is {@link ModdingBenchMenu#EXTRA_HEIGHT} taller, to fit the ring of mods. */
     private static final int TEXTURE_HEIGHT = 166;
-    /** Where the texture is cut: below it, the inventory; above it, plain panel. */
-    private static final int SPLIT_Y = 76;
-    /** Where the plain strip drawn into the gap is taken from. */
-    private static final int FILLER_V = 16;
 
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        int extra = ModdingBenchMenu.EXTRA_HEIGHT;
-        g.blit(BG, leftPos, topPos, 0f, 0f, imageWidth, SPLIT_Y, 256, 256);
-        g.blit(BG, leftPos, topPos + SPLIT_Y, 0f, FILLER_V, imageWidth, extra, 256, 256);
-        g.blit(BG, leftPos, topPos + SPLIT_Y + extra, 0f, SPLIT_Y, imageWidth, TEXTURE_HEIGHT - SPLIT_Y, 256, 256);
+        // The texture is the whole bench at full size (176 x 232), drawn in one piece, in the bench's colour (red
+        // when undyed; sheared benches keep theirs)
+        ResourceLocation bg = colouredBg();
+        g.blit(bg != null ? bg : BG, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
 
+        if (bg != null) {
+            // The bench's own frames, beside its panel in the texture: the gear's in the middle, and a frame for
+            // every mod slot always, each covered over until gear is put in
+            drawFrame(g, bg, GEAR_FRAME_V, leftPos + ModdingBenchMenu.GEAR_X, topPos + ModdingBenchMenu.GEAR_Y);
+            for (int i = 0; i < menu.slotCount(); i++) {
+                int x = leftPos + slotX(i), y = topPos + slotY(i);
+                drawFrame(g, bg, MOD_FRAME_V, x, y);
+                if (!menu.hasGear()) {
+                    g.blit(bg, x - 1, y - 1, COVER_U, COVER_V, COVER_SIZE, COVER_SIZE, 256, 256);
+                } else if (menu.slotReductions(i) > 0) {
+                    // A slot given a drain reducer is ringed in its own frame: off for now
+                    // g.blit(bg, x - REDUCER_INSET, y - REDUCER_INSET, REDUCER_U, REDUCER_V, REDUCER_SIZE, REDUCER_SIZE, 256, 256);
+                    // The blue glint over its item area, behind the mod
+                    drawReducerGlint(g, x, y);
+                    // A faded drain reducer in the middle: off for now
+                    // drawReducerOrb(g, x, y);
+                }
+            }
+            return;
+        }
         drawSlotFrame(g, leftPos + ModdingBenchMenu.GEAR_X, topPos + ModdingBenchMenu.GEAR_Y);
         if (menu.hasGear()) {
             for (int i = 0; i < menu.slotCount(); i++) {
@@ -82,13 +110,48 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         }
     }
 
-    /** The points counter's y: centred between the lowest mod slot's frame and the inventory's top row of frames. */
+    // The red bench's sprites, to the right of its panel in modding_bench_red.png
+    /** The frames: 24 x 24, their 16 x 16 middle over the slot's item area. */
+    private static final int FRAME_U = 179, FRAME_SIZE = 24, FRAME_INSET = 4;
+    private static final int GEAR_FRAME_V = 0, MOD_FRAME_V = 25;
+    /** The cover over an empty bench's mod slots: 18 x 18, one pixel out from the item area. */
+    private static final int COVER_U = 182, COVER_V = 50, COVER_SIZE = 18;
+    /** The ring round a slot given a drain reducer: 20 x 20, two pixels out from the item area. */
+    private static final int REDUCER_U = 181, REDUCER_V = 69, REDUCER_SIZE = 20, REDUCER_INSET = 2;
+
+    private static void drawFrame(GuiGraphics g, ResourceLocation bg, int v, int x, int y) {
+        g.blit(bg, x - FRAME_INSET, y - FRAME_INSET, FRAME_U, v, FRAME_SIZE, FRAME_SIZE, 256, 256);
+    }
+
+    /** Each colour's texture, by {@link net.funky_nightshade.funkysenchants.block.ModdingBenchBlock.Color} ordinal. */
+    private static final ResourceLocation[] COLOURED_BG = java.util.Arrays.stream(
+                    net.funky_nightshade.funkysenchants.block.ModdingBenchBlock.Color.values())
+            .map(color -> color.dye() == null ? BG_RED : ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID,
+                    "textures/gui/modding_bench_" + color.dye().getSerializedName() + ".png"))
+            .toArray(ResourceLocation[]::new);
+
+    /** The bench's coloured texture, or null before the server has said which (then the plain one is drawn). */
+    @org.jetbrains.annotations.Nullable
+    private ResourceLocation colouredBg() {
+        int cloth = menu.cloth();
+        return cloth >= 0 && cloth < COLOURED_BG.length ? COLOURED_BG[cloth] : null;
+    }
+
+    /** The top of the inventory panel's black border in the bench texture. */
+    private static final int INVENTORY_BORDER_Y = 135;
+    /** How tall the font's letters are, without the gap below them that its line height adds. */
+    private static final int LETTER_HEIGHT = 7;
+
+    /**
+     * The points counter's y: its letters centred between the bottom of the lowest mod slot's frame and the top of
+     * the inventory's border.
+     */
     private int pointsY() {
         int lowest = ModdingBenchMenu.GEAR_Y;
         for (int i = 0; i < menu.slotCount(); i++) lowest = Math.max(lowest, slotY(i));
-        int above = lowest + 17;                        // bottom edge of that slot's frame
-        int below = ModdingBenchMenu.INVENTORY_Y - 1;   // top edge of the inventory's frames
-        return (above + below - font.lineHeight) / 2;
+        // The first row below the frame: the coloured benches' frames reach further out than the plain ones
+        int above = colouredBg() != null ? lowest - FRAME_INSET + FRAME_SIZE : lowest + 17;
+        return (above + INVENTORY_BORDER_Y - LETTER_HEIGHT) / 2;
     }
 
     private int slotX(int slot) {
@@ -101,16 +164,16 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        super.renderLabels(g, mouseX, mouseY);
-        if (!menu.hasGear()) {
-            Component hint = Component.literal("Place gear to upgrade");
-            g.drawString(font, hint, (imageWidth - font.width(hint)) / 2, ModdingBenchMenu.GEAR_Y + 22, 0x404040, false);
-        } else {
+        // No title: only the inventory's label, in vanilla's grey
+        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        if (menu.hasGear()) {
             Component points = Component.translatable(
                     "gui.funkysenchants.points", menu.pointUsage(), menu.pointCapacity());
             // Under the ring of mod slots
-            drawXpText(g, points, (imageWidth - font.width(points)) / 2, pointsY(),
-                    fullnessColor(menu.pointUsage(), menu.pointCapacity()));
+            int color = fullnessColor(menu.pointUsage(), menu.pointCapacity());
+            // Fades to white and back with a mod that needs more points than are free
+            if (flashPoints) color = lerpColor(color, POINTS_FLASH_COLOR, flashRedness());
+            drawXpText(g, points, (imageWidth - font.width(points)) / 2, pointsY(), color);
         }
     }
 
@@ -124,6 +187,17 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         return Mth.hsvToRgb((1.0F - full) / 3.0F, 0.85F, 1.0F);
     }
 
+    /** The points counter's colour at the height of a flash. */
+    private static final int POINTS_FLASH_COLOR = 0xFFFFFF;
+
+    /** {@code from} moved {@code t} (0 to 1) of the way to {@code to}, channel by channel. */
+    private static int lerpColor(int from, int to, float t) {
+        int r = (int) Mth.lerp(t, (from >> 16) & 0xFF, (to >> 16) & 0xFF);
+        int gr = (int) Mth.lerp(t, (from >> 8) & 0xFF, (to >> 8) & 0xFF);
+        int b = (int) Mth.lerp(t, from & 0xFF, to & 0xFF);
+        return (r << 16) | (gr << 8) | b;
+    }
+
     /** Draws text the way the hotbar draws the player's experience level: black-outlined, in the given colour. */
     private void drawXpText(GuiGraphics g, Component text, int x, int y, int color) {
         g.drawString(font, text, x + 1, y, 0x000000, false);
@@ -131,6 +205,67 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         g.drawString(font, text, x, y + 1, 0x000000, false);
         g.drawString(font, text, x, y - 1, 0x000000, false);
         g.drawString(font, text, x, y, color, false);
+    }
+
+    /**
+     * The old orb in the middle of a reduced slot, now a small faded drain reducer instead (see drawReducerOrb). Kept
+     * for now: the sheet's second orb (10 x 10, its cell at 16, 0, the orb 3 in from the cell's corner).
+     */
+    // private static final int REDUCER_ORB_U = 19, REDUCER_ORB_V = 3, REDUCER_ORB_PIXELS = 10, REDUCER_ORB_SIZE = 10;
+    /** The drain reducer's own item texture, drawn small and faded in the middle of a reduced slot. */
+    private static final ResourceLocation DRAIN_REDUCER_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "textures/item/drain_reducer.png");
+    /**
+     * The drain reducer's art within its 16 x 16 texture (a 10 x 10 square, 3 in from the corner): just that is drawn,
+     * at its own size, so it sits exactly in the middle of the slot with its pixels crisp.
+     */
+    private static final int REDUCER_ICON_ART_START = 3, REDUCER_ICON_SIZE = 10;
+    /** How faded it is. */
+    private static final float REDUCER_ICON_ALPHA = 0.35F;
+
+    /** The drain reducer's blue glint, shimmering across a reduced slot's item area. */
+    private static final ResourceLocation REDUCER_GLINT_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "textures/misc/drain_reducer_glint_item.png");
+    private static final int REDUCER_GLINT_TEXTURE_SIZE = 128;
+    /** How much of the glint texture spans the slot: a window this many texels across, as an item's glint shows. */
+    private static final int REDUCER_GLINT_WINDOW = 32;
+    private static final float REDUCER_GLINT_ALPHA = 0.35F;
+    /** How fast it drifts, as a share of an item glint's speed: slow and lazy. */
+    private static final double REDUCER_GLINT_SPEED = 0.2;
+
+    /**
+     * The blue enchanted glint over a reduced slot's item area ({@code x}, {@code y} its corner): inside the grey slot
+     * frame, behind the mod, at REDUCER_GLINT_ALPHA. It's added on as an item's glint is, and scrolls the way it does.
+     */
+    public static void drawReducerGlint(GuiGraphics g, int x, int y) {
+        // The way an item's glint scrolls, but lazily, at REDUCER_GLINT_SPEED of its speed (its texture repeats, so
+        // the window just slides across it)
+        long time = (long) (net.minecraft.Util.getMillis() * 8.0 * REDUCER_GLINT_SPEED);
+        float u = (time % 110000L) / 110000.0F * REDUCER_GLINT_TEXTURE_SIZE;
+        float v = (time % 30000L) / 30000.0F * REDUCER_GLINT_TEXTURE_SIZE;
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
+                com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
+        g.setColor(1.0F, 1.0F, 1.0F, REDUCER_GLINT_ALPHA);
+        g.blit(REDUCER_GLINT_TEXTURE, x, y, 16, 16, u, v, REDUCER_GLINT_WINDOW, REDUCER_GLINT_WINDOW,
+                REDUCER_GLINT_TEXTURE_SIZE, REDUCER_GLINT_TEXTURE_SIZE);
+        g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+    }
+
+    /**
+     * A small, faded drain reducer in the middle of a slot given one ({@code x}, {@code y} its item area's corner),
+     * drawn before the slot's mod so it sits behind it.
+     */
+    public static void drawReducerOrb(GuiGraphics g, int x, int y) {
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        g.setColor(1.0F, 1.0F, 1.0F, REDUCER_ICON_ALPHA);
+        int offset = (16 - REDUCER_ICON_SIZE) / 2;
+        g.blit(DRAIN_REDUCER_TEXTURE, x + offset, y + offset, REDUCER_ICON_SIZE, REDUCER_ICON_SIZE, REDUCER_ICON_ART_START,
+                REDUCER_ICON_ART_START, REDUCER_ICON_SIZE, REDUCER_ICON_SIZE, 16, 16);
+        g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
     }
 
     /**
@@ -163,26 +298,25 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         g.pose().popPose();
     }
 
-    /** The chain item's chain, a few lengths of it end to end, centered on the current origin and turned {@code degrees} from upright. */
+    /** The chain (see {@link #CHAIN_ROWS}), centered on the current origin and turned {@code degrees} from upright. */
     private static void drawChain(GuiGraphics g, float degrees) {
         g.pose().pushPose();
         g.pose().mulPose(Axis.ZP.rotationDegrees(degrees));
         g.pose().scale(CHAIN_SCALE, CHAIN_SCALE, 1.0F);
-        g.pose().translate(-CHAIN_W / 2.0F, -CHAIN_H * CHAIN_LENGTHS / 2.0F, 0);
-        for (int i = 0; i < CHAIN_LENGTHS; i++) {
-            g.blit(CHAIN_TEXTURE, 0, i * CHAIN_H, CHAIN_W, CHAIN_H, CHAIN_U, CHAIN_V, CHAIN_W, CHAIN_H, 16, 16);
+        g.pose().translate(-CHAIN_W / 2.0F, -CHAIN_ROWS.length / 2.0F, 0);
+        for (int i = 0; i < CHAIN_ROWS.length; i++) {
+            g.blit(CHAIN_TEXTURE, 0, i, CHAIN_W, 1, CHAIN_U, CHAIN_ROWS[i], CHAIN_W, 1, 16, 16);
         }
         g.pose().popPose();
     }
 
-    // Draws a vanilla-style slot frame around a slot's 16x16 item area
+    /** A slot frame, 18 x 18: drawn one pixel out from a slot's 16 x 16 item area. */
+    private static final ResourceLocation SLOT_FRAME =
+            ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "textures/gui/slot.png");
+
+    // Draws a slot frame around a slot's 16x16 item area
     private static void drawSlotFrame(GuiGraphics g, int x, int y) {
-        int l = x - 1, t = y - 1;
-        g.fill(l, t, l + 18, t + 18, 0xFF8B8B8B);
-        g.fill(l, t, l + 17, t + 1, 0xFF373737);
-        g.fill(l, t, l + 1, t + 17, 0xFF373737);
-        g.fill(l + 1, t + 17, l + 18, t + 18, 0xFFFFFFFF);
-        g.fill(l + 17, t + 1, l + 18, t + 18, 0xFFFFFFFF);
+        g.blit(SLOT_FRAME, x - 1, y - 1, 0f, 0f, 18, 18, 18, 18);
     }
 
     @Override
@@ -193,7 +327,10 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         // Only for mods: other items (a Drain Reducer, say, which is used by clicking a slot) are left alone
         boolean isMod = carried.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) || carried.is(FunkysEnchants.TAINTED_MOD_ITEM.get())
                 || net.funky_nightshade.funkysenchants.ModBooks.isModBook(carried);
-        if (slot != null && slot.isActive()) {
+        if (slot != null && slot.isActive() && hasShiftDown() && carried.isEmpty() && menu.hasGear()
+                && slot.container instanceof net.minecraft.world.entity.player.Inventory && isMod(slot.getItem())) {
+            rejectShiftClick(slot);
+        } else if (slot != null && slot.isActive()) {
             int modSlot = menu.modSlotIndex(slot);
             if (modSlot >= 0 && slot.hasItem() && (menu.isSlotBound(modSlot) || menu.capacityLocked(modSlot))
                     && (isMod || carried.isEmpty())) {
@@ -204,18 +341,57 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
                     && !menu.isSlotBound(modSlot)) {
                 // An Unbinding Compound only unbinds, so a slot that isn't bound turns it away
                 reject(java.util.List.of(modSlot));
-            } else if (modSlot >= 0 && isMod && !menu.canInstallAt(carried, modSlot)
-                    // Not enough points isn't flashed: the points counter already shows that
-                    && !menu.blockedOnlyByPoints(carried, modSlot)) {
-                reject(menu.conflictingSlots(carried, modSlot));
+            } else if (modSlot >= 0 && isMod && !menu.canInstallAt(carried, modSlot)) {
+                if (menu.blockedOnlyByPoints(carried, modSlot)) {
+                    // Not enough points: the mod in hand flashes with the points counter
+                    reject(java.util.List.of());
+                    flashPoints = true;
+                } else {
+                    reject(menu.conflictingSlots(carried, modSlot));
+                }
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
+    private static boolean isMod(ItemStack stack) {
+        return stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get()) || stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get())
+                || net.funky_nightshade.funkysenchants.ModBooks.isModBook(stack);
+    }
+
+    /**
+     * A mod shift-clicked in from the inventory goes in the first empty mod slot that takes it. When none does, it
+     * flashes where it sits: with the points counter if points are all that stop it, otherwise with the installed
+     * mods it clashes with.
+     */
+    private void rejectShiftClick(Slot from) {
+        ItemStack mod = from.getItem();
+        boolean anyEmpty = false;
+        boolean onlyPoints = true;
+        int firstEmpty = -1;
+        for (int i = 0; i < menu.slotCount(); i++) {
+            if (!menu.getSlot(ModdingBenchMenu.MOD_START + i).getItem().isEmpty()) continue;
+            if (menu.canInstallAt(mod, i)) return; // it goes in: nothing to flash
+            if (!anyEmpty) firstEmpty = i;
+            anyEmpty = true;
+            if (!menu.blockedOnlyByPoints(mod, i)) onlyPoints = false;
+        }
+        if (anyEmpty && onlyPoints) {
+            reject(java.util.List.of());
+            flashPoints = true;
+        } else {
+            reject(anyEmpty ? menu.conflictingSlots(mod, firstEmpty) : java.util.List.of());
+        }
+        flashInventorySlot = from;
+        flashInventoryItem = mod.copy();
+    }
+
     /** Flashes these mod slots red, with a villager's "hm-mm" heard only by this player. */
     private void reject(java.util.List<Integer> slots) {
         flashSlots = slots;
+        flashPoints = false;
+        flashInventorySlot = null;
+        flashInventoryItem = ItemStack.EMPTY;
         java.util.Map<Integer, ItemStack> items = new java.util.HashMap<>();
         for (Slot slot : menu.slots) {
             int index = menu.modSlotIndex(slot);
@@ -272,15 +448,22 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
                 if (menu.isSlotBound(i)) {
                     drawBound(g, leftPos + slotX(i), topPos + slotY(i));
                 }
-                if (menu.slotReductions(i) > 0) {
-                    int x = leftPos + slotX(i) + 16 - ORB_SIZE;
-                    int y = topPos + slotY(i);
-                    g.pose().pushPose();
-                    g.pose().translate(0, 0, LOCK_Z + 2); // above the slot's item and any chains, below the tooltip
-                    drawXpOrb(g, x, y);
-                    g.pose().popPose();
-                }
+                // The old drain reducer badge, an experience orb in the slot's corner: off for now (the slot's ringed
+                // in the reducer frame instead, in renderBg)
+                // if (menu.slotReductions(i) > 0) {
+                //     int x = leftPos + slotX(i) + 16 - ORB_SIZE;
+                //     int y = topPos + slotY(i);
+                //     g.pose().pushPose();
+                //     g.pose().translate(0, 0, LOCK_Z + 2); // above the slot's item and any chains, below the tooltip
+                //     drawXpOrb(g, x, y);
+                //     g.pose().popPose();
+                // }
             }
+        }
+        // A shift-clicked mod that couldn't go in, where it sits in the inventory
+        if (red && flashInventorySlot != null && ItemStack.isSameItemSameComponents(flashInventoryItem, flashInventorySlot.getItem())) {
+            drawRed(g, flashInventorySlot.getItem(), leftPos + flashInventorySlot.x, topPos + flashInventorySlot.y,
+                    SLOT_RED_Z, redness);
         }
         // The mod in hand, over where the game draws it under the cursor
         if (red && !menu.getCarried().isEmpty()) {

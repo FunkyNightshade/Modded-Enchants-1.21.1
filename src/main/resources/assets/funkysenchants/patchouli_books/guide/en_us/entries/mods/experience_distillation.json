@@ -13,17 +13,18 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Mob drops are converted into experience|Ores are converted into experience",
+      "text": "Mob drops are converted into experience|Ores are converted into experience|Fishing catches are converted into experience, more for treasure",
       "items": ""
     },
     {
-      "type": "funkysenchants:equips_6",
+      "type": "funkysenchants:equips_7",
       "item0": "minecraft:diamond_sword",
       "item1": "minecraft:diamond_axe",
       "item2": "minecraft:mace",
       "item3": "minecraft:trident",
       "item4": "minecraft:bow",
-      "item5": "minecraft:crossbow"
+      "item5": "minecraft:crossbow",
+      "item6": "minecraft:fishing_rod"
     },
     {
       "type": "funkysenchants:acquisition_villager",

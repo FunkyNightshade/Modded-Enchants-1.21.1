@@ -269,7 +269,7 @@ public final class FunkysConfig {
             "minecraft:soul_speed", "minecraft:sweeping_edge", "minecraft:swift_sneak", "minecraft:thorns",
             "minecraft:unbreaking", "minecraft:vanishing_curse", "minecraft:wind_burst",
 
-            "funkysenchants:afterburner", "funkysenchants:animal_husbandry", "funkysenchants:augmenting_protection", "funkysenchants:avian_flight", "funkysenchants:backstabber",
+            "funkysenchants:afterburner", "funkysenchants:animal_husbandry", "funkysenchants:augmenting_protection", "funkysenchants:avian_flight", "funkysenchants:backstabber", "funkysenchants:blaze_chamber",
             "funkysenchants:bridging", "funkysenchants:capacity", "funkysenchants:cat_aura", "funkysenchants:coating", "funkysenchants:conscription", "funkysenchants:containment",
             "funkysenchants:curse_of_affiliation", "funkysenchants:curse_of_buoyancy",
             "funkysenchants:curse_of_clumsiness", "funkysenchants:curse_of_deconstruction",
@@ -282,16 +282,16 @@ public final class FunkysConfig {
             "funkysenchants:experienced_hunter", "funkysenchants:explosive_arrows", "funkysenchants:gambler",
             "funkysenchants:heating", "funkysenchants:homing", "funkysenchants:icarus", "funkysenchants:ignition", "funkysenchants:imbibition",
             "funkysenchants:imprisoning_aspect", "funkysenchants:infecting_aspect", "funkysenchants:laundry_day",
-            "funkysenchants:light_footed", "funkysenchants:lightning_aspect", "funkysenchants:loyal_retriever",
+            "funkysenchants:light_footed", "funkysenchants:lightning_aspect", "funkysenchants:live_reel", "funkysenchants:loyal_retriever",
             "funkysenchants:mob_essence", "funkysenchants:neat_freak", "funkysenchants:overguard",
             "funkysenchants:phase", "funkysenchants:phoenix", "funkysenchants:protective_steed",
-            "funkysenchants:raycast", "funkysenchants:reaping", "funkysenchants:reconstruction",
+            "funkysenchants:reaping", "funkysenchants:reconstruction",
             "funkysenchants:residual_harm", "funkysenchants:resurrection", "funkysenchants:sacrificial_pawn",
             "funkysenchants:seeking_deflection", "funkysenchants:shield_bash", "funkysenchants:shrapnel",
             "funkysenchants:spectral_slash", "funkysenchants:spectral_stride", "funkysenchants:spider_legs",
             "funkysenchants:spotter", "funkysenchants:stowing", "funkysenchants:suction", "funkysenchants:summoner",
             "funkysenchants:swift_reload", "funkysenchants:tracer", "funkysenchants:translation",
-            "funkysenchants:tree_feller"
+            "funkysenchants:tree_feller", "funkysenchants:velocity"
     );
 
     /** Each mod's on/off switch, by enchantment. */
@@ -339,40 +339,41 @@ public final class FunkysConfig {
      * default 8 and 2. Keep in step with the files: these are the config's defaults.
      */
     private static final Map<String, String> DRAIN_DEFAULTS = Map.ofEntries(
-            Map.entry("minecraft:binding_curse", "5 0"), Map.entry("minecraft:vanishing_curse", "5 0"),
-            Map.entry("funkysenchants:afterburner", "10 0"), Map.entry("funkysenchants:animal_husbandry", "8 0"), Map.entry("funkysenchants:augmenting_protection", "10 2"), Map.entry("funkysenchants:avian_flight", "12 0"),
-            Map.entry("funkysenchants:backstabber", "10 2"), Map.entry("funkysenchants:bridging", "10 0"),
-            Map.entry("funkysenchants:capacity", "6 3"), Map.entry("funkysenchants:cat_aura", "8 2"), Map.entry("funkysenchants:coating", "10 0"), Map.entry("funkysenchants:conscription", "12 0"), Map.entry("funkysenchants:containment", "15 0"),
+            Map.entry("minecraft:binding_curse", "5 0"), Map.entry("minecraft:flame", "12 2"), Map.entry("minecraft:frost_walker", "10 2"), Map.entry("minecraft:aqua_affinity", "12 2"), Map.entry("minecraft:projectile_protection", "10 2"), Map.entry("minecraft:fire_protection", "10 2"), Map.entry("minecraft:blast_protection", "10 2"), Map.entry("minecraft:protection", "14 2"), Map.entry("minecraft:channeling", "16 0"), Map.entry("minecraft:riptide", "8 4"), Map.entry("minecraft:loyalty", "8 4"), Map.entry("minecraft:multishot", "12 2"), Map.entry("minecraft:looting", "12 2"), Map.entry("minecraft:silk_touch", "16 0"), Map.entry("minecraft:efficiency", "12 2"), Map.entry("minecraft:fortune", "12 2"), Map.entry("minecraft:infinity", "16 2"), Map.entry("minecraft:power", "12 2"), Map.entry("minecraft:sharpness", "12 2"), Map.entry("minecraft:fire_aspect", "8 8"), Map.entry("minecraft:mending", "20 0"), Map.entry("minecraft:vanishing_curse", "5 0"),
+            Map.entry("funkysenchants:afterburner", "20 0"), Map.entry("funkysenchants:animal_husbandry", "12 0"), Map.entry("funkysenchants:augmenting_protection", "18 2"), Map.entry("funkysenchants:avian_flight", "20 0"),
+            Map.entry("funkysenchants:backstabber", "10 2"), Map.entry("funkysenchants:blaze_chamber", "12 0"), Map.entry("funkysenchants:bridging", "12 0"),
+            Map.entry("funkysenchants:capacity", "8 2"), Map.entry("funkysenchants:cat_aura", "8 2"), Map.entry("funkysenchants:coating", "10 0"), Map.entry("funkysenchants:conscription", "12 0"), Map.entry("funkysenchants:containment", "20 0"),
             Map.entry("funkysenchants:curse_of_affiliation", "5 0"), Map.entry("funkysenchants:curse_of_buoyancy", "5 0"),
             Map.entry("funkysenchants:curse_of_clumsiness", "5 0"), Map.entry("funkysenchants:curse_of_deconstruction", "5 0"),
             Map.entry("funkysenchants:curse_of_disorder", "5 0"), Map.entry("funkysenchants:curse_of_disorientation", "5 0"), Map.entry("funkysenchants:curse_of_duplication", "5 0"),
             Map.entry("funkysenchants:curse_of_encumberment", "5 0"), Map.entry("funkysenchants:curse_of_eviction", "5 0"), Map.entry("funkysenchants:curse_of_gluttony", "5 0"),
             Map.entry("funkysenchants:curse_of_hostility", "5 0"), Map.entry("funkysenchants:curse_of_magnetism", "5 0"),
             Map.entry("funkysenchants:defuser", "6 2"), Map.entry("funkysenchants:destructive_sneak", "10 5"),
-            Map.entry("funkysenchants:deteriorating_aspect", "10 0"), Map.entry("funkysenchants:disarming", "8 2"),
-            Map.entry("funkysenchants:dismemberment", "8 2"), Map.entry("funkysenchants:draconic_overguard", "10 2"),
-            Map.entry("funkysenchants:endbound", "10 0"), Map.entry("funkysenchants:ender_eyes", "8 2"), Map.entry("funkysenchants:equine_tether", "10 0"),
-            Map.entry("funkysenchants:experience_distillation", "10 0"), Map.entry("funkysenchants:experienced_hunter", "10 0"),
+            Map.entry("funkysenchants:deteriorating_aspect", "16 0"), Map.entry("funkysenchants:disarming", "8 4"),
+            Map.entry("funkysenchants:dismemberment", "10 2"), Map.entry("funkysenchants:draconic_overguard", "12 2"),
+            Map.entry("funkysenchants:endbound", "12 0"), Map.entry("funkysenchants:ender_eyes", "12 2"), Map.entry("funkysenchants:equine_tether", "20 0"),
+            Map.entry("funkysenchants:experience_distillation", "20 0"), Map.entry("funkysenchants:experienced_hunter", "10 0"),
             Map.entry("funkysenchants:explosive_arrows", "12 0"), Map.entry("funkysenchants:gambler", "10 0"),
-            Map.entry("funkysenchants:heating", "4 0"), Map.entry("funkysenchants:homing", "12 0"),
-            Map.entry("funkysenchants:icarus", "8 0"), Map.entry("funkysenchants:ignition", "10 2"),
-            Map.entry("funkysenchants:imbibition", "10 0"),
-            Map.entry("funkysenchants:imprisoning_aspect", "10 2"), Map.entry("funkysenchants:infecting_aspect", "10 0"),
-            Map.entry("funkysenchants:laundry_day", "8 0"), Map.entry("funkysenchants:light_footed", "6 0"),
-            Map.entry("funkysenchants:lightning_aspect", "10 4"), Map.entry("funkysenchants:loyal_retriever", "8 0"),
-            Map.entry("funkysenchants:mob_essence", "10 0"), Map.entry("funkysenchants:neat_freak", "8 0"),
+            Map.entry("funkysenchants:heating", "8 0"), Map.entry("funkysenchants:homing", "20 0"),
+            Map.entry("funkysenchants:icarus", "16 0"), Map.entry("funkysenchants:ignition", "10 2"),
+            Map.entry("funkysenchants:imbibition", "16 0"),
+            Map.entry("funkysenchants:imprisoning_aspect", "4 4"), Map.entry("funkysenchants:infecting_aspect", "16 0"),
+            Map.entry("funkysenchants:laundry_day", "12 0"), Map.entry("funkysenchants:light_footed", "12 0"),
+            Map.entry("funkysenchants:lightning_aspect", "8 8"), Map.entry("funkysenchants:live_reel", "10 0"), Map.entry("funkysenchants:loyal_retriever", "8 0"),
+            Map.entry("funkysenchants:mob_essence", "20 0"), Map.entry("funkysenchants:neat_freak", "12 0"),
             Map.entry("funkysenchants:overguard", "8 2"), Map.entry("funkysenchants:phase", "8 2"),
-            Map.entry("funkysenchants:phoenix", "10 0"), Map.entry("funkysenchants:protective_steed", "10 0"),
-            Map.entry("funkysenchants:raycast", "8 0"), Map.entry("funkysenchants:reaping", "8 0"),
-            Map.entry("funkysenchants:reconstruction", "8 0"), Map.entry("funkysenchants:residual_harm", "10 0"),
-            Map.entry("funkysenchants:resurrection", "10 0"), Map.entry("funkysenchants:sacrificial_pawn", "10 0"),
-            Map.entry("funkysenchants:seeking_deflection", "10 2"), Map.entry("funkysenchants:shield_bash", "8 2"), Map.entry("funkysenchants:shrapnel", "8 2"),
-            Map.entry("funkysenchants:spectral_slash", "10 2"), Map.entry("funkysenchants:spectral_stride", "8 2"),
-            Map.entry("funkysenchants:spider_legs", "8 0"), Map.entry("funkysenchants:spotter", "12 0"),
-            Map.entry("funkysenchants:stowing", "10 0"), Map.entry("funkysenchants:suction", "8 2"),
+            Map.entry("funkysenchants:phoenix", "18 0"), Map.entry("funkysenchants:protective_steed", "20 0"),
+            Map.entry("funkysenchants:reaping", "16 0"),
+            Map.entry("funkysenchants:reconstruction", "10 0"), Map.entry("funkysenchants:residual_harm", "10 0"),
+            Map.entry("funkysenchants:resurrection", "25 0"), Map.entry("funkysenchants:sacrificial_pawn", "16 0"),
+            Map.entry("funkysenchants:seeking_deflection", "8 4"), Map.entry("funkysenchants:shield_bash", "8 2"), Map.entry("funkysenchants:shrapnel", "8 2"),
+            Map.entry("funkysenchants:spectral_slash", "12 4"), Map.entry("funkysenchants:spectral_stride", "8 2"),
+            Map.entry("funkysenchants:spider_legs", "12 0"), Map.entry("funkysenchants:spotter", "20 0"),
+            Map.entry("funkysenchants:stowing", "12 0"), Map.entry("funkysenchants:suction", "12 2"),
             Map.entry("funkysenchants:summoner", "20 0"),
-            Map.entry("funkysenchants:swift_reload", "10 0"), Map.entry("funkysenchants:tracer", "6 0"),
-            Map.entry("funkysenchants:translation", "8 2"), Map.entry("funkysenchants:tree_feller", "12 0"));
+            Map.entry("funkysenchants:swift_reload", "12 0"), Map.entry("funkysenchants:tracer", "16 0"),
+            Map.entry("funkysenchants:translation", "16 2"), Map.entry("funkysenchants:tree_feller", "12 0"),
+            Map.entry("funkysenchants:velocity", "8 2"));
 
     /** A mod's configured drain: what level I costs, and what each level after adds. */
     private record Drain(I base, I perLevel) {}
@@ -391,6 +392,12 @@ public final class FunkysConfig {
                             "Mod points each level after the first adds", false, 0)));
         }
     }
+
+    /** Berserker's Edge is a special Sharpness mod, but has its own drain rather than Sharpness's. */
+    public static final I DRAIN_BERSERKERS_EDGE_BASE = i("mod_drain.funkysenchants.berserkers_edge.base", 16, 0, 1000,
+            "Mod points the mod drains at level I", false, 0);
+    public static final I DRAIN_BERSERKERS_EDGE_PER_LEVEL = i("mod_drain.funkysenchants.berserkers_edge.per_level", 2, 0, 1000,
+            "Mod points each level after the first adds", false, 0);
 
     /** A mod's settings with its configured drain; other mods' enchantments keep their data file's. */
     static ModSettings withConfiguredDrain(ModSettings settings) {
@@ -724,8 +731,8 @@ public final class FunkysConfig {
 
     // ---------------------------------------------------------------- each mod's numbers, drops and cursing
 
-    public static final F DROPS_CONDITIONAL_RAYCAST_CHANCE = f("drops.conditional.raycast.chance", 0.1, 0, 1, "Chance a skeleton shot from far enough away drops Raycast", true);
-    public static final D DROPS_CONDITIONAL_RAYCAST_MIN_DISTANCE = d("drops.conditional.raycast.min_distance", 50, 0, 4096, "How far the shot must be, in blocks", false);
+    public static final F DROPS_CONDITIONAL_VELOCITY_CHANCE = f("drops.conditional.velocity.chance", 0.1, 0, 1, "Chance a skeleton shot from far enough away drops Velocity", true);
+    public static final D DROPS_CONDITIONAL_VELOCITY_MIN_DISTANCE = d("drops.conditional.velocity.min_distance", 50, 0, 4096, "How far the shot must be, in blocks", false);
     public static final F DROPS_CONDITIONAL_ENDER_EYES_CHANCE = f("drops.conditional.ender_eyes.chance", 0.3, 0, 1, "Chance an enderman killed by water drops Ender Eyes", true);
     public static final F DROPS_CONDITIONAL_DESTRUCTIVE_SNEAK_CHANCE = f("drops.conditional.destructive_sneak.chance", 0.05, 0, 1, "Chance a creeper killed by another creeper's explosion drops Destructive Sneak", true);
     public static final F DROPS_CONDITIONAL_CAT_AURA_CHANCE = f("drops.conditional.cat_aura.chance", 0.1, 0, 1, "Chance a cat or ocelot killed without noticing you drops Cat Aura", true);
@@ -750,7 +757,7 @@ public final class FunkysConfig {
     public static final I DROPS_TRADES_VILLAGERS_PRICE = i("drops.trades.villagers.price", 20, 0, 2147483647, "Emeralds a villager asks for a mod", false, 0);
     public static final I DROPS_TRADES_VILLAGERS_USES = i("drops.trades.villagers.uses", 1, 0, 2147483647, "How many times a mod trade can be used", false, 0);
     public static final I DROPS_TRADES_VILLAGERS_XP = i("drops.trades.villagers.xp", 10, 0, 2147483647, "Villager experience a mod trade gives", false, 0);
-    public static final F DROPS_SPECIAL_MOB_ESSENCE_CHANCE = f("drops.special.mob_essence.chance", 0.01, 0, 1, "Chance a listed chest holds a blank Mob Essence", true);
+    public static final F DROPS_SPECIAL_MOB_ESSENCE_CHANCE = f("drops.special.mob_essence.chance", 0.075, 0, 1, "Chance a listed chest holds a blank Mob Essence", true);
     public static final F DROPS_SPECIAL_SPECTRAL_SLASH_CHANCE = f("drops.special.spectral_slash.chance", 0.05, 0, 1, "Chance a listed chest holds Spectral Slash", true);
     public static final F DROPS_SPECIAL_MOD_CAPACITY_UPGRADE_CHANCE = f("drops.special.mod_capacity_upgrade.chance", 0.333, 0, 1, "Chance a listed boss drops a Mod Capacity Upgrade", true);
     public static final F DROPS_SPECIAL_LUCKY_LURE_CHANCE = f("drops.special.lucky_lure.chance", 0.01, 0, 1, "Chance a catch with a Luck of the Sea III rod is a Lucky Lure mod", true);
@@ -826,6 +833,7 @@ public final class FunkysConfig {
     public static final F TUNING_DRACONIC_OVERGUARD_DRAIN_AMOUNT = f("tuning.draconic_overguard.drain_amount", 1, 0, 100000, "Health each drain moves into the hearts", false);
     public static final I TUNING_DRACONIC_OVERGUARD_REFILL_DELAY = ticks("tuning.draconic_overguard.refill_delay", 300, "Time at full health, with the hearts used up, before they refill by themselves");
     public static final F TUNING_DRACONIC_OVERGUARD_DRAGON_BREATH_HEALTH = f("tuning.draconic_overguard.dragon_breath_health", 6, 0, 100000, "Health a bottle of Dragon's Breath puts straight into the hearts (2 = 1 heart)", false);
+    public static final I TUNING_ENDBOUND_RETURN_TIME = ticks("tuning.endbound.return_time", 100, "Time before thrown or dropped Endbound gear teleports back to its owner, for an ender pearl");
     public static final I TUNING_EXPERIENCE_DISTILLATION_COMMON_XP = i("tuning.experience_distillation.common_xp", 1, 0, 2147483647, "Experience from common blocks", false, 0);
     public static final I TUNING_EXPERIENCE_DISTILLATION_RARE_XP = i("tuning.experience_distillation.rare_xp", 2, 0, 2147483647, "Experience from rare blocks", false, 0);
     public static final I TUNING_EXPERIENCED_HUNTER_FIRST_BONUS_PERCENT = i("tuning.experienced_hunter.first_bonus_percent", 25, 0, 2147483647, "Bonus XP percent at 10 kills, doubling every tenfold after", false, 0);
@@ -851,6 +859,7 @@ public final class FunkysConfig {
     public static final F TUNING_SHRAPNEL_PIECE_DAMAGE = f("tuning.shrapnel.piece_damage", 2, 0, 100000, "Damage each piece of debris does", false);
     public static final D TUNING_SHRAPNEL_RANGE = d("tuning.shrapnel.range", 8, 1, 64, "How far the debris flies, in blocks", false);
     public static final D TUNING_SHRAPNEL_SPREAD = d("tuning.shrapnel.spread_degrees", 20, 0, 90, "How widely the debris scatters, in degrees", false);
+    public static final D TUNING_VELOCITY_GRAVITY_REDUCTION = d("tuning.velocity.gravity_reduction", 0.15, 0, 0.2, "How much of gravity's pull Velocity takes off arrows and tridents, per level (0.15 = 15%, 75% at level V)", false);
     public static final D TUNING_HOMING_SEARCH_RADIUS = d("tuning.homing.search_radius", 32, 0, 4096, "Radius arrows look for targets in", false);
     public static final F TUNING_HORSE_COMPANIONS_KICK_DAMAGE = f("tuning.horse_companions.kick_damage", 6, 0, 100000, "Damage a horse's kick does", false);
     public static final I TUNING_HORSE_COMPANIONS_KICK_COOLDOWN = ticks("tuning.horse_companions.kick_cooldown", 20, "Time between kicks");
@@ -864,6 +873,9 @@ public final class FunkysConfig {
     public static final I TUNING_LIGHTNING_ASPECT_JUMPS_PER_LEVEL = i("tuning.lightning_aspect.jumps_per_level", 1, 0, 100, "How many jumps the chain makes from the struck mob, per level", false, 0);
     public static final I TUNING_LIGHTNING_ASPECT_CHAIN_BRANCHES = i("tuning.lightning_aspect.chain_branches", 2, 0, 100, "How many new targets each struck mob branches out to", false, 0);
     public static final I TUNING_LIGHTNING_ASPECT_MAX_CHAINED = i("tuning.lightning_aspect.max_mobs_chained", 0, 0, 1000, "Most mobs one strike can chain to, not counting the one hit (0 for no limit beyond the jumps and branches)", false, 0);
+    public static final D TUNING_LIVE_REEL_SQUID_CHANCE = d("tuning.live_reel.squid_chance", 0.05, 0, 1, "Chance a reeled-in fish is a squid instead (a glow squid at Y 30 and below)", false);
+    public static final D TUNING_LIVE_REEL_DROWNED_CHANCE = d("tuning.live_reel.drowned_chance", 0.05, 0, 1, "Chance a junk catch is a drowned flung at you instead", false);
+    public static final D TUNING_LIVE_REEL_PUFFED_CHANCE = d("tuning.live_reel.puffed_chance", 0.25, 0, 1, "Chance a reeled-in pufferfish comes up puffed", false);
     public static final D TUNING_LOYAL_RETRIEVER_SEARCH_RANGE = d("tuning.loyal_retriever.search_range", 16, 0, 4096, "Range a wolf fetches items from", false);
     public static final F TUNING_MOB_ESSENCE_DAMAGE_BONUS = f("tuning.mob_essence.damage_bonus", 1.1, 0, 100000, "Damage multiplier against the essence's mob", false);
     public static final F TUNING_MOB_ESSENCE_WITHER_CHANCE = f("tuning.mob_essence.wither_chance", 0.1, 0, 1, "Chance a hit withers (wither skeleton essence)", false);
@@ -871,6 +883,8 @@ public final class FunkysConfig {
     public static final F TUNING_OVERGUARD_HEALTH_PER_LEVEL = f("tuning.overguard.health_per_level", 2, 0, 100000, "Health the overguard hearts hold per level (2 = 1 heart)", false);
     public static final D TUNING_PHASE_SPEED = d("tuning.phase.speed", 0.35, 0, 100000, "Speed arrows pass through blocks at", false);
     public static final I TUNING_PHOENIX_ANVIL_COST = i("tuning.phoenix.anvil_cost", 10, 0, 2147483647, "Levels it costs to reignite at an anvil", false, 0);
+    public static final I TUNING_RECONSTRUCTION_CHECK_INTERVAL = ticks("tuning.reconstruction.check_interval", 200,
+            "How often each damaged Reconstruction item can use one repair material");
     public static final F TUNING_RECONSTRUCTION_OWN_MATERIAL_REPAIR = f("tuning.reconstruction.own_material_repair", 0.25, 0, 1,
             "Share of max durability one of the gear's own repair material restores (diamonds for diamond gear, and modded gear's own material too). 0 turns this off", false);
     public static final L<ReconstructionEffect.Material> TUNING_RECONSTRUCTION_MATERIALS = list("tuning.reconstruction.materials",
@@ -878,7 +892,8 @@ public final class FunkysConfig {
                     "minecraft:crossbow minecraft:string 0.25",
                     "minecraft:fishing_rod minecraft:string 0.25",
                     "minecraft:trident minecraft:prismarine_shard 0.25",
-                    "@minecraft:netherite_ingot minecraft:netherite_scrap 0.0625"),
+                    "@minecraft:netherite_ingot minecraft:netherite_scrap 0.0625",
+                    "@minecraft:iron_ingot minecraft:iron_nugget 0.0278", "@minecraft:gold_ingot minecraft:gold_nugget 0.0278"),
             "Extra repair materials, as \"gear material share\". Gear is an item id, #tag, or @item for anything that item "
                     + "repairs (\"@minecraft:netherite_ingot\" is all netherite gear, modded included). Material is an item id "
                     + "or #tag. Share is the part of max durability one restores (0.25 = a quarter). Works for modded items",
@@ -902,7 +917,6 @@ public final class FunkysConfig {
     public static final D TUNING_SUCTION_RANGE = d("tuning.suction.range_per_level", 5, 0, 64, "Blocks a placed Suction shulker box draws items in from, per level", false);
     public static final I TUNING_CURSE_OF_EVICTION_MIN = ticks("tuning.curse_of_eviction.min_interval", 100, "Shortest time between a Curse of Eviction shulker box throwing an item out");
     public static final I TUNING_CURSE_OF_EVICTION_MAX = ticks("tuning.curse_of_eviction.max_interval", 300, "Longest time between a Curse of Eviction shulker box throwing an item out");
-    public static final I TUNING_STOWING_TRIDENT_RETURN_TIME = ticks("tuning.stowing.trident_return_time", 100, "Time before a thrown trident returns to the stow");
     public static final I TUNING_SUMMONER_CHARGE_TIME = ticks("tuning.summoner.charge_time", 1200, "Time to recharge a summon");
     public static final I TUNING_SUMMONER_SUMMON_LIFETIME = ticks("tuning.summoner.summon_lifetime", 1200, "How long a summon lasts");
     public static final I TUNING_SUMMONER_COOLDOWN = ticks("tuning.summoner.cooldown", 600, "Cooldown after a summon");

@@ -1,8 +1,8 @@
 {
   "enchantment": "funkysenchants:imprisoning_aspect",
   "max_level": 3,
-  "drain": 10,
-  "drainPerLevel": 2,
+  "drain": 4,
+  "drainPerLevel": 4,
   "incompatible": [
     "minecraft:fire_aspect",
     "funkysenchants:lightning_aspect",

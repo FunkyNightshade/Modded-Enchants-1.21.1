@@ -21,19 +21,38 @@ public final class ModPointSystem {
         return Math.max(0, settings.drain() + settings.drainPerLevel() * Math.max(0, level - 1));
     }
 
+    /**
+     * Half the traits' drain, rounded up, where a bad trait counts for half its usual drain: (good + bad / 2) / 2,
+     * worked out exactly and rounded up only at the end.
+     */
     public static int drain(TaintedMod taintedMod) {
-        int traitDrain = taintedMod.positiveTraits().stream()
-                .mapToInt(trait -> drain(trait.enchantment(), trait.level()))
-                .sum()
-                + taintedMod.negativeTraits().stream()
+        int good = taintedMod.positiveTraits().stream()
                 .mapToInt(trait -> drain(trait.enchantment(), trait.level()))
                 .sum();
-        return traitDrain / 2 + traitDrain % 2;
+        int bad = taintedMod.negativeTraits().stream()
+                .mapToInt(trait -> drain(trait.enchantment(), trait.level()))
+                .sum();
+        // (good + bad / 2) / 2 = (2 good + bad) / 4, rounded up
+        return (2 * good + bad + 3) / 4;
     }
 
+    /** A mod's drain: its data file's and the config's, as {@link net.funky_nightshade.funkysenchants.api.event.ModDrainEvent} leaves it. */
     public static int drain(ItemStack modStack) {
+        int drain = baseDrain(modStack);
+        if (modStack.isEmpty()) return drain;
+        var event = net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
+                new net.funky_nightshade.funkysenchants.api.event.ModDrainEvent(modStack, drain));
+        return event.getDrain();
+    }
+
+    private static int baseDrain(ItemStack modStack) {
         EnchantMod enchantMod = modStack.get(FunkysEnchants.ENCHANT_MOD.get());
         if (enchantMod != null) {
+            // Berserker's Edge borrows Sharpness, but has its own drain
+            if (modStack.get(FunkysEnchants.SPECIAL_MOD.get()) == SpecialModType.COMBAT_SHARPENING) {
+                return Math.max(0, FunkysConfig.DRAIN_BERSERKERS_EDGE_BASE.get()
+                        + FunkysConfig.DRAIN_BERSERKERS_EDGE_PER_LEVEL.get() * Math.max(0, enchantMod.level() - 1));
+            }
             return drain(enchantMod.enchantment(), enchantMod.level());
         }
         TaintedMod taintedMod = modStack.get(FunkysEnchants.TAINTED_MOD.get());

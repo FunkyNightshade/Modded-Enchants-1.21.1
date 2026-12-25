@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.blaze_chamber",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:blaze_chamber'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 4,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:blaze_chamber",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Load fire charges held in either hand, like fireworks|Shoots them as fireballs that set fire where they land",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:crossbow"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Blazes"
+    }
+  ]
+}

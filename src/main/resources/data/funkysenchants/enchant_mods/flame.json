@@ -1,7 +1,7 @@
 {
   "enchantment": "minecraft:flame",
   "max_level": 1,
-  "drain": 8,
+  "drain": 12,
   "drainPerLevel": 2,
   "incompatible": [],
   "description": ["Light your foes on fire."]

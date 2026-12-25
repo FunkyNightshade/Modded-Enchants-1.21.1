@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.light_footed",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:light_footed'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 17,
+  "sortnum": 18,
   "read_by_default": true,
   "pages": [
     {

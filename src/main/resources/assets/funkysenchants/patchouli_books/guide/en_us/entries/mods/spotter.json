@@ -13,12 +13,13 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Lock on to a creature by looking at it through a spyglass|Arrows from this bow ignore gravity and curve toward the mark",
+      "text": "Lock on to a creature by looking at it through a spyglass|Arrows from this bow or crossbow ignore gravity and curve toward the mark",
       "items": ""
     },
     {
-      "type": "funkysenchants:equips_1",
-      "item0": "minecraft:bow"
+      "type": "funkysenchants:equips_2",
+      "item0": "minecraft:bow",
+      "item1": "minecraft:crossbow"
     },
     {
       "type": "funkysenchants:acquisition",

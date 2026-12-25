@@ -2,7 +2,7 @@
   "enchantment": "minecraft:riptide",
   "max_level": 3,
   "drain": 8,
-  "drainPerLevel": 2,
+  "drainPerLevel": 4,
   "incompatible": [
     "minecraft:loyalty",
     "minecraft:channeling"

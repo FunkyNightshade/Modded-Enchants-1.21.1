@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.riptide",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:riptide'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 29,
+  "sortnum": 30,
   "read_by_default": true,
   "pages": [
     {

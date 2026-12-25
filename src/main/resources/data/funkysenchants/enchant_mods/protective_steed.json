@@ -1,7 +1,7 @@
 {
   "enchantment": "funkysenchants:protective_steed",
   "max_level": 1,
-  "drain": 10,
+  "drain": 20,
   "drainPerLevel": 0,
   "incompatible": [],
   "description": [

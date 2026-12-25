@@ -53,16 +53,17 @@ import java.util.UUID;
  * Conscription (helmets): right-clicking a zombie, skeleton or piglin (any of their kinds) that has Weakness with a helmet carrying it
  * puts the helmet on the mob and makes it the player's, a sort of golem that acts like a tamed wolf:
  * <ul>
- *     <li>Right-click it to cycle between following, staying put and wandering around where it was told to; shift + right-click to cycle between neutral
+ *     <li>Right-click it with an empty hand to cycle between following, staying put and wandering around where it was told to; shift + right-click to cycle between neutral
  *     (fighting only what its owner fights), hostile (also attacking hostile mobs on its own) and passive (fighting
  *     nothing).</li>
  *     <li>It goes after whatever its owner hits, whatever hits its owner and whatever hits one of the owner's golems,
  *     and never turns on its owner or the
  *     owner's other golems.</li>
- *     <li>It picks up armor, swords, axes and shields dropped on it (skeletons bows too, piglins crossbows), swapping
- *     out what it had; a helmet only for another with Conscription. A repair material for its Reconstruction gear goes
- *     in a hidden slot (one material, the helmet's first), where Reconstruction uses it as the gear wears down. Gear
- *     it swaps out it won't take back until a delay has passed.</li>
+ *     <li>It takes armor, swords, axes and shields (skeletons bows too, piglins crossbows) handed to it with a
+ *     right-click, giving back what it had, or dropped on it, dropping what it had; a helmet only for another with
+ *     Conscription. Gear it drops it won't take back until a delay has passed. A repair material for its
+ *     Reconstruction gear, handed to it, swaps places with whatever is in its off hand, where Reconstruction uses it
+ *     as the gear wears down. Other items (name tags, leads) work on it as on any mob.</li>
  *     <li>It blocks with a shield (see {@link ConscriptShields}).</li>
  * </ul>
  * The helmet wears as armor does (hits, and sunlight on a burning zombie or skeleton), and the mob is free (and hostile) again once
@@ -173,8 +174,26 @@ public final class ConscriptionEffect {
             event.setCanceled(true);
             return;
         }
-        if (!conscripted(mob) || !player.getUUID().equals(owner(mob))) return;
-        if (!player.level().isClientSide) {
+        // Only an empty hand gives orders, and only gear or a Reconstruction material is handed over: anything else (a
+        // name tag, a lead) does what it always does. The client can't tell who owns it, only that it wears a
+        // Conscription helmet, so both sides go by that and the server checks the owner
+        if (!hasMod(mob.getItemBySlot(EquipmentSlot.HEAD))) return;
+        EquipmentSlot giveTo = held.isEmpty() ? null : slotFor(mob, held);
+        boolean material = !held.isEmpty() && giveTo == null && repairsOwnGear(mob, held);
+        if (!held.isEmpty() && giveTo == null && !material) return;
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
+        if (player.level().isClientSide || !conscripted(mob) || !player.getUUID().equals(owner(mob))) return;
+        if (giveTo != null) {
+            give(mob, player, held, giveTo, 1);
+            return;
+        }
+        if (material) {
+            // A Reconstruction material swaps places with whatever it holds in its off hand, the whole stack
+            give(mob, player, held, EquipmentSlot.OFFHAND, held.getCount());
+            return;
+        }
+        {
             CompoundTag data = mob.getPersistentData();
             if (player.isShiftKeyDown()) {
                 // neutral -> hostile -> passive -> neutral
@@ -215,8 +234,23 @@ public final class ConscriptionEffect {
                         mob.getName()).withStyle(ChatFormatting.GRAY), true);
             }
         }
-        event.setCancellationResult(InteractionResult.SUCCESS);
-        event.setCanceled(true);
+    }
+
+    /**
+     * Hands the conscript this many of the held item for the slot: what it had there goes back to the player, into
+     * the emptied hand if it can, otherwise the inventory, or dropped at their feet if that's full.
+     */
+    private static void give(Mob mob, Player player, ItemStack held, EquipmentSlot slot, int count) {
+        ItemStack old = mob.getItemBySlot(slot).copy();
+        if (slot == EquipmentSlot.OFFHAND && mob.isUsingItem()) mob.stopUsingItem(); // a raised shield
+        mob.setItemSlot(slot, held.copyWithCount(count));
+        mob.setDropChance(slot, 2.0F);
+        if (!player.hasInfiniteMaterials()) held.shrink(count);
+        if (!old.isEmpty()) {
+            if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, old);
+            else if (!player.getInventory().add(old)) player.drop(old, false);
+        }
+        mob.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 1.0F, 1.0F);
     }
 
     private static void conscript(Mob mob, Player player, ItemStack held) {
@@ -480,6 +514,7 @@ public final class ConscriptionEffect {
             release(mob);
             return;
         }
+        dropHiddenMaterial(mob);
         if (mob instanceof AbstractPiglin piglin) keepPiglinOnDuty(piglin);
         // Its orders end with the one it was ordered after
         LivingEntity target = mob.getTarget();
@@ -551,7 +586,7 @@ public final class ConscriptionEffect {
         if (!conscripted(event.getEntity()) || !(event.getOutcome() instanceof Mob converted)) return;
         CompoundTag from = event.getEntity().getPersistentData();
         CompoundTag to = converted.getPersistentData();
-        for (String key : new String[]{OWNER_TAG, STAYING_TAG, WANDERING_TAG, GUARD_TAG, HOSTILE_TAG, PASSIVE_TAG, ORDERED_TAG, MATERIAL_TAG}) {
+        for (String key : new String[]{OWNER_TAG, STAYING_TAG, WANDERING_TAG, GUARD_TAG, HOSTILE_TAG, PASSIVE_TAG, ORDERED_TAG}) {
             if (from.contains(key)) to.put(key, from.get(key).copy());
         }
         // In case the conversion left the helmet behind
@@ -563,7 +598,7 @@ public final class ConscriptionEffect {
     }
 
     private static void release(Mob mob) {
-        // Free, it has no use for the hidden slot or its shield raised
+        // Free, it has no use for its shield raised
         dropHiddenMaterial(mob);
         ConscriptShields.lower(mob);
         CompoundTag data = mob.getPersistentData();
@@ -578,15 +613,15 @@ public final class ConscriptionEffect {
 
     /**
      * Takes gear dropped on it: armor into its slot (a helmet only if it carries Conscription too), a sword or axe in
-     * hand, a shield in its off hand, a bow for a skeleton or crossbow for a piglin. What it had drops. Repair
-     * materials for its Reconstruction gear go in its off hand (see holdMaterial).
+     * hand, a shield in its off hand, a bow for a skeleton or crossbow for a piglin. What it had drops. (Repair
+     * materials are handed to it with a right-click, into its off hand.)
      */
     private static void pickUpGear(Mob mob) {
         for (ItemEntity item : mob.level().getEntitiesOfClass(ItemEntity.class,
                 mob.getBoundingBox().inflate(0.5, 0.25, 0.5))) {
             if (item.isRemoved() || item.hasPickUpDelay() || justShed(mob, item)) continue;
             ItemStack stack = item.getItem();
-            if (holdMaterial(mob, item, stack)) continue;
+
             EquipmentSlot slot = slotFor(mob, stack);
             if (slot == null) continue;
             ItemStack old = mob.getItemBySlot(slot);
@@ -636,75 +671,20 @@ public final class ConscriptionEffect {
         return false;
     }
 
-    private static final String MATERIAL_TAG = FunkysEnchants.MODID + ":material";
-
-    /**
-     * Takes a repair material its Reconstruction gear uses into a hidden slot of its own (it drops when the mob dies),
-     * where Reconstruction uses it as the gear wears down. The slot holds one material: it tops up the one it has, and
-     * only trades it for one that's more use, the helmet's own material first. Returns whether this was such a
-     * material, taken or not.
-     */
-    private static boolean holdMaterial(Mob mob, ItemEntity item, ItemStack stack) {
-        int worth = materialWorth(mob, stack);
-        if (worth == 0) return false;
-        ItemStack kept = hiddenMaterial(mob);
-        int taken;
-        if (!kept.isEmpty() && ItemStack.isSameItemSameComponents(kept, stack)) {
-            taken = Math.min(kept.getMaxStackSize() - kept.getCount(), stack.getCount());
-            if (taken <= 0) return true;
-            kept.grow(taken);
-        } else {
-            // It keeps what it has unless this is more use (see materialWorth): then what it had drops
-            if (!kept.isEmpty() && materialWorth(mob, kept) >= worth) return true;
-            if (!kept.isEmpty()) shed(mob, kept);
-            taken = Math.min(stack.getMaxStackSize(), stack.getCount());
-            kept = stack.copyWithCount(taken);
-        }
-        setHiddenMaterial(mob, kept);
-        mob.take(item, taken);
-        stack.shrink(taken);
-        if (stack.isEmpty()) item.discard();
-        return true;
-    }
-
-    /** 2 if it repairs the helmet, 1 if it repairs other Reconstruction gear it has, 0 if it's no use. */
-    private static int materialWorth(Mob mob, ItemStack material) {
-        if (material.isEmpty()) return 0;
-        if (repairs(mob.getItemBySlot(EquipmentSlot.HEAD), material)) return 2;
-        return repairsOwnGear(mob, material) ? 1 : 0;
-    }
-
     /** Whatever Reconstruction would repair it with: its own material, or one the config adds (netherite scrap). */
     private static boolean repairs(ItemStack gear, ItemStack material) {
         return ReconstructionEffect.repairs(gear, material);
     }
 
-    /** The material in its hidden slot (a copy: put it back with setHiddenMaterial), or empty. */
-    static ItemStack hiddenMaterial(Mob mob) {
-        CompoundTag data = mob.getPersistentData();
-        if (!data.contains(MATERIAL_TAG)) return ItemStack.EMPTY;
-        return ItemStack.parseOptional(mob.registryAccess(), data.getCompound(MATERIAL_TAG));
-    }
-
-    static void setHiddenMaterial(Mob mob, ItemStack material) {
-        if (material.isEmpty()) mob.getPersistentData().remove(MATERIAL_TAG);
-        else mob.getPersistentData().put(MATERIAL_TAG, material.save(mob.registryAccess()));
-    }
+    /** Conscripts once kept a repair material in a hidden slot; one still holding some from then drops it. */
+    private static final String MATERIAL_TAG = FunkysEnchants.MODID + ":material";
 
     private static void dropHiddenMaterial(Mob mob) {
-        ItemStack kept = hiddenMaterial(mob);
-        setHiddenMaterial(mob, ItemStack.EMPTY);
+        CompoundTag data = mob.getPersistentData();
+        if (!data.contains(MATERIAL_TAG)) return;
+        ItemStack kept = ItemStack.parseOptional(mob.registryAccess(), data.getCompound(MATERIAL_TAG));
+        data.remove(MATERIAL_TAG);
         if (!kept.isEmpty()) mob.spawnAtLocation(kept);
-    }
-
-    /** The hidden slot's material drops with the mob's other loot. */
-    @SubscribeEvent
-    public void onDrops(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event) {
-        if (!(event.getEntity() instanceof Mob mob)) return;
-        ItemStack kept = hiddenMaterial(mob);
-        if (kept.isEmpty()) return;
-        setHiddenMaterial(mob, ItemStack.EMPTY);
-        event.getDrops().add(new ItemEntity(mob.level(), mob.getX(), mob.getY(), mob.getZ(), kept));
     }
     @Nullable
     private static EquipmentSlot slotFor(Mob mob, ItemStack stack) {
@@ -848,12 +828,24 @@ public final class ConscriptionEffect {
         }
     }
 
-    /** Follows its owner on foot as a wolf does, but never teleports to them: one left far behind stays behind. */
+    /**
+     * Follows its owner on foot as a wolf does, but never teleports to them: one left far behind stays behind.
+     * <p>
+     * While following it keeps this goal the whole time, close by or not, so the mob's own idle goals (a zombie's
+     * strolls and trips to villages or turtle eggs, a skeleton fleeing the sun) never get a turn to lead it off: it
+     * sets off once its owner is further than the follow distance and stops once within the stop distance. A piglin
+     * walks by its brain instead, so it's given its owner as its walk target (which also keeps the brain's own
+     * wandering from starting). Paths are searched further than the mob's follow range would allow, so it doesn't
+     * give up, or head off toward the nearest spot it can reach, in winding caves.
+     */
     private static final class FollowOwnerGoal extends Goal {
-
+        /** How many times further than usual a path to its owner is searched. */
+        private static final float PATH_SEARCH = 4.0F;
+        private static final double SPEED = 1.2;
 
         private final PathfinderMob mob;
         private Player owner;
+        private boolean moving;
         private int recalc;
 
         FollowOwnerGoal(PathfinderMob mob) {
@@ -861,35 +853,63 @@ public final class ConscriptionEffect {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
 
+        private boolean following() {
+            if (!conscripted(mob) || staying(mob) || wandering(mob)) return false;
+            if (mob.getTarget() != null && mob.getTarget().isAlive()) return false;
+            Player player = ownerPlayer(mob);
+            return player != null && player.isAlive() && !player.isSpectator();
+        }
+
         @Override
         public boolean canUse() {
-            if (!conscripted(mob) || staying(mob) || wandering(mob)) return false;
+            if (!following()) return false;
             owner = ownerPlayer(mob);
-            if (owner == null || owner.isSpectator()) return false;
-            if (mob.getTarget() != null && mob.getTarget().isAlive()) return false;
-            double start = FunkysConfig.TUNING_CONSCRIPTION_FOLLOW_DISTANCE.get();
-            return mob.distanceToSqr(owner) > start * start;
+            return true;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return conscripted(mob) && !staying(mob) && !wandering(mob) && owner != null && owner.isAlive()
-                    && (mob.getTarget() == null || !mob.getTarget().isAlive())
-                    && mob.distanceToSqr(owner) > Math.pow(FunkysConfig.TUNING_CONSCRIPTION_STOP_DISTANCE.get(), 2);
+            return following() && owner == ownerPlayer(mob);
+        }
+
+        @Override
+        public void start() {
+            moving = false;
+            recalc = 0;
+            mob.getNavigation().setMaxVisitedNodesMultiplier(PATH_SEARCH);
         }
 
         @Override
         public void stop() {
             owner = null;
+            moving = false;
             mob.getNavigation().stop();
+            mob.getNavigation().setMaxVisitedNodesMultiplier(1.0F);
+            if (mob instanceof AbstractPiglin piglin) piglin.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
         }
 
         @Override
         public void tick() {
             mob.getLookControl().setLookAt(owner, 10.0F, mob.getMaxHeadXRot());
+            double distance = mob.distanceToSqr(owner);
+            double start = FunkysConfig.TUNING_CONSCRIPTION_FOLLOW_DISTANCE.get();
+            double stop = FunkysConfig.TUNING_CONSCRIPTION_STOP_DISTANCE.get();
+            if (distance > start * start) moving = true;
+            else if (distance <= stop * stop) moving = false;
+
+            if (mob instanceof AbstractPiglin piglin) {
+                // Its brain does the walking: a walk target it's already within counts as reached, so it stands by
+                piglin.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new net.minecraft.world.entity.ai.memory.WalkTarget(
+                        owner, (float) SPEED, moving ? (int) Math.ceil(stop) : (int) Math.ceil(start)));
+                return;
+            }
+            if (!moving) {
+                if (!mob.getNavigation().isDone()) mob.getNavigation().stop();
+                return;
+            }
             if (--recalc > 0) return;
             recalc = 10;
-            mob.getNavigation().moveTo(owner, 1.2);
+            mob.getNavigation().moveTo(owner, SPEED);
         }
     }
 }

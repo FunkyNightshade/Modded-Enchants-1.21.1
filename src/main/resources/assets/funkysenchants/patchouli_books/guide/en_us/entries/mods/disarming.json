@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.disarming",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:disarming'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 9,
+  "sortnum": 10,
   "read_by_default": true,
   "pages": [
     {

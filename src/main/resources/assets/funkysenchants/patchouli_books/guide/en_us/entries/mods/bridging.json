@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.bridging",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:bridging'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 4,
+  "sortnum": 5,
   "read_by_default": true,
   "pages": [
     {

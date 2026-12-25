@@ -14,6 +14,7 @@ final class EpicMod extends ModDropTier {
                 mob("iron_golem", "protection"),
                 mob("ghast", "flame", 0.15F),
                 loot("gameplay/fishing", "luck_of_the_sea"),
+                lootMod("gameplay/fishing", "funkysenchants:live_reel"),
                 mob("wither", "infinity", 0.3333F),
                 mobLooting("stray", "power", 0.075F),
                 mob("pillager", "multishot"),

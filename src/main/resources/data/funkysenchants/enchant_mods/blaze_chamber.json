@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:blaze_chamber",
+  "max_level": 1,
+  "drain": 12,
+  "drainPerLevel": 0,
+  "incompatible": [],
+  "description": [
+    "Lets the crossbow load fire charges, held in either hand, and shoot them as fireballs."
+  ]
+}

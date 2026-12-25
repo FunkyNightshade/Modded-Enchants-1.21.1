@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.punch",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:punch'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 26,
+  "sortnum": 27,
   "read_by_default": true,
   "pages": [
     {

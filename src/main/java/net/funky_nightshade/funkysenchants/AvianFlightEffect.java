@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -40,12 +41,14 @@ public final class AvianFlightEffect {
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "avian_flight"));
     /** Ticks from a flap to its power stroke (the wings starting to swing front to back), for the sound. */
     public static final int STROKE_TICKS = 5;
+    /** Durability each flap's boost takes from the elytra. */
+    private static final int FLAP_DURABILITY = 10;
     /** Least time after a flap before the next, in ticks (3 seconds unless configured). */
     public static int cooldownTicks() {
         return Math.max(1, FunkysConfig.TUNING_AVIAN_FLIGHT_COOLDOWN.get());
     }
-    /** Hunger a flap costs: half a hunger point (4 is one). */
-    private static final float EXHAUSTION = 2.0F;
+    /** Hunger a flap costs: a whole hunger point (4 is one). */
+    private static final float EXHAUSTION = 4.0F;
     /** As with sprinting, too hungry (3 drumsticks or fewer) and the wings won't flap. */
     private static final int MIN_FOOD = 6;
     private static final float SOUND_PITCH = 1.7F;
@@ -93,6 +96,12 @@ public final class AvianFlightEffect {
         // A couple of ticks' slack, since the client counts the cooldown too; a new player entity starts over
         if (next != null && player.tickCount < next - 2 && next - player.tickCount <= cooldownTicks()) return;
         NEXT_FLAP.put(player, player.tickCount + cooldownTicks());
+        // A coated elytra leaves its potion behind on the boost
+        CoatingEffect.onFlap(player);
+        // Each flap wears the elytra down, though never past its last point, as gliding never takes an elytra past it
+        ItemStack elytra = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        int wear = Math.min(FLAP_DURABILITY, elytra.getMaxDamage() - 1 - elytra.getDamageValue());
+        if (elytra.isDamageableItem() && wear > 0) elytra.hurtAndBreak(wear, player, net.minecraft.world.entity.EquipmentSlot.CHEST);
         player.fallDistance = 0.0F;
         player.causeFoodExhaustion(EXHAUSTION);
         // The flap is heard on the power stroke, not the press

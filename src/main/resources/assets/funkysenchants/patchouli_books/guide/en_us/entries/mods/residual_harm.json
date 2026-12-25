@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.residual_harm",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:residual_harm'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 28,
+  "sortnum": 29,
   "read_by_default": true,
   "pages": [
     {

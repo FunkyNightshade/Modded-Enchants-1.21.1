@@ -31,6 +31,7 @@ final class CommonMod extends ModDropTier {
                 loot("trial_chambers", "wind_burst"),
                 specialMobMod("spider", "funkysenchants:spider_legs", SpecialModType.SPIDER_LEGS, -1.0F),
                 specialMobMod("cave_spider", "funkysenchants:spider_legs", SpecialModType.SPIDER_LEGS, -1.0F),
+                mobMod("blaze", "funkysenchants:blaze_chamber"),
                 mobMod("vindicator", "funkysenchants:disarming"),
                 mobMod("piglin_brute", "funkysenchants:shield_bash", 0.10F)
         ));

@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.live_reel",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:live_reel'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 124,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:live_reel",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Fish are reeled in alive instead of as items|25% chance a pufferfish comes up puffed|5% chance a fish is a squid instead, or a glow squid at Y 30 and below|5% chance a junk catch is a drowned flung at you instead",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:fishing_rod"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Fishing"
+    }
+  ]
+}

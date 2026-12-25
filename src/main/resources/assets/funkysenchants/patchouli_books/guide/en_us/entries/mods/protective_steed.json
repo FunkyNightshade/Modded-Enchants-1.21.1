@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.protective_steed",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:protective_steed'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 25,
+  "sortnum": 26,
   "read_by_default": true,
   "pages": [
     {

@@ -6,7 +6,7 @@
     "read_by_default":  true,
     "pages":  [
                   {
-                      "type":  "funkysenchants:transmuter_still_section",
+                      "type":  "funkysenchants:transmuter_section",
                       "title":  "Tainted Transmuter",
                       "text":  "The tainted transmuter is a useful tool to do various things relating to mods. Its primary function is to reroll tainted mods."
                   },
@@ -36,11 +36,6 @@
                       "right":  "funkysenchants:remnant_spawn_egg",
                       "result":  "funkysenchants:tainted_transmuter",
                       "text":  "Right-click a remnant with a transmuter cage to trap it inside."
-                  },
-                  {
-                      "type":  "funkysenchants:transmuter_section",
-                      "title":  "Tainted Transmuter",
-                      "text":  "To reroll the card, first give the tainted transmuter lapis lazuli, then give it the tainted mod. The tainted transmuter can be renamed using a name tag and customized using dyes and armor trims."
                   },
                   {
                       "type":  "funkysenchants:text_section",

@@ -13,12 +13,13 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Right-click a potion onto the sword in your inventory to coat it|Each hit inflicts 5 seconds of the effect|A Potion of Cursing lasts one hit",
+      "text": "Right-click a potion onto the sword or elytra in your inventory to coat it|Each hit inflicts 5 seconds of the effect|On an elytra, each boost leaves a lingering trail of the potion|A Potion of Cursing lasts one use|Right-click milk onto it to wash the coating off",
       "items": ""
     },
     {
-      "type": "funkysenchants:equips_1",
-      "item0": "minecraft:diamond_sword"
+      "type": "funkysenchants:equips_2",
+      "item0": "minecraft:diamond_sword",
+      "item1": "minecraft:elytra"
     },
     {
       "type": "funkysenchants:acquisition",

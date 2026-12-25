@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.shrapnel",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:shrapnel'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 31,
+  "sortnum": 32,
   "read_by_default": true,
   "pages": [
     {

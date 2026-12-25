@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Conscript a weakened zombie, skeleton, or piglin with a conscription enchanted helmet|Right-click or shift right-click conscripts to change their behaviour|Equip them with gear by dropping it at their feet|Can hold onto reconstruction materials",
+      "text": "Conscript a weakened zombie, skeleton, or piglin with a conscription enchanted helmet|Right-click or shift right-click conscripts with an empty hand to change their behaviour|Equip them with gear by right-clicking them with it or dropping it at their feet|Right-click them with reconstruction materials to swap them into their off hand",
       "items": ""
     },
     {

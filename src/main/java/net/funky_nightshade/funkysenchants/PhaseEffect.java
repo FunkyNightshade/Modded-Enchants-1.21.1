@@ -3,6 +3,7 @@ package net.funky_nightshade.funkysenchants;
 import net.funky_nightshade.funkysenchants.block.entity.ModdedGear;
 import net.funky_nightshade.funkysenchants.mixin.AbstractArrowAccessor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -35,7 +36,8 @@ import java.util.WeakHashMap;
  * Arrows from a Phase bow or crossbow pass through up to their level in blocks. While inside blocks the arrow turns
  * no-physics (synced to the client, so it doesn't stick there visually) and creeps along at a fixed slow speed,
  * then leaves with most of its old speed. Each distinct block entered uses one level; going back into a block already
- * phased through is free. Unbreakable blocks like bedrock and barriers can't be phased.
+ * phased through is free. Unbreakable blocks like bedrock and barriers can't be phased, and no block can be phased
+ * into through its top face.
  */
 public final class PhaseEffect {
     public static final ResourceKey<Enchantment> PHASE_KEY = ResourceKey.create(
@@ -72,7 +74,7 @@ public final class PhaseEffect {
 
         BlockPos pos = hit.getBlockPos();
         boolean newBlock = !state.phased.contains(pos);
-        if (newBlock && (state.remaining <= 0 || !canPhase(arrow.level(), pos))) return;
+        if (newBlock && (state.remaining <= 0 || !canPhase(arrow.level(), pos) || throughTop(hit))) return;
 
         Vec3 motion = arrow.getDeltaMovement();
         double speed = motion.length();
@@ -122,7 +124,7 @@ public final class PhaseEffect {
         Vec3 next = position.add(motion);
         BlockHitResult ahead = clipIgnoring(level, position, next, arrow, state.phased);
         if (ahead != null) {
-            if (state.remaining > 0 && canPhase(level, ahead.getBlockPos())) {
+            if (state.remaining > 0 && canPhase(level, ahead.getBlockPos()) && !throughTop(ahead)) {
                 state.count(ahead.getBlockPos());
             } else if (inside != null) {
                 // Out of phasing inside a block with another one right behind it: stick into that one like a normal hit
@@ -191,6 +193,11 @@ public final class PhaseEffect {
         // Arrows normally only sync once a second; these send motion and position this tick
         arrow.hurtMarked = true;
         arrow.hasImpulse = true;
+    }
+
+    /** Arrows phase through a block's sides and bottom, but not its top: one coming down onto a block sticks in it. */
+    private static boolean throughTop(BlockHitResult hit) {
+        return hit.getDirection() == Direction.UP;
     }
 
     private static boolean canPhase(Level level, BlockPos pos) {

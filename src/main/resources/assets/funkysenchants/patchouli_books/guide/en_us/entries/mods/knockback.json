@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.knockback",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:knockback'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 16,
+  "sortnum": 17,
   "read_by_default": true,
   "pages": [
     {

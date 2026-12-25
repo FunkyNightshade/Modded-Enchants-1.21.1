@@ -1,7 +1,7 @@
 {
   "enchantment": "funkysenchants:heating",
   "max_level": 1,
-  "drain": 4,
+  "drain": 8,
   "drainPerLevel": 0,
   "incompatible": [],
   "description": [

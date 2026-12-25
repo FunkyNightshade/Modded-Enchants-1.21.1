@@ -6,7 +6,8 @@
   "primary_items": "#funkysenchants:weapons",
   "exclusive_set": [
     "minecraft:mending",
-    "minecraft:silk_touch"
+    "minecraft:silk_touch",
+    "funkysenchants:live_reel"
   ],
   "weight": 1,
   "max_level": 1,

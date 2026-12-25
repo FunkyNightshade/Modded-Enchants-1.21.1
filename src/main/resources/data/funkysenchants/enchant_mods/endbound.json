@@ -1,7 +1,7 @@
 {
   "enchantment": "funkysenchants:endbound",
   "max_level": 1,
-  "drain": 10,
+  "drain": 12,
   "drainPerLevel": 0,
   "incompatible": [
     "funkysenchants:curse_of_disorder",
@@ -10,6 +10,6 @@
     "funkysenchants:containment"
   ],
   "description": [
-    "On death, goes to your ender chest. On a shulker box, it opens your ender chest."
+    "Goes to ender chest on death.","Shulker boxes open ender chest", "Dropped items teleport back for an ender pearl"
   ]
 }

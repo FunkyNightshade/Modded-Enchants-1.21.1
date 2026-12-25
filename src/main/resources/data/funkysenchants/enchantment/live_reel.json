@@ -1,0 +1,24 @@
+{
+  "description": {
+    "translate": "enchantment.funkysenchants.live_reel"
+  },
+  "supported_items": "#minecraft:enchantable/fishing",
+  "primary_items": "#minecraft:enchantable/fishing",
+  "exclusive_set": ["funkysenchants:experience_distillation"],
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 5,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 1,
+  "slots": [
+    "mainhand",
+    "offhand"
+  ],
+  "effects": {}
+}

@@ -37,8 +37,11 @@ public final class ReconstructionEffect {
             Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "reconstruction")
     );
-    // At most one material per item each interval, so repairs are visible rather than instant
-    private static final int CHECK_INTERVAL_TICKS = 20;
+    // At most one material per item each interval (tuning.reconstruction.check_interval), so repairs are visible
+    // rather than instant
+    private static int checkInterval() {
+        return Math.max(1, FunkysConfig.TUNING_RECONSTRUCTION_CHECK_INTERVAL.get());
+    }
 
     /** A configured repair material: which gear it works on, what it is, and the share of max durability one restores. */
     public record Material(Predicate<ItemStack> gear, Predicate<ItemStack> material, double share) {
@@ -87,7 +90,7 @@ public final class ReconstructionEffect {
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive() || player.isSpectator()) return;
-        if (player.tickCount % CHECK_INTERVAL_TICKS != 0) return;
+        if (player.tickCount % checkInterval() != 0) return;
 
         List<ItemStack> inventory = inventoryOf(player);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -105,10 +108,9 @@ public final class ReconstructionEffect {
     @SubscribeEvent
     public void onMobTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide() || !mob.isAlive()
-                || mob.tickCount % CHECK_INTERVAL_TICKS != 0) return;
-        // A conscript's hidden material slot first, then whatever is in its hands
-        ItemStack hidden = ConscriptionEffect.hiddenMaterial(mob);
-        List<ItemStack> materials = List.of(hidden, mob.getItemInHand(InteractionHand.MAIN_HAND),
+                || mob.tickCount % checkInterval() != 0) return;
+        // Whatever is in its hands (a conscript is handed its material into its off hand)
+        List<ItemStack> materials = List.of(mob.getItemInHand(InteractionHand.MAIN_HAND),
                 mob.getItemInHand(InteractionHand.OFF_HAND));
         if (materials.stream().allMatch(ItemStack::isEmpty)) return;
 
@@ -116,7 +118,7 @@ public final class ReconstructionEffect {
             ItemStack gear = mob.getItemBySlot(slot);
             if (hasReconstruction(gear)) tryRepair(mob, gear, materials);
         }
-        if (!hidden.isEmpty()) ConscriptionEffect.setHiddenMaterial(mob, hidden);
+
     }
 
     private static boolean hasReconstruction(ItemStack gear) {

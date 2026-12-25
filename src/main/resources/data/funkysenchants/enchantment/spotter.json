@@ -2,9 +2,9 @@
   "description": {
     "translate": "enchantment.funkysenchants.spotter"
   },
-  "supported_items": "minecraft:bow",
-  "primary_items": "minecraft:bow",
-  "exclusive_set": ["minecraft:infinity", "funkysenchants:homing", "funkysenchants:raycast"],
+  "supported_items": ["minecraft:bow", "minecraft:crossbow"],
+  "primary_items": ["minecraft:bow", "minecraft:crossbow"],
+  "exclusive_set": ["minecraft:infinity", "funkysenchants:homing"],
   "weight": 1,
   "max_level": 1,
   "min_cost": {

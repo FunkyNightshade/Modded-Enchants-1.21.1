@@ -28,8 +28,8 @@ import java.util.List;
 import java.util.function.UnaryOperator;
 
 /**
- * The Modding Bench's screen in the guide, drawn as the bench draws it (its panel, the ring of mod slots, the points
- * counter) without the inventory, and scaled down to fit a page. The state picks what's in it: "empty" (nothing
+ * The Modding Bench's screen in the guide, drawn as an undyed (red) bench draws it (its panel and gold frames, the ring
+ * of mod slots, covered while it's empty, the points counter) without the inventory, and scaled down to fit a page. The state picks what's in it: "empty" (nothing
  * placed), "sword" (a diamond sword with Sharpness I and Mending), "reduced" (the same with a Drain Reducer used on
  * the Sharpness slot), "bound" (the same with a Curse of Vanishing chained into a bound slot) or "loot" (the sword as
  * found in the world, both its mods bound) or "tainted" (a diamond chestplate with Protection I and a tainted mod
@@ -37,13 +37,20 @@ import java.util.function.UnaryOperator;
  */
 public class BenchPreviewComponent implements ICustomComponent {
     private static final ResourceLocation BG =
-            ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "textures/gui/modding_bench.png");
+            ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "textures/gui/modding_bench_red.png");
     private static final ResourceLocation XP_ORB_TEXTURE =
             ResourceLocation.withDefaultNamespace("textures/entity/experience_orb.png");
-    // The bench's background texture: its top panel down to here, then a strip of plain panel repeated, then its edge
-    private static final int WIDTH = 176, SPLIT_Y = 76, FILLER_V = 16, TEXTURE_HEIGHT = 166, BOTTOM_EDGE = 4;
-    /** How much of the panel is shown: down past the points counter, stopping above the inventory. */
-    private static final int HEIGHT = 140;
+    private static final int WIDTH = 176;
+    /** Where the inventory's black border starts in the texture (as in ModdingBenchScreen). */
+    private static final int BORDER_Y = 135;
+    /** How much of the panel is shown: all of the cloth, closed off by the border's one-pixel black line. */
+    private static final int HEIGHT = BORDER_Y + 1;
+    // The bench's sprites, beside its panel in the texture (as in ModdingBenchScreen)
+    private static final int FRAME_U = 179, FRAME_SIZE = 24, FRAME_INSET = 4, GEAR_FRAME_V = 0, MOD_FRAME_V = 25;
+    private static final int COVER_U = 182, COVER_V = 50, COVER_SIZE = 18;
+    private static final int REDUCER_U = 181, REDUCER_V = 69, REDUCER_SIZE = 20;
+    /** How tall the font's letters are, without the gap below them that its line height adds. */
+    private static final int LETTER_HEIGHT = 7;
     private static final int ORB_SIZE = 5;
 
     private String state = "empty";
@@ -126,25 +133,32 @@ public class BenchPreviewComponent implements ICustomComponent {
         g.pose().translate(x, y, 0);
         g.pose().scale(scale, scale, 1);
 
-        // The panel, cut short above the inventory and closed with its bottom edge
-        int filler = HEIGHT - SPLIT_Y - BOTTOM_EDGE;
-        g.blit(BG, 0, 0, 0f, 0f, WIDTH, SPLIT_Y, 256, 256);
-        g.blit(BG, 0, SPLIT_Y, 0f, FILLER_V, WIDTH, filler, 256, 256);
-        g.blit(BG, 0, HEIGHT - BOTTOM_EDGE, 0f, TEXTURE_HEIGHT - BOTTOM_EDGE, WIDTH, BOTTOM_EDGE, 256, 256);
+        // The cloth panel, down to the inventory border's first line
+        g.blit(BG, 0, 0, 0f, 0f, WIDTH, HEIGHT, 256, 256);
 
-        g.drawString(font, Component.translatable("block.funkysenchants.modding_bench_block"), 8, 6, 0x404040, false);
-        drawSlotFrame(g, ModdingBenchMenu.GEAR_X, ModdingBenchMenu.GEAR_Y);
+        drawFrame(g, GEAR_FRAME_V, ModdingBenchMenu.GEAR_X, ModdingBenchMenu.GEAR_Y);
+        int lowest = ModdingBenchMenu.GEAR_Y;
+        for (int i = 0; i < slotCount; i++) {
+            int sx = ModdingBenchMenu.modSlotX(i, slotCount), sy = ModdingBenchMenu.modSlotY(i, slotCount);
+            lowest = Math.max(lowest, sy);
+            drawFrame(g, MOD_FRAME_V, sx, sy);
+            // Covered until gear is put in
+            if (gear.isEmpty()) g.blit(BG, sx - 1, sy - 1, COVER_U, COVER_V, COVER_SIZE, COVER_SIZE, 256, 256);
+            // A slot given a drain reducer is ringed in its own frame
+            else if (i == reducedSlot) {
+                // The reducer frame: off for now
+                // g.blit(BG, sx - 2, sy - 2, REDUCER_U, REDUCER_V, REDUCER_SIZE, REDUCER_SIZE, 256, 256);
+                // With an orb in the middle, behind the mod
+                net.funky_nightshade.funkysenchants.gui.ModdingBenchScreen.drawReducerGlint(g, sx, sy);
+                // The faded drain reducer: off for now
+                // net.funky_nightshade.funkysenchants.gui.ModdingBenchScreen.drawReducerOrb(g, sx, sy);
+            }
+        }
 
-        if (gear.isEmpty()) {
-            Component hint = Component.literal("Place gear to upgrade");
-            g.drawString(font, hint, (WIDTH - font.width(hint)) / 2, ModdingBenchMenu.GEAR_Y + 22, 0x404040, false);
-        } else {
+        if (!gear.isEmpty()) {
             int used = 0;
-            int lowest = ModdingBenchMenu.GEAR_Y;
             for (int i = 0; i < slotCount; i++) {
                 int sx = ModdingBenchMenu.modSlotX(i, slotCount), sy = ModdingBenchMenu.modSlotY(i, slotCount);
-                lowest = Math.max(lowest, sy);
-                drawSlotFrame(g, sx, sy);
                 if (i < mods.size()) {
                     g.renderItem(mods.get(i), sx, sy);
                     used += ModPointSystem.drain(mods.get(i), i == reducedSlot ? 1 : 0);
@@ -155,16 +169,18 @@ public class BenchPreviewComponent implements ICustomComponent {
                 net.funky_nightshade.funkysenchants.gui.ModdingBenchScreen.drawBound(g,
                         ModdingBenchMenu.modSlotX(slot, slotCount), ModdingBenchMenu.modSlotY(slot, slotCount));
             }
-            if (reducedSlot >= 0) {
-                int sx = ModdingBenchMenu.modSlotX(reducedSlot, slotCount), sy = ModdingBenchMenu.modSlotY(reducedSlot, slotCount);
-                g.pose().pushPose();
-                g.pose().translate(0, 0, 300);
-                drawXpOrb(g, sx + 16 - ORB_SIZE, sy);
-                g.pose().popPose();
-            }
+            // The old drain reducer badge (an experience orb): off for now, the slot's ringed in the reducer frame instead
+            // if (reducedSlot >= 0) {
+            //     int sx = ModdingBenchMenu.modSlotX(reducedSlot, slotCount), sy = ModdingBenchMenu.modSlotY(reducedSlot, slotCount);
+            //     g.pose().pushPose();
+            //     g.pose().translate(0, 0, 300);
+            //     drawXpOrb(g, sx + 16 - ORB_SIZE, sy);
+            //     g.pose().popPose();
+            // }
             int capacity = ModPointSystem.capacity(gear);
             Component points = Component.translatable("gui.funkysenchants.points", used, capacity);
-            int pointsY = (lowest + 17 + ModdingBenchMenu.INVENTORY_Y - 1 - font.lineHeight) / 2;
+            // Its letters centred between the bottom of the lowest frame and the inventory's border
+            int pointsY = (lowest - FRAME_INSET + FRAME_SIZE + BORDER_Y - LETTER_HEIGHT) / 2;
             drawXpText(g, font, points, (WIDTH - font.width(points)) / 2, pointsY, fullnessColor(used, capacity));
         }
         g.pose().popPose();
@@ -185,14 +201,9 @@ public class BenchPreviewComponent implements ICustomComponent {
         return mx >= slotX && mx < slotX + 16 && my >= slotY && my < slotY + 16;
     }
 
-    // As the bench draws them (see ModdingBenchScreen)
-    private static void drawSlotFrame(GuiGraphics g, int x, int y) {
-        int l = x - 1, t = y - 1;
-        g.fill(l, t, l + 18, t + 18, 0xFF8B8B8B);
-        g.fill(l, t, l + 17, t + 1, 0xFF373737);
-        g.fill(l, t, l + 1, t + 17, 0xFF373737);
-        g.fill(l + 1, t + 17, l + 18, t + 18, 0xFFFFFFFF);
-        g.fill(l + 17, t + 1, l + 18, t + 18, 0xFFFFFFFF);
+    // As the bench draws them (see ModdingBenchScreen): 24 x 24, their middle over the slot's item area
+    private static void drawFrame(GuiGraphics g, int v, int x, int y) {
+        g.blit(BG, x - FRAME_INSET, y - FRAME_INSET, FRAME_U, v, FRAME_SIZE, FRAME_SIZE, 256, 256);
     }
 
     private static int fullnessColor(int used, int capacity) {

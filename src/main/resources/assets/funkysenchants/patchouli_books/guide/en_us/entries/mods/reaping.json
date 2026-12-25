@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.reaping",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:reaping'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 27,
+  "sortnum": 28,
   "read_by_default": true,
   "pages": [
     {

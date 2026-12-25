@@ -2,7 +2,7 @@
   "enchantment": "minecraft:fire_aspect",
   "max_level": 2,
   "drain": 8,
-  "drainPerLevel": 2,
+  "drainPerLevel": 8,
   "incompatible": ["funkysenchants:spectral_slash", "funkysenchants:coating", "funkysenchants:imprisoning_aspect", "funkysenchants:lightning_aspect"],
   "description": [
     "Engulf your enemies in flames.",

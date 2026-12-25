@@ -1,7 +1,7 @@
 {
   "enchantment": "funkysenchants:sacrificial_pawn",
   "max_level": 1,
-  "drain": 10,
+  "drain": 16,
   "drainPerLevel": 0,
   "incompatible": [],
   "description": [

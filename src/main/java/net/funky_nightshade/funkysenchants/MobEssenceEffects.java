@@ -419,11 +419,14 @@ public final class MobEssenceEffects {
         if (!allowed) event.setCanceled(true);
     }
 
-    // Drinking milk leaves an empty bucket in hand, which shouldn't refill the moment use is held again
+    // Drinking milk (or eating stew) leaves an empty bucket (or bowl) in hand, which shouldn't refill the moment use is
+    // held again
     @SubscribeEvent
     public void onFinishDrinking(LivingEntityUseItemEvent.Finish event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide
-                || !event.getItem().is(Items.MILK_BUCKET) || !MobEssence.is(player, MobEssence.COW)) return;
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) return;
+        boolean milk = event.getItem().is(Items.MILK_BUCKET) && MobEssence.is(player, MobEssence.COW);
+        boolean stew = event.getItem().is(Items.MUSHROOM_STEW) && MobEssence.is(player, MobEssence.MOOSHROOM);
+        if (!milk && !stew) return;
         long delayed = player.level().getGameTime() + MILK_AFTER_DRINK_TICKS;
         MILK_READY_AT.merge(player.getUUID(), delayed, Math::max);
     }
@@ -541,20 +544,18 @@ public final class MobEssenceEffects {
         Player player = event.getEntity();
         ItemStack held = event.getItemStack();
         MobEssence essence = MobEssence.of(player);
-        if (essence == MobEssence.COW && held.is(Items.BUCKET) && !isAimingAtFluid(player)) {
-            // Only the server knows the cooldown; the client just sends the use and gets the milk synced back
+        boolean milking = essence == MobEssence.COW && held.is(Items.BUCKET) && !isAimingAtFluid(player);
+        boolean stewing = essence == MobEssence.MOOSHROOM && held.is(Items.BOWL);
+        if (milking || stewing) {
+            // Only the server knows the cooldown; the client just sends the use and gets the milk or stew synced back
             if (player.level().isClientSide) return;
             long now = player.level().getGameTime();
             long readyAt = MILK_READY_AT.getOrDefault(player.getUUID(), 0L);
-            if (now < readyAt) {
-                player.displayClientMessage(Component.translatable("message.funkysenchants.milk_cooldown",
-                        (readyAt - now + 19) / 20), true);
-                return;
-            }
+            // Still refilling: nothing happens
+            if (now < readyAt) return;
             MILK_READY_AT.put(player.getUUID(), now + MILK_COOLDOWN_TICKS);
-            fill(event, player, held, new ItemStack(Items.MILK_BUCKET), SoundEvents.COW_MILK);
-        } else if (essence == MobEssence.MOOSHROOM && held.is(Items.BOWL)) {
-            fill(event, player, held, new ItemStack(Items.MUSHROOM_STEW), SoundEvents.MOOSHROOM_MILK);
+            if (milking) fill(event, player, held, new ItemStack(Items.MILK_BUCKET), SoundEvents.COW_MILK);
+            else fill(event, player, held, new ItemStack(Items.MUSHROOM_STEW), SoundEvents.MOOSHROOM_MILK);
         } else if (essence == MobEssence.ENDERMAN && held.is(Items.ENDER_PEARL) && player.canEat(false)) {
             // Ender pearls throw themselves on use, so eating has to be started here. With a full food bar the
             // pearl is thrown as normal.
@@ -578,6 +579,10 @@ public final class MobEssenceEffects {
         player.playSound(sound, 1.0F, 1.0F);
         if (!player.level().isClientSide) {
             player.setItemInHand(event.getHand(), ItemUtils.createFilledResult(held, player, filled));
+            // Always send the inventory back: straight after eating (or drinking) the client has already turned the
+            // stew into a bowl itself, but the server may not have sent that yet, so it would think the client still
+            // has stew and send nothing, leaving the client showing an empty bowl
+            player.inventoryMenu.sendAllDataToRemote();
         }
     }
 

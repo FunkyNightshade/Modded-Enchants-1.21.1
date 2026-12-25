@@ -15,6 +15,7 @@ import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -27,7 +28,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import javax.annotation.Nullable;
 
 /**
- * Curves arrows and thrown tridents sideways toward the target closest to their line of flight, End Crystals included. They turn along a
+ * Curves arrows, thrown tridents, and fire charges and firework rockets from a Homing crossbow sideways toward the target closest to their line of flight, End Crystals included. They turn along a
  * circle instead of snapping on, so a target too close and too far off to the side stays out of reach. Gravity still
  * pulls them down as normal, so the shooter has to aim high enough to reach the target's height.
  */
@@ -46,19 +47,26 @@ public final class HomingEffect {
     // Before the tick so the projectile moves along the new heading right away
     @SubscribeEvent
     public void onEntityTick(EntityTickEvent.Pre event) {
-        if (!(event.getEntity() instanceof AbstractArrow projectile) || projectile.level().isClientSide
-                || ((AbstractArrowAccessor) projectile).funkysenchants$isInGround()
-                // A trident that already hit something drops to the ground
-                || projectile instanceof ThrownTrident trident && ((ThrownTridentAccessor) trident).funkysenchants$hasDealtDamage()
-                || !(projectile.getOwner() instanceof Player owner)
-                // An arrow sent back by Seeking Deflection steers itself
-                || SeekingDeflectionEffect.isSeeking(projectile)) return;
+        if (!(event.getEntity() instanceof Projectile projectile) || projectile.level().isClientSide
+                || !(projectile.getOwner() instanceof Player owner)) return;
+        Mode mode;
+        if (projectile instanceof AbstractArrow arrow) {
+            if (((AbstractArrowAccessor) arrow).funkysenchants$isInGround()
+                    // A trident that already hit something drops to the ground
+                    || arrow instanceof ThrownTrident trident && ((ThrownTridentAccessor) trident).funkysenchants$hasDealtDamage()
+                    // An arrow sent back by Seeking Deflection steers itself
+                    || SeekingDeflectionEffect.isSeeking(arrow)) return;
+            mode = modeOf(arrow.getWeaponItem());
+        } else {
+            // A fire charge or firework rocket from a Homing crossbow (see BlazeChamberEffect)
+            int shotMode = BlazeChamberEffect.homingMode(projectile);
+            mode = shotMode > 0 ? Mode.POSITIVE : shotMode < 0 ? Mode.NEGATIVE : null;
+        }
+        if (mode == null) return;
 
         Vec3 motion = projectile.getDeltaMovement();
         double horizontalSpeed = motion.horizontalDistance();
         if (horizontalSpeed < MIN_HORIZONTAL_SPEED) return;
-        Mode mode = modeOf(projectile.getWeaponItem());
-        if (mode == null) return;
 
         Vec3 heading = new Vec3(motion.x / horizontalSpeed, 0.0, motion.z / horizontalSpeed);
         Entity target = findTarget(projectile, owner, heading, mode);
@@ -73,6 +81,8 @@ public final class HomingEffect {
         projectile.setDeltaMovement(turned.x, motion.y, turned.z);
         // Arrows are only synced once a second, so the client would otherwise keep drawing it flying straight
         projectile.hurtMarked = true;
+        // A fireball's acceleration follows its motion and a rocket shot from a crossbow keeps its speed, so both fly on
+        // the new way
     }
 
     private static Vec3 horizontalOffset(Vec3 from, Vec3 to) {
@@ -90,7 +100,7 @@ public final class HomingEffect {
 
     /** @param heading the projectile's horizontal direction, since a target's height has no effect on the steering */
     @Nullable
-    private static Entity findTarget(AbstractArrow projectile, Player owner, Vec3 heading, Mode mode) {
+    private static Entity findTarget(Projectile projectile, Player owner, Vec3 heading, Mode mode) {
         Vec3 position = projectile.position();
         Entity best = null;
         double bestCos = MIN_COS_TO_TARGET;

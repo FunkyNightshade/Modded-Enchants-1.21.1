@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.tracer",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:tracer'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 38,
+  "sortnum": 39,
   "read_by_default": true,
   "pages": [
     {

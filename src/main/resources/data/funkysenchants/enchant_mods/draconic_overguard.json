@@ -1,7 +1,7 @@
 {
   "enchantment": "funkysenchants:draconic_overguard",
   "max_level": 5,
-  "drain": 10,
+  "drain": 12,
   "drainPerLevel": 2,
   "incompatible": ["funkysenchants:overguard", "funkysenchants:mob_essence"],
   "description": [

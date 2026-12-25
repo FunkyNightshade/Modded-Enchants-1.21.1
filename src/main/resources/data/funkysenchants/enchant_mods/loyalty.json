@@ -2,7 +2,7 @@
   "enchantment": "minecraft:loyalty",
   "max_level": 3,
   "drain": 8,
-  "drainPerLevel": 2,
+  "drainPerLevel": 4,
   "incompatible": ["minecraft:riptide", "funkysenchants:homing"],
   "description": [
     "Tridents return after being thrown.",

@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.projectile_protection",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:projectile_protection'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 24,
+  "sortnum": 25,
   "read_by_default": true,
   "pages": [
     {

@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:live_reel",
+  "max_level": 1,
+  "drain": 10,
+  "drainPerLevel": 0,
+  "incompatible": ["funkysenchants:experience_distillation"],
+  "description": [
+    "Reel in live fish instead of their items."
+  ]
+}

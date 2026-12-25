@@ -590,8 +590,9 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new TaintedNegativeEffects());
         NeoForge.EVENT_BUS.register(new SpectralStrideEffect());
         NeoForge.EVENT_BUS.register(new SpiderLegsEffect());
+        NeoForge.EVENT_BUS.register(new LiveReelEffect());
         NeoForge.EVENT_BUS.register(new DisarmingEffect());
-        NeoForge.EVENT_BUS.register(new RaycastEffect());
+        NeoForge.EVENT_BUS.register(new VelocityEffect());
         NeoForge.EVENT_BUS.register(new CurseOfDisorientationEffect());
         NeoForge.EVENT_BUS.register(new CurseOfEncumbermentEffect());
         NeoForge.EVENT_BUS.register(new DestructiveSneakEffect());

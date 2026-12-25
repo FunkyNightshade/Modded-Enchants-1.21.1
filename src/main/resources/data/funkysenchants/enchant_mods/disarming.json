@@ -2,7 +2,7 @@
   "enchantment": "funkysenchants:disarming",
   "max_level": 3,
   "drain": 8,
-  "drainPerLevel": 2,
+  "drainPerLevel": 4,
   "incompatible": [],
   "description": [
     "Blocking an enemy's blow has a chance to disarm the attacker.",

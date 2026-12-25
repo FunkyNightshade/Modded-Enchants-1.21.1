@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.soul_speed",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:soul_speed'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 33,
+  "sortnum": 34,
   "read_by_default": true,
   "pages": [
     {

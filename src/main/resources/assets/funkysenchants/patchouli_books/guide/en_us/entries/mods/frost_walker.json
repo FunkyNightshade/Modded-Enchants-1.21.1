@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.frost_walker",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:frost_walker'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 12,
+  "sortnum": 13,
   "read_by_default": true,
   "pages": [
     {

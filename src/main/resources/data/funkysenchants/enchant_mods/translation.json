@@ -1,7 +1,7 @@
 {
   "enchantment": "funkysenchants:translation",
   "max_level": 1,
-  "drain": 8,
+  "drain": 16,
   "drainPerLevel": 2,
   "incompatible": [],
   "description": ["Gain the ability to interact with certain creatures."]

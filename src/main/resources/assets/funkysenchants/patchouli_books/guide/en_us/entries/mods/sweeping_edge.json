@@ -2,7 +2,7 @@
   "name": "enchantment.minecraft.sweeping_edge",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:sweeping_edge'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 35,
+  "sortnum": 36,
   "read_by_default": true,
   "pages": [
     {
@@ -23,7 +23,7 @@
     {
       "type": "funkysenchants:acquisition_trader",
       "villager": "minecraft:wandering_trader{NoAI:1b}",
-      "name": "Wandering Trader (rare trade)"
+      "name": "Wandering Trader"
     }
   ]
 }
