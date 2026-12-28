@@ -139,7 +139,7 @@ public final class ModdedGear {
      * plus Thorns on shields.
      */
     public static boolean supports(Holder<Enchantment> enchantment, ItemStack gear) {
-        if (gear.is(Items.WOLF_ARMOR)) {
+        if (net.funky_nightshade.funkysenchants.ArmoredPets.isWolfArmor(gear)) {
             return enchantment.unwrapKey().map(WOLF_ARMOR_ENCHANTMENTS::contains).orElse(false);
         }
         if (net.funky_nightshade.funkysenchants.ArmoredPets.isHorseArmor(gear)) {
@@ -148,7 +148,40 @@ public final class ModdedGear {
         // Thorns goes on shields as well as armor (see ShieldRetaliationEffect)
         if (enchantment.is(net.minecraft.world.item.enchantment.Enchantments.THORNS)
                 && gear.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHIELD_BLOCK)) return true;
-        return enchantment.value().isSupportedItem(gear);
+        if (enchantment.value().isSupportedItem(gear)) return true;
+        // Another mod's take on a vanilla item (its own elytra, shield, bow...) takes what the vanilla one does
+        ItemStack standIn = vanillaStandIn(gear);
+        return !standIn.isEmpty() && enchantment.value().isSupportedItem(standIn);
+    }
+
+    /** Whether this is an elytra: the vanilla one, or another mod's built on it. */
+    public static boolean isElytra(ItemStack gear) {
+        return gear.getItem() instanceof net.minecraft.world.item.ElytraItem;
+    }
+
+    /**
+     * The vanilla item another mod's gear stands in for, going by what it's built on or tagged as (a modded bow is
+     * a bow), or empty if it's vanilla already or nothing like one. Swords, tools and armor need none: other mods put
+     * theirs in the vanilla tags the mods already go by.
+     */
+    public static ItemStack vanillaStandIn(ItemStack gear) {
+        net.minecraft.world.item.Item item = gear.getItem();
+        if (isElytra(gear)) return new ItemStack(Items.ELYTRA);
+        if (gear.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHIELD_BLOCK)
+                || gear.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_SHIELD)) return new ItemStack(Items.SHIELD);
+        if (item instanceof net.minecraft.world.item.CrossbowItem
+                || gear.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_CROSSBOW)) return new ItemStack(Items.CROSSBOW);
+        if (item instanceof net.minecraft.world.item.BowItem
+                || gear.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_BOW)) return new ItemStack(Items.BOW);
+        if (item instanceof net.minecraft.world.item.TridentItem
+                || gear.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_SPEAR)) return new ItemStack(Items.TRIDENT);
+        if (item instanceof net.minecraft.world.item.FishingRodItem
+                || gear.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_FISHING_ROD)) return new ItemStack(Items.FISHING_ROD);
+        if (item instanceof net.minecraft.world.item.MaceItem
+                || gear.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_MACE)) return new ItemStack(Items.MACE);
+        if (item instanceof net.minecraft.world.item.BlockItem block
+                && block.getBlock() instanceof net.minecraft.world.level.block.ShulkerBoxBlock) return new ItemStack(Items.SHULKER_BOX);
+        return ItemStack.EMPTY;
     }
 
     /**

@@ -50,6 +50,6 @@
   "slots": [
     "armor"
   ],
-  "supported_items": "#minecraft:enchantable/armor",
+  "supported_items": "#funkysenchants:enchantable/thorns",
   "weight": 1
 }

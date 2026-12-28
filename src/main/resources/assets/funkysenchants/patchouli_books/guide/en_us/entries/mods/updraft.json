@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.updraft",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:updraft'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 145,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:updraft",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Double jump with a breeze charge in either hand to launch 20 blocks up|Uses up the breeze charge|Jump again at the top to glide",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:elytra"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Killing Breezes"
+    }
+  ]
+}

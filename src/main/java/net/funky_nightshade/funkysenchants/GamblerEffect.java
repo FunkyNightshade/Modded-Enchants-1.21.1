@@ -18,7 +18,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
 
-/** Each hit multiplies its final damage by a random x0.25 to x1.75 in steps of 0.25, which averages out to x1. */
+/**
+ * Each hit multiplies its final damage by a random x-2 to x3 in steps of 0.25 (all configurable). The rolls above x1
+ * are weighted up just enough that it averages out to x1, normal damage. Below x0, the hit heals its target for that
+ * much of its damage instead.
+ */
 public final class GamblerEffect {
     private static final ResourceKey<Enchantment> GAMBLER_KEY = ResourceKey.create(
             Registries.ENCHANTMENT,
@@ -39,14 +43,43 @@ public final class GamblerEffect {
         ItemStack weapon = weaponFrom(event.getSource());
         if (weapon != null && ModdedGear.netLevel(weapon, GAMBLER_KEY) > 0) {
             float multiplier = rollMultiplier(victim.getRandom());
-            event.setNewDamage(event.getNewDamage() * multiplier);
+            float rolled = event.getNewDamage() * multiplier;
+            if (rolled < 0.0F) {
+                // A losing roll: the strike mends what it hit, by that much
+                event.setNewDamage(0.0F);
+                victim.heal(-rolled);
+            } else {
+                event.setNewDamage(rolled);
+            }
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(victim, new GamblerHitPayload(
                     victim.getX(), victim.getY() + victim.getBbHeight() + TEXT_HEIGHT, victim.getZ(), multiplier));
         }
     }
 
     private static float rollMultiplier(RandomSource random) {
-        return FunkysConfig.TUNING_GAMBLER_MULTIPLIER_STEP.get() * (1 + random.nextInt(FunkysConfig.TUNING_GAMBLER_MULTIPLIER_STEPS.get()));
+        float step = FunkysConfig.TUNING_GAMBLER_MULTIPLIER_STEP.get();
+        float min = FunkysConfig.TUNING_GAMBLER_MIN_MULTIPLIER.get();
+        float max = Math.max(min, FunkysConfig.TUNING_GAMBLER_MAX_MULTIPLIER.get());
+        // Every step from the lowest to the highest, both ends included
+        int steps = step <= 0.0F ? 0 : (int) Math.floor((max - min) / step + 1.0E-4);
+        // The rolls above x1 are each weighted up so their pull above it matches the lower rolls' pull below it:
+        // the average comes out at x1. (A range all on one side of x1 can't average it; it's left even.)
+        double below = 0.0, above = 0.0;
+        for (int i = 0; i <= steps; i++) {
+            float roll = min + step * i;
+            if (roll < 1.0F) below += 1.0F - roll;
+            else if (roll > 1.0F) above += roll - 1.0F;
+        }
+        double upWeight = below > 0.0 && above > 0.0 ? below / above : 1.0;
+        double total = 0.0;
+        for (int i = 0; i <= steps; i++) total += min + step * i > 1.0F ? upWeight : 1.0;
+        double pick = random.nextDouble() * total;
+        for (int i = 0; i <= steps; i++) {
+            float roll = min + step * i;
+            pick -= roll > 1.0F ? upWeight : 1.0;
+            if (pick < 0.0) return roll;
+        }
+        return max;
     }
 
     /** @return the weapon behind a hit, or null if it wasn't dealt by one. Thorns and magic don't count. */

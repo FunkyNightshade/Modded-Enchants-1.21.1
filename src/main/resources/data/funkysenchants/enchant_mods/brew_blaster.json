@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:brew_blaster",
+  "max_level": 1,
+  "drain": 12,
+  "drainPerLevel": 0,
+  "incompatible": ["minecraft:multishot", "minecraft:piercing", "funkysenchants:homing", "funkysenchants:spotter", "funkysenchants:blaze_chamber"],
+  "description": [
+    "Turn your crossbow into a potion shotgun."
+  ]
+}

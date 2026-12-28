@@ -4,7 +4,8 @@
   "drain": 8,
   "drainPerLevel": 2,
   "incompatible": [
-    "minecraft:multishot"
+    "minecraft:multishot",
+    "funkysenchants:brew_blaster"
   ],
   "description": [
     "Projectile can pass through mobs.",

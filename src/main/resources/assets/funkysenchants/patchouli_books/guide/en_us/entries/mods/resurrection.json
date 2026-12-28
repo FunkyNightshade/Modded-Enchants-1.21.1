@@ -17,8 +17,9 @@
       "items": ""
     },
     {
-      "type": "funkysenchants:equips_3",
+      "type": "funkysenchants:equips_4",
       "item0": "minecraft:diamond_chestplate",
+      "item3": "minecraft:elytra",
       "item1": "minecraft:wolf_armor",
       "item2": "minecraft:diamond_horse_armor"
     },

@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.live_reel",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:live_reel'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 124,
+  "sortnum": 125,
   "read_by_default": true,
   "pages": [
     {

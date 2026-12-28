@@ -51,6 +51,8 @@ public final class ImprisonmentClient {
     // The local player's own chains: the look they're held to
     private static float heldYaw, heldPitch;
     private static long localEndTime = -1;
+    /** Whether the local player's look is being held (heldYaw and heldPitch set). */
+    private static boolean holdingLook;
 
     private ImprisonmentClient() {}
 
@@ -83,6 +85,7 @@ public final class ImprisonmentClient {
             heldYaw = player.getYRot();
             heldPitch = player.getXRot();
             localEndTime = endTime;
+            holdingLook = true;
         }
     }
 
@@ -97,12 +100,25 @@ public final class ImprisonmentClient {
         return y;
     }
 
-    /** Pulls the local player's look back inside the cone, if they're chained. */
+    /**
+     * Pulls the local player's look back inside the cone, if they're chained: by a hit (whose chains start the hold
+     * at the look they had then), or by the effect alone (a command, say), which holds the look they had when it
+     * first showed up here.
+     */
     public static void holdLocalLook() {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.level == null || player.isDeadOrDying()
-                || minecraft.level.getGameTime() >= localEndTime) return;
+        boolean chainedNow = player != null && minecraft.level != null && !player.isDeadOrDying()
+                && (player.hasEffect(FunkysEnchants.IMPRISONED) || minecraft.level.getGameTime() < localEndTime);
+        if (!chainedNow) {
+            holdingLook = false;
+            return;
+        }
+        if (!holdingLook) {
+            heldYaw = player.getYRot();
+            heldPitch = player.getXRot();
+            holdingLook = true;
+        }
         float[] look = ImprisoningAspectEffect.clampLook(player.getYRot(), player.getXRot(), heldYaw, heldPitch);
         // Shift the previous rotation by the same amount, so the camera doesn't interpolate back out
         player.yRotO += look[0] - player.getYRot();

@@ -19,6 +19,13 @@ import javax.annotation.Nullable;
 
 @Mixin(CrossbowItem.class)
 public abstract class CrossbowItemMixin {
+    /** A loaded potion (Brew Blaster) goes off as a cone of spray instead of being shot. */
+    @Inject(method = "performShooting", at = @At("HEAD"), cancellable = true)
+    private void funkysenchants$brewBlast(Level level, LivingEntity shooter, InteractionHand hand, ItemStack weapon,
+                                          float velocity, float inaccuracy, @Nullable LivingEntity target, CallbackInfo ci) {
+        if (net.funky_nightshade.funkysenchants.BrewBlasterEffect.tryBlast(level, shooter, hand, weapon, target)) ci.cancel();
+    }
+
     // Right before the loaded projectiles are cleared, which is after a cancelled ArrowLooseEvent would have bailed out
     @Inject(
             method = "performShooting",
@@ -34,6 +41,14 @@ public abstract class CrossbowItemMixin {
      * A loaded fire charge (see {@link net.funky_nightshade.funkysenchants.BlazeChamberEffect}) flies as a small fireball, as from a dispenser or a blaze: from the shooter's eyes, like a
      * firework, setting fire where it lands. It goes at a dispensed fire charge's speed (see below).
      */
+    /** A loaded splash or lingering potion (Brew Blaster) is shot whole, as an arrow is, breaking where it lands. */
+    @Inject(method = "createProjectile", at = @At("HEAD"), cancellable = true)
+    private void funkysenchants$shootThrownPotion(Level level, LivingEntity shooter, ItemStack weapon, ItemStack ammo,
+                                                  boolean isCrit, CallbackInfoReturnable<Projectile> cir) {
+        Projectile thrown = net.funky_nightshade.funkysenchants.BrewBlasterEffect.thrownPotion(level, shooter, weapon, ammo);
+        if (thrown != null) cir.setReturnValue(thrown);
+    }
+
     @Inject(method = "createProjectile", at = @At("HEAD"), cancellable = true)
     private void funkysenchants$shootFireCharge(Level level, LivingEntity shooter, ItemStack weapon, ItemStack ammo,
                                                 boolean isCrit, CallbackInfoReturnable<Projectile> cir) {
@@ -55,7 +70,14 @@ public abstract class CrossbowItemMixin {
     @Inject(method = "shootProjectile", at = @At("TAIL"))
     private void funkysenchants$fireChargeSpeed(LivingEntity shooter, Projectile projectile, int index, float velocity,
                                                 float inaccuracy, float angle, @Nullable LivingEntity target, CallbackInfo ci) {
+        // A shot potion (Brew Blaster) sets off at its own, slower speed
+        net.funky_nightshade.funkysenchants.BrewBlasterEffect.afterShot(projectile);
         if (projectile instanceof net.minecraft.world.entity.projectile.SmallFireball fireball) {
+            // Velocity speeds it up: its push, and so its top speed, 15% more a level (x1.75 at V); less for a
+            // negative trait. The crossbow is whichever hand holds the one that fired
+            ItemStack crossbow = shooter.getMainHandItem().getItem() instanceof CrossbowItem
+                    ? shooter.getMainHandItem() : shooter.getOffhandItem();
+            fireball.accelerationPower *= net.funky_nightshade.funkysenchants.VelocityEffect.rangeScale(crossbow);
             fireball.setDeltaMovement(fireball.getDeltaMovement().normalize().scale(fireball.accelerationPower));
             // A fire charge's own whoosh, as from a dispenser, on top of the crossbow's shot
             shooter.level().playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.FIRECHARGE_USE,

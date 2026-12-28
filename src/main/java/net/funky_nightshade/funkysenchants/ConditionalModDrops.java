@@ -89,6 +89,7 @@ public final class ConditionalModDrops {
     private static final ResourceKey<Enchantment> TRACER = key("tracer");
     private static final ResourceKey<Enchantment> DEFUSER = key("defuser");
     private static final ResourceKey<Enchantment> SHIELD_BASH = key("shield_bash");
+    private static final ResourceKey<Enchantment> PADDED_HELM = key("padded_helm");
     private static final ResourceKey<Enchantment> SWEEPING_EDGE = net.minecraft.world.item.enchantment.Enchantments.SWEEPING_EDGE;
     private static final ResourceKey<Enchantment> SOUL_SPEED = net.minecraft.world.item.enchantment.Enchantments.SOUL_SPEED;
     private static final ResourceKey<Enchantment> FEATHER_FALLING = net.minecraft.world.item.enchantment.Enchantments.FEATHER_FALLING;
@@ -99,6 +100,13 @@ public final class ConditionalModDrops {
     private static final String REPAIRED_BY_TAG = FunkysEnchants.MODID + ":repaired_by";
     /** On a goat that has had a ram blocked by a player's shield. */
     private static final String RAM_BLOCKED_TAG = FunkysEnchants.MODID + ":ram_blocked";
+    /** On a goat whose ram at a player missed (struck nothing). */
+    private static final String RAM_MISSED_TAG = FunkysEnchants.MODID + ":ram_missed";
+    /**
+     * Goats mid-ram: whether the ram was aimed at a player (one standing where it charges), and whether it has struck
+     * anything yet.
+     */
+    private static final java.util.Map<net.minecraft.world.entity.animal.goat.Goat, boolean[]> RAMS = new java.util.WeakHashMap<>();
 
     /** Marks TNT that a flaming arrow lit, so its kills can drop Explosive Arrows. */
     private static final String FIRE_ARROW_TNT_TAG = FunkysEnchants.MODID + ":fire_arrow_tnt";
@@ -171,6 +179,11 @@ public final class ConditionalModDrops {
         if (victim instanceof net.minecraft.world.entity.animal.goat.Goat
                 && victim.getPersistentData().getBoolean(RAM_BLOCKED_TAG)) {
             maybeDrop(event, SHIELD_BASH, FunkysConfig.DROPS_CONDITIONAL_SHIELD_BASH_CHANCE.get());
+        }
+        // A goat that tried to ram a player and missed, however it dies
+        if (victim instanceof net.minecraft.world.entity.animal.goat.Goat
+                && victim.getPersistentData().getBoolean(RAM_MISSED_TAG)) {
+            maybeDrop(event, PADDED_HELM, FunkysConfig.DROPS_CONDITIONAL_PADDED_HELM_CHANCE.get());
         }
         // A plain skeleton (not a wither skeleton, stray or bogged) killed in the Nether, as in soul sand valleys.
         // Looting raises it as it does the tier drops.
@@ -251,6 +264,41 @@ public final class ConditionalModDrops {
         if (event.getBlocked() && event.getEntity() instanceof Player player && !player.level().isClientSide
                 && event.getDamageSource().getDirectEntity() instanceof net.minecraft.world.entity.animal.goat.Goat goat) {
             goat.getPersistentData().putBoolean(RAM_BLOCKED_TAG, true);
+        }
+    }
+
+    /**
+     * Watches each goat's rams: one aimed at a player (the nearest within RAM_AIM_RANGE of where it charges, creative
+     * and spectators aside) that ends without striking anything (it ran out of charge, or hit a block) is a miss,
+     * and the goat remembers it, maybe dropping Padded Helm when it dies.
+     */
+    @SubscribeEvent
+    public void onGoatTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.animal.goat.Goat goat) || goat.level().isClientSide) return;
+        java.util.Optional<net.minecraft.world.phys.Vec3> target =
+                goat.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.RAM_TARGET);
+        boolean[] ram = RAMS.get(goat);
+        if (target.isPresent()) {
+            if (ram == null) {
+                net.minecraft.world.phys.Vec3 at = target.get();
+                boolean atPlayer = goat.level().getNearestPlayer(at.x, at.y, at.z, RAM_AIM_RANGE, false) != null;
+                RAMS.put(goat, new boolean[]{atPlayer, false});
+            }
+        } else if (ram != null) {
+            RAMS.remove(goat);
+            if (ram[0] && !ram[1]) goat.getPersistentData().putBoolean(RAM_MISSED_TAG, true);
+        }
+    }
+
+    /** How near where a goat charges a player has to be for the ram to count as aimed at them. */
+    private static final double RAM_AIM_RANGE = 3.0;
+
+    /** A ram striking anything (blocked by a shield or not) isn't a miss. */
+    @SubscribeEvent
+    public void onRamStrike(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.animal.goat.Goat goat) {
+            boolean[] ram = RAMS.get(goat);
+            if (ram != null) ram[1] = true;
         }
     }
 
@@ -408,6 +456,7 @@ public final class ConditionalModDrops {
                 info(true, "iron_golem", RECONSTRUCTION, FunkysConfig.DROPS_CONDITIONAL_RECONSTRUCTION_CHANCE.get(), "repaired"),
                 new ModDropInfo(true, "creeper", ModdedGear.modFor(DEFUSER, 1),
                         FunkysConfig.DROPS_CONDITIONAL_DEFUSER_CHANCE.get(), "common", "almost_exploded"),
+                info(true, "goat", PADDED_HELM, FunkysConfig.DROPS_CONDITIONAL_PADDED_HELM_CHANCE.get(), "ram_missed"),
                 new ModDropInfo(true, "goat", ModdedGear.modFor(SHIELD_BASH, 1),
                         FunkysConfig.DROPS_CONDITIONAL_SHIELD_BASH_CHANCE.get(), "common", "ram_blocked"),
                 new ModDropInfo(true, "skeleton", ModdedGear.modFor(SOUL_SPEED, 1),

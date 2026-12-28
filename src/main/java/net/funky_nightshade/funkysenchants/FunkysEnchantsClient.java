@@ -30,6 +30,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -92,6 +93,19 @@ public class FunkysEnchantsClient {
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "held_up"),
                     (stack, level, entity, seed) ->
                             net.funky_nightshade.funkysenchants.item.TransmuterCageItem.isHeldUp(entity, stack) ? 1.0F : 0.0F));
+            // A crossbow loaded with a fire charge (Blaze Chamber) shows it; see the overrides in models/item/crossbow.json
+            event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
+                    net.minecraft.world.item.Items.CROSSBOW,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "fire_charge"),
+                    (stack, level, entity, seed) -> {
+                        var loaded = stack.get(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES);
+                        return loaded != null && loaded.contains(net.minecraft.world.item.Items.FIRE_CHARGE) ? 1.0F : 0.0F;
+                    }));
+            // A crossbow loaded with a potion (Brew Blaster) shows the bottle in its groove, cork toward the holder
+            event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
+                    net.minecraft.world.item.Items.CROSSBOW,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "potion"),
+                    (stack, level, entity, seed) -> loadedPotion(stack).isEmpty() ? 0.0F : 1.0F));
         }
 
         /**
@@ -189,6 +203,25 @@ public class FunkysEnchantsClient {
                     FunkysEnchants.CURSING_ARROW_ITEM.get());
 
             event.register((stack, tint) -> CageDye.tint(CageDye.colorOf(stack)), FunkysEnchants.TRANSMUTER_CAGE_ITEM.get());
+
+            // A potion-loaded crossbow's layer 2 is the potion's liquid (see models/item/crossbow_potion.json)
+            event.register((stack, layer) -> {
+                if (layer != 2) return -1;
+                ItemStack potion = loadedPotion(stack);
+                if (potion.is(FunkysEnchants.CURSING_POTION_ITEM.get()) || potion.is(FunkysEnchants.CURSING_SPLASH_POTION_ITEM.get())) {
+                    return FastColor.ARGB32.opaque(FunkysEnchants.CURSING_POTION_COLOR);
+                }
+                return potion.isEmpty() ? -1 : FastColor.ARGB32.opaque(potion.getOrDefault(
+                        net.minecraft.core.component.DataComponents.POTION_CONTENTS,
+                        net.minecraft.world.item.alchemy.PotionContents.EMPTY).getColor());
+            }, net.minecraft.world.item.Items.CROSSBOW);
+        }
+
+        /** The potion a crossbow has loaded (Brew Blaster), or empty. */
+        static ItemStack loadedPotion(ItemStack crossbow) {
+            var loaded = crossbow.get(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES);
+            if (loaded == null) return ItemStack.EMPTY;
+            return loaded.getItems().stream().filter(BrewBlasterEffect::isAmmo).findFirst().orElse(ItemStack.EMPTY);
         }
 
         @SubscribeEvent

@@ -530,6 +530,8 @@ public class FunkysEnchants {
         modEventBus.addListener(NegativeLoyaltyFlight::register);
         modEventBus.addListener(SpectralSlashSwingPayload::register);
         modEventBus.addListener(AvianFlightEffect::register);
+        modEventBus.addListener(UpdraftEffect::register);
+        modEventBus.addListener(DefuserEffect::register);
         modEventBus.addListener(GamblerHitPayload::register);
         modEventBus.addListener(LightningAspectPayload::register);
         modEventBus.addListener(ImprisonmentPayload::register);
@@ -546,6 +548,9 @@ public class FunkysEnchants {
         modEventBus.addListener(ModDataSyncPayload::register);
         NeoForge.EVENT_BUS.addListener(ModDataSyncPayload::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(GiveModCommand::register);
+        NeoForge.EVENT_BUS.addListener(UpgradeCommand::register);
+        NeoForge.EVENT_BUS.addListener(BlazeChamberEffect::onImpact);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, BlazeChamberEffect::onPhase);
         NeoForge.EVENT_BUS.addListener(TestOutpostCommand::register);
         // A relic open when its player leaves: its gems and reward are settled in time to be saved
         NeoForge.EVENT_BUS.addListener(net.funky_nightshade.funkysenchants.gui.RelicMenu::onLoggedOut);
@@ -616,6 +621,8 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new CapacityEviction());
         NeoForge.EVENT_BUS.register(new AfterburnerEffect());
         NeoForge.EVENT_BUS.register(new AvianFlightEffect());
+        NeoForge.EVENT_BUS.register(new UpdraftEffect());
+        NeoForge.EVENT_BUS.register(new BrewBlasterEffect());
         NeoForge.EVENT_BUS.register(new UnmoddedEnchantmentRemover());
         NeoForge.EVENT_BUS.register(new AnimalHusbandryEffect());
         NeoForge.EVENT_BUS.register(new ReapingEffect());
@@ -859,8 +866,8 @@ public class FunkysEnchants {
     }
 
     private static ItemStack findElytra(ItemStack first, ItemStack second) {
-        if (first.is(Items.ELYTRA)) return first;
-        if (second.is(Items.ELYTRA)) return second;
+        if (net.funky_nightshade.funkysenchants.block.entity.ModdedGear.isElytra(first)) return first;
+        if (net.funky_nightshade.funkysenchants.block.entity.ModdedGear.isElytra(second)) return second;
         return ItemStack.EMPTY;
     }
 

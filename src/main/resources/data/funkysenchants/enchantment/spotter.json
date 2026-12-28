@@ -4,7 +4,7 @@
   },
   "supported_items": ["minecraft:bow", "minecraft:crossbow"],
   "primary_items": ["minecraft:bow", "minecraft:crossbow"],
-  "exclusive_set": ["minecraft:infinity", "funkysenchants:homing"],
+  "exclusive_set": ["minecraft:infinity", "funkysenchants:homing", "funkysenchants:brew_blaster"],
   "weight": 1,
   "max_level": 1,
   "min_cost": {

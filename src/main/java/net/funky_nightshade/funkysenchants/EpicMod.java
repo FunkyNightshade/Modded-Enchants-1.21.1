@@ -20,6 +20,7 @@ final class EpicMod extends ModDropTier {
                 mob("pillager", "multishot"),
                 bossMob("elder_guardian", "respiration"),
                 mobMod("breeze", "funkysenchants:homing"),
+                mobMod("breeze", "funkysenchants:updraft"),
                 lootMod("trial_chambers", "funkysenchants:homing"),
                 mobModLooting("bogged", "funkysenchants:seeking_deflection", 0.075F),
                 mobMod("pillager", "funkysenchants:swift_reload"),

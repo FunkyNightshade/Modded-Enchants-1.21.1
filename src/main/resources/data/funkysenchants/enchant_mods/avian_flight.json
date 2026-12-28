@@ -3,7 +3,7 @@
   "max_level": 1,
   "drain": 20,
   "drainPerLevel": 0,
-  "incompatible": ["funkysenchants:afterburner"],
+  "incompatible": ["funkysenchants:afterburner", "funkysenchants:updraft"],
   "description": [
     "Jump to be boosted into the air or to power your flight."
   ]

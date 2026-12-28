@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.velocity",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:velocity'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 143,
+  "sortnum": 146,
   "read_by_default": true,
   "pages": [
     {

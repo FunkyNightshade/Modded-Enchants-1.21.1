@@ -296,7 +296,7 @@ public final class ShulkerBoxBehaviour {
     }
 
     /** Motes starting about {@link #MOTE_DISTANCE} out in random directions, each flying straight to the middle. */
-    private static void motes(ServerLevel level, Vec3 middle) {
+    static void motes(ServerLevel level, Vec3 middle) {
         for (int i = 0; i < MOTES_PER_TICK; i++) {
             Vec3 direction = new Vec3(level.random.nextGaussian(), level.random.nextGaussian(), level.random.nextGaussian());
             if (direction.lengthSqr() < 1.0E-4) continue;
@@ -320,17 +320,25 @@ public final class ShulkerBoxBehaviour {
         Vec3 normal = Vec3.atLowerCornerOf(facing.getNormal());
         Vec3 across = Math.abs(normal.y) > 0.5 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
         Vec3 other = normal.cross(across);
-        // A ring of them blown straight out from the middle, evenly spread (nudged a little) so no side goes without;
-        // starting half a block out, the ones toward the corners start inside the box and come out through them
+        // Starting half a block out, the ones toward the corners start inside the box and come out through them
+        puffRing(level, seam, across, other, 0.5, 0.4);
+    }
+
+    /**
+     * A ring of sealing motes in the plane of {@code across} and {@code other} around {@code centre}, blown straight
+     * out from it, evenly spread (nudged a little) so no side goes without. Each starts {@code startOut} from the
+     * middle and comes to rest {@code reach} to {@code reach} + 0.15 further out.
+     */
+    static void puffRing(ServerLevel level, Vec3 centre, Vec3 across, Vec3 other, double startOut, double reach) {
         int count = SEAL_PUFFS_MIN + level.random.nextInt(SEAL_PUFFS_MAX - SEAL_PUFFS_MIN + 1);
         double turn = level.random.nextDouble() * Math.PI * 2;
         for (int i = 0; i < count; i++) {
             double angle = turn + (i + (level.random.nextDouble() - 0.5) * 0.6) * Math.PI * 2 / count;
             Vec3 out = across.scale(Math.cos(angle)).add(other.scale(Math.sin(angle)));
-            Vec3 at = seam.add(out.scale(0.5));
-            // The same motes it breathed in, blown back out: they burst from the box fast and slow quickly (their speed
-            // falls by SEAL_FRICTION each tick), ending 0.4 to 0.55 of a block out. Sent at the speed that covers that
-            double distance = 0.4 + level.random.nextDouble() * 0.15;
+            Vec3 at = centre.add(out.scale(startOut));
+            // The same motes it breathed in, blown back out: they burst out fast and slow quickly (their speed falls by
+            // SEAL_FRICTION each tick), ending reach to reach + 0.15 out. Sent at the speed that covers that
+            double distance = reach + level.random.nextDouble() * 0.15;
             Vec3 velocity = out.scale(distance * (1 - SEAL_FRICTION) / (1 - Math.pow(SEAL_FRICTION, MOTE_TICKS)));
             // A count of 0 sends the offset as the mote's exact velocity
             level.sendParticles(FunkysEnchants.SUCTION_SEAL_MOTE.get(), at.x, at.y, at.z, 0,

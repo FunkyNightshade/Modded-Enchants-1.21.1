@@ -34,6 +34,11 @@ public final class ArmoredPets {
     }
 
     /** Horse armor of any material. It has no durability, unlike wolf armor. */
+    public static boolean isWolfArmor(ItemStack stack) {
+        return stack.getItem() instanceof AnimalArmorItem armor
+                && armor.getBodyType() == AnimalArmorItem.BodyType.CANINE;
+    }
+
     public static boolean isHorseArmor(ItemStack stack) {
         return stack.getItem() instanceof AnimalArmorItem armor
                 && armor.getBodyType() == AnimalArmorItem.BodyType.EQUESTRIAN;

@@ -1,0 +1,8 @@
+{
+    "parent": "minecraft:item/crossbow",
+    "textures": {
+        "layer0": "minecraft:item/crossbow_pulling_2",
+        "layer1": "funkysenchants:item/crossbow_potion_bottle",
+        "layer2": "funkysenchants:item/crossbow_potion_liquid"
+    }
+}

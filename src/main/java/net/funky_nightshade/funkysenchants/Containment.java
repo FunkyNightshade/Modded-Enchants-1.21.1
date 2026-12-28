@@ -177,6 +177,19 @@ public final class Containment {
         return mob instanceof TamableAnimal pet && pet.isTame() || mob instanceof AbstractHorse horse && horse.isTamed();
     }
 
+    /**
+     * The whole stack a creature is part of (a jockey: the mount at the bottom, everything riding it), if every one of
+     * them could be caught on its own (weakened, tamed or conscripted): the mount at its bottom. Otherwise null, and
+     * only the one creature is taken (a player riding along is never taken).
+     */
+    private static Mob wholeJockey(Mob mob) {
+        if (!(mob.getRootVehicle() instanceof Mob root) || root.getPassengers().isEmpty() || !catchable(root)) return null;
+        for (Entity rider : root.getIndirectPassengers()) {
+            if (!(rider instanceof Mob riding) || !catchable(riding)) return null;
+        }
+        return root;
+    }
+
     /** Where the box's mouth is: half a block out from its middle, the way it faces. */
     private static Vec3 mouth(BlockPos pos, BlockState state) {
         Direction facing = state.getValue(ShulkerBoxBlock.FACING);
@@ -304,6 +317,10 @@ public final class Containment {
             if (stage != IDLE || held(box) != null) return false;
             Mob freed = nearest(level, pos, mob -> lid.funkysenchants$freed().contains(mob.getUUID()) && catchable(mob) && mayTake(mob, lid));
             if (freed == null || !ShulkerBoxBehaviour.lidCanOpen(level, pos, state, box)) return false;
+            // Forgotten as freed, along with the rest of its jockey (the whole stack is reached for again)
+            Entity stack = freed.getRootVehicle();
+            lid.funkysenchants$freed().remove(stack.getUUID());
+            for (Entity rider : stack.getIndirectPassengers()) lid.funkysenchants$freed().remove(rider.getUUID());
             lid.funkysenchants$freed().remove(freed.getUUID());
             box.setChanged();
             start(level, pos, state, box, lid, freed);
@@ -322,6 +339,9 @@ public final class Containment {
         private void start(ServerLevel level, BlockPos pos, BlockState state, ShulkerBoxBlockEntity box,
                            ShulkerBoxBehaviour.Lid lid, Mob nearest) {
             if (nearest == null || !ShulkerBoxBehaviour.lidCanOpen(level, pos, state, box)) return;
+            // A jockey that can all be caught comes in whole: the chains take its mount, the riders coming along
+            Mob whole = wholeJockey(nearest);
+            if (whole != null) nearest = whole;
             target = nearest;
             from = nearest.position();
             hadNoGravity = nearest.isNoGravity();
@@ -363,9 +383,13 @@ public final class Containment {
             double t = Math.min(1.0, timer / (double) PULL_TICKS);
             pin(target, from.lerp(end, t * t));
             if (timer < PULL_TICKS) return;
-            // Taken in: it's saved into the box, and gone from the world
+            // Taken in: it's saved into the box, and gone from the world. A jockey that can still all be caught is
+            // saved whole, its riders with it; otherwise just this one, off whatever it rode and shrugging off riders
+            boolean whole = !target.getPassengers().isEmpty() && wholeJockey(target) == target;
+            java.util.List<Entity> riders = new java.util.ArrayList<>();
+            if (whole) target.getIndirectPassengers().forEach(riders::add);
             target.stopRiding();
-            target.ejectPassengers();
+            if (!whole) target.ejectPassengers();
             if (target instanceof Leashable leashed && leashed.isLeashed()) leashed.dropLeash(true, true);
             // Saved as it was, not floating
             unchain(target, hadNoGravity);
@@ -380,6 +404,12 @@ public final class Containment {
             level.broadcastEntityEvent(target, net.minecraft.world.entity.EntityEvent.TELEPORT);
             // And it's locked away: a heavy core set down in the box
             level.playSound(null, pos, SoundEvents.HEAVY_CORE_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+            // Its riders vanish with it (they're saved on it), so none is left behind as a second copy
+            for (Entity rider : riders) {
+                warp(level, rider, rider.position());
+                level.broadcastEntityEvent(rider, net.minecraft.world.entity.EntityEvent.TELEPORT);
+                rider.discard();
+            }
             target.discard();
             target = null;
             ContainmentChainPayload.send(level, pos, -1);
@@ -499,6 +529,8 @@ public final class Containment {
         if (freed == null) return;
         resent(freed, creature, freer);
         lid.funkysenchants$freed().add(freed.getUUID());
+        // A jockey let out whole: its riders were freed too, so the box leaves them be as well
+        for (Entity rider : freed.getIndirectPassengers()) lid.funkysenchants$freed().add(rider.getUUID());
         lid.funkysenchants$openLid();
         capture.released(lid);
     }
@@ -650,8 +682,13 @@ public final class Containment {
     public void onTooltip(ItemTooltipEvent event) {
         CustomData data = event.getItemStack().get(FunkysEnchants.CAPTURED_MOB.get());
         if (data == null) return;
-        EntityType.by(data.copyTag()).ifPresent(type -> event.getToolTip().add(1,
-                Component.translatable("tooltip.funkysenchants.containment.holding", type.getDescription())
+        CompoundTag creature = data.copyTag();
+        // A jockey caught whole (riders saved on its mount) is named for its mount, as vanilla's are: "Spider Jockey"
+        boolean jockey = !creature.getList("Passengers", net.minecraft.nbt.Tag.TAG_COMPOUND).isEmpty();
+        EntityType.by(creature).ifPresent(type -> event.getToolTip().add(1,
+                Component.translatable("tooltip.funkysenchants.containment.holding", jockey
+                                ? Component.translatable("tooltip.funkysenchants.containment.jockey", type.getDescription())
+                                : type.getDescription())
                         .withStyle(net.minecraft.ChatFormatting.GRAY)));
     }
 }

@@ -111,11 +111,11 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
     }
 
     // The red bench's sprites, to the right of its panel in modding_bench_red.png
-    /** The frames: 24 x 24, their 16 x 16 middle over the slot's item area. */
-    private static final int FRAME_U = 179, FRAME_SIZE = 24, FRAME_INSET = 4;
-    private static final int GEAR_FRAME_V = 0, MOD_FRAME_V = 25;
+    /** The frames: 26 x 26 (a cloth-coloured shadow round them), their 16 x 16 middle over the slot's item area. */
+    private static final int FRAME_U = 178, FRAME_SIZE = 26, FRAME_INSET = 5;
+    private static final int GEAR_FRAME_V = 0, MOD_FRAME_V = 27;
     /** The cover over an empty bench's mod slots: 18 x 18, one pixel out from the item area. */
-    private static final int COVER_U = 182, COVER_V = 50, COVER_SIZE = 18;
+    private static final int COVER_U = 182, COVER_V = 54, COVER_SIZE = 18;
     /** The ring round a slot given a drain reducer: 20 x 20, two pixels out from the item area. */
     private static final int REDUCER_U = 181, REDUCER_V = 69, REDUCER_SIZE = 20, REDUCER_INSET = 2;
 
@@ -147,11 +147,35 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
      * the inventory's border.
      */
     private int pointsY() {
+        if (colouredBg() != null && menu.slotCount() >= POINTS_UNDER_GEAR_FROM) return pointsUnderGearY(menu.slotCount());
         int lowest = ModdingBenchMenu.GEAR_Y;
         for (int i = 0; i < menu.slotCount(); i++) lowest = Math.max(lowest, slotY(i));
         // The first row below the frame: the coloured benches' frames reach further out than the plain ones
         int above = colouredBg() != null ? lowest - FRAME_INSET + FRAME_SIZE : lowest + 17;
         return (above + INVENTORY_BORDER_Y - LETTER_HEIGHT) / 2;
+    }
+
+    /** From this many mod slots the ring reaches down to the inventory, so the points counter goes inside it. */
+    public static final int POINTS_UNDER_GEAR_FROM = 9;
+    /** How far either side of the middle the counter's letters reach, for finding the frame below them. */
+    private static final int POINTS_HALF_WIDTH = 20;
+
+    /**
+     * With a big ring, the points counter's y under the gear's frame: its letters centred between the bottom of the
+     * gear's frame and the top of the first mod frame below it (or the inventory's border, with none in the way).
+     */
+    public static int pointsUnderGearY(int slotCount) {
+        int gearCentre = ModdingBenchMenu.GEAR_X + 8;
+        int top = ModdingBenchMenu.GEAR_Y - FRAME_INSET + FRAME_SIZE;
+        int bottom = INVENTORY_BORDER_Y;
+        for (int i = 0; i < slotCount; i++) {
+            int x = ModdingBenchMenu.modSlotX(i, slotCount), y = ModdingBenchMenu.modSlotY(i, slotCount);
+            int frameTop = y - FRAME_INSET;
+            boolean below = frameTop >= top;
+            boolean underLetters = Math.abs(x + 8 - gearCentre) < FRAME_SIZE / 2 + POINTS_HALF_WIDTH;
+            if (below && underLetters) bottom = Math.min(bottom, frameTop);
+        }
+        return (top + bottom - LETTER_HEIGHT) / 2;
     }
 
     private int slotX(int slot) {

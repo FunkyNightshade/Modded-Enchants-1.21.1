@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.cat_aura",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:cat_aura'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 105,
+  "sortnum": 106,
   "read_by_default": true,
   "pages": [
     {

@@ -269,8 +269,8 @@ public final class FunkysConfig {
             "minecraft:soul_speed", "minecraft:sweeping_edge", "minecraft:swift_sneak", "minecraft:thorns",
             "minecraft:unbreaking", "minecraft:vanishing_curse", "minecraft:wind_burst",
 
-            "funkysenchants:afterburner", "funkysenchants:animal_husbandry", "funkysenchants:augmenting_protection", "funkysenchants:avian_flight", "funkysenchants:backstabber", "funkysenchants:blaze_chamber",
-            "funkysenchants:bridging", "funkysenchants:capacity", "funkysenchants:cat_aura", "funkysenchants:coating", "funkysenchants:conscription", "funkysenchants:containment",
+            "funkysenchants:afterburner", "funkysenchants:animal_husbandry", "funkysenchants:augmenting_protection", "funkysenchants:avian_flight", "funkysenchants:backstabber", "funkysenchants:blaze_chamber", "funkysenchants:brew_blaster",
+            "funkysenchants:bridging", "funkysenchants:capacity", "funkysenchants:cat_aura", "funkysenchants:coating", "funkysenchants:conscription", "funkysenchants:containment", "funkysenchants:padded_helm",
             "funkysenchants:curse_of_affiliation", "funkysenchants:curse_of_buoyancy",
             "funkysenchants:curse_of_clumsiness", "funkysenchants:curse_of_deconstruction",
             "funkysenchants:curse_of_disorder", "funkysenchants:curse_of_disorientation", "funkysenchants:curse_of_duplication",
@@ -281,7 +281,7 @@ public final class FunkysConfig {
             "funkysenchants:equine_tether", "funkysenchants:experience_distillation",
             "funkysenchants:experienced_hunter", "funkysenchants:explosive_arrows", "funkysenchants:gambler",
             "funkysenchants:heating", "funkysenchants:homing", "funkysenchants:icarus", "funkysenchants:ignition", "funkysenchants:imbibition",
-            "funkysenchants:imprisoning_aspect", "funkysenchants:infecting_aspect", "funkysenchants:laundry_day",
+            "funkysenchants:imprisoning_aspect", "funkysenchants:infecting_aspect", "funkysenchants:updraft", "funkysenchants:laundry_day",
             "funkysenchants:light_footed", "funkysenchants:lightning_aspect", "funkysenchants:live_reel", "funkysenchants:loyal_retriever",
             "funkysenchants:mob_essence", "funkysenchants:neat_freak", "funkysenchants:overguard",
             "funkysenchants:phase", "funkysenchants:phoenix", "funkysenchants:protective_steed",
@@ -341,8 +341,8 @@ public final class FunkysConfig {
     private static final Map<String, String> DRAIN_DEFAULTS = Map.ofEntries(
             Map.entry("minecraft:binding_curse", "5 0"), Map.entry("minecraft:flame", "12 2"), Map.entry("minecraft:frost_walker", "10 2"), Map.entry("minecraft:aqua_affinity", "12 2"), Map.entry("minecraft:projectile_protection", "10 2"), Map.entry("minecraft:fire_protection", "10 2"), Map.entry("minecraft:blast_protection", "10 2"), Map.entry("minecraft:protection", "14 2"), Map.entry("minecraft:channeling", "16 0"), Map.entry("minecraft:riptide", "8 4"), Map.entry("minecraft:loyalty", "8 4"), Map.entry("minecraft:multishot", "12 2"), Map.entry("minecraft:looting", "12 2"), Map.entry("minecraft:silk_touch", "16 0"), Map.entry("minecraft:efficiency", "12 2"), Map.entry("minecraft:fortune", "12 2"), Map.entry("minecraft:infinity", "16 2"), Map.entry("minecraft:power", "12 2"), Map.entry("minecraft:sharpness", "12 2"), Map.entry("minecraft:fire_aspect", "8 8"), Map.entry("minecraft:mending", "20 0"), Map.entry("minecraft:vanishing_curse", "5 0"),
             Map.entry("funkysenchants:afterburner", "20 0"), Map.entry("funkysenchants:animal_husbandry", "12 0"), Map.entry("funkysenchants:augmenting_protection", "18 2"), Map.entry("funkysenchants:avian_flight", "20 0"),
-            Map.entry("funkysenchants:backstabber", "10 2"), Map.entry("funkysenchants:blaze_chamber", "12 0"), Map.entry("funkysenchants:bridging", "12 0"),
-            Map.entry("funkysenchants:capacity", "8 2"), Map.entry("funkysenchants:cat_aura", "8 2"), Map.entry("funkysenchants:coating", "10 0"), Map.entry("funkysenchants:conscription", "12 0"), Map.entry("funkysenchants:containment", "20 0"),
+            Map.entry("funkysenchants:backstabber", "10 2"), Map.entry("funkysenchants:blaze_chamber", "12 0"), Map.entry("funkysenchants:brew_blaster", "12 0"), Map.entry("funkysenchants:bridging", "12 0"),
+            Map.entry("funkysenchants:capacity", "8 2"), Map.entry("funkysenchants:cat_aura", "8 2"), Map.entry("funkysenchants:coating", "10 0"), Map.entry("funkysenchants:conscription", "12 0"), Map.entry("funkysenchants:containment", "20 0"), Map.entry("funkysenchants:padded_helm", "8 2"),
             Map.entry("funkysenchants:curse_of_affiliation", "5 0"), Map.entry("funkysenchants:curse_of_buoyancy", "5 0"),
             Map.entry("funkysenchants:curse_of_clumsiness", "5 0"), Map.entry("funkysenchants:curse_of_deconstruction", "5 0"),
             Map.entry("funkysenchants:curse_of_disorder", "5 0"), Map.entry("funkysenchants:curse_of_disorientation", "5 0"), Map.entry("funkysenchants:curse_of_duplication", "5 0"),
@@ -358,7 +358,7 @@ public final class FunkysConfig {
             Map.entry("funkysenchants:icarus", "16 0"), Map.entry("funkysenchants:ignition", "10 2"),
             Map.entry("funkysenchants:imbibition", "16 0"),
             Map.entry("funkysenchants:imprisoning_aspect", "4 4"), Map.entry("funkysenchants:infecting_aspect", "16 0"),
-            Map.entry("funkysenchants:laundry_day", "12 0"), Map.entry("funkysenchants:light_footed", "12 0"),
+            Map.entry("funkysenchants:updraft", "12 0"), Map.entry("funkysenchants:laundry_day", "12 0"), Map.entry("funkysenchants:light_footed", "12 0"),
             Map.entry("funkysenchants:lightning_aspect", "8 8"), Map.entry("funkysenchants:live_reel", "10 0"), Map.entry("funkysenchants:loyal_retriever", "8 0"),
             Map.entry("funkysenchants:mob_essence", "20 0"), Map.entry("funkysenchants:neat_freak", "12 0"),
             Map.entry("funkysenchants:overguard", "8 2"), Map.entry("funkysenchants:phase", "8 2"),
@@ -488,7 +488,8 @@ public final class FunkysConfig {
             List.of("leatherworker funkysenchants:light_footed", "shepherd funkysenchants:equine_tether",
                     "shepherd funkysenchants:protective_steed", "shepherd funkysenchants:loyal_retriever",
                     "librarian funkysenchants:sacrificial_pawn", "librarian funkysenchants:stowing",
-                    "cleric funkysenchants:neat_freak", "cleric funkysenchants:experience_distillation", "fisherman minecraft:lure",
+                    "cleric funkysenchants:neat_freak", "cleric funkysenchants:experience_distillation",
+                    "cleric funkysenchants:brew_blaster", "fisherman minecraft:lure",
                     "farmer funkysenchants:reaping", "mason funkysenchants:bridging",
                     "fletcher funkysenchants:residual_harm", "armorer minecraft:thorns",
                     "armorer minecraft:projectile_protection", "armorer funkysenchants:heating", "armorer funkysenchants:shrapnel",
@@ -610,7 +611,7 @@ public final class FunkysConfig {
                     "funkysenchants:light_footed common", "funkysenchants:tree_feller epic", "funkysenchants:stowing epic",
                     "funkysenchants:cat_aura epic", "funkysenchants:spectral_stride epic", "funkysenchants:ender_eyes epic",
                     "funkysenchants:laundry_day epic", "funkysenchants:dismemberment epic",
-                    "funkysenchants:experience_distillation epic"),
+                    "funkysenchants:experience_distillation epic", "funkysenchants:brew_blaster epic"),
             "Rarities for single mods: \"<mod> <common|epic|legendary>\". This is how other mods' enchantments are "
                     + "ranked (\"othermod:frenzy legendary\"), and it overrides the rarity this mod's own mods get from "
                     + "their drops. Rarity sets a mod's look, how likely the Remnant is to hand it out, and for other "
@@ -745,6 +746,7 @@ public final class FunkysConfig {
     public static final F DROPS_CONDITIONAL_FEATHER_FALLING_CHANCE = f("drops.conditional.feather_falling.chance", 0.1, 0, 1, "Chance a chicken a wolf kills while it's in the air drops Feather Falling", true);
     public static final F DROPS_CONDITIONAL_DEFUSER_CHANCE = f("drops.conditional.defuser.chance", 0.075, 0, 1, "Chance a creeper killed with little of its fuse left drops Defuser", true);
     public static final D DROPS_CONDITIONAL_DEFUSER_FUSE_LEFT = d("drops.conditional.defuser.fuse_left", 0.25, 0, 1, "Share of the fuse that may be left at most when it dies (0.25 = the last quarter)", false);
+    public static final F DROPS_CONDITIONAL_PADDED_HELM_CHANCE = f("drops.conditional.padded_helm.chance", 0.15, 0, 1, "Chance a goat whose ram at a player missed drops Padded Helm when it dies", true);
     public static final F DROPS_CONDITIONAL_SHIELD_BASH_CHANCE = f("drops.conditional.shield_bash.chance", 0.15, 0, 1, "Chance a goat that has had a ram blocked by a player's shield drops Shield Bash when it dies", true);
     public static final F DROPS_CONDITIONAL_SOUL_SPEED_CHANCE = f("drops.conditional.soul_speed.chance", 0.075, 0, 1, "Chance a skeleton killed in the Nether drops Soul Speed (Looting raises it, as it does the tier drops)", true);
     public static final F DROPS_CONDITIONAL_TRACER_CHANCE = f("drops.conditional.tracer.chance", 0.1, 0, 1, "Chance any mob killed by a spectral arrow drops Tracer", true);
@@ -841,7 +843,8 @@ public final class FunkysConfig {
     public static final F TUNING_EXPLOSIVE_ARROWS_EXPLOSION_POWER = f("tuning.explosive_arrows.explosion_power", 1, 0, 100000, "Explosion power", false);
     public static final F TUNING_EXPLOSIVE_ARROWS_KNOCKBACK_MULTIPLIER = f("tuning.explosive_arrows.knockback_multiplier", 0.3, 0, 100000, "Knockback multiplier", false);
     public static final F TUNING_GAMBLER_MULTIPLIER_STEP = f("tuning.gambler.multiplier_step", 0.25, 0, 100000, "Size of each damage multiplier step", false);
-    public static final I TUNING_GAMBLER_MULTIPLIER_STEPS = i("tuning.gambler.multiplier_steps", 7, 0, 2147483647, "Number of steps", false, 0);
+    public static final F TUNING_GAMBLER_MIN_MULTIPLIER = f("tuning.gambler.min_multiplier", -2.0, -100000, 100000, "Lowest damage multiplier a hit can roll (below 0, the hit heals for that much instead)", false);
+    public static final F TUNING_GAMBLER_MAX_MULTIPLIER = f("tuning.gambler.max_multiplier", 3.0, -100000, 100000, "Highest damage multiplier a hit can roll", false);
     public static final D TUNING_SEEKING_DEFLECTION_CHANCE = d("tuning.seeking_deflection.chance_per_level", 0.25, 0, 1, "Chance per level that a blocked arrow is sent back at its shooter", false);
     public static final D TUNING_SEEKING_DEFLECTION_SPEED = d("tuning.seeking_deflection.speed", 1.5, 0.1, 3.8,
             "Average speed, in blocks per tick, an arrow flies back to its shooter at (a fully drawn bow shoots at about 3)",

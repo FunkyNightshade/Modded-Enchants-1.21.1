@@ -1,0 +1,30 @@
+{
+  "name": "enchantment.funkysenchants.brew_blaster",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:brew_blaster'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 104,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:brew_blaster",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Loads the first potion in your inventory instead of arrows|Fires it in a cone of spray up to 7 blocks long|Strongest 3 blocks out, weaker toward the sides and the far end",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:crossbow"
+    },
+    {
+      "type": "funkysenchants:acquisition_villager",
+      "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:cleric\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
+      "name": "Cleric",
+      "workstation": "minecraft:brewing_stand"
+    }
+  ]
+}

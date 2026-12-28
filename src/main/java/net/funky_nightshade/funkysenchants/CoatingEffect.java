@@ -288,6 +288,10 @@ public final class CoatingEffect {
             .findField(net.minecraft.world.entity.projectile.FireworkRocketEntity.class, "lifetime");
     /** The potion each boosting player's trail carries: taken off the elytra (one use) as the boost starts. */
     private static final java.util.Map<Player, ItemStack> BOOST_POTION = new java.util.WeakHashMap<>();
+    /** After a trail ends, how long (ticks) until a boost can lay a new one. */
+    private static final int TRAIL_COOLDOWN_TICKS = 60;
+    /** When (the player's tick count) each player's next trail can start. */
+    private static final java.util.Map<Player, Integer> NEXT_TRAIL_AT = new java.util.WeakHashMap<>();
     /** Where each boosting player was last tick, for the trail to run from. */
     private static final java.util.Map<Player, net.minecraft.world.phys.Vec3> LAST_POSITION = new java.util.WeakHashMap<>();
 
@@ -330,12 +334,21 @@ public final class CoatingEffect {
         net.minecraft.world.phys.Vec3 here = player.position().add(0.0, player.getBbHeight() / 2.0, 0.0);
         net.minecraft.world.phys.Vec3 last = LAST_POSITION.put(player, here);
         if (!player.isFallFlying() || !(flapping || rocketBoosted(player))) {
-            BOOST_POTION.remove(player);
+            // A trail just ended: the next can't start for TRAIL_COOLDOWN_TICKS
+            ItemStack ended = BOOST_POTION.remove(player);
+            if (ended != null && !ended.isEmpty()) NEXT_TRAIL_AT.put(player, player.tickCount + TRAIL_COOLDOWN_TICKS);
             return;
         }
         ItemStack potion = BOOST_POTION.get(player);
         if (potion == null) {
-            // A new boost: takes a use off the elytra's coating
+            // A new boost: too soon after the last trail, and it lays none all the way through (marked empty)
+            Integer nextAt = NEXT_TRAIL_AT.get(player);
+            if (nextAt != null && player.tickCount < nextAt && nextAt - player.tickCount <= TRAIL_COOLDOWN_TICKS) {
+                BOOST_POTION.put(player, ItemStack.EMPTY);
+                return;
+            }
+            NEXT_TRAIL_AT.remove(player);
+            // Otherwise it takes a use off the elytra's coating
             ItemStack elytra = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
             Coating coating = elytra.get(FunkysEnchants.COATING.get());
             if (coating == null || coating.uses() <= 0 || ModdedGear.netLevel(elytra, KEY) <= 0) return;
@@ -345,6 +358,7 @@ public final class CoatingEffect {
             if (left <= 0) elytra.remove(FunkysEnchants.COATING.get());
             else elytra.set(FunkysEnchants.COATING.get(), new Coating(coating.potion(), left, coating.maxUses()));
         }
+        if (potion.isEmpty()) return;
         if (last != null && last.distanceToSqr(here) < 64.0 * 64.0) {
             ResidualHarmEffect.addCoatingTrail(player.serverLevel(), last, here, potion, player);
         }

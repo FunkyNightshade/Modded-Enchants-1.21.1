@@ -1,0 +1,10 @@
+{
+  "enchantment": "funkysenchants:updraft",
+  "max_level": 1,
+  "drain": 12,
+  "drainPerLevel": 0,
+  "incompatible": ["funkysenchants:avian_flight"],
+  "description": [
+    "Double jump with a breeze charge in hand to launch into the air."
+  ]
+}

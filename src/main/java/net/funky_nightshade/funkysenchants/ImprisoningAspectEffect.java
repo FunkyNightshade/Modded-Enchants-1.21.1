@@ -63,7 +63,20 @@ public final class ImprisoningAspectEffect {
     /** Chains the target down for this many ticks, replacing any chains already on it. */
     public static void imprison(LivingEntity target, int ticks) {
         target.removeEffect(FunkysEnchants.IMPRISONED);
-        if (!target.addEffect(new MobEffectInstance(FunkysEnchants.IMPRISONED, ticks, 0, false, false, true))) return;
+        // The chains themselves are set up as the effect lands (onEffectAdded)
+        target.addEffect(new MobEffectInstance(FunkysEnchants.IMPRISONED, ticks, 0, false, false, true));
+    }
+
+    /**
+     * However the effect lands (a hit, or a command), the target is chained: its facing held, its path dropped, and
+     * the chains shown to everyone near, with their sound.
+     */
+    @SubscribeEvent
+    public void onEffectAdded(MobEffectEvent.Added event) {
+        MobEffectInstance effect = event.getEffectInstance();
+        LivingEntity target = event.getEntity();
+        if (effect == null || !effect.is(FunkysEnchants.IMPRISONED) || target.level().isClientSide) return;
+        int ticks = effect.getDuration();
         FACINGS.put(target, new Facing(target.getYHeadRot(), target.getXRot()));
         if (target instanceof Mob mob) mob.getNavigation().stop();
 
@@ -81,8 +94,8 @@ public final class ImprisoningAspectEffect {
         entity.setDeltaMovement(0.0, Math.min(motion.y, 0.0), 0.0);
         if (!(entity instanceof Mob mob)) return;
         mob.getNavigation().stop();
-        Facing facing = FACINGS.get(entity);
-        if (facing == null) return;
+        // Chained by the effect alone (a command, say): held to wherever it was facing as it took hold
+        Facing facing = FACINGS.computeIfAbsent(entity, e -> new Facing(e.getYHeadRot(), e.getXRot()));
         float[] look = clampLook(mob.getYHeadRot(), mob.getXRot(), facing.yaw(), facing.pitch());
         mob.setYHeadRot(look[0]);
         mob.setYRot(look[0]);

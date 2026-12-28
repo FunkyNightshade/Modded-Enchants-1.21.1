@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.ignition",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:ignition'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 118,
+  "sortnum": 119,
   "read_by_default": true,
   "pages": [
     {

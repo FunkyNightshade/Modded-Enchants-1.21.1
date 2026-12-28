@@ -53,8 +53,11 @@ public final class DefuserEffect {
         creeper.getEntityData().set(CreeperAccessor.funkysenchants$dataIsIgnited(), false);
         creeper.setSwellDir(-1);
         ((CreeperAccessor) creeper).funkysenchants$setSwell(0);
+        ((CreeperAccessor) creeper).funkysenchants$setOldSwell(0);
 
         if (creeper.level() instanceof ServerLevel level) {
+            // Clients swell it on their own count, which only shrinks a tick at a time: deflated there at once too
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(creeper, new DefusePayload(creeper.getId()));
             level.sendParticles(ParticleTypes.LARGE_SMOKE, creeper.getX(), creeper.getY() + creeper.getBbHeight() * 0.6,
                     creeper.getZ(), 12, 0.25, 0.3, 0.25, 0.02);
             level.playSound(null, creeper.getX(), creeper.getY(), creeper.getZ(), SoundEvents.FIRE_EXTINGUISH,
@@ -64,5 +67,29 @@ public final class DefuserEffect {
 
     private static int getDefuserLevel(ItemStack weapon) {
         return ModdedGear.netLevel(weapon, DEFUSER_KEY);
+    }
+
+    static void register(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToClient(DefusePayload.TYPE, DefusePayload.STREAM_CODEC, (payload, context) -> {
+            // On the client, the player is the local one: their level is the one the creeper's in
+            if (context.player().level().getEntity(payload.entityId()) instanceof Creeper creeper) {
+                ((CreeperAccessor) creeper).funkysenchants$setSwell(0);
+                ((CreeperAccessor) creeper).funkysenchants$setOldSwell(0);
+            }
+        });
+    }
+
+    /** Tells clients a creeper was defused, so it stops swelling at once. */
+    public record DefusePayload(int entityId) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+        public static final Type<DefusePayload> TYPE = new Type<>(
+                ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "defuse"));
+        public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, DefusePayload> STREAM_CODEC =
+                net.minecraft.network.codec.StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.VAR_INT,
+                        DefusePayload::entityId, DefusePayload::new);
+
+        @Override
+        public Type<DefusePayload> type() {
+            return TYPE;
+        }
     }
 }

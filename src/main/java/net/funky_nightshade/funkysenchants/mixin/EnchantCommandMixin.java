@@ -17,6 +17,17 @@ import java.util.Collection;
 
 @Mixin(EnchantCommand.class)
 public abstract class EnchantCommandMixin {
+    // /enchant takes what the bench would install: the same rules, so wolf and horse armor take their own lists,
+    // shields take Thorns, and another mod's take on a vanilla item (its bow, its elytra) takes the vanilla one's
+    @Redirect(
+            method = "enchant",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/world/item/ItemStack;supportsEnchantment(Lnet/minecraft/core/Holder;)Z")
+    )
+    private static boolean funkysenchants$supportsAsBench(ItemStack stack, Holder<Enchantment> enchantment) {
+        return ModdedGear.supports(enchantment, stack);
+    }
+
     // /enchant installs what it adds as a mod, so the item isn't treated as unmodded and deleted.
     // If the gear has no free slot, the enchantment comes straight back off.
     @Redirect(

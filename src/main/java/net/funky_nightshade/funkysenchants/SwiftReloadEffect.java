@@ -23,7 +23,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
 /**
- * Each consecutive crossbow shot that damages an enemy shortens the next reload, halving it every two hits, down to an
+ * Each consecutive crossbow shot that damages an enemy (or, from a Brew Blaster, gets its potion on one) shortens the next reload, halving it every two hits, down to an
  * eighth after six hits in a row. A shot that misses ends the streak, so the reload after it is back to normal speed. Every shot gets an id
  * that's stamped onto the projectiles it fires, so a stray bolt from an older volley landing late can't count as a hit.
  */
@@ -94,7 +94,32 @@ public final class SwiftReloadEffect {
                 || !(source.getEntity() instanceof LivingEntity shooter)
                 || !isEnemy(target, shooter)) return;
 
-        int shot = projectile.getPersistentData().getInt(SHOT_TAG);
+        countHit(projectile.getPersistentData().getInt(SHOT_TAG), shooter, target);
+    }
+
+    /** The id of the crossbow's latest shot, or -1 without Swift Reload. */
+    public static int currentShot(ItemStack crossbow) {
+        State state = crossbow.get(FunkysEnchants.SWIFT_RELOAD_STATE.get());
+        return state == null ? -1 : state.shot();
+    }
+
+    /** The shot a projectile (or what it left behind, like a lingering cloud) came from, or -1 for none. */
+    public static int shotOf(net.minecraft.world.entity.Entity entity) {
+        var data = entity.getPersistentData();
+        return data.contains(SHOT_TAG) ? data.getInt(SHOT_TAG) : -1;
+    }
+
+    /** Marks something left behind by a shot (a lingering cloud) as from that shot. */
+    public static void tagShot(net.minecraft.world.entity.Entity entity, int shot) {
+        if (shot >= 0) entity.getPersistentData().putInt(SHOT_TAG, shot);
+    }
+
+    /**
+     * Counts the shot as a hit, once, if it's the crossbow's latest and the target is an enemy: called when a bolt
+     * damages one, and when a Brew Blaster's potion reaches one.
+     */
+    public static void countHit(int shot, LivingEntity shooter, LivingEntity target) {
+        if (shot < 0 || target.level().isClientSide || !isEnemy(target, shooter)) return;
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack crossbow = shooter.getItemInHand(hand);
             // Any crossbow, other mods' included

@@ -29,7 +29,8 @@ import java.util.WeakHashMap;
  * normal; when the dash ends it's lowered, as a piglin brute's axe knocks it down but silently and for half the
  * wait (2.5 seconds) before it can be raised again. It leaves a trail of dust from the block it pushed off from, as a
  * breeze's jump does. With the shield held up, the first creature the dash runs into is
- * knocked back and the dash ends there; with it let go, the dash passes them by.
+ * knocked back and the dash ends there; with it let go, the dash passes them by. That impact braces the player: for
+ * {@link #IMPACT_GUARD_TICKS} after it, any attack on them is blocked, from any side, as the raised shield would.
  */
 public final class ShieldBashEffect {
     public static final ResourceKey<Enchantment> KEY = ResourceKey.create(Registries.ENCHANTMENT,
@@ -41,6 +42,10 @@ public final class ShieldBashEffect {
     /** When each player last raised a shield, for spotting the double click. */
     private static final Map<Player, Long> LAST_RAISE = new WeakHashMap<>();
     private static final Map<Player, Dash> DASHES = new WeakHashMap<>();
+    /** How long a bash's impact guards the player for, though the shield's knocked down. */
+    private static final int IMPACT_GUARD_TICKS = 10;
+    /** The game time each player's impact guard lasts until. */
+    private static final Map<Player, Long> GUARDED_UNTIL = new WeakHashMap<>();
 
     private static final class Dash {
         final Vec3 direction;
@@ -124,6 +129,7 @@ public final class ShieldBashEffect {
             ShieldRetaliationEffect.retaliate(player, player.getUseItem(), struck);
             // And may knock its weapon out of its hand, as a blocked hit can
             DisarmingEffect.tryDisarm(player, player.getUseItem(), struck);
+            GUARDED_UNTIL.put(player, player.level().getGameTime() + IMPACT_GUARD_TICKS);
             stop(player, dash);
             return;
         }
@@ -132,6 +138,31 @@ public final class ShieldBashEffect {
                 || dash.ticks > dash.flightTicks + LANDING_GRACE_TICKS) {
             end(player, dash);
         }
+    }
+
+    /**
+     * Just after a bash lands, any attack is blocked as a raised shield blocks one, from whatever side it comes: hits,
+     * projectiles and blasts, though not what no shield stops (the void, /kill) nor what isn't an attack (falling,
+     * drowning, starving).
+     */
+    @SubscribeEvent
+    public void onIncomingDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) return;
+        Long until = GUARDED_UNTIL.get(player);
+        if (until == null) return;
+        if (player.level().getGameTime() > until) {
+            GUARDED_UNTIL.remove(player);
+            return;
+        }
+        net.minecraft.world.damagesource.DamageSource source = event.getSource();
+        if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        boolean attack = source.getEntity() != null || source.getDirectEntity() != null
+                || source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)
+                || source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE);
+        if (!attack) return;
+        event.setCanceled(true);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK,
+                player.getSoundSource(), 1.0F, 0.8F + player.getRandom().nextFloat() * 0.4F);
     }
 
     /** A puff of the pushed-off block's dust where the player is now, so the dash leaves a trail behind it. */

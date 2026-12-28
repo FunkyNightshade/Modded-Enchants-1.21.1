@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.imbibition",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:imbibition'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 119,
+  "sortnum": 120,
   "read_by_default": true,
   "pages": [
     {

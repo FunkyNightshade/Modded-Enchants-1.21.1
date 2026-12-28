@@ -13,6 +13,9 @@ public interface CreeperAccessor {
     @Accessor("swell")
     void funkysenchants$setSwell(int swell);
 
+    @Accessor("oldSwell")
+    void funkysenchants$setOldSwell(int oldSwell);
+
     @Accessor("DATA_IS_IGNITED")
     static EntityDataAccessor<Boolean> funkysenchants$dataIsIgnited() {
         throw new AssertionError();

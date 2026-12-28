@@ -1,0 +1,28 @@
+{
+  "name": "enchantment.funkysenchants.padded_helm",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:padded_helm'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 129,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:padded_helm",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "-12% damage from flying into walls per level|-48% at level IV",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_1",
+      "item0": "minecraft:diamond_helmet"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Goats whose ram at you missed"
+    }
+  ]
+}

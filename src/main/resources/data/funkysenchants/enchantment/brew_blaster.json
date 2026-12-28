@@ -1,0 +1,23 @@
+{
+  "description": {
+    "translate": "enchantment.funkysenchants.brew_blaster"
+  },
+  "supported_items": "minecraft:crossbow",
+  "primary_items": "minecraft:crossbow",
+  "exclusive_set": ["minecraft:multishot", "minecraft:piercing", "funkysenchants:homing", "funkysenchants:spotter", "funkysenchants:blaze_chamber"],
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 5,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 1,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {}
+}

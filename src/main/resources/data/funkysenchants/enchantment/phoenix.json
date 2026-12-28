@@ -2,7 +2,7 @@
   "description": {
     "translate": "enchantment.funkysenchants.phoenix"
   },
-  "supported_items": "#minecraft:enchantable/chest_armor",
+  "supported_items": "#funkysenchants:enchantable/chest_or_elytra",
   "primary_items": "#minecraft:enchantable/chest_armor",
   "exclusive_set": ["funkysenchants:resurrection"],
   "weight": 1,

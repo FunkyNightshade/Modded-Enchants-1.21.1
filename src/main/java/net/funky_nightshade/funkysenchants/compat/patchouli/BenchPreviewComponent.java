@@ -46,8 +46,8 @@ public class BenchPreviewComponent implements ICustomComponent {
     /** How much of the panel is shown: all of the cloth, closed off by the border's one-pixel black line. */
     private static final int HEIGHT = BORDER_Y + 1;
     // The bench's sprites, beside its panel in the texture (as in ModdingBenchScreen)
-    private static final int FRAME_U = 179, FRAME_SIZE = 24, FRAME_INSET = 4, GEAR_FRAME_V = 0, MOD_FRAME_V = 25;
-    private static final int COVER_U = 182, COVER_V = 50, COVER_SIZE = 18;
+    private static final int FRAME_U = 178, FRAME_SIZE = 26, FRAME_INSET = 5, GEAR_FRAME_V = 0, MOD_FRAME_V = 27;
+    private static final int COVER_U = 182, COVER_V = 54, COVER_SIZE = 18;
     private static final int REDUCER_U = 181, REDUCER_V = 69, REDUCER_SIZE = 20;
     /** How tall the font's letters are, without the gap below them that its line height adds. */
     private static final int LETTER_HEIGHT = 7;
@@ -180,7 +180,9 @@ public class BenchPreviewComponent implements ICustomComponent {
             int capacity = ModPointSystem.capacity(gear);
             Component points = Component.translatable("gui.funkysenchants.points", used, capacity);
             // Its letters centred between the bottom of the lowest frame and the inventory's border
-            int pointsY = (lowest - FRAME_INSET + FRAME_SIZE + BORDER_Y - LETTER_HEIGHT) / 2;
+            int pointsY = slotCount >= net.funky_nightshade.funkysenchants.gui.ModdingBenchScreen.POINTS_UNDER_GEAR_FROM
+                    ? net.funky_nightshade.funkysenchants.gui.ModdingBenchScreen.pointsUnderGearY(slotCount)
+                    : (lowest - FRAME_INSET + FRAME_SIZE + BORDER_Y - LETTER_HEIGHT) / 2;
             drawXpText(g, font, points, (WIDTH - font.width(points)) / 2, pointsY, fullnessColor(used, capacity));
         }
         g.pose().popPose();

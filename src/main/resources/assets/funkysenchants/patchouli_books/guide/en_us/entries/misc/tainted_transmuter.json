@@ -6,7 +6,7 @@
     "read_by_default":  true,
     "pages":  [
                   {
-                      "type":  "funkysenchants:transmuter_section",
+                      "type":  "funkysenchants:transmuter_still_section",
                       "title":  "Tainted Transmuter",
                       "text":  "The tainted transmuter is a useful tool to do various things relating to mods. Its primary function is to reroll tainted mods."
                   },
@@ -41,6 +41,15 @@
                       "type":  "funkysenchants:text_section",
                       "title":  "Grinding Mods",
                       "text":  "Although mods can be ground off on a grindstone as long as they are not bound, they can also be given to a Tainted Transmuter. The transmuter then breaks the mods into a higher yield of experience. Tainted mods cannot be ground in either case."
+                  },
+                  {
+                      "type":  "funkysenchants:transmuter_section",
+                      "title":  "Customization",
+                      "text":  "The tainted transmuter can be customized with dyes, armor trims, and the skeleton variant."
+                  },
+                  {
+                      "type":  "patchouli:text",
+                      "text":  "Dyes can be applied in a crafting table or by right clicking the block. Trims are added through the smithing table, and the skull variants come from the remnant that was captured."
                   },
                   {
                       "type":  "funkysenchants:text_section",

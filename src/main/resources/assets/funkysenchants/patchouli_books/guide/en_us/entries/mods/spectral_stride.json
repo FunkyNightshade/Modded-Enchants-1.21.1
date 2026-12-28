@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.spectral_stride",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:spectral_stride'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 137,
+  "sortnum": 139,
   "read_by_default": true,
   "pages": [
     {

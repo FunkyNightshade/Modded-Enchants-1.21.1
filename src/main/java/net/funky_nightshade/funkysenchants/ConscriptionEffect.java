@@ -693,7 +693,7 @@ public final class ConscriptionEffect {
             if (slot == EquipmentSlot.HEAD && !hasMod(stack)) return null;
             return slot;
         }
-        if (stack.is(Items.SHIELD)) return FunkysConfig.TUNING_CONSCRIPTION_SHIELDS.get() ? EquipmentSlot.OFFHAND : null;
+        if (stack.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHIELD_BLOCK)) return FunkysConfig.TUNING_CONSCRIPTION_SHIELDS.get() ? EquipmentSlot.OFFHAND : null;
         if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES)) return EquipmentSlot.MAINHAND;
         if (stack.is(Items.BOW) && mob instanceof AbstractSkeleton && FunkysConfig.TUNING_CONSCRIPTION_RANGED_WEAPONS.get()) return EquipmentSlot.MAINHAND;
         if (stack.is(Items.CROSSBOW) && mob instanceof AbstractPiglin && FunkysConfig.TUNING_CONSCRIPTION_RANGED_WEAPONS.get()) return EquipmentSlot.MAINHAND;

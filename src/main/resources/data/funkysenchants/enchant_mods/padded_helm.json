@@ -1,0 +1,11 @@
+{
+  "enchantment": "funkysenchants:padded_helm",
+  "max_level": 4,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": [],
+  "description": [
+    "Damage from flying into walls is reduced.",
+    "Per level: +12% kinetic protection"
+  ]
+}

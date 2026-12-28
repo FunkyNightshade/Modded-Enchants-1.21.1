@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.experience_distillation",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:experience_distillation'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 112,
+  "sortnum": 113,
   "read_by_default": true,
   "pages": [
     {
