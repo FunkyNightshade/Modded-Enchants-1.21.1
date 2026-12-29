@@ -94,7 +94,7 @@ public class ModDropTableManager extends SimpleJsonResourceReloadListener {
                         result.computeIfAbsent(file.tier(), tier -> new ArrayList<>()).add(new ModDropTier.Drop(
                                 fromMob ? entry.mob().get() : entry.loot().get(),
                                 fromMob ? ModDropTier.SourceType.MOB : ModDropTier.SourceType.LOOT_TABLE,
-                                entry.enchantment(), entry.chance().orElse(-1.0F), null));
+                                entry.enchantment(), entry.chance().orElse(-1.0F)));
                     }
                 }));
         result.replaceAll((tier, drops) -> List.copyOf(drops));

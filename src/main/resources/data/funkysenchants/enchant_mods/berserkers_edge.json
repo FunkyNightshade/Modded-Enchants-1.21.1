@@ -1,0 +1,11 @@
+{
+  "enchantment": "funkysenchants:berserkers_edge",
+  "max_level": 5,
+  "drain": 14,
+  "drainPerLevel": 2,
+  "incompatible": ["minecraft:sharpness", "minecraft:smite", "minecraft:bane_of_arthropods", "minecraft:breach", "minecraft:density", "minecraft:impaling"],
+  "description": [
+    "Each kill grants a stack of Sharpness I and resets the timer to 15 seconds. When it runs out, one stack is lost and the timer restarts.",
+    "Per level: +1 stack it can hold (2 at level I, 6 at level V)"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "description": {
+    "translate": "enchantment.funkysenchants.lucky_lure"
+  },
+  "supported_items": "#minecraft:enchantable/fishing",
+  "primary_items": "#minecraft:enchantable/fishing",
+  "exclusive_set": ["minecraft:lure"],
+  "weight": 1,
+  "max_level": 3,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 5,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 1,
+  "slots": [
+    "mainhand",
+    "offhand"
+  ],
+  "effects": {}
+}

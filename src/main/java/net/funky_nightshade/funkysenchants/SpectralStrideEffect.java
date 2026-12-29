@@ -147,8 +147,7 @@ public final class SpectralStrideEffect {
         for (ItemStack modStack : ModdedGear.installedMods(boots)) {
             EnchantMod enchantMod = modStack.get(FunkysEnchants.ENCHANT_MOD.get());
             if (enchantMod != null
-                    && enchantMod.enchantment().equals(SpecialModType.SPECTRAL_STRIDE.enchantmentKey())
-                    && modStack.get(FunkysEnchants.SPECIAL_MOD.get()) == SpecialModType.SPECTRAL_STRIDE) {
+                    && enchantMod.enchantment().equals(SpecialModType.SPECTRAL_STRIDE.enchantmentKey())) {
                 return enchantMod;
             }
         }

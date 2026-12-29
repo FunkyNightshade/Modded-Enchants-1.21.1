@@ -1,0 +1,11 @@
+{
+  "enchantment": "funkysenchants:lucky_lure",
+  "max_level": 3,
+  "drain": 8,
+  "drainPerLevel": 2,
+  "incompatible": ["minecraft:lure"],
+  "description": [
+    "Each catch grants a stack of Lure I and resets the timer to 30 seconds. When it runs out, one stack is lost and the timer restarts.",
+    "Per level: +1 stack it can hold (3 at level I)"
+  ]
+}

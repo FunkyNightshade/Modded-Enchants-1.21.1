@@ -84,6 +84,29 @@ public final class StackStatus {
         timedStacks(player, SpecialModType.COMBAT_SHARPENING, "Sharpness", FunkysEnchants.BERSERKERS_EDGE_STACKS, now, lines);
         timedStacks(player, SpecialModType.LUCKY_LURE, "Lure", FunkysEnchants.LUCKY_LURE_STACKS, now, lines);
 
+        // Scaling Efficiency: streak and ore stacks on the player, sharing one timer
+        ScalingEfficiencyEffect.Stacks scaling = ScalingEfficiencyEffect.stacks(player);
+        if (scaling != null) scaling.expire(now);
+        int heldLevel = ScalingEfficiencyEffect.heldLevel(player);
+        int scalingCap = ScalingEfficiencyEffect.cap(heldLevel > 0 ? heldLevel : ScalingEfficiencyEffect.MAX_LEVEL);
+        int scalingLevel = scaling == null ? 0 : Math.min(scalingCap, scaling.count());
+        show(player, FunkysEnchants.SCALING_EFFICIENCY_STACKS, scalingLevel,
+                scalingLevel == 0 ? 0 : scaling.lastEnds(), now);
+        if (scalingLevel > 0) {
+            List<String> scalingLines = new ArrayList<>();
+            scalingLines.add(heldLevel > 0
+                    ? String.format("Efficiency %d (up to %d)", scalingLevel, scalingCap)
+                    : String.format("Efficiency %d (while a tool with it is held)", scalingLevel));
+            if (scaling.streak > 0) {
+                scalingLines.add(String.format("Streak: %d %s", scaling.streak, scaling.block.getName().getString()));
+            }
+            if (scaling.ores > 0) {
+                scalingLines.add(String.format("Ores: %d stack%s", scaling.ores, scaling.ores == 1 ? "" : "s"));
+            }
+            scalingLines.add(String.format("Next stack ends in %ds", seconds(scaling.nextDrop - now)));
+            lines.put(key(FunkysEnchants.SCALING_EFFICIENCY_STACKS), scalingLines);
+        }
+
         PacketDistributor.sendToPlayer(player, new Payload(lines));
     }
 

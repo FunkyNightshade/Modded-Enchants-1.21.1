@@ -7,7 +7,6 @@ import net.funky_nightshade.funkysenchants.ModSettingsManager;
 import net.funky_nightshade.funkysenchants.FunkysEnchants;
 import net.funky_nightshade.funkysenchants.ModPointSystem;
 import net.funky_nightshade.funkysenchants.ModRarity;
-import net.funky_nightshade.funkysenchants.SpecialModType;
 import net.funky_nightshade.funkysenchants.gui.ModCard;
 import net.funky_nightshade.funkysenchants.gui.ModMenu;
 import net.funky_nightshade.funkysenchants.gui.EnchantmentLevelText;
@@ -35,15 +34,14 @@ public class EnchantModItem extends Item {
 
     /**
      * A mod for another mod's enchantment counts as that mod's item, so JEI, tooltips and "@mod" searches name the mod
-     * the enchantment comes from. Vanilla enchantments, this mod's own and special mods stay this mod's.
+     * the enchantment comes from: Minecraft for vanilla's. This mod's own stay this mod's.
      */
     @Override
     public String getCreatorModId(ItemStack stack) {
         EnchantMod mod = stack.get(FunkysEnchants.ENCHANT_MOD.get());
-        if (mod != null && !stack.has(FunkysEnchants.SPECIAL_MOD.get()) && !stack.has(FunkysEnchants.MOB_ESSENCE.get())) {
+        if (mod != null && !stack.has(FunkysEnchants.MOB_ESSENCE.get())) {
             String namespace = mod.enchantment().location().getNamespace();
-            if (!namespace.equals("minecraft") && !namespace.equals(FunkysEnchants.MODID)
-                    && net.neoforged.fml.ModList.get().isLoaded(namespace)) {
+            if (!namespace.equals(FunkysEnchants.MODID) && net.neoforged.fml.ModList.get().isLoaded(namespace)) {
                 return namespace;
             }
         }
@@ -66,8 +64,6 @@ public class EnchantModItem extends Item {
         if (essence != null) {
             return Component.translatable("item.funkysenchants.mob_essence", Component.translatable(essence.translationKey()));
         }
-        SpecialModType special = stack.get(FunkysEnchants.SPECIAL_MOD.get());
-        if (special != null) return Component.translatable(special.translationKey());
         EnchantMod t = stack.get(FunkysEnchants.ENCHANT_MOD.get());
         if (t == null) return super.getName(stack);
         return Component.translatable(Util.makeDescriptionId("enchantment", t.enchantment().location()));
@@ -77,11 +73,6 @@ public class EnchantModItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
         EnchantMod t = stack.get(FunkysEnchants.ENCHANT_MOD.get());
         if (t != null) {
-            SpecialModType special = stack.get(FunkysEnchants.SPECIAL_MOD.get());
-            if (special != null) {
-                tooltip.add(Component.translatable("item.funkysenchants.special_mod.description." + special.id())
-                        .withStyle(ChatFormatting.GRAY));
-            }
             MobEssence essence = stack.get(FunkysEnchants.MOB_ESSENCE.get());
             if (MobEssence.isBlank(stack)) {
                 tooltip.add(Component.translatable("item.funkysenchants.mob_essence.blank")
@@ -132,29 +123,23 @@ public class EnchantModItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         EnchantMod t = stack.get(FunkysEnchants.ENCHANT_MOD.get());
         if (t == null) return InteractionResultHolder.pass(stack);
-        SpecialModType special = stack.get(FunkysEnchants.SPECIAL_MOD.get());
-
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
             ModSettings base = ModSettingsManager.get(t.enchantment());
-            // A Curse of Affiliation mod's card names the mob it's bound to; a Mob Essence's lists its traits. A special
-            // mod borrowing a vanilla enchantment leaves out what that enchantment's levels add.
-            List<String> description = special == null || special.hasCustomEnchantment()
-                    ? base.description() : ModSettings.withoutPerLevel(base.description());
+            // A Curse of Affiliation mod's card names the mob it's bound to; a Mob Essence's lists its traits
+            List<String> description = base.description();
             ModSettings s = new ModSettings(base.enchantment(), base.maxLevel(), base.drain(), base.drainPerLevel(),
                     base.incompatible(),
                     net.funky_nightshade.funkysenchants.MobEssence.describe(stack,
                             net.funky_nightshade.funkysenchants.CurseOfAffiliationEffect.describe(stack, description)),
-                    base.overlays(),
-                    // A special mod borrowing a vanilla enchantment isn't that enchantment, so it keeps its own text
-                    base.bookDescription() && (special == null || special.hasCustomEnchantment()));
+                    base.overlays(), base.bookDescription());
 
-            int max = ModCard.maxLevel(t, special, s, level.registryAccess());
+            int max = ModCard.maxLevel(t, s, level.registryAccess());
 
-            // Every mod with more than one level, special mods included
+            // Every mod with more than one level
             if (max > 1 && player.isShiftKeyDown() && player.isCreative()) {
                 stack.set(FunkysEnchants.ENCHANT_MOD.get(), t.withLevel(t.level() % max + 1));
             } else {
-                Component title = ModCard.title(stack, t, special, level.registryAccess());
+                Component title = ModCard.title(stack, t, level.registryAccess());
 
                 net.funky_nightshade.funkysenchants.gui.CardArt art =
                         net.funky_nightshade.funkysenchants.gui.CardArt.of(ModRarity.of(stack, level.registryAccess()));

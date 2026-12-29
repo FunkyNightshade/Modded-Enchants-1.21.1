@@ -137,6 +137,7 @@ public class FunkysEnchants {
             DATA_COMPONENTS.registerComponentType("tainted_mod",
                     b -> b.persistent(TaintedMod.CODEC).networkSynchronized(TaintedMod.STREAM_CODEC));
 
+    // No longer set on anything: still registered only so items saved with it still load
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SpecialModType>> SPECIAL_MOD =
             DATA_COMPONENTS.registerComponentType("special_mod",
                     b -> b.persistent(SpecialModType.CODEC).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodec(SpecialModType.CODEC)));
@@ -365,6 +366,8 @@ public class FunkysEnchants {
             MOB_EFFECTS.register("berserkers_edge_stacks", StackStatus.effect(0xB22222));
     public static final DeferredHolder<MobEffect, StackStatus.StackEffect> LUCKY_LURE_STACKS =
             MOB_EFFECTS.register("lucky_lure_stacks", StackStatus.effect(0x3FA9D6));
+    public static final DeferredHolder<MobEffect, StackStatus.StackEffect> SCALING_EFFICIENCY_STACKS =
+            MOB_EFFECTS.register("scaling_efficiency_stacks", StackStatus.effect(0xE0B040));
 
     public static final DeferredItem<CursingArrowItem> CURSING_ARROW_ITEM =
             ITEMS.register("cursing_arrow", () -> new CursingArrowItem(new Item.Properties()));
@@ -482,32 +485,16 @@ public class FunkysEnchants {
                 output.accept(DIAMOND_LENS_ITEM.get());
                 output.accept(AMETHYST_LENS_ITEM.get());
                 output.accept(EMERALD_LENS_ITEM.get());
-                // Mods grouped by rarity (common, epic, legendary, then curses); sort is stable, so each group
-                // keeps its usual order
-                List<ItemStack> mods = new ArrayList<>(allMods(parameters.holders()));
-                mods.sort(java.util.Comparator.comparingInt(
-                        stack -> ModRarity.of(stack, parameters.holders()).ordinal()));
-                // With mods as books, each mod that has a book is shown as that book
-                if (ModBooks.enabled()) mods.replaceAll(stack -> ModBooks.asBook(stack, parameters.holders()));
-                output.acceptAll(mods);
+                // The mods themselves have their own tabs, one per source of enchantments (see EnchantmentTabs)
             }).build());
 
-    /** One level 1 stack of every special mod and every enchantment mod, plus a blank Mob Essence. */
+    /** One level 1 stack of every enchantment mod, plus a blank Mob Essence. */
     public static List<ItemStack> allMods(HolderLookup.Provider registries) {
         List<ItemStack> mods = new ArrayList<>();
-        for (SpecialModType type : SpecialModType.values()) {
-            ItemStack special = new ItemStack(ENCHANT_MOD_ITEM.get());
-            special.set(ENCHANT_MOD.get(), new EnchantMod(type.enchantmentKey(), 1));
-            special.set(SPECIAL_MOD.get(), type);
-            mods.add(special);
-        }
         // Like the tainted mod, a single blank entry: it captures its creature when used to kill one
         mods.add(MobEssence.createBlank());
         registries.lookupOrThrow(Registries.ENCHANTMENT).listElements().forEach(holder -> {
             if (holder.key().equals(MobEssence.ENCHANTMENT)) return;
-            if (java.util.Arrays.stream(SpecialModType.values())
-                    .anyMatch(type -> type.hasCustomEnchantment()
-                            && holder.key().equals(type.enchantmentKey()))) return;
             ItemStack stack = new ItemStack(ENCHANT_MOD_ITEM.get());
             stack.set(ENCHANT_MOD.get(), new EnchantMod(holder.key(), 1));
             mods.add(stack);
@@ -585,6 +572,7 @@ public class FunkysEnchants {
         RECIPE_SERIALIZERS.register(modEventBus);
 
         // Register the Deferred Register to the mod event bus so tabs get registered
+        EnchantmentTabs.register();
         CREATIVE_MODE_TABS.register(modEventBus);
 
         // Register ourselves for server and other game events we are interested in.
@@ -615,6 +603,7 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new ConscriptShields());
         NeoForge.EVENT_BUS.register(new DismembermentEffect());
         NeoForge.EVENT_BUS.register(new AugmentingProtectionEffect());
+        NeoForge.EVENT_BUS.register(new ScalingEfficiencyEffect());
         NeoForge.EVENT_BUS.register(new StackStatus());
         NeoForge.EVENT_BUS.register(new HeatingEffect());
         NeoForge.EVENT_BUS.register(new ModdedGrindstone());
@@ -841,7 +830,6 @@ public class FunkysEnchants {
 
         ItemStack result = new ItemStack(ENCHANT_MOD_ITEM.get());
         result.set(ENCHANT_MOD.get(), new EnchantMod(SpecialModType.ICARUS.enchantmentKey(), 1));
-        result.set(SPECIAL_MOD.get(), SpecialModType.ICARUS);
         event.setOutput(result);
         event.setCost(10);
         event.setMaterialCost(1);
@@ -850,7 +838,7 @@ public class FunkysEnchants {
     @SubscribeEvent
     public void onIcarusAnvilCraft(AnvilRepairEvent event) {
         if (event.getEntity().level().isClientSide
-                || ModBooks.asMod(event.getOutput()).get(SPECIAL_MOD.get()) != SpecialModType.ICARUS) return;
+                || SpecialModType.of(ModBooks.asMod(event.getOutput())) != SpecialModType.ICARUS) return;
         ModAdvancements.award(event.getEntity(), ModAdvancements.ARMORED_FLIGHT);
 
         ItemStack elytra = findElytra(event.getLeft(), event.getRight());
@@ -880,7 +868,7 @@ public class FunkysEnchants {
     /** Any mod of legendary rarity (the same rarity its item shows), but not an Icarus mod itself. */
     public static boolean isLegendaryMod(ItemStack stack, HolderLookup.Provider registries) {
         stack = ModBooks.asMod(stack);
-        if (!stack.is(ENCHANT_MOD_ITEM.get()) || stack.get(SPECIAL_MOD.get()) == SpecialModType.ICARUS) return false;
+        if (!stack.is(ENCHANT_MOD_ITEM.get()) || SpecialModType.of(stack) == SpecialModType.ICARUS) return false;
         return ModRarity.of(stack, registries) == ModRarity.LEGENDARY;
     }
 

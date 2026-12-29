@@ -28,6 +28,10 @@
       "villager": "minecraft:villager{VillagerData:{profession:\"minecraft:armorer\",level:3,type:\"minecraft:plains\"},NoAI:1b}",
       "name": "Armorer",
       "workstation": "minecraft:blast_furnace"
+    },
+    {
+      "type": "funkysenchants:acquisition_continued",
+      "text": "Jungle Temple chests"
     }
   ]
 }

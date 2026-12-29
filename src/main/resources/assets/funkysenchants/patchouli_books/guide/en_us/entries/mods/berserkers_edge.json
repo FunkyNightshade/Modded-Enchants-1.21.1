@@ -1,19 +1,19 @@
 {
-  "name": "item.funkysenchants.special_mod.berserkers_edge",
-  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'minecraft:sharpness'},funkysenchants:special_mod='COMBAT_SHARPENING']",
+  "name": "enchantment.funkysenchants.berserkers_edge",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:berserkers_edge'}]",
   "category": "funkysenchants:mods",
   "sortnum": 201,
   "read_by_default": true,
   "pages": [
     {
       "type": "funkysenchants:mod_card",
-      "enchantment": "minecraft:sharpness",
-      "special": "COMBAT_SHARPENING"
+      "enchantment": "funkysenchants:berserkers_edge",
+      "special": ""
     },
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Each kill adds a stack of Sharpness I for 45 seconds|Holds 2 + level stacks (3 at level I, 6 at IV)|Kills with a bow count for that bow",
+      "text": "Each kill adds a stack of Sharpness I and resets the timer to 15 seconds|When the timer runs out, one stack goes and it restarts|Holds level + 1 stacks (2 at level I, 6 at V)|Kills with a bow count for that bow",
       "items": ""
     },
     {

@@ -3,7 +3,6 @@ package net.funky_nightshade.funkysenchants.compat.patchouli;
 import net.funky_nightshade.funkysenchants.EnchantMod;
 import net.funky_nightshade.funkysenchants.MobEssence;
 import net.funky_nightshade.funkysenchants.FunkysEnchants;
-import net.funky_nightshade.funkysenchants.SpecialModType;
 import net.funky_nightshade.funkysenchants.gui.ModCard;
 import net.funky_nightshade.funkysenchants.gui.ModCardRenderer;
 import net.minecraft.client.Minecraft;
@@ -25,7 +24,8 @@ import java.util.function.UnaryOperator;
  * Named by class in the mod_card template, so only Patchouli ever loads it.
  */
 public class ModCardComponent implements ICustomComponent {
-    // From the template, as variables the page fills in: the mod's enchantment id, and its special type if it has one
+    // From the template, as variables the page fills in: the mod's enchantment id (pages may still pass "special",
+    // from when some mods were marked as special: it's ignored)
     private String enchantment = "";
     private String special = "";
     // A captured Mob Essence's creature (essence_card template): its card names it and lists its traits
@@ -53,7 +53,6 @@ public class ModCardComponent implements ICustomComponent {
     @Override
     public void onVariablesAvailable(UnaryOperator<IVariable> lookup, HolderLookup.Provider registries) {
         String id = lookup.apply(IVariable.wrap(enchantment, registries)).asString();
-        String type = lookup.apply(IVariable.wrap(special, registries)).asString();
         String creature = lookup.apply(IVariable.wrap(essence, registries)).asString();
         randomTainted = lookup.apply(IVariable.wrap(tainted, registries)).asString().equals("random");
         if (randomTainted) return;
@@ -63,13 +62,6 @@ public class ModCardComponent implements ICustomComponent {
         mod = new ItemStack(FunkysEnchants.ENCHANT_MOD_ITEM.get());
         mod.set(FunkysEnchants.ENCHANT_MOD.get(),
                 new EnchantMod(ResourceKey.create(Registries.ENCHANTMENT, location), 1));
-        if (!type.isEmpty()) {
-            try {
-                mod.set(FunkysEnchants.SPECIAL_MOD.get(), SpecialModType.valueOf(type));
-            } catch (IllegalArgumentException ignored) {
-                // Not a special type this version knows: shown as the plain mod
-            }
-        }
         if (!creature.isEmpty()) {
             for (MobEssence each : MobEssence.values()) {
                 if (each.id().equals(creature)) mod.set(FunkysEnchants.MOB_ESSENCE.get(), each);

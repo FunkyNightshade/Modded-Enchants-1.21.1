@@ -49,10 +49,9 @@ public final class ModDropsLootModifier extends LootModifier {
         // Lucky Lure: only fished up with a rod that has both Lure and Luck of the Sea at their max level
         if (context.getQueriedLootTableId().getPath().startsWith("gameplay/fishing")
                 && context.getRandom().nextFloat() < FunkysConfig.DROPS_SPECIAL_LUCKY_LURE_CHANCE.get() && maxedFishingRod(context)
-                && FunkysConfig.isModEnabled(net.minecraft.world.item.enchantment.Enchantments.LURE)) {
-            ItemStack luckyLure = ModdedGear.modFor(net.minecraft.world.item.enchantment.Enchantments.LURE, 1);
-            luckyLure.set(FunkysEnchants.SPECIAL_MOD.get(), SpecialModType.LUCKY_LURE);
-            generatedLoot.add(luckyLure);
+                && FunkysConfig.isModEnabled(SpecialModType.LUCKY_LURE.enchantmentKey())) {
+            // (a mod of the Lucky Lure enchantment comes marked as that special mod)
+            generatedLoot.add(ModdedGear.modFor(SpecialModType.LUCKY_LURE.enchantmentKey(), 1));
         }
         // A Luck of the Sea III rod can also fish up the sea's own mods, each at its rarity's chance
         if (context.getQueriedLootTableId().getPath().startsWith("gameplay/fishing") && maxedFishingRod(context)) {
@@ -72,6 +71,12 @@ public final class ModDropsLootModifier extends LootModifier {
             return generatedLoot;
         }
         String path = context.getQueriedLootTableId().getPath();
+        // Buried treasure (by default) holds the Remnant's wares: a roll for one mod of each rarity
+        if (FunkysConfig.REMNANT_POOL_CHESTS.get().contains(path)) {
+            rollRemnantPool(ModRarity.COMMON, FunkysConfig.COMMON_CHEST_CHANCE.get(), context, generatedLoot);
+            rollRemnantPool(ModRarity.EPIC, FunkysConfig.EPIC_CHEST_CHANCE.get(), context, generatedLoot);
+            rollRemnantPool(ModRarity.LEGENDARY, FunkysConfig.LEGENDARY_CHEST_CHANCE.get(), context, generatedLoot);
+        }
         if (FunkysConfig.MOB_ESSENCE_CHESTS.get().stream().anyMatch(path::startsWith)
                 && FunkysConfig.isModEnabled(MobEssence.ENCHANTMENT)
                 && context.getRandom().nextFloat() < FunkysConfig.DROPS_SPECIAL_MOB_ESSENCE_CHANCE.get()) {
@@ -129,6 +134,11 @@ public final class ModDropsLootModifier extends LootModifier {
         // Remembers where it was found, to hand out an item from there when cracked (see RelicMenu)
         stack.set(FunkysEnchants.RELIC_SOURCE.get(), context.getQueriedLootTableId());
         return java.util.Optional.of(stack);
+    }
+
+    private static void rollRemnantPool(ModRarity rarity, float chance, LootContext context, List<ItemStack> loot) {
+        if (context.getRandom().nextFloat() >= chance) return;
+        BarterRewards.rollOfRarity(rarity, context.getLevel().registryAccess(), context.getRandom()).ifPresent(loot::add);
     }
 
     /** The drop chance of a mod's rarity tier: common, epic or legendary (a curse counts as common). */

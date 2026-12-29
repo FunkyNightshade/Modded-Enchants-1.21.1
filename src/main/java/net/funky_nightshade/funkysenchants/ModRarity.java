@@ -52,10 +52,8 @@ public enum ModRarity {
         return ModdedGear.isForeign(enchantment) ? FunkysConfig.otherModsRarity() : null;
     }
 
-    private record Key(ResourceKey<Enchantment> enchantment, @Nullable SpecialModType special) {}
-
     // Rebuilt whenever the registries change (joining a different world or server)
-    private static Map<Key, ModRarity> table = Map.of();
+    private static Map<ResourceKey<Enchantment>, ModRarity> table = Map.of();
     private static Object tableRegistries;
     private static int tableConfigVersion = -1;
 
@@ -66,16 +64,9 @@ public enum ModRarity {
         ModRarity configured = configured(mod.enchantment());
         if (configured != null) return configured;
 
-        Map<Key, ModRarity> rarities = table(registries);
-        SpecialModType special = stack.get(FunkysEnchants.SPECIAL_MOD.get());
-        ModRarity rarity = rarities.get(new Key(mod.enchantment(), special));
-        if (rarity != null) return rarity;
-        // Custom special mods are the only form of their enchantment, and some drops leave the special type unset
-        if (special != null && special.hasCustomEnchantment()) {
-            rarity = rarities.get(new Key(mod.enchantment(), null));
-            if (rarity != null) return rarity;
-        }
-        return COMMON;
+        Map<ResourceKey<Enchantment>, ModRarity> rarities = table(registries);
+        ModRarity rarity = rarities.get(mod.enchantment());
+        return rarity != null ? rarity : COMMON;
     }
 
     /** Drops the cached table, for when the drops it's built from change. */
@@ -85,19 +76,18 @@ public enum ModRarity {
         tableConfigVersion = -1;
     }
 
-    private static synchronized Map<Key, ModRarity> table(@Nullable HolderLookup.Provider registries) {
+    private static synchronized Map<ResourceKey<Enchantment>, ModRarity> table(@Nullable HolderLookup.Provider registries) {
         if (registries == null) return table;
         if (registries == tableRegistries && tableConfigVersion == FunkysConfig.version()) return table;
 
-        Map<Key, ModRarity> built = new HashMap<>();
+        Map<ResourceKey<Enchantment>, ModRarity> built = new HashMap<>();
         List<ModDropInfo> drops = ModDropInfo.everyDrop(registries);
         for (ModDropInfo drop : drops) {
             ModRarity rarity = fromTier(drop.tier());
             if (rarity == null) continue;
             EnchantMod mod = drop.result().get(FunkysEnchants.ENCHANT_MOD.get());
             if (mod == null) continue;
-            Key key = new Key(mod.enchantment(), drop.result().get(FunkysEnchants.SPECIAL_MOD.get()));
-            built.merge(key, rarity, (a, b) -> a.ordinal() >= b.ordinal() ? a : b);
+            built.merge(mod.enchantment(), rarity, (a, b) -> a.ordinal() >= b.ordinal() ? a : b);
         }
         table = built;
         tableRegistries = registries;

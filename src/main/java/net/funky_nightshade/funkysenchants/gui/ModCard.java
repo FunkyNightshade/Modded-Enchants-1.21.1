@@ -8,7 +8,6 @@ import net.funky_nightshade.funkysenchants.ModRarity;
 import net.funky_nightshade.funkysenchants.ModSettings;
 import net.funky_nightshade.funkysenchants.ModSettingsManager;
 import net.funky_nightshade.funkysenchants.FunkysEnchants;
-import net.funky_nightshade.funkysenchants.SpecialModType;
 import net.funky_nightshade.funkysenchants.TaintedMod;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
@@ -37,20 +36,16 @@ public record ModCard(Component title, CardArt art, int level, int maxLevel, int
     public static ModCard of(ItemStack stack, HolderLookup.Provider registries) {
         EnchantMod mod = stack.get(FunkysEnchants.ENCHANT_MOD.get());
         if (mod != null) {
-            SpecialModType special = stack.get(FunkysEnchants.SPECIAL_MOD.get());
             ModSettings settings = ModSettingsManager.get(mod.enchantment());
             List<String> description = MobEssence.describe(stack,
                     CurseOfAffiliationEffect.describe(stack, settings.description()));
             return new ModCard(
-                    title(stack, mod, special, registries),
+                    title(stack, mod, registries),
                     CardArt.of(ModRarity.of(stack, registries)),
                     mod.level(),
-                    maxLevel(mod, special, settings, registries),
+                    maxLevel(mod, settings, registries),
                     ModPointSystem.drain(stack),
-                    // Without what each level adds on special mods that borrow a vanilla enchantment's settings
-                    special == null || special.hasCustomEnchantment()
-                            ? settings.cardDescription(description)
-                            : ModSettings.withoutPerLevel(description),
+                    settings.cardDescription(description),
                     settings.overlays(),
                     List.of(),
                     "");
@@ -74,15 +69,13 @@ public record ModCard(Component title, CardArt art, int level, int maxLevel, int
     }
 
     /** The card's title for a mod stack: a captured Mob Essence names its creature, anything else as below. */
-    public static Component title(ItemStack stack, EnchantMod mod, @Nullable SpecialModType special,
-                                  HolderLookup.Provider registries) {
+    public static Component title(ItemStack stack, EnchantMod mod, HolderLookup.Provider registries) {
         Component essence = MobEssence.cardTitle(stack);
-        return essence != null ? essence : title(mod, special, registries);
+        return essence != null ? essence : title(mod, registries);
     }
 
-    /** The card's title: the special mod's name, or the enchantment's name with its level numeral above level 1. */
-    public static Component title(EnchantMod mod, @Nullable SpecialModType special, HolderLookup.Provider registries) {
-        if (special != null) return Component.translatable(special.translationKey());
+    /** The card's title: the enchantment's name, with its level numeral above level 1. */
+    public static Component title(EnchantMod mod, HolderLookup.Provider registries) {
         return holder(mod.enchantment(), registries)
                 .map(h -> mod.level() == 1
                         ? (Component) Component.translatable(Util.makeDescriptionId(
@@ -91,9 +84,7 @@ public record ModCard(Component title, CardArt art, int level, int maxLevel, int
                 .orElse(Component.literal(mod.enchantment().location().toString()));
     }
 
-    public static int maxLevel(EnchantMod mod, @Nullable SpecialModType special, ModSettings settings,
-                               HolderLookup.Provider registries) {
-        if (special != null) return special.maxLevel();
+    public static int maxLevel(EnchantMod mod, ModSettings settings, HolderLookup.Provider registries) {
         if (settings.maxLevel() > 0) return settings.maxLevel();
         return holder(mod.enchantment(), registries).map(h -> h.value().getMaxLevel()).orElse(1);
     }

@@ -333,27 +333,33 @@ public final class TaintedModEffects {
     private static boolean hasSpecialMod(ItemStack gear, SpecialModType type) {
         if (type == SpecialModType.LUCKY_LURE && !(gear.getItem() instanceof FishingRodItem)) return false;
         return ModdedGear.installedMods(gear).stream()
-                .anyMatch(mod -> mod.get(FunkysEnchants.SPECIAL_MOD.get()) == type);
+                .anyMatch(mod -> SpecialModType.of(mod) == type);
     }
 
     private static void addTimedModStack(ItemStack gear, SpecialModType type,
                                          net.minecraft.core.RegistryAccess registryAccess, long gameTime) {
         ItemStack specialMod = ModdedGear.installedMods(gear).stream()
-                .filter(mod -> mod.get(FunkysEnchants.SPECIAL_MOD.get()) == type)
+                .filter(mod -> SpecialModType.of(mod) == type)
                 .findFirst().orElse(ItemStack.EMPTY);
         if (specialMod.isEmpty() || (type == SpecialModType.LUCKY_LURE
                 && !(gear.getItem() instanceof FishingRodItem))) return;
 
         TimedModStacks stacks = gear.getOrDefault(FunkysEnchants.TIMED_MOD_STACKS.get(),
                 new TimedModStacks(List.of(), List.of()));
-        List<Long> timers = stacks.timers(type).stream().filter(expiry -> expiry > gameTime).toList();
+        // Every stack still counted in the enchantment, including any the tick hasn't taken off yet
+        List<Long> timers = stacks.timers(type);
         EnchantMod mod = specialMod.get(FunkysEnchants.ENCHANT_MOD.get());
-        if (mod == null || timers.size() >= type.maxStacks(mod.level())) return;
-        List<Long> updated = new ArrayList<>(timers);
-        updated.add(gameTime + type.durationTicks());
+        if (mod == null) return;
+        // One stack more (a kill at the cap just restarts the timer). The timer goes back to the full duration, and
+        // each time it runs out one stack goes and it starts over: stack i (from 1) runs out i durations from now.
+        boolean added = timers.size() < type.maxStacks(mod.level());
+        int count = added ? timers.size() + 1 : timers.size();
+        List<Long> updated = new ArrayList<>(count);
+        for (int i = 1; i <= count; i++) updated.add(gameTime + (long) i * type.durationTicks());
         gear.set(FunkysEnchants.TIMED_MOD_STACKS.get(), stacks.withTimers(type, updated));
+        if (!added) return;
 
-        registryAccess.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).get(type.enchantmentKey())
+        registryAccess.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).get(type.stackedEnchantmentKey())
                 .ifPresent(enchantment -> EnchantmentHelper.updateEnchantments(gear, mutable ->
                         mutable.set(enchantment, Math.min(255,
                                 EnchantmentHelper.getEnchantmentsForCrafting(gear).getLevel(enchantment) + 1))));
@@ -406,7 +412,7 @@ public final class TaintedModEffects {
             stacks = stacks.withTimers(type, updated);
             if (!gear.isEmpty()) {
                 int expiredStacks = expired;
-                registryAccess.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).get(type.enchantmentKey())
+                registryAccess.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).get(type.stackedEnchantmentKey())
                         .ifPresent(enchantment -> EnchantmentHelper.updateEnchantments(gear, mutable -> {
                             int current = EnchantmentHelper.getEnchantmentsForCrafting(gear).getLevel(enchantment);
                             int remaining = Math.max(0, current - expiredStacks);
@@ -596,7 +602,7 @@ public final class TaintedModEffects {
         int positiveLevel = 0;
         for (ItemStack modStack : ModdedGear.installedMods(gear)) {
             EnchantMod enchantMod = modStack.get(FunkysEnchants.ENCHANT_MOD.get());
-            if (enchantMod != null && !modStack.has(FunkysEnchants.SPECIAL_MOD.get())
+            if (enchantMod != null
                     && isMinecraftEnchantment(enchantMod.enchantment(), enchantmentPath)) {
                 positiveLevel += enchantMod.level();
             }

@@ -74,6 +74,11 @@ public class FunkysEnchantsClient {
                     FunkysEnchants.ENCHANT_MOD_ITEM.get(),
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "rarity"),
                     (stack, level, entity, seed) -> {
+                        // The Funky's Enchantments tab icon steps through common, epic, legendary and curse
+                        if (EnchantmentTabs.isCyclingIcon(stack)) {
+                            ModRarity[] rarities = ModRarity.values();
+                            return rarities[(int) (System.currentTimeMillis() / 1000L % rarities.length)].modelValue();
+                        }
                         var world = level != null ? level : Minecraft.getInstance().level;
                         return ModRarity.of(stack, world != null ? world.registryAccess() : null).modelValue();
                     }));

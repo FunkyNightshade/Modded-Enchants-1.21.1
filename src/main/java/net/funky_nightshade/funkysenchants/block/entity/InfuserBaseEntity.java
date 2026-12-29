@@ -6,7 +6,6 @@ import net.funky_nightshade.funkysenchants.ModSettingsManager;
 import net.funky_nightshade.funkysenchants.ModRarity;
 import net.funky_nightshade.funkysenchants.FunkysEnchants;
 import net.funky_nightshade.funkysenchants.FunkysConfig;
-import net.funky_nightshade.funkysenchants.SpecialModType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -613,8 +612,6 @@ public abstract class InfuserBaseEntity extends BlockEntity {
     // ---- upgrade rules (the same as the old menu's) ----
 
     private static int maxModLevel(ItemStack stack, Level level) {
-        SpecialModType special = stack.get(FunkysEnchants.SPECIAL_MOD.get());
-        if (special != null) return special.maxLevel();
         EnchantMod mod = stack.get(FunkysEnchants.ENCHANT_MOD.get());
         if (mod == null) return 0;
 

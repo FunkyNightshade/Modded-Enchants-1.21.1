@@ -142,7 +142,6 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
                     .toList();
             ItemStack icarus = new ItemStack(FunkysEnchants.ENCHANT_MOD_ITEM.get());
             icarus.set(FunkysEnchants.ENCHANT_MOD.get(), new EnchantMod(SpecialModType.ICARUS.enchantmentKey(), 1));
-            icarus.set(FunkysEnchants.SPECIAL_MOD.get(), SpecialModType.ICARUS);
             registration.addRecipes(RecipeTypes.ANVIL, List.of(
                     factory.createAnvilRecipe(new ItemStack(Items.TOTEM_OF_UNDYING), anyMod,
                             List.of(net.funky_nightshade.funkysenchants.ModBooks.asBook(phoenix, connection.registryAccess())),
@@ -189,9 +188,8 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
         public Object getSubtypeData(ItemStack stack, UidContext context) {
             EnchantMod mod = stack.get(FunkysEnchants.ENCHANT_MOD.get());
             if (mod == null) return null;
-            SpecialModType special = stack.get(FunkysEnchants.SPECIAL_MOD.get());
             MobEssence essence = stack.get(FunkysEnchants.MOB_ESSENCE.get());
-            return mod.enchantment().location() + "|" + (special == null ? "" : special.name())
+            return mod.enchantment().location()
                     + "|" + (essence == null ? "" : essence.id());
         }
 

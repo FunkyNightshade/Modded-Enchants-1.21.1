@@ -25,16 +25,13 @@ abstract class ModDropTier {
             SourceType sourceType,
             ResourceLocation enchantment,
             float chance,
-            SpecialModType specialMod,
             boolean looting
     ) {
         // The tier chance goes up with Looting; a drop with its own chance doesn't unless it says so
-        Drop(String source, SourceType sourceType, ResourceLocation enchantment, float chance, SpecialModType specialMod) {
-            this(source, sourceType, enchantment, chance, specialMod, chance < 0);
+        Drop(String source, SourceType sourceType, ResourceLocation enchantment, float chance) {
+            this(source, sourceType, enchantment, chance, chance < 0);
         }
     }
-    private record ModDrop(ResourceLocation enchantment, SpecialModType specialMod) {}
-
 
     private final String id;
     private final List<Drop> drops;
@@ -47,70 +44,46 @@ abstract class ModDropTier {
     }
 
     protected static Drop mob(String entity, String enchantment) {
-        return new Drop(entity, SourceType.MOB, ResourceLocation.withDefaultNamespace(enchantment), -1.0F, null);
+        return new Drop(entity, SourceType.MOB, ResourceLocation.withDefaultNamespace(enchantment), -1.0F);
     }
 
     protected static Drop mob(String entity, String enchantment, float chance) {
-        return new Drop(entity, SourceType.MOB, ResourceLocation.withDefaultNamespace(enchantment), chance, null);
+        return new Drop(entity, SourceType.MOB, ResourceLocation.withDefaultNamespace(enchantment), chance);
     }
 
     /** A mob drop with its own chance that Looting still raises. */
     protected static Drop mobLooting(String entity, String enchantment, float chance) {
-        return new Drop(entity, SourceType.MOB, ResourceLocation.withDefaultNamespace(enchantment), chance, null, true);
+        return new Drop(entity, SourceType.MOB, ResourceLocation.withDefaultNamespace(enchantment), chance, true);
     }
 
     protected static Drop loot(String tablePath, String enchantment) {
-        return new Drop(tablePath, SourceType.LOOT_TABLE, ResourceLocation.withDefaultNamespace(enchantment), -1.0F, null);
+        return new Drop(tablePath, SourceType.LOOT_TABLE, ResourceLocation.withDefaultNamespace(enchantment), -1.0F);
     }
 
     protected static Drop lootMod(String tablePath, String enchantment) {
-        return new Drop(tablePath, SourceType.LOOT_TABLE, ResourceLocation.parse(enchantment), -1.0F, null);
+        return new Drop(tablePath, SourceType.LOOT_TABLE, ResourceLocation.parse(enchantment), -1.0F);
     }
 
     /** A loot table drop with its own chance. */
     protected static Drop lootMod(String tablePath, String enchantment, float chance) {
-        return new Drop(tablePath, SourceType.LOOT_TABLE, ResourceLocation.parse(enchantment), chance, null);
+        return new Drop(tablePath, SourceType.LOOT_TABLE, ResourceLocation.parse(enchantment), chance);
     }
 
     /** A mob drop of one of this mod's mods, with its own chance that Looting still raises. */
     protected static Drop mobModLooting(String entity, String enchantment, float chance) {
-        return new Drop(entity, SourceType.MOB, ResourceLocation.parse(enchantment), chance, null, true);
+        return new Drop(entity, SourceType.MOB, ResourceLocation.parse(enchantment), chance, true);
     }
 
     protected static Drop mobMod(String entity, String enchantment) {
-        return new Drop(entity, SourceType.MOB, ResourceLocation.parse(enchantment), -1.0F, null);
+        return new Drop(entity, SourceType.MOB, ResourceLocation.parse(enchantment), -1.0F);
     }
 
     protected static Drop mobMod(String entity, String enchantment, float chance) {
-        return new Drop(entity, SourceType.MOB, ResourceLocation.parse(enchantment), chance, null);
+        return new Drop(entity, SourceType.MOB, ResourceLocation.parse(enchantment), chance);
     }
 
     protected static Drop bossMob(String entity, String enchantment) {
-        return new Drop(entity, SourceType.MOB, ResourceLocation.withDefaultNamespace(enchantment), 0.3333F, null);
-    }
-
-    protected static Drop specialMob(
-            String entity,
-            String enchantment,
-            SpecialModType specialMod,
-            float chance
-    ) {
-        return new Drop(entity, SourceType.MOB, ResourceLocation.withDefaultNamespace(enchantment), chance, specialMod);
-    }
-
-    /** A special mod from a loot table, at the tier's chance. */
-    protected static Drop specialLoot(String tablePath, String enchantment, SpecialModType specialMod) {
-        return new Drop(tablePath, SourceType.LOOT_TABLE, ResourceLocation.withDefaultNamespace(enchantment), -1.0F,
-                specialMod);
-    }
-
-    protected static Drop specialMobMod(
-            String entity,
-            String enchantment,
-            SpecialModType specialMod,
-            float chance
-    ) {
-        return new Drop(entity, SourceType.MOB, ResourceLocation.parse(enchantment), chance, specialMod);
+        return new Drop(entity, SourceType.MOB, ResourceLocation.withDefaultNamespace(enchantment), 0.3333F);
     }
 
     /** The tier's own chance, from the config. */
@@ -121,6 +94,36 @@ abstract class ModDropTier {
             case "legendary" -> FunkysConfig.LEGENDARY_CHANCE.get();
             default -> chance;
         };
+    }
+
+    /** The tier's chance for a chest (any loot table under chests/), from the config. */
+    float chestChance() {
+        return switch (id) {
+            case "common" -> FunkysConfig.COMMON_CHEST_CHANCE.get();
+            case "epic" -> FunkysConfig.EPIC_CHEST_CHANCE.get();
+            case "legendary" -> FunkysConfig.LEGENDARY_CHEST_CHANCE.get();
+            default -> chance;
+        };
+    }
+
+    /** The chance a drop uses: its own if it gives one, otherwise the tier's chest or other chance. */
+    private float chanceFor(Drop drop, boolean chest) {
+        if (drop.chance() >= 0) return drop.chance();
+        return chest ? chestChance() : chance();
+    }
+
+    /**
+     * Whether a loot table source is a chest, for showing its chance. Sources match by part of a path, so a built-in
+     * one such as "abandoned_mineshaft" means chests/abandoned_mineshaft; fishing, bartering, archaeology and mob or
+     * block tables aren't chests.
+     */
+    private static boolean isChestSource(Drop drop) {
+        if (drop.sourceType() != SourceType.LOOT_TABLE) return false;
+        String source = drop.source();
+        return !(source.startsWith("gameplay/") || source.contains("bartering") || source.startsWith("archaeology/")
+                || source.startsWith("entities/") || source.startsWith("blocks/") || source.startsWith("equipment/")
+                || source.startsWith("shearing/") || source.startsWith("spawners/") || source.startsWith("pots/")
+                || source.startsWith("dispensers/"));
     }
 
     /** The drop sources the config lists for this tier (its built-in ones until a config is loaded). */
@@ -146,7 +149,7 @@ abstract class ModDropTier {
         return tier.drops.stream().map(ModDropTier::writeDrop).toList();
     }
 
-    /** "<mob|loot> <where> <mod> [chance] [looting|no_looting] [special=<type>]" */
+    /** "<mob|loot> <where> <mod> [chance] [looting|no_looting]" */
     static String writeDrop(Drop drop) {
         StringBuilder out = new StringBuilder(drop.sourceType() == SourceType.MOB ? "mob " : "loot ")
                 .append(drop.source()).append(' ').append(drop.enchantment());
@@ -154,7 +157,6 @@ abstract class ModDropTier {
         // A tier-chance drop goes up with Looting unless it says otherwise, and its own chance doesn't unless it says so
         if (drop.chance() >= 0 && drop.looting()) out.append(" looting");
         if (drop.chance() < 0 && !drop.looting()) out.append(" no_looting");
-        if (drop.specialMod() != null) out.append(" special=").append(drop.specialMod().id());
         return out.toString();
     }
 
@@ -180,7 +182,10 @@ abstract class ModDropTier {
                         .orElseThrow(() -> new IllegalArgumentException("no special mod " + wanted));
             } else chance = Float.parseFloat(part);
         }
-        return new Drop(parts[1], type, enchantment, chance, special, looting != null ? looting : chance < 0);
+        // Older configs marked some mods as special ("special=berserkers_edge"), Berserker's Edge and Lucky Lure on
+        // Sharpness and Lure: such a line means a mod of that one's enchantment
+        if (special != null) enchantment = special.enchantmentKey().location();
+        return new Drop(parts[1], type, enchantment, chance, looting != null ? looting : chance < 0);
     }
 
     /** The tier's name: common, epic or legendary, as data files and JEI refer to it. */
@@ -214,13 +219,12 @@ abstract class ModDropTier {
             ItemStack stack = new ItemStack(FunkysEnchants.ENCHANT_MOD_ITEM.get());
             var key = net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT, drop.enchantment());
             stack.set(FunkysEnchants.ENCHANT_MOD.get(), new EnchantMod(key, 1));
-            if (drop.specialMod() != null) stack.set(FunkysEnchants.SPECIAL_MOD.get(), drop.specialMod());
-            float dropChance = drop.chance() < 0 ? chance() : drop.chance();
+            float dropChance = chanceFor(drop, isChestSource(drop));
             boolean mob = drop.sourceType() == SourceType.MOB;
             String note = mob && drop.looting() ? "looting" : null;
             ModDropInfo info = new ModDropInfo(mob, drop.source(), stack, dropChance, tier, note);
             // A mod listed twice for one source rolls once, at the best chance
-            entries.merge(drop.source() + "|" + drop.enchantment() + "|" + drop.specialMod(), info,
+            entries.merge(drop.source() + "|" + drop.enchantment(), info,
                     (a, b) -> a.chance() >= b.chance() ? a : b);
         }
         return List.copyOf(entries.values());
@@ -237,31 +241,27 @@ abstract class ModDropTier {
     boolean contains(ItemStack modStack) {
         EnchantMod mod = modStack.get(FunkysEnchants.ENCHANT_MOD.get());
         if (mod == null) return false;
-        SpecialModType special = modStack.get(FunkysEnchants.SPECIAL_MOD.get());
-        // Custom special mods are the only form of their enchantment, and some drops leave the special type unset
-        return drops().stream().anyMatch(drop -> drop.enchantment().equals(mod.enchantment().location())
-                && (special == drop.specialMod() || special != null && special.hasCustomEnchantment()));
+        return drops().stream().anyMatch(drop -> drop.enchantment().equals(mod.enchantment().location()));
     }
 
     public List<ItemStack> roll(LootContext context) {
         float lootingMultiplier = 1.0F + FunkysConfig.DROPS_LOOTING_BONUS_PER_LEVEL.get() * lootingLevel(context);
+        boolean chest = context.getQueriedLootTableId().getPath().startsWith("chests/");
         var available = drops().stream()
                 .filter(drop -> matches(drop, context))
                 .collect(java.util.stream.Collectors.toMap(
-                        drop -> new ModDrop(drop.enchantment(), drop.specialMod()),
-                        drop -> (drop.chance() < 0 ? chance() : drop.chance())
+                        Drop::enchantment,
+                        drop -> chanceFor(drop, chest)
                                 * (drop.looting() ? lootingMultiplier : 1.0F),
                         Math::max));
 
         List<ItemStack> result = new ArrayList<>();
         for (var entry : available.entrySet()) {
             if (context.getRandom().nextFloat() >= entry.getValue()) continue;
-            ModDrop modDrop = entry.getKey();
-            ResourceLocation enchantment = modDrop.enchantment();
+            ResourceLocation enchantment = entry.getKey();
             ItemStack stack = new ItemStack(FunkysEnchants.ENCHANT_MOD_ITEM.get());
             var key = net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT, enchantment);
             stack.set(FunkysEnchants.ENCHANT_MOD.get(), new EnchantMod(key, 1));
-            if (modDrop.specialMod() != null) stack.set(FunkysEnchants.SPECIAL_MOD.get(), modDrop.specialMod());
             result.add(stack);
         }
         return result;

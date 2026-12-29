@@ -59,7 +59,7 @@ public final class EnchantmentDescriptionsCompat {
 
         EnchantMod mod = stack.get(FunkysEnchants.ENCHANT_MOD.get());
         // A plain mod (not a special one or an essence, which describe themselves): under its name
-        if (mod != null && !stack.has(FunkysEnchants.SPECIAL_MOD.get()) && !stack.has(FunkysEnchants.MOB_ESSENCE.get())
+        if (mod != null && !stack.has(FunkysEnchants.MOB_ESSENCE.get())
                 && !tooltip.isEmpty()) {
             List<Component> lines = describe(event, mod.enchantment(), mod.level(), askedForKey);
             tooltip.addAll(1, lines);

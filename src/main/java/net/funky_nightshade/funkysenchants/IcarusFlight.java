@@ -42,7 +42,7 @@ public final class IcarusFlight {
 
     private static boolean hasIcarus(ItemStack chestplate) {
         for (ItemStack mod : ModdedGear.installedMods(chestplate)) {
-            if (mod.get(FunkysEnchants.SPECIAL_MOD.get()) == SpecialModType.ICARUS) return true;
+            if (SpecialModType.of(mod) == SpecialModType.ICARUS) return true;
         }
         return false;
     }

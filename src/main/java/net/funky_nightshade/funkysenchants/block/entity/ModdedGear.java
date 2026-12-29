@@ -220,8 +220,7 @@ public final class ModdedGear {
         int negativeLevel = 0;
         for (ItemStack modStack : installedMods(gear)) {
             EnchantMod mod = modStack.get(FunkysEnchants.ENCHANT_MOD.get());
-            SpecialModType special = modStack.get(FunkysEnchants.SPECIAL_MOD.get());
-            if (mod != null && (special == null || special == SpecialModType.CAT_AURA)
+            if (mod != null
                     && mod.enchantment().equals(SpecialModType.CAT_AURA.enchantmentKey())) {
                 positiveLevel += mod.level();
             }
@@ -251,8 +250,7 @@ public final class ModdedGear {
         int negativeLevel = 0;
         for (ItemStack modStack : installedMods(gear)) {
             EnchantMod mod = modStack.get(FunkysEnchants.ENCHANT_MOD.get());
-            SpecialModType special = modStack.get(FunkysEnchants.SPECIAL_MOD.get());
-            if (mod != null && (special == null || special == SpecialModType.ENDER_EYES)
+            if (mod != null
                     && mod.enchantment().equals(SpecialModType.ENDER_EYES.enchantmentKey())) {
                 positiveLevel += mod.level();
             }
@@ -286,8 +284,7 @@ public final class ModdedGear {
         int negativeLevel = 0;
         for (ItemStack modStack : installedMods(gear)) {
             EnchantMod mod = modStack.get(FunkysEnchants.ENCHANT_MOD.get());
-            SpecialModType special = modStack.get(FunkysEnchants.SPECIAL_MOD.get());
-            if (mod != null && (special == null || special == SpecialModType.TRANSLATION)
+            if (mod != null
                     && mod.enchantment().equals(SpecialModType.TRANSLATION.enchantmentKey())) {
                 positiveLevel += mod.level();
             }
@@ -323,7 +320,7 @@ public final class ModdedGear {
             ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath("funkysenchants", "homing"));
 
     /**
-     * The level a regular (non-special) mod enchantment actually works at: regular mods and positive tainted traits,
+     * The level a mod enchantment actually works at: regular mods and positive tainted traits,
      * minus negative tainted traits. Matches the level the bench puts on the item, so a negative trait lower than
      * the installed mod weakens it instead of being ignored.
      */
@@ -346,7 +343,7 @@ public final class ModdedGear {
         int negativeLevel = 0;
         for (ItemStack modStack : installedMods(gear)) {
             EnchantMod mod = modStack.get(FunkysEnchants.ENCHANT_MOD.get());
-            if (mod != null && !modStack.has(FunkysEnchants.SPECIAL_MOD.get()) && mod.enchantment().equals(enchantment)) {
+            if (mod != null && mod.enchantment().equals(enchantment)) {
                 positiveLevel += mod.level();
             }
             TaintedMod tainted = modStack.get(FunkysEnchants.TAINTED_MOD.get());
@@ -381,7 +378,7 @@ public final class ModdedGear {
         int negativeLevel = 0;
         for (ItemStack modStack : installedMods(gear)) {
             EnchantMod mod = modStack.get(FunkysEnchants.ENCHANT_MOD.get());
-            if (mod != null && !modStack.has(FunkysEnchants.SPECIAL_MOD.get()) && mod.enchantment().equals(IMBIBITION_KEY)) {
+            if (mod != null && mod.enchantment().equals(IMBIBITION_KEY)) {
                 positiveLevel += mod.level();
             }
             TaintedMod tainted = modStack.get(FunkysEnchants.TAINTED_MOD.get());
@@ -423,6 +420,13 @@ public final class ModdedGear {
             }
         }
         keys.removeIf(key -> !FunkysConfig.isModEnabled(key));
+        // Berserker's Edge and Lucky Lure's stacks are Sharpness and Lure the mod put there, not the gear's own
+        for (ItemStack s : installedMods(gear)) {
+            SpecialModType special = SpecialModType.of(s);
+            if (special != null && special.isTimed() && FunkysConfig.isModEnabled(special.enchantmentKey())) {
+                keys.add(special.stackedEnchantmentKey());
+            }
+        }
         return keys;
     }
 
@@ -514,16 +518,11 @@ public final class ModdedGear {
         return unmodded;
     }
 
-    /** A mod stack that grants this enchantment: a curse mod, a special mod, or a regular one. */
+    /** A mod stack that grants this enchantment: a curse mod or a regular one. */
     public static ItemStack modFor(ResourceKey<Enchantment> enchantment, int level) {
         if (isCurse(enchantment)) return curseMod(enchantment);
         ItemStack mod = new ItemStack(FunkysEnchants.ENCHANT_MOD_ITEM.get());
         mod.set(FunkysEnchants.ENCHANT_MOD.get(), new EnchantMod(enchantment, Math.clamp(level, 1, 255)));
-        for (SpecialModType type : SpecialModType.values()) {
-            if (type.hasCustomEnchantment() && type.enchantmentKey().equals(enchantment)) {
-                mod.set(FunkysEnchants.SPECIAL_MOD.get(), type);
-            }
-        }
         return mod;
     }
 

@@ -48,11 +48,6 @@ public final class ModPointSystem {
     private static int baseDrain(ItemStack modStack) {
         EnchantMod enchantMod = modStack.get(FunkysEnchants.ENCHANT_MOD.get());
         if (enchantMod != null) {
-            // Berserker's Edge borrows Sharpness, but has its own drain
-            if (modStack.get(FunkysEnchants.SPECIAL_MOD.get()) == SpecialModType.COMBAT_SHARPENING) {
-                return Math.max(0, FunkysConfig.DRAIN_BERSERKERS_EDGE_BASE.get()
-                        + FunkysConfig.DRAIN_BERSERKERS_EDGE_PER_LEVEL.get() * Math.max(0, enchantMod.level() - 1));
-            }
             return drain(enchantMod.enchantment(), enchantMod.level());
         }
         TaintedMod taintedMod = modStack.get(FunkysEnchants.TAINTED_MOD.get());

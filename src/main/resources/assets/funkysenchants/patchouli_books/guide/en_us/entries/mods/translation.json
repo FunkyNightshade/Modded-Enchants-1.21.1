@@ -2,7 +2,7 @@
   "name": "enchantment.funkysenchants.translation",
   "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:translation'}]",
   "category": "funkysenchants:mods",
-  "sortnum": 218,
+  "sortnum": 219,
   "read_by_default": true,
   "pages": [
     {

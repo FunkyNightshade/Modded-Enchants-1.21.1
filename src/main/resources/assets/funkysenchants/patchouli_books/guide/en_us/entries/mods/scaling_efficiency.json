@@ -1,0 +1,31 @@
+{
+  "name": "enchantment.funkysenchants.scaling_efficiency",
+  "icon": "funkysenchants:enchant_mod[funkysenchants:enchant_mod={enchantment:'funkysenchants:scaling_efficiency'}]",
+  "category": "funkysenchants:mods",
+  "sortnum": 216,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "funkysenchants:scaling_efficiency",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "Starts with no Efficiency|Each block mined adds a stack of Efficiency I and resets the timer to 15 seconds|When the timer runs out, one stack goes (streak stacks first) and it restarts|Holds level + 1 stacks (Efficiency II at level I, VI at V)|Mining a different block loses the streak's stacks; stacks from ores stay",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_4",
+      "item0": "minecraft:diamond_pickaxe",
+      "item1": "minecraft:diamond_shovel",
+      "item2": "minecraft:diamond_axe",
+      "item3": "minecraft:diamond_hoe"
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Abandoned Mineshaft chests|Nether Fortress chests|Dungeon chests"
+    }
+  ]
+}

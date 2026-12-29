@@ -269,7 +269,7 @@ public final class FunkysConfig {
             "minecraft:soul_speed", "minecraft:sweeping_edge", "minecraft:swift_sneak", "minecraft:thorns",
             "minecraft:unbreaking", "minecraft:vanishing_curse", "minecraft:wind_burst",
 
-            "funkysenchants:afterburner", "funkysenchants:animal_husbandry", "funkysenchants:augmenting_protection", "funkysenchants:avian_flight", "funkysenchants:backstabber", "funkysenchants:blaze_chamber", "funkysenchants:brew_blaster",
+            "funkysenchants:afterburner", "funkysenchants:animal_husbandry", "funkysenchants:augmenting_protection", "funkysenchants:avian_flight", "funkysenchants:backstabber", "funkysenchants:berserkers_edge", "funkysenchants:blaze_chamber", "funkysenchants:brew_blaster",
             "funkysenchants:bridging", "funkysenchants:capacity", "funkysenchants:cat_aura", "funkysenchants:coating", "funkysenchants:conscription", "funkysenchants:containment", "funkysenchants:padded_helm",
             "funkysenchants:curse_of_affiliation", "funkysenchants:curse_of_buoyancy",
             "funkysenchants:curse_of_clumsiness", "funkysenchants:curse_of_deconstruction",
@@ -283,10 +283,10 @@ public final class FunkysConfig {
             "funkysenchants:heating", "funkysenchants:homing", "funkysenchants:icarus", "funkysenchants:ignition", "funkysenchants:imbibition",
             "funkysenchants:imprisoning_aspect", "funkysenchants:infecting_aspect", "funkysenchants:updraft", "funkysenchants:laundry_day",
             "funkysenchants:light_footed", "funkysenchants:lightning_aspect", "funkysenchants:live_reel", "funkysenchants:loyal_retriever",
-            "funkysenchants:mob_essence", "funkysenchants:neat_freak", "funkysenchants:overguard",
+            "funkysenchants:lucky_lure", "funkysenchants:mob_essence", "funkysenchants:neat_freak", "funkysenchants:overguard",
             "funkysenchants:phase", "funkysenchants:phoenix", "funkysenchants:protective_steed",
             "funkysenchants:reaping", "funkysenchants:reconstruction",
-            "funkysenchants:residual_harm", "funkysenchants:resurrection", "funkysenchants:sacrificial_pawn",
+            "funkysenchants:residual_harm", "funkysenchants:resurrection", "funkysenchants:sacrificial_pawn", "funkysenchants:scaling_efficiency",
             "funkysenchants:seeking_deflection", "funkysenchants:shield_bash", "funkysenchants:shrapnel",
             "funkysenchants:spectral_slash", "funkysenchants:spectral_stride", "funkysenchants:spider_legs",
             "funkysenchants:spotter", "funkysenchants:stowing", "funkysenchants:suction", "funkysenchants:summoner",
@@ -373,7 +373,8 @@ public final class FunkysConfig {
             Map.entry("funkysenchants:summoner", "20 0"),
             Map.entry("funkysenchants:swift_reload", "12 0"), Map.entry("funkysenchants:tracer", "16 0"),
             Map.entry("funkysenchants:translation", "16 2"), Map.entry("funkysenchants:tree_feller", "12 0"),
-            Map.entry("funkysenchants:velocity", "8 2"));
+            Map.entry("funkysenchants:velocity", "8 2"), Map.entry("funkysenchants:berserkers_edge", "14 2"),
+            Map.entry("funkysenchants:lucky_lure", "8 2"), Map.entry("funkysenchants:scaling_efficiency", "16 2"));
 
     /** A mod's configured drain: what level I costs, and what each level after adds. */
     private record Drain(I base, I perLevel) {}
@@ -392,12 +393,6 @@ public final class FunkysConfig {
                             "Mod points each level after the first adds", false, 0)));
         }
     }
-
-    /** Berserker's Edge is a special Sharpness mod, but has its own drain rather than Sharpness's. */
-    public static final I DRAIN_BERSERKERS_EDGE_BASE = i("mod_drain.funkysenchants.berserkers_edge.base", 16, 0, 1000,
-            "Mod points the mod drains at level I", false, 0);
-    public static final I DRAIN_BERSERKERS_EDGE_PER_LEVEL = i("mod_drain.funkysenchants.berserkers_edge.per_level", 2, 0, 1000,
-            "Mod points each level after the first adds", false, 0);
 
     /** A mod's settings with its configured drain; other mods' enchantments keep their data file's. */
     static ModSettings withConfiguredDrain(ModSettings settings) {
@@ -430,22 +425,27 @@ public final class FunkysConfig {
     // ---------------------------------------------------------------- mod drops
 
     private static final String SOURCES_HELP = "Where this tier's mods come from, one source per entry: "
-            + "\"<mob|loot> <where> <mod> [chance] [looting|no_looting] [special=<type>]\". For mob, <where> is an "
+            + "\"<mob|loot> <where> <mod> [chance] [looting|no_looting]\". For mob, <where> is an "
             + "entity (\"husk\", or \"othermod:beast\" for another mod's); for loot it's part of a loot table path "
             + "(\"chests/simple_dungeon\" matches every table with that in its path). The chance is 0 to 1, and "
-            + "without one it's the tier's chance, which Looting raises for mobs. special= is one of: "
-            + "berserkers_edge, lucky_lure, cat_aura, ender_eyes, translation, spectral_stride, spider_legs, icarus";
+            + "without one it's the tier's chance, which Looting raises for mobs.";
 
     public static final F COMMON_CHANCE = f("drops.common.chance", 0.025, 0, 1,
-            "Chance each common source drops its mod, unless the source gives its own", false);
+            "Chance each common source outside chests (mobs, fishing, bartering) drops its mod, unless the source gives its own", false);
+    public static final F COMMON_CHEST_CHANCE = f("drops.common.chest_chance", 0.15, 0, 1,
+            "Chance each common source in a chest (any loot table under chests/) drops its mod, unless the source gives its own", false);
     public static final L<ModDropTier.Drop> COMMON_SOURCES = list("drops.common.sources",
             ModDropTier.configDefaults(new CommonMod()), SOURCES_HELP, ModDropTier::parseDrop);
     public static final F EPIC_CHANCE = f("drops.epic.chance", 0.015, 0, 1,
-            "Chance each epic source drops its mod, unless the source gives its own", false);
+            "Chance each epic source outside chests (mobs, fishing, bartering) drops its mod, unless the source gives its own", false);
+    public static final F EPIC_CHEST_CHANCE = f("drops.epic.chest_chance", 0.10, 0, 1,
+            "Chance each epic source in a chest (any loot table under chests/) drops its mod, unless the source gives its own", false);
     public static final L<ModDropTier.Drop> EPIC_SOURCES = list("drops.epic.sources",
             ModDropTier.configDefaults(new EpicMod()), SOURCES_HELP, ModDropTier::parseDrop);
     public static final F LEGENDARY_CHANCE = f("drops.legendary.chance", 0.005, 0, 1,
-            "Chance each legendary source drops its mod, unless the source gives its own", false);
+            "Chance each legendary source outside chests (mobs, fishing, bartering) drops its mod, unless the source gives its own", false);
+    public static final F LEGENDARY_CHEST_CHANCE = f("drops.legendary.chest_chance", 0.075, 0, 1,
+            "Chance each legendary source in a chest (any loot table under chests/) drops its mod, unless the source gives its own", false);
     public static final L<ModDropTier.Drop> LEGENDARY_SOURCES = list("drops.legendary.sources",
             ModDropTier.configDefaults(new LegendaryMod()), SOURCES_HELP, ModDropTier::parseDrop);
     /** Built-in drops this config has been given already (see {@link #addNewBuiltInDrops}). */
@@ -469,6 +469,11 @@ public final class FunkysConfig {
                     "chests/ancient_city", "chests/stronghold_library", "chests/woodland_mansion"),
             "Loot tables (exact paths) that can hold a mod for another mod's enchantment, when they aren't all allowed", s -> s);
 
+    public static final L<String> REMNANT_POOL_CHESTS = list("drops.remnant_pool.chests",
+            List.of("chests/buried_treasure"),
+            "Loot tables (exact paths) that draw from the Remnant's pool of mods: one roll per rarity, each at that "
+                    + "rarity's chest chance (drops.<rarity>.chest_chance), for one mod of it. No tainted mods or relics",
+            text -> text);
     public static final L<String> MOB_ESSENCE_CHESTS = list("drops.special.mob_essence.chests",
             List.of("chests/buried_treasure", "chests/end_city_treasure", "chests/bastion_", "chests/nether_bridge",
                     "chests/stronghold_"),

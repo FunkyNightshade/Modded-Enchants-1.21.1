@@ -102,24 +102,55 @@ final class BarterRewards {
         return !FunkysConfig.isModEnabled(enchantment) || FunkysConfig.REMNANT_EXCLUDED.get().contains(enchantment);
     }
 
-    /** The mod's own configured weight if it has one, otherwise its tier's. */
+    /**
+     * One mod of this rarity from the Remnant's pool (its exclusions and weights, but no tainted mods or relics), or
+     * empty if the pool has none. Buried treasure rolls one of these per rarity.
+     */
+    static java.util.Optional<ItemStack> rollOfRarity(ModRarity rarity, RegistryAccess registries, RandomSource random) {
+        List<Candidate> candidates = new ArrayList<>();
+        float total = 0.0F;
+        for (ItemStack mod : FunkysEnchants.allMods(registries)) {
+            if (!isEnchantMod(mod) || isExcluded(mod) || rarityOf(mod) != rarity) continue;
+            float weight = weight(mod);
+            if (weight <= 0.0F) continue;
+            candidates.add(new Candidate(mod, weight));
+            total += weight;
+        }
+        if (candidates.isEmpty()) return java.util.Optional.empty();
+        float remaining = random.nextFloat() * total;
+        for (Candidate candidate : candidates) {
+            remaining -= candidate.weight();
+            if (remaining < 0.0F) return java.util.Optional.of(candidate.mod());
+        }
+        return java.util.Optional.of(candidates.get(candidates.size() - 1).mod()); // floating point rounding
+    }
+
+    /** The mod's own configured weight if it has one, otherwise its rarity's. */
     private static float weight(ItemStack mod) {
         ResourceKey<Enchantment> enchantment = mod.get(FunkysEnchants.ENCHANT_MOD.get()).enchantment();
         for (FunkysConfig.ModWeight override : FunkysConfig.REMNANT_MOD_WEIGHTS.get()) {
             if (override.mod().equals(enchantment)) return override.weight();
         }
-        // The configured rarity first (other mods' enchantments always have one), otherwise its drop tier
+        return switch (rarityOf(mod)) {
+            case LEGENDARY -> FunkysConfig.REMNANT_LEGENDARY_WEIGHT.get();
+            case EPIC -> FunkysConfig.REMNANT_EPIC_WEIGHT.get();
+            default -> FunkysConfig.REMNANT_COMMON_WEIGHT.get();
+        };
+    }
+
+    /** The configured rarity first (other mods' enchantments always have one), otherwise its drop tier's. */
+    private static ModRarity rarityOf(ItemStack mod) {
+        ResourceKey<Enchantment> enchantment = mod.get(FunkysEnchants.ENCHANT_MOD.get()).enchantment();
         ModRarity rarity = ModdedGear.isCurse(enchantment) ? null : ModRarity.configured(enchantment);
         ModDropTier tier = tierOf(mod);
-        if (rarity == ModRarity.LEGENDARY || rarity == null && tier == LEGENDARY) return FunkysConfig.REMNANT_LEGENDARY_WEIGHT.get();
-        if (rarity == ModRarity.EPIC || rarity == null && tier == EPIC) return FunkysConfig.REMNANT_EPIC_WEIGHT.get();
-        return FunkysConfig.REMNANT_COMMON_WEIGHT.get();
+        if (rarity == ModRarity.LEGENDARY || rarity == null && tier == LEGENDARY) return ModRarity.LEGENDARY;
+        if (rarity == ModRarity.EPIC || rarity == null && tier == EPIC) return ModRarity.EPIC;
+        return ModRarity.COMMON;
     }
 
     private static boolean isSameMod(ItemStack mod, ItemStack offered) {
         if (!offered.is(FunkysEnchants.ENCHANT_MOD_ITEM.get())) return false;
         return mod.get(FunkysEnchants.ENCHANT_MOD.get()).enchantment()
-                .equals(offered.get(FunkysEnchants.ENCHANT_MOD.get()).enchantment())
-                && mod.get(FunkysEnchants.SPECIAL_MOD.get()) == offered.get(FunkysEnchants.SPECIAL_MOD.get());
+                .equals(offered.get(FunkysEnchants.ENCHANT_MOD.get()).enchantment());
     }
 }

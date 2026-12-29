@@ -11,6 +11,7 @@ import net.funky_nightshade.funkysenchants.SpecialModType;
 import net.funky_nightshade.funkysenchants.SpectralSlashEffect;
 import net.funky_nightshade.funkysenchants.TimedModStacks;
 import net.funky_nightshade.funkysenchants.TaintedMod;
+import net.funky_nightshade.funkysenchants.ScalingEfficiencyEffect;
 import net.funky_nightshade.funkysenchants.block.entity.ModdedGear;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
@@ -334,7 +335,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
 
     /**
      * The other mod slots holding a mod this one can't go alongside: the same mod, a mod whose enchantment it's
-     * incompatible with, the same special mod, or another tainted mod. Empty if what stops it is something else, like
+     * incompatible with, or another tainted mod. Empty if what stops it is something else, like
      * gear it can't go on.
      */
     public List<Integer> conflictingSlots(ItemStack token, int slotIndex) {
@@ -343,7 +344,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         if (!hasGear()) return conflicts;
         boolean tainted = token.has(FunkysEnchants.TAINTED_MOD.get());
         EnchantMod mod = token.get(FunkysEnchants.ENCHANT_MOD.get());
-        SpecialModType special = token.get(FunkysEnchants.SPECIAL_MOD.get());
+        SpecialModType special = SpecialModType.of(token);
         for (int i = 0; i < slotCount; i++) {
             if (i == slotIndex) continue;
             ItemStack other = modContainer.getItem(i);
@@ -354,9 +355,9 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             }
             EnchantMod otherMod = other.get(FunkysEnchants.ENCHANT_MOD.get());
             if (mod == null || otherMod == null) continue;
-            SpecialModType otherSpecial = other.get(FunkysEnchants.SPECIAL_MOD.get());
+            SpecialModType otherSpecial = SpecialModType.of(other);
             boolean conflict;
-            if (special != null && special.hasCustomEnchantment()) {
+            if (special != null) {
                 conflict = otherSpecial == special
                         || ModSettingsManager.get(mod.enchantment()).incompatible().contains(otherMod.enchantment());
             } else if (otherMod.enchantment().equals(mod.enchantment())) {
@@ -419,35 +420,34 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         if (mod == null) return false;
         // Mods switched off in the config can't be installed
         if (!net.funky_nightshade.funkysenchants.FunkysConfig.isModEnabled(mod.enchantment())) return false;
-        SpecialModType special = token.get(FunkysEnchants.SPECIAL_MOD.get());
-        if (special != null && special.hasCustomEnchantment()) {
+        SpecialModType special = SpecialModType.of(token);
+        if (special != null) {
             boolean supportedGear = switch (special) {
                 case CAT_AURA -> gear.is(net.minecraft.tags.ItemTags.CHEST_ARMOR);
                 case ENDER_EYES, TRANSLATION -> gear.is(net.minecraft.tags.ItemTags.HEAD_ARMOR);
                 case SPECTRAL_STRIDE -> gear.is(net.minecraft.tags.ItemTags.FOOT_ARMOR);
                 case SPIDER_LEGS -> gear.is(net.minecraft.tags.ItemTags.LEG_ARMOR);
                 case ICARUS -> gear.is(net.minecraft.tags.ItemTags.CHEST_ARMOR);
-                default -> false;
+                // Whatever can take the enchantment their stacks raise (Sharpness, or Lure on a fishing rod)
+                case COMBAT_SHARPENING -> supportsEnchantment(special.stackedEnchantmentKey(), gear);
+                case LUCKY_LURE -> gear.getItem() instanceof net.minecraft.world.item.FishingRodItem
+                        && supportsEnchantment(special.stackedEnchantmentKey(), gear);
             };
             if (!supportedGear) return false;
-            if ((special == SpecialModType.SPECTRAL_STRIDE || special == SpecialModType.SPIDER_LEGS)
+            if ((special == SpecialModType.SPECTRAL_STRIDE || special == SpecialModType.SPIDER_LEGS
+                    || special.isTimed())
                     && !isCompatibleWithInstalled(mod.enchantment(), gear, slotIndex)) {
                 return false;
             }
             boolean alreadyInstalled = false;
             for (int i = 0; i < slotCount; i++) {
-                if (i != slotIndex && modContainer.getItem(i).get(FunkysEnchants.SPECIAL_MOD.get()) == special) {
+                if (i != slotIndex && SpecialModType.of(modContainer.getItem(i)) == special) {
                     alreadyInstalled = true;
                     break;
                 }
             }
             return !alreadyInstalled && fitsPointCapacity(token, slotIndex, gear);
         }
-        if (mod.enchantment().equals(SpecialModType.CAT_AURA.enchantmentKey())) return false;
-        if (mod.enchantment().equals(SpecialModType.ENDER_EYES.enchantmentKey())) return false;
-        if (mod.enchantment().equals(SpecialModType.TRANSLATION.enchantmentKey())) return false;
-        if (mod.enchantment().equals(SpecialModType.SPECTRAL_STRIDE.enchantmentKey())) return false;
-        if (mod.enchantment().equals(SpecialModType.SPIDER_LEGS.enchantmentKey())) return false;
 
         var lookup = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         var holder = lookup.get(mod.enchantment());
@@ -457,13 +457,29 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         // Don't let a token overwrite an enchantment the gear had on its own
         boolean fromMod = readMods(gear).stream().anyMatch(s -> {
             EnchantMod m = s.get(FunkysEnchants.ENCHANT_MOD.get());
-            if (m != null && !s.has(FunkysEnchants.SPECIAL_MOD.get())
-                    && m.enchantment().equals(mod.enchantment())) return true;
+            if (m != null && m.enchantment().equals(mod.enchantment())) return true;
             TaintedMod tainted = s.get(FunkysEnchants.TAINTED_MOD.get());
             return tainted != null && tainted.positiveTraits().stream()
                     .anyMatch(trait -> trait.enchantment().equals(mod.enchantment()));
         });
         if (!fromMod && gear.getEnchantments().getLevel(holder.get()) > 0) return false;
+
+        // Scaling Efficiency can't go on gear with Efficiency of its own (Efficiency mods are kept out by its
+        // incompatible list; a tainted mod's Efficiency trait is allowed, as tainted mods always are)
+        if (mod.enchantment().equals(ScalingEfficiencyEffect.KEY)) {
+            var efficiency = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                    .get(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY);
+            boolean efficiencyFromMod = readMods(gear).stream().anyMatch(s -> {
+                EnchantMod m = s.get(FunkysEnchants.ENCHANT_MOD.get());
+                TaintedMod t = s.get(FunkysEnchants.TAINTED_MOD.get());
+                return m != null && m.enchantment().equals(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY)
+                        || t != null && t.positiveTraits().stream().anyMatch(trait -> trait.enchantment()
+                        .equals(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY));
+            });
+            if (!efficiencyFromMod && efficiency.isPresent() && gear.getEnchantments().getLevel(efficiency.get()) > 0) {
+                return false;
+            }
+        }
 
         // Compare against the other installed mods
         for (int i = 0; i < slotCount; i++) {
@@ -564,6 +580,11 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                     .anyMatch(trait -> trait.enchantment().equals(enchantment))) return true;
         }
         return false;
+    }
+
+    private boolean supportsEnchantment(net.minecraft.resources.ResourceKey<Enchantment> enchantment, ItemStack gear) {
+        return player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(enchantment)
+                .map(holder -> ModdedGear.supports(holder, gear)).orElse(false);
     }
 
     private boolean areEnchantmentsIncompatible(
@@ -697,22 +718,23 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         EnchantmentHelper.updateEnchantments(gear, mutable -> {
             Set<net.minecraft.resources.ResourceKey<Enchantment>> affected = new HashSet<>();
             for (SpecialModType type : SpecialModType.values()) {
-                if (type.hasCustomEnchantment()) affected.add(type.enchantmentKey());
+                affected.add(type.enchantmentKey());
             }
             Set<net.minecraft.resources.ResourceKey<Enchantment>> beforeModEnchantments = new HashSet<>();
             for (ItemStack s : before) {
                 EnchantMod m = s.get(FunkysEnchants.ENCHANT_MOD.get());
-                SpecialModType special = s.get(FunkysEnchants.SPECIAL_MOD.get());
-                if (m != null && (special == null || special.isTimed() || special.hasCustomEnchantment())) {
+                SpecialModType special = SpecialModType.of(s);
+                if (m != null) {
                     affected.add(m.enchantment());
                     beforeModEnchantments.add(m.enchantment());
                 }
+                // Its stacks come off with it (they're put back below if it stays)
+                if (special != null && special.isTimed()) affected.add(special.stackedEnchantmentKey());
             }
             Set<net.minecraft.resources.ResourceKey<Enchantment>> afterModEnchantments = new HashSet<>();
             for (ItemStack s : after) {
                 EnchantMod mod = s.get(FunkysEnchants.ENCHANT_MOD.get());
-                SpecialModType special = s.get(FunkysEnchants.SPECIAL_MOD.get());
-                if (mod != null && (special == null || special.hasCustomEnchantment())) {
+                if (mod != null) {
                     affected.add(mod.enchantment());
                     afterModEnchantments.add(mod.enchantment());
                 }
@@ -736,8 +758,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             Set<net.minecraft.resources.ResourceKey<Enchantment>> curses = new HashSet<>();
             for (ItemStack s : after) {
                 EnchantMod m = s.get(FunkysEnchants.ENCHANT_MOD.get());
-                SpecialModType special = s.get(FunkysEnchants.SPECIAL_MOD.get());
-                if (m != null && (special == null || special.hasCustomEnchantment())) {
+                if (m != null) {
                     levels.merge(m.enchantment(), m.level(), Integer::sum);
                 }
                 TaintedMod tainted = s.get(FunkysEnchants.TAINTED_MOD.get());
@@ -756,11 +777,11 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                     new TimedModStacks(List.of(), List.of()));
             for (SpecialModType type : SpecialModType.values()) {
                 if (!type.isTimed()) continue;
-                boolean installed = after.stream().anyMatch(stack -> stack.get(FunkysEnchants.SPECIAL_MOD.get()) == type);
+                boolean installed = after.stream().anyMatch(stack -> SpecialModType.of(stack) == type);
                 if (!installed) {
                     timedStacks = timedStacks.withTimers(type, List.of());
                 } else {
-                    levels.merge(type.enchantmentKey(), timedStacks.timers(type).size(), Integer::sum);
+                    levels.merge(type.stackedEnchantmentKey(), timedStacks.timers(type).size(), Integer::sum);
                 }
             }
             for (ItemStack s : after) {
@@ -781,7 +802,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
                 new TimedModStacks(List.of(), List.of()));
         for (SpecialModType type : SpecialModType.values()) {
             if (!type.isTimed()) continue;
-            if (after.stream().noneMatch(stack -> stack.get(FunkysEnchants.SPECIAL_MOD.get()) == type)) {
+            if (after.stream().noneMatch(stack -> SpecialModType.of(stack) == type)) {
                 timedStacks = timedStacks.withTimers(type, List.of());
             }
         }

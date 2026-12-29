@@ -34,9 +34,8 @@ import java.util.stream.Stream;
 
 /**
  * {@code /givemod <targets> <mod> [level]}: gives a mod for any enchantment, this mod's, vanilla's or another mod's,
- * e.g. {@code /givemod @s funkysenchants:spider_legs}. Special mods get their special type on their own, and the two
- * that share a vanilla enchantment go by their own names: {@code funkysenchants:berserkers_edge} and
- * {@code funkysenchants:lucky_lure}. The namespace can be left off ({@code /givemod @s spider_legs}) when only one
+ * e.g. {@code /givemod @s funkysenchants:spider_legs}. Special mods get their special type on their own. The namespace
+ * can be left off ({@code /givemod @s spider_legs}) when only one
  * enchantment has that name. {@code /givemod <targets> tainted <gear> [traits]} gives a tainted mod (see
  * {@link #giveTainted}), and {@code /givemod <targets> tainted} on its own a veiled one, still to be revealed.
  */
@@ -75,13 +74,9 @@ public final class GiveModCommand {
                                                 IntegerArgumentType.getInteger(context, "level")))))));
     }
 
-    /** Every enchantment, and the special mods that go by their own names. */
+    /** Every enchantment (each special mod has one of its own). */
     private static Stream<ResourceLocation> ids(CommandSourceStack source) {
-        Stream<ResourceLocation> enchantments = source.registryAccess().registryOrThrow(Registries.ENCHANTMENT).keySet().stream();
-        Stream<ResourceLocation> specials = Stream.of(SpecialModType.values())
-                .filter(type -> !type.hasCustomEnchantment())
-                .map(type -> ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, type.id()));
-        return Stream.concat(enchantments, specials);
+        return source.registryAccess().registryOrThrow(Registries.ENCHANTMENT).keySet().stream();
     }
 
     private static int give(CommandContext<CommandSourceStack> context, int level) throws CommandSyntaxException {
@@ -180,17 +175,6 @@ public final class GiveModCommand {
     }
 
     private static ItemStack modFor(CommandSourceStack source, ResourceLocation id, int level) throws CommandSyntaxException {
-        // A special mod that shares a vanilla enchantment, by its own name
-        // (written without a namespace, it comes in as minecraft:)
-        if (id.getNamespace().equals(FunkysEnchants.MODID) || id.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE)) {
-            for (SpecialModType type : SpecialModType.values()) {
-                if (!type.hasCustomEnchantment() && type.id().equals(id.getPath())) {
-                    ItemStack mod = ModdedGear.modFor(type.enchantmentKey(), Math.min(level, type.maxLevel()));
-                    mod.set(FunkysEnchants.SPECIAL_MOD.get(), type);
-                    return mod;
-                }
-            }
-        }
         return ModdedGear.modFor(ResourceKey.create(Registries.ENCHANTMENT, resolveEnchantment(source, id)), level);
     }
 

@@ -58,8 +58,7 @@ public final class SpiderLegsEffect {
         for (ItemStack modStack : ModdedGear.installedMods(leggings)) {
             EnchantMod enchantMod = modStack.get(FunkysEnchants.ENCHANT_MOD.get());
             if (enchantMod != null
-                    && enchantMod.enchantment().equals(SpecialModType.SPIDER_LEGS.enchantmentKey())
-                    && modStack.get(FunkysEnchants.SPECIAL_MOD.get()) == SpecialModType.SPIDER_LEGS) {
+                    && enchantMod.enchantment().equals(SpecialModType.SPIDER_LEGS.enchantmentKey())) {
                 return true;
             }
         }

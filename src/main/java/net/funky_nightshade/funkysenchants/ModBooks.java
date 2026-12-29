@@ -91,7 +91,7 @@ public final class ModBooks {
     /**
      * The book a mod becomes in a player's hands, or the stack itself if it isn't one (or mods aren't books). A mod
      * that's just its enchantment at a level becomes a plain book, the same as vanilla's. One with more to it (a
-     * special mod, a Mob Essence holding its creature, a Curse of Affiliation bound to its mob) becomes a book carrying
+     * Mob Essence holding its creature, a Curse of Affiliation bound to its mob) becomes a book carrying
      * all its data, named and described as the mod, which turns back into exactly that mod.
      */
     public static ItemStack asBook(ItemStack stack, HolderLookup.Provider registries) {
@@ -105,10 +105,7 @@ public final class ModBooks {
         boolean plain = enchantment != null && !mod.enchantment().equals(MobEssence.ENCHANTMENT)
                 && ItemStack.isSameItemSameComponents(stack, ModdedGear.modFor(mod.enchantment(), mod.level()));
         if (!plain) book.applyComponents(stack.getComponentsPatch());
-        SpecialModType special = stack.get(FunkysEnchants.SPECIAL_MOD.get());
-        // Berserker's Edge and Lucky Lure are made from Sharpness and Lure: those books would say the wrong thing
-        boolean ownEnchantment = special == null || special.hasCustomEnchantment();
-        if (enchantment != null && ownEnchantment) {
+        if (enchantment != null) {
             ItemEnchantments.Mutable stored = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
             stored.set(enchantment, mod.level());
             // A book carrying a mod's data lists it under the mod's own name and description instead

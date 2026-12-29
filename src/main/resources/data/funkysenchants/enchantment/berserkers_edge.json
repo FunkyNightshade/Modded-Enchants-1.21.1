@@ -1,0 +1,23 @@
+{
+  "description": {
+    "translate": "enchantment.funkysenchants.berserkers_edge"
+  },
+  "supported_items": "#minecraft:enchantable/sharp_weapon",
+  "primary_items": "#minecraft:enchantable/sword",
+  "exclusive_set": ["minecraft:sharpness", "minecraft:smite", "minecraft:bane_of_arthropods", "minecraft:breach", "minecraft:density", "minecraft:impaling"],
+  "weight": 1,
+  "max_level": 5,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 5,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 1,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {}
+}
