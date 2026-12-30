@@ -40,12 +40,12 @@ have been tested:
 
 ## Modpacks
 
-Everything is configurable, and new mods, item mods, drops and guide pages can be added from data packs, resource
+Everything is configurable, and new mods (enchantments), custom item mods, drops, and guide pages can be added from data packs, resource
 packs or KubeJS. See the **[modpack integration guide](docs/modpack-integration/README.md)**, with a worked example
 pack.
 
 The main config is `config/funkysenchants-server.toml`. Change it in game with Configured, or edit the file with the game
-closed (a file edited while the game runs is reset).
+closed.
 
 ## Issues
 
