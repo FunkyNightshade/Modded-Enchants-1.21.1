@@ -41,8 +41,10 @@ public final class AvianFlightEffect {
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "avian_flight"));
     /** Ticks from a flap to its power stroke (the wings starting to swing front to back), for the sound. */
     public static final int STROKE_TICKS = 5;
-    /** Durability each flap's boost takes from the elytra. */
-    private static final int FLAP_DURABILITY = 10;
+    /** Durability each flap's boost takes from the elytra (config). */
+    private static int flapDurability() {
+        return FunkysConfig.TUNING_AVIAN_FLIGHT_FLAP_DURABILITY.get();
+    }
     /** Least time after a flap before the next, in ticks (3 seconds unless configured). */
     public static int cooldownTicks() {
         return Math.max(1, FunkysConfig.TUNING_AVIAN_FLIGHT_COOLDOWN.get());
@@ -100,7 +102,7 @@ public final class AvianFlightEffect {
         CoatingEffect.onFlap(player);
         // Each flap wears the elytra down, though never past its last point, as gliding never takes an elytra past it
         ItemStack elytra = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
-        int wear = Math.min(FLAP_DURABILITY, elytra.getMaxDamage() - 1 - elytra.getDamageValue());
+        int wear = Math.min(flapDurability(), elytra.getMaxDamage() - 1 - elytra.getDamageValue());
         if (elytra.isDamageableItem() && wear > 0) elytra.hurtAndBreak(wear, player, net.minecraft.world.entity.EquipmentSlot.CHEST);
         player.fallDistance = 0.0F;
         player.causeFoodExhaustion(EXHAUSTION);

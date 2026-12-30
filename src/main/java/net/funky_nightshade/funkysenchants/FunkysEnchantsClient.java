@@ -82,6 +82,12 @@ public class FunkysEnchantsClient {
                         var world = level != null ? level : Minecraft.getInstance().level;
                         return ModRarity.of(stack, world != null ? world.registryAccess() : null).modelValue();
                     }));
+            // While mods are enchanted books, a mod looks like one wherever it shows (the bench, an infuser, JEI, the
+            // guide); tab icons stay mods. See models/item/enchant_mod.json
+            event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
+                    FunkysEnchants.ENCHANT_MOD_ITEM.get(),
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "book"),
+                    (stack, level, entity, seed) -> ModBooks.looksLikeBook(stack) ? 1.0F : 0.0F));
             // A tainted mod shows its unveiled texture once its traits are generated; see models/item/tainted_mod.json
             event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
                     FunkysEnchants.TAINTED_MOD_ITEM.get(),

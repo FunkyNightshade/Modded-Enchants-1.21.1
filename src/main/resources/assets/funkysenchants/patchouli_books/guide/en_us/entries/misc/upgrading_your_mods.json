@@ -8,7 +8,7 @@
                   {
                       "type":  "funkysenchants:text_section",
                       "title":  "Upgrading Your Mods",
-                      "text":  "Since mods can easily be transferred from one item to another and drop when a tool breaks, upgrading the mods is more expensive. Instead of requiring two mods and combining them in an anvil, or getting enchantments from an enchantment table, mods are now upgraded using experience levels."
+                      "text":  "Since mods can easily be transferred from one item to another and drop when a tool breaks, upgrading them is more expensive. Instead of requiring two mods and combining them in an anvil, or getting enchantments from an enchantment table, mods are now upgraded using experience levels."
                   },
                   {
                       "type":  "patchouli:text",

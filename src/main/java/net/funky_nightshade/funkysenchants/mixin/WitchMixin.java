@@ -19,6 +19,7 @@ public abstract class WitchMixin {
     private void funkysenchants$throwCursingPotion(LivingEntity target, float distanceFactor, CallbackInfo callback) {
         Witch witch = (Witch) (Object) this;
         if (!(target instanceof Player) || witch.isDrinkingPotion()
+                || !net.funky_nightshade.funkysenchants.FunkysConfig.CURSING_ITEMS_ENABLED.get()
                 || witch.getRandom().nextFloat() >= net.funky_nightshade.funkysenchants.FunkysConfig.WITCH_CURSING_THROW_CHANCE.get()) return;
 
         Vec3 movement = target.getDeltaMovement();

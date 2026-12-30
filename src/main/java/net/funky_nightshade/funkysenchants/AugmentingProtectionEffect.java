@@ -23,8 +23,9 @@ import java.util.WeakHashMap;
 /**
  * Augmenting Protection (armor): every time the wearer is hurt by a type of damage they gain a stack against that
  * type, up to 9. A full set at level IV gives 80% at 9 stacks; each piece is a quarter of that and each level a
- * quarter of the piece, so one piece at level IV tops out at 20% and at level I at 5%. Each stack wears off 30 seconds after it was gained, and a hit
- * adds one if the last for that kind of damage came at least 3 seconds before. The stacks already built up apply to
+ * quarter of the piece, so one piece at level IV tops out at 20% and at level I at 5%. Each new stack sets that type's timer to 15 seconds; each time it
+ * runs out one stack goes and it starts over. A hit adds a stack if the last for that kind of damage came at least 3
+ * seconds before. The stacks already built up apply to
  * the hit before the new one is added. Taking a piece with it off loses every stack.
  * <p>
  * It adds on top of the armor's enchantment protection (tainted protection traits, as the Protection mods can't go
@@ -39,8 +40,10 @@ public final class AugmentingProtectionEffect {
     private static final int FULL_SET = 4, MAX_LEVEL = 4;
     private static final int MAX_STACKS = 9;
 
-    /** Per wearer, per damage group: when each live stack runs out (oldest first). */
+    /** Per wearer, per damage group: when each live stack runs out (soonest first), one timer's length apart. */
     private static final Map<LivingEntity, Map<String, Deque<Long>>> stacks = new WeakHashMap<>();
+    /** Per wearer, per damage group: when the last stack was gained, for the delay between stacks. */
+    private static final Map<LivingEntity, Map<String, Long>> lastAdded = new WeakHashMap<>();
 
     AugmentingProtectionEffect() {}
 
@@ -73,12 +76,19 @@ public final class AugmentingProtectionEffect {
                 event.setNewDamage(beforeEnchantments * (1.0F - total));
             }
         }
-        // Then this hit adds a stack, if the last one for this kind of damage came at least 3 seconds ago (at the cap,
-        // it replaces the oldest)
-        boolean ready = timers.isEmpty() || now - (timers.peekLast() - FunkysConfig.TUNING_AUGMENTING_PROTECTION_STACK_DURATION.get()) >= FunkysConfig.TUNING_AUGMENTING_PROTECTION_STACK_DELAY.get();
+        // Then this hit adds a stack, if the last one for this kind of damage came at least 3 seconds ago (at the cap it
+        // just restarts the timer). The timer goes back to the full duration, and each time it runs out one stack goes
+        // and it starts over: stack i (from 1) runs out i durations from now.
+        Map<String, Long> added = lastAdded.computeIfAbsent(wearer, w -> new HashMap<>());
+        Long last = added.get(type);
+        boolean ready = timers.isEmpty() || last == null || last > now
+                || now - last >= FunkysConfig.TUNING_AUGMENTING_PROTECTION_STACK_DELAY.get();
         if (ready) {
-            if (timers.size() >= MAX_STACKS) timers.pollFirst();
-            timers.addLast(now + FunkysConfig.TUNING_AUGMENTING_PROTECTION_STACK_DURATION.get());
+            added.put(type, now);
+            int count = Math.min(MAX_STACKS, timers.size() + 1);
+            long duration = Math.max(1, FunkysConfig.TUNING_AUGMENTING_PROTECTION_STACK_DURATION.get());
+            timers.clear();
+            for (int i = 1; i <= count; i++) timers.addLast(now + i * duration);
         }
     }
 
@@ -92,6 +102,7 @@ public final class AugmentingProtectionEffect {
         if (ModdedGear.netLevel(event.getFrom(), KEY) <= ModdedGear.netLevel(event.getTo(), KEY)) return;
         LivingEntity wearer = event.getEntity();
         stacks.remove(wearer);
+        lastAdded.remove(wearer);
         wearer.removeEffect(FunkysEnchants.AUGMENTING_PROTECTION_STACKS);
     }
 

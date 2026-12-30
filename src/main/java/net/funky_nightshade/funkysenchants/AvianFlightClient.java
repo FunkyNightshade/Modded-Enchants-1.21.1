@@ -37,6 +37,10 @@ public final class AvianFlightClient {
     /** Entity id to the tick count (its own) its wings started beating at. */
     private static final Map<Integer, Integer> BEATS = new HashMap<>();
     private static boolean jumpWasDown;
+    /** Whether the player was gliding last tick, to tell the flap that opens the wings from the rest. */
+    private static boolean wasFallFlying;
+    /** Whether the current wing beat opened the wings (the double jump off the ground): it ignores where they look. */
+    private static boolean openingBeat;
     /** The player's tick count from which they can flap again. */
     private static int nextFlap = Integer.MIN_VALUE / 2;
     /** The cooldown bar over the experience bar, in purple. */
@@ -52,6 +56,8 @@ public final class AvianFlightClient {
         if (player == null || minecraft.level == null) {
             BEATS.clear();
             jumpWasDown = false;
+            wasFallFlying = false;
+            openingBeat = false;
             return;
         }
         thrust(player);
@@ -63,9 +69,12 @@ public final class AvianFlightClient {
         // The press vanilla opens the wings with has run already this tick, so that press flaps too
         if (pressed && player.tickCount >= nextFlap && player.isFallFlying() && AvianFlightEffect.canFlap(player)) {
             nextFlap = player.tickCount + AvianFlightEffect.cooldownTicks();
+            // Gliding only since this tick: the double jump that opened the wings
+            openingBeat = !wasFallFlying;
             onWingBeat(player.getId());
             PacketDistributor.sendToServer(new AvianFlightEffect.FlapPayload());
         }
+        wasFallFlying = player.isFallFlying();
         BEATS.entrySet().removeIf(entry -> {
             Entity entity = minecraft.level.getEntity(entry.getKey());
             return entity == null || entity.tickCount - entry.getValue() > BEAT_TICKS;
@@ -100,8 +109,8 @@ public final class AvianFlightClient {
         if (start == null || !player.isFallFlying()) return;
         float progress = (player.tickCount - start) / BEAT_TICKS;
         if (progress < THRUST_FROM || progress > THRUST_TO) return;
-        // A firework pulls towards 1.5 blocks a tick; stronger wings pull harder and faster
-        double power = strength(player);
+        // A firework pulls towards 1.5 blocks a tick; stronger wings pull harder and faster, and climbing is harder
+        double power = strength(player) * (openingBeat ? 1.0 : angleStrength(player));
         Vec3 look = player.getLookAngle();
         Vec3 motion = player.getDeltaMovement();
         double pull = 0.1 * power, speed = 1.5 * power;
@@ -109,6 +118,17 @@ public final class AvianFlightClient {
                 look.x * pull + (look.x * speed - motion.x) * 0.5,
                 look.y * pull + (look.y * speed - motion.y) * 0.5,
                 look.z * pull + (look.z * speed - motion.z) * 0.5));
+    }
+
+    /**
+     * How strong a flap is for where the player looks: full looking level (or down), easing to the configured share
+     * looking straight up. Goes with the sine of the angle above level, so a shallow climb barely costs anything. The
+     * flap that opens the wings off the ground always has full strength.
+     */
+    private static double angleStrength(LocalPlayer player) {
+        double up = Math.max(0.0, player.getLookAngle().y);
+        double weakest = FunkysConfig.TUNING_AVIAN_FLIGHT_UPWARD_STRENGTH.get();
+        return 1.0 - (1.0 - weakest) * up;
     }
 
     /** How much stronger a flap is for the player's Strength effect: a quarter more per level (Strength II, half). */

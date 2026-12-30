@@ -8,7 +8,7 @@ import net.neoforged.neoforge.common.brewing.IBrewingRecipe;
 public class CursingSplashPotionRecipe implements IBrewingRecipe {
     @Override
     public boolean isInput(ItemStack input) {
-        return input.is(FunkysEnchants.CURSING_POTION_ITEM.get());
+        return FunkysConfig.CURSING_ITEMS_ENABLED.get() && input.is(FunkysEnchants.CURSING_POTION_ITEM.get());
     }
 
     @Override

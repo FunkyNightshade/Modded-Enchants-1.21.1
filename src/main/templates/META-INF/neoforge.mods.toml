@@ -46,7 +46,7 @@ displayName="${mod_name}" #mandatory
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Overhauling the enchantment system by creating a leveling system for tools, weapons, and armor, and encourage progression based acquisition of mods. These mods contain enchantments that can be applied to items.
+Overhaul to the enchantment system that converts enchantments into mods that can easily be added and removed from gear. Enchantment acquisition now encourages exploration of every aspect of the game. Many new unique and balanced enchantments to enhance gameplay. New gear upgrades are needed for end game builds. The new tainted mod system allows incompatible enchantments to be added together and vanilla caps to be bypassed. Curses are expanded upon with new curses and ways to get cursed. Significant experience can now be gained through normal gameplay, bypassing the need for mob farms.
 '''
 
 [[mixins]]
@@ -59,6 +59,10 @@ config="funkysenchants.jade.mixins.json"
 # Only does anything with Patchouli installed: old guide books from before the rename (its mixin is @Pseudo)
 [[mixins]]
 config="funkysenchants.patchouli.mixins.json"
+
+# Only does anything with Sapphic's Enchantments installed: drops its description lines that another mod already shows
+[[mixins]]
+config="funkysenchants.sapphic.mixins.json"
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
 #[[mixins]]

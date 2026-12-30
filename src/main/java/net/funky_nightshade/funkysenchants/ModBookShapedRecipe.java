@@ -16,7 +16,7 @@ import net.minecraft.world.item.crafting.ShapedRecipePattern;
 
 /**
  * A shaped recipe that makes a mod: with mods as enchanted books on, it makes that mod's book instead, so the mod item
- * never comes out of a crafting table. Written like a vanilla shaped recipe, with type funkysenchants:mod_shaped.
+ * never comes out of a crafting table. Mod books in the grid count as their mods, too. Written like a vanilla shaped recipe, with type funkysenchants:mod_shaped.
  */
 public class ModBookShapedRecipe extends ShapedRecipe {
     public static final MapCodec<ModBookShapedRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -56,6 +56,19 @@ public class ModBookShapedRecipe extends ShapedRecipe {
         super(group, category, pattern, result, showNotification);
         this.shape = pattern;
         this.made = result;
+    }
+
+    /** A book standing for a mod counts as that mod, as everywhere else mods go in, so recipes only list the mod item. */
+    @Override
+    public boolean matches(CraftingInput input, net.minecraft.world.level.Level level) {
+        return super.matches(asMods(input), level);
+    }
+
+    static CraftingInput asMods(CraftingInput input) {
+        if (!ModBooks.enabled()) return input;
+        java.util.List<ItemStack> items = new java.util.ArrayList<>(input.size());
+        for (int i = 0; i < input.size(); i++) items.add(ModBooks.asMod(input.getItem(i)));
+        return CraftingInput.of(input.width(), input.height(), items);
     }
 
     @Override

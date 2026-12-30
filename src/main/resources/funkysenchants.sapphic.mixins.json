@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "net.funky_nightshade.funkysenchants.mixin.sapphic",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "SapphicTooltipRegistryMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

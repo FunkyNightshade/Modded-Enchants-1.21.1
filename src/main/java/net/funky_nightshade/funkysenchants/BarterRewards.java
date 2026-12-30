@@ -45,7 +45,7 @@ final class BarterRewards {
             candidates.add(new Candidate(new ItemStack(FunkysEnchants.TAINTED_MOD_ITEM.get()), taintedWeight));
         }
         // Relics, each as likely as a single mod of its rarity
-        if (FunkysConfig.REMNANT_RELICS.get()) {
+        if (FunkysConfig.REMNANT_RELICS.get() && FunkysConfig.RELICS_ENABLED.get()) {
             addRelic(candidates, FunkysEnchants.COMMON_RELIC_ITEM.get(), FunkysConfig.REMNANT_COMMON_WEIGHT.get());
             addRelic(candidates, FunkysEnchants.EPIC_RELIC_ITEM.get(), FunkysConfig.REMNANT_EPIC_WEIGHT.get());
             addRelic(candidates, FunkysEnchants.LEGENDARY_RELIC_ITEM.get(), FunkysConfig.REMNANT_LEGENDARY_WEIGHT.get());

@@ -83,8 +83,10 @@ public class RelicMenu extends AbstractContainerMenu {
     // The server's note that the reward still has to be given (when revealed, or when the puzzle closes)
     private boolean owed;
 
-    /** How long a failed (timed out, or closed unsolved) relic can't be used again, in ticks. */
-    public static final int PENALTY_TICKS = 15 * 20;
+    /** How long a failed (timed out, or closed unsolved) relic can't be used again, in ticks (config). */
+    public static int penaltyTicks() {
+        return FunkysConfig.RELIC_FAILURE_LOCKOUT.get();
+    }
     private final Player player;
     // The relic it was opened from, for its cooldown after a failure
     private final Item relicItem;
@@ -99,7 +101,7 @@ public class RelicMenu extends AbstractContainerMenu {
     private final ContainerData stuck;
     // For each tile, the ticks of beam its cobwebs can still take before they burn away (0 for none)
     private final ContainerData webbed;
-    /** How long a beam takes to burn away a tile's cobwebs, in ticks. */
+    /** How long a beam takes to burn away a tile's cobwebs, in ticks (config). */
     public static final int WEB_BURN_TICKS = 20;
     /** How long a tile takes to turn on the screen, in ticks (half a second). */
     public static final int TURN_TICKS = 10;
@@ -417,7 +419,7 @@ public class RelicMenu extends AbstractContainerMenu {
     private void fail() {
         if (failed || cracked) return;
         failed = true;
-        player.getCooldowns().addCooldown(relicItem, PENALTY_TICKS);
+        player.getCooldowns().addCooldown(relicItem, penaltyTicks());
     }
 
     /** The reward's kind ({@link #REWARD_NONE} until the server has rolled it) and amount. */

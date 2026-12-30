@@ -291,7 +291,7 @@ public final class Remnant extends AbstractSkeleton {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         if (isBeingCaptured()) return InteractionResult.PASS;
-        if (held.is(FunkysEnchants.TRANSMUTER_CAGE_ITEM.get())) {
+        if (held.is(FunkysEnchants.TRANSMUTER_CAGE_ITEM.get()) && FunkysConfig.TRANSMUTER_ENABLED.get()) {
             // Held up like a drawn bow, cushion toward the remnant, while it's pulled in
             player.startUsingItem(hand);
             if (!level().isClientSide) capture(player, hand, held);
@@ -333,7 +333,7 @@ public final class Remnant extends AbstractSkeleton {
         if (level().isClientSide || isInvulnerableTo(source) || !(source.getEntity() instanceof Player)) {
             return super.hurt(source, amount);
         }
-        if (FunkysConfig.REMNANT_HIT_CURSING_POTION.get()) throwDownCursingPotion();
+        if (FunkysConfig.REMNANT_HIT_CURSING_POTION.get() && FunkysConfig.CURSING_ITEMS_ENABLED.get()) throwDownCursingPotion();
         vanish();
         return true;
     }

@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 
 /**
  * A creative tab of mods for each source of enchantments: one for vanilla's, one for this mod's (Mob Essence
- * included), one for each other mod that ships enchantments ("&lt;Mod&gt; Enchantments"), and one for any
+ * included), one for each other mod that ships enchantments (titled with the mod's name), and one for any
  * the rest add, such as data packs. Tabs are registered at startup, before enchantments are loaded, so the other
  * mods are found by the enchantment folders in their jars; a tab that ends up empty is hidden by the game.
  */
@@ -37,14 +37,17 @@ final class EnchantmentTabs {
         ResourceLocation previous = ResourceLocation.fromNamespaceAndPath(FUNKY, "example_tab");
 
         previous = tab("vanilla_enchantments", previous, Component.translatable("itemGroup.funkysenchants.vanilla_enchantments"),
-                () -> new ItemStack(net.minecraft.world.item.Items.ENCHANTED_BOOK), VANILLA::equals);
+                () -> new ItemStack(net.minecraft.world.item.Items.ENCHANTED_BOOK),
+                // While mods are books, vanilla's enchanted books are back in its own Ingredients tab, so this one
+                // is left empty, and an empty tab isn't shown
+                namespace -> VANILLA.equals(namespace) && !ModBooks.enabled());
         previous = tab("funkys_enchantments", previous, Component.translatable("itemGroup.funkysenchants.funkys_enchantments"),
                 EnchantmentTabs::cyclingIcon, FUNKY::equals);
         for (Map.Entry<String, String> mod : OTHER_MODS.entrySet()) {
             String namespace = mod.getKey();
             previous = tab("enchantments_" + namespace.replace('.', '_').replace('-', '_'), previous,
                     Component.translatableWithFallback("itemGroup.funkysenchants.enchantments." + namespace,
-                            mod.getValue() + " Enchantments"),
+                            mod.getValue()),
                     EnchantmentTabs::commonIcon, namespace::equals);
         }
         tab("other_enchantments", previous, Component.translatable("itemGroup.funkysenchants.other_enchantments"),

@@ -144,8 +144,16 @@ public class CursingPotionItem extends Item {
                 gear.getHoverName(), Enchantment.getFullname(curse, 1)), true);
     }
 
+    /** A Potion of Cursing (either kind) while they're switched off: it can't be drunk or thrown. */
+    public static InteractionResultHolder<ItemStack> switchedOff(Level level, Player player, InteractionHand hand) {
+        if (!level.isClientSide) player.displayClientMessage(
+                Component.translatable("item.funkysenchants.cursing_potion.disabled"), true);
+        return InteractionResultHolder.fail(player.getItemInHand(hand));
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (!net.funky_nightshade.funkysenchants.FunkysConfig.CURSING_ITEMS_ENABLED.get()) return switchedOff(level, player, hand);
         return ItemUtils.startUsingInstantly(level, player, hand);
     }
 

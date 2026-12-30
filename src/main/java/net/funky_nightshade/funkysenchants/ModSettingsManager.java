@@ -58,9 +58,9 @@ public class ModSettingsManager extends SimpleJsonResourceReloadListener {
 
 
     public static ModSettings get(ResourceKey<Enchantment> key) {
-        // No file: the same defaults a file that leaves every field out gets
-        ModSettings found = settings.getOrDefault(key, new ModSettings(key, 0, ModSettings.DEFAULT_DRAIN,
-                ModSettings.DEFAULT_DRAIN_PER_LEVEL, List.of(), List.of(), List.of()));
+        // No file (another mod's enchantment): the configured drain for other mods' enchantments
+        ModSettings found = settings.get(key);
+        if (found == null) found = FunkysConfig.otherModDefaults(key);
         // This mod's own mods (vanilla enchantments' included) take their drain from the config
         return FunkysConfig.withConfiguredDrain(found);
     }

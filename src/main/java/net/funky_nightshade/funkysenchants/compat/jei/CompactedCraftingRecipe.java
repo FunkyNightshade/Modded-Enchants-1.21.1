@@ -121,7 +121,10 @@ record CompactedCraftingRecipe(boolean shapeless, List<List<ItemStack>> grid, bo
         List<ItemStack> lookups = new ArrayList<>();
         for (int slot = 0; slot < 9; slot++) {
             List<ItemStack[]> perRecipe = new ArrayList<>();
-            for (List<Ingredient> g : grids) perRecipe.add(g.get(slot).getItems());
+            for (List<Ingredient> g : grids) {
+                perRecipe.add(java.util.Arrays.stream(g.get(slot).getItems())
+                        .map(stack -> ModBookCraftingExtension.shown(stack, registries)).toArray(ItemStack[]::new));
+            }
             if (perRecipe.stream().allMatch(items -> sameStacks(items, perRecipe.getFirst()))) {
                 grid.add(List.of(perRecipe.getFirst()));
                 continue;

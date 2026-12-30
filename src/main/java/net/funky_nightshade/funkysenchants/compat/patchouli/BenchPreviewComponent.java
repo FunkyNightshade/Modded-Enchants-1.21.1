@@ -30,10 +30,10 @@ import java.util.function.UnaryOperator;
 /**
  * The Modding Bench's screen in the guide, drawn as an undyed (red) bench draws it (its panel and gold frames, the ring
  * of mod slots, covered while it's empty, the points counter) without the inventory, and scaled down to fit a page. The state picks what's in it: "empty" (nothing
- * placed), "sword" (a diamond sword with Sharpness I and Mending), "reduced" (the same with a Drain Reducer used on
- * the Sharpness slot), "bound" (the same with a Curse of Vanishing chained into a bound slot) or "loot" (the sword as
+ * placed), "sword" (a diamond sword with Sharpness I), "reduced" (the same with a Drain Reducer used on
+ * the Sharpness slot), "bound" (the sword with Sharpness I and Mending, and a Curse of Vanishing chained into a bound slot) or "loot" (the sword as
  * found in the world, both its mods bound) or "tainted" (a diamond chestplate with Protection I and a tainted mod
- * giving it Fire Protection II, which Protection would otherwise rule out, and a Curse of Binding). Named by class in the bench_preview template, so only Patchouli ever loads it.
+ * giving it Fire Protection II, which Protection would otherwise rule out, and a Curse of Binding, with a drain reducer on the Protection slot so it fits). Named by class in the bench_preview template, so only Patchouli ever loads it.
  */
 public class BenchPreviewComponent implements ICustomComponent {
     private static final ResourceLocation BG =
@@ -98,15 +98,24 @@ public class BenchPreviewComponent implements ICustomComponent {
                     List.of(new net.funky_nightshade.funkysenchants.TaintedMod.Trait(Enchantments.BINDING_CURSE, 1)),
                     java.util.Optional.empty()));
             mods.add(tainted);
+            // A drain reducer on the Protection slot (14 down to 7) keeps it within the 20 points
+            reducedSlot = 0;
+            ModPointSystem.setSlotReductions(gear, 0, 1);
             return;
         }
         gear = new ItemStack(Items.DIAMOND_SWORD);
-        // "upgraded": the same sword after a capacity upgrade in the smithing table
-        if (shownState.equals("upgraded")) gear.set(FunkysEnchants.MOD_POINT_CAPACITY.get(), 40);
+        // "upgraded": the same sword after a capacity upgrade in the smithing table; the bound-slot pages show it
+        // upgraded too
+        if (shownState.equals("upgraded") || shownState.equals("bound") || shownState.equals("loot")) {
+            gear.set(FunkysEnchants.MOD_POINT_CAPACITY.get(), 40);
+        }
         ItemEnchantments.Mutable list = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
-        List<ResourceKey<Enchantment>> keys = shownState.equals("bound")
-                ? List.of(Enchantments.SHARPNESS, Enchantments.MENDING, Enchantments.VANISHING_CURSE)
-                : List.of(Enchantments.SHARPNESS, Enchantments.MENDING);
+        // "sword" and "reduced" show Sharpness alone; the rest add Mending (and "bound" a Curse of Vanishing)
+        List<ResourceKey<Enchantment>> keys = switch (shownState) {
+            case "sword", "reduced" -> List.of(Enchantments.SHARPNESS);
+            case "bound" -> List.of(Enchantments.SHARPNESS, Enchantments.MENDING, Enchantments.VANISHING_CURSE);
+            default -> List.of(Enchantments.SHARPNESS, Enchantments.MENDING);
+        };
         for (ResourceKey<Enchantment> key : keys) {
             enchantments.get(key).ifPresent(holder -> list.set(holder, 1));
             mods.add(ModdedGear.modFor(key, 1));

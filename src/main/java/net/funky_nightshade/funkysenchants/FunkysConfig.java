@@ -46,6 +46,21 @@ public final class FunkysConfig {
         if (event.getConfig().getSpec() != spec) return;
         if (!(event instanceof ModConfigEvent.Unloading) && loaded()) addNewBuiltInDrops();
         version++;
+        refreshCreativeTabs();
+    }
+
+    /**
+     * The creative tabs are filled once and kept until something they depend on changes; a mod switched on or off is
+     * one of those, so they're filled again the next time the inventory opens.
+     */
+    private static void refreshCreativeTabs() {
+        try {
+            java.lang.reflect.Field cached = net.minecraft.world.item.CreativeModeTabs.class.getDeclaredField("CACHED_PARAMETERS");
+            cached.setAccessible(true);
+            cached.set(null, null);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // Left as they are: they still catch up the next time they're rebuilt
+        }
     }
 
     /**
@@ -201,8 +216,19 @@ public final class FunkysConfig {
 
     // ---------------------------------------------------------------- builders
 
+    /** The sections gathered under the "Mods" category, so the mods' own settings sit together. */
+    private static final java.util.Set<String> MOD_SECTIONS =
+            java.util.Set.of("mod_drain", "drops", "mob_essences", "card_descriptions", "rarity", "tuning", "tainted");
+
+    /**
+     * A setting's place in the config. The mods' sections go under "mods": the on/off switches as "mods.on_off", the
+     * rest by their own names ("tuning.x" is "mods.tuning.x").
+     */
     private static List<String> path(String dotted) {
-        return Arrays.asList(dotted.split("\\."));
+        List<String> path = new java.util.ArrayList<>(Arrays.asList(dotted.split("\\.")));
+        if (path.get(0).equals("mods")) path.add(1, "on_off");
+        else if (MOD_SECTIONS.contains(path.get(0))) path.add(0, "mods");
+        return path;
     }
 
     /** "drops.x.chance" with a toggle puts "drops.x.enabled" beside it. */
@@ -304,9 +330,18 @@ public final class FunkysConfig {
                     "Whether this mod exists. Switched off, it never drops or appears in any pool, can't be installed, "
                             + "and gear that already has it acts as if it didn't (it comes back if switched on again)"));
         }
+        // Other mods' enchantments, each in a section named after its mod
+        OtherModEnchantments.all().forEach((namespace, ids) -> {
+            for (ResourceLocation id : ids) {
+                if (MOD_ENABLED.containsKey(id)) continue;
+                MOD_ENABLED.put(id, b("mods." + namespace + "." + OtherModEnchantments.configKey(id), true,
+                        "Whether this mod exists. Switched off, it never drops or appears in any pool, can't be "
+                                + "installed, and gear that already has it acts as if it didn't (it comes back if switched on again)"));
+            }
+        });
     }
 
-    /** Whether a mod is switched on. Other mods' enchantments, which have no switch, always are. */
+    /** Whether a mod is switched on. An enchantment with no switch (one added after the game started) always is. */
     public static boolean isModEnabled(ResourceLocation enchantment) {
         B enabled = MOD_ENABLED.get(enchantment);
         return enabled == null || enabled.get();
@@ -392,9 +427,38 @@ public final class FunkysConfig {
                     i(section + ".per_level", Integer.parseInt(defaults[1]), 0, 1000,
                             "Mod points each level after the first adds", false, 0)));
         }
+        // Other mods' enchantments, each in a section named after its mod: 12, and 2 a level, or a curse's 5
+        OtherModEnchantments.all().forEach((namespace, ids) -> {
+            for (ResourceLocation id : ids) {
+                if (MOD_DRAIN.containsKey(id)) continue;
+                boolean curse = OtherModEnchantments.isCurse(id);
+                String section = "mod_drain." + namespace + "." + OtherModEnchantments.configKey(id);
+                MOD_DRAIN.put(id, new Drain(
+                        i(section + ".base", curse ? 5 : 12, 0, 1000, "Mod points the mod drains at level I", false, 0),
+                        i(section + ".per_level", curse ? 0 : 2, 0, 1000,
+                                "Mod points each level after the first adds", false, 0)));
+            }
+        });
     }
 
-    /** A mod's settings with its configured drain; other mods' enchantments keep their data file's. */
+    /** The drain of another mod's enchantment with no enchant_mods file of its own (a data pack's file wins). */
+    private static final Drain OTHER_MODS_DRAIN = new Drain(
+            i("mod_drain.other_mods.base", 12, 0, 1000,
+                    "Mod points drained at level I by an enchantment with no entry of its own above (one a data pack adds), unless the data pack gives it a drain (its curses drain 5, like the built-in ones)", false, 0),
+            i("mod_drain.other_mods.per_level", 2, 0, 1000,
+                    "Mod points each level after the first adds, for an enchantment with no entry of its own above", false, 0));
+
+    /** Settings for an enchantment with no enchant_mods file: the other-mods drain, or a curse's 5 like the built-in ones. */
+    static ModSettings otherModDefaults(ResourceKey<Enchantment> key) {
+        if (net.funky_nightshade.funkysenchants.block.entity.ModdedGear.isCurse(key)) {
+            return new ModSettings(key, 0, 5, 0, List.of(), List.of(), List.of());
+        }
+        int base = loaded() ? OTHER_MODS_DRAIN.base().get() : 12;
+        int perLevel = loaded() ? OTHER_MODS_DRAIN.perLevel().get() : 2;
+        return new ModSettings(key, 0, base, perLevel, List.of(), List.of(), List.of());
+    }
+
+    /** A mod's settings with its configured drain; an enchantment with no entry (one a data pack adds) keeps its data file's. */
     static ModSettings withConfiguredDrain(ModSettings settings) {
         Drain drain = MOD_DRAIN.get(settings.enchantment().location());
         if (drain == null) return settings;
@@ -539,6 +603,7 @@ public final class FunkysConfig {
     public static final B GRINDSTONE_KEEPS_BOUND_MODS = b("gear.grindstone_keeps_bound_mods", true,
             "Whether the grindstone leaves bound slots alone. Off, it grinds off bound mods too (except curses, as in "
                     + "vanilla) and unbinds their slots");
+    public static final B TRANSMUTER_ENABLED = b("tainted_transmuter.enabled", true, "Whether the Tainted Transmuter exists. Switched off, it's left out of the creative menu and JEI, and one can't be placed or used");
     public static final I GRIND_XP_MIN_COMMON = i("tainted_transmuter.grind_experience.common.min", 10, 0, 100000, "Fewest experience points a tainted transmuter gives for grinding a common mod", false, 0);
     public static final I GRIND_XP_MAX_COMMON = i("tainted_transmuter.grind_experience.common.max", 15, 0, 100000, "Most experience points grinding a common mod gives", false, 0);
     public static final I GRIND_XP_MIN_EPIC = i("tainted_transmuter.grind_experience.epic.min", 20, 0, 100000, "Fewest experience points grinding an epic mod gives", false, 0);
@@ -586,6 +651,7 @@ public final class FunkysConfig {
 
     // ---------------------------------------------------------------- mod infuser
 
+    public static final B INFUSER_ENABLED = b("mod_infuser.enabled", true, "Whether the Mod Infuser exists. Switched off, it's left out of the creative menu and JEI, and one can't be placed or used");
     public static final B INFUSER_COST_IN_POINTS = b("mod_infuser.cost_in_experience_points", false,
             "Whether raising a mod a level at a Mod Infuser costs experience points instead of levels. Points cost the "
                     + "same whatever level the player is at; levels cost more points the higher the player is");
@@ -661,6 +727,8 @@ public final class FunkysConfig {
 
     // ---------------------------------------------------------------- cursing
 
+    public static final B CURSING_ITEMS_ENABLED = b("cursing.potions_and_arrows", true, "Whether Potions of Cursing, Splash Potions of Cursing and Cursing Arrows exist. Switched off, they're left out of the creative menu and JEI, witches and Remnants don't throw or drop them, none turn up in loot or can be brewed, a potion can't be drunk or thrown, and an arrow hits like a plain one");
+
     public static final F WITCH_CURSING_THROW_CHANCE = f("cursing.witch_potion_throws.chance", 0.10, 0, 1,
             "Chance a witch attacking a player throws a Potion of Cursing instead", true);
     public static final B REMNANT_HIT_CURSING_POTION = b("cursing.remnant.hit_throws_potion", true,
@@ -706,6 +774,8 @@ public final class FunkysConfig {
             "At night (and in the dark), the share of the normal monster spawner's Remnant spawns that are let through", true);
 
     // ---------------------------------------------------------------- the tainted mod pool
+
+    public static final B TAINTED_ENABLED = b("tainted.enabled", true, "Whether tainted mods exist. Switched off, none drop or turn up anywhere (the dragon, loot, Remnants, wandering traders), they're left out of the creative menu and JEI, and none can be installed; ones already installed keep working");
 
     public static final L<TaintedModSettings.Target> TAINTED_TARGETS = list("tainted.targets",
             TaintedPoolDefaults.TARGETS,
@@ -786,8 +856,8 @@ public final class FunkysConfig {
     public static final F DROPS_TAINTED_ENDER_DRAGON_SECOND_CHANCE = f("drops.tainted.ender_dragon.second_chance", 0.5, 0, 1, "For each player at the fight, chance of a second tainted mod", false);
     public static final F DROPS_TAINTED_ENDER_DRAGON_THIRD_CHANCE = f("drops.tainted.ender_dragon.third_chance", 0.05, 0, 1, "For each player at the fight, chance of a third tainted mod", false);
     public static final D DROPS_TAINTED_ENDER_DRAGON_FIGHT_RANGE = d("drops.tainted.ender_dragon.fight_range", 192, 0, 4096, "How near the dragon a player must be when it dies to get rolls", false);
-    public static final F CURSING_LOOT_GEAR_CHANCE = f("cursing.loot_gear.chance", 0.5, 0, 1, "Chance unenchanted gear found in loot arrives with a curse mod bound into it", true);
-    public static final F CURSING_ENCHANTED_LOOT_GEAR_CHANCE = f("cursing.loot_gear.enchanted_chance", 0.5, 0, 1, "Chance enchanted gear found in loot arrives with a curse mod bound into it", true);
+    public static final F CURSING_LOOT_GEAR_CHANCE = f("cursing.loot_gear.chance", 0.25, 0, 1, "Chance unenchanted gear found in loot arrives with a curse mod bound into it", true);
+    public static final F CURSING_ENCHANTED_LOOT_GEAR_CHANCE = f("cursing.loot_gear.enchanted_chance", 0.25, 0, 1, "Chance enchanted gear found in loot arrives with a curse mod bound into it", true);
     public static final F CURSING_LOOT_GEAR_SECOND_CURSE_CHANCE = f("cursing.loot_gear.second_curse_chance", 0.05, 0, 1, "Of cursed loot gear, the chance of a second curse", false);
     public static final F CURSING_DRAGON_FIREBALLS_CHANCE = f("cursing.dragon_fireballs.chance", 0.3, 0, 1, "Chance an Ender Dragon fireball is a cursed one, which curses what it splashes", true);
     public static final F CURSING_WITCH_POTION_DROPS_CHANCE = f("cursing.witch_potion_drops.chance", 0.1, 0, 1, "Chance a witch drops a Potion of Cursing", true);
@@ -795,10 +865,15 @@ public final class FunkysConfig {
     public static final I TUNING_ANIMAL_HUSBANDRY_TAMING_ROLLS = i("tuning.animal_husbandry.taming_rolls", 3, 0, 2147483647, "Tries each taming attempt gets", false, 0);
     public static final D TUNING_ANIMAL_HUSBANDRY_RADIUS = d("tuning.animal_husbandry.radius", 16, 0, 4096, "Radius around you animals are affected in", false);
     public static final F TUNING_AUGMENTING_PROTECTION_MAX_TOTAL_REDUCTION = f("tuning.augmenting_protection.max_total_reduction", 0.9, 0, 1, "Most damage it can take off, with everything else counted (0.9 = 90%)", false);
-    public static final I TUNING_AUGMENTING_PROTECTION_STACK_DURATION = ticks("tuning.augmenting_protection.stack_duration", 600, "How long a stack lasts");
+    public static final I TUNING_AUGMENTING_PROTECTION_STACK_DURATION = ticks("tuning.augmenting_protection.stack_duration", 300, "Time until a stack is lost: each new stack restarts it, and each time it runs out one stack goes and it starts again");
     public static final I TUNING_AUGMENTING_PROTECTION_STACK_DELAY = ticks("tuning.augmenting_protection.stack_delay", 60, "Least time between gaining stacks");
     public static final I TUNING_AVIAN_FLIGHT_COOLDOWN = ticks("tuning.avian_flight.cooldown", 60, "Least time between flaps");
+    public static final F TUNING_AVIAN_FLIGHT_UPWARD_STRENGTH = f("tuning.avian_flight.upward_strength", 0.25, 0, 1, "How strong a flap is while looking straight up, next to a level one (0.25 = a quarter); it eases from full strength at level to this", false);
+    public static final I TUNING_AVIAN_FLIGHT_FLAP_DURABILITY = i("tuning.avian_flight.flap_durability", 10, 0, 100000, "Durability each flap takes from the elytra (never past its last point)", false, 0);
     public static final F TUNING_BACKSTABBER_BONUS_PER_LEVEL = f("tuning.backstabber.bonus_per_level", 0.05, 0, 100000, "Damage bonus per level from behind (0.05 = +5%)", false);
+    public static final I TUNING_BERSERKERS_EDGE_STACK_DURATION = ticks("tuning.berserkers_edge.stack_duration", 300, "Time until a stack is lost: each new stack restarts it, and each time it runs out one stack goes and it starts again");
+    public static final I TUNING_LUCKY_LURE_STACK_DURATION = ticks("tuning.lucky_lure.stack_duration", 600, "Time until a stack is lost: each new stack restarts it, and each time it runs out one stack goes and it starts again");
+    public static final I TUNING_SCALING_EFFICIENCY_STACK_DURATION = ticks("tuning.scaling_efficiency.stack_duration", 300, "Time until a stack is lost: each new stack restarts it, and each time it runs out one stack goes (streak stacks first) and it starts again");
     public static final D TUNING_CONSCRIPTION_GUARD_RADIUS = d("tuning.conscription.guard_radius", 16, 0, 4096, "Radius conscripts guard you in", false);
     public static final I TUNING_CONSCRIPTION_REEQUIP_DELAY = ticks("tuning.conscription.reequip_delay", 200, "How long a conscript won't pick back up gear it just swapped out");
     public static final D TUNING_CONSCRIPTION_FOLLOW_DISTANCE = d("tuning.conscription.follow_distance", 5, 0, 64, "How far away you get before a following conscript sets off after you", false);
@@ -976,9 +1051,11 @@ public final class FunkysConfig {
     public static final F TUNING_WOLF_ARMOR_PROTECTION_PER_LEVEL = f("tuning.wolf_armor.protection_per_level", 0.04, 0, 100000, "Protection per level", false);
 
     // Relics: the beam puzzles
+    public static final B RELICS_ENABLED = b("relics.enabled", true, "Whether relics exist. Switched off, none turn up in chests, brushed blocks, vaults or the illager basement, Remnants and wandering traders don't offer them, and ones already found can't be opened");
     public static final I RELIC_TIMER_COMMON = ticks("relics.timer.common", 300, "Time to solve a common relic (3x3, one beam)");
     public static final I RELIC_TIMER_EPIC = ticks("relics.timer.epic", 600, "Time to solve an epic relic (4x4, two beams)");
     public static final I RELIC_TIMER_LEGENDARY = ticks("relics.timer.legendary", 1000, "Time to solve a legendary relic (5x5, three beams)");
+    public static final I RELIC_FAILURE_LOCKOUT = ticks("relics.failure_lockout", 300, "How long a relic can't be used again after failing (timing out, or closing it unsolved)");
     public static final B RELIC_CURSES_ALLOWED = b("relics.curses.allowed", true, "Whether a solved relic can curse a piece of gear instead of giving its reward");
     public static final F RELIC_CURSE_CHANCE = f("relics.curses.chance", 0.075, 0, 1, "Chance a solved relic curses instead of rewarding", false);
     private static final String RELIC_LOOT_COMMENT = " can hold instead of experience, each checked in turn (the first that "

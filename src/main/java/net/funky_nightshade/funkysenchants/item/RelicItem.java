@@ -39,10 +39,21 @@ public class RelicItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        // Relics switched off: it stays shut
+        if (!net.funky_nightshade.funkysenchants.FunkysConfig.RELICS_ENABLED.get()) {
+            if (!level.isClientSide) player.displayClientMessage(
+                    net.minecraft.network.chat.Component.translatable("item.funkysenchants.relic.disabled"), true);
+            return InteractionResultHolder.fail(stack);
+        }
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
             // A fresh puzzle every time it's opened
             RelicPuzzle opened = RelicPuzzle.generate(level.getRandom(), size, beams);
             stack.set(FunkysEnchants.RELIC_PUZZLE.get(), opened);
+            // Opening it: an ender chest's lid and a vault waking, low
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    net.minecraft.sounds.SoundEvents.ENDER_CHEST_OPEN, net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 1.0F);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    net.minecraft.sounds.SoundEvents.VAULT_ACTIVATE, net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 0.5F);
             serverPlayer.openMenu(new SimpleMenuProvider(
                             (id, inventory, p) -> new RelicMenu(id, inventory, opened, hand), stack.getHoverName()),
                     buf -> {

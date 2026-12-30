@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Taking damage from any source increases your resistance to that damage type|A full set at level IV gives up to 80% damage reduction per type",
+      "text": "Taking damage from any source increases your resistance to that damage type|Each stack resets the timer to 15 seconds; when it runs out, one stack goes|A full set at level IV gives up to 80% damage reduction per type",
       "items": ""
     },
     {

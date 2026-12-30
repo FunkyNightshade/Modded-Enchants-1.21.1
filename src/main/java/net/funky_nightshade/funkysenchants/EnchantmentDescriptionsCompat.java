@@ -33,6 +33,19 @@ public final class EnchantmentDescriptionsCompat {
 
     EnchantmentDescriptionsCompat() {}
 
+    /**
+     * Whether Enchantment Descriptions is installed and describes the enchantments on this item (its own settings decide,
+     * such as books only), so another mod's descriptions of them can give way to it.
+     */
+    public static boolean describes(ItemStack stack) {
+        if (!available()) return false;
+        try {
+            return (boolean) canDisplay.invoke(instance, stack);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
+    }
+
     private static boolean available() {
         if (!looked) {
             looked = true;

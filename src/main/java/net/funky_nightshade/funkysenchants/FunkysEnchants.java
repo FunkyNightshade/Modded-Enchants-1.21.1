@@ -339,6 +339,8 @@ public class FunkysEnchants {
             TRANSMUTER_DYE = RECIPE_SERIALIZERS.register("transmuter_dye", () -> TransmuterDyeRecipe.SERIALIZER);
     public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<ModBookShapedRecipe>>
             MOD_SHAPED = RECIPE_SERIALIZERS.register("mod_shaped", () -> ModBookShapedRecipe.SERIALIZER);
+    public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<ModBookShapelessRecipe>>
+            MOD_SHAPELESS = RECIPE_SERIALIZERS.register("mod_shapeless", () -> ModBookShapelessRecipe.SERIALIZER);
 
     // Has no behavior of its own: DeteriorationEffect blocks the healing and the client turns the hearts black
     public static final DeferredHolder<MobEffect, SepsisMobEffect> SEPSIS =
@@ -469,22 +471,25 @@ public class FunkysEnchants {
             .icon(() -> MOD_POINT_UPGRADE_ITEM.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 output.accept(MODDING_BENCH_ITEM.get());
-                output.accept(MOD_INFUSER_ITEM.get());
-                output.accept(TRANSMUTER_CAGE_ITEM.get());
-                output.accept(TAINTED_TRANSMUTER_ITEM.get());
-                output.accept(TAINTED_MOD_ITEM.get());
+                if (FunkysConfig.INFUSER_ENABLED.get()) output.accept(MOD_INFUSER_ITEM.get());
+                if (FunkysConfig.TRANSMUTER_ENABLED.get()) output.accept(TRANSMUTER_CAGE_ITEM.get());
+                if (FunkysConfig.TRANSMUTER_ENABLED.get()) output.accept(TAINTED_TRANSMUTER_ITEM.get());
+                if (FunkysConfig.TAINTED_ENABLED.get()) output.accept(TAINTED_MOD_ITEM.get());
                 output.accept(MOD_POINT_UPGRADE_ITEM.get());
                 output.accept(DRAIN_REDUCER_ITEM.get());
                 output.accept(UNBINDING_COMPOUND_ITEM.get());
                 output.accept(BOUND_CIPHER_ITEM.get());
                 output.accept(NETHER_STAR_SHARD_ITEM.get());
                 output.accept(CAPACITY_AUGMENT_ITEM.get());
-                output.accept(COMMON_RELIC_ITEM.get());
-                output.accept(EPIC_RELIC_ITEM.get());
-                output.accept(LEGENDARY_RELIC_ITEM.get());
-                output.accept(DIAMOND_LENS_ITEM.get());
-                output.accept(AMETHYST_LENS_ITEM.get());
-                output.accept(EMERALD_LENS_ITEM.get());
+                // Relics switched off: neither they nor the lenses set in them are listed
+                if (FunkysConfig.RELICS_ENABLED.get()) {
+                    output.accept(COMMON_RELIC_ITEM.get());
+                    output.accept(EPIC_RELIC_ITEM.get());
+                    output.accept(LEGENDARY_RELIC_ITEM.get());
+                    output.accept(DIAMOND_LENS_ITEM.get());
+                    output.accept(AMETHYST_LENS_ITEM.get());
+                    output.accept(EMERALD_LENS_ITEM.get());
+                }
                 // The mods themselves have their own tabs, one per source of enchantments (see EnchantmentTabs)
             }).build());
 
@@ -492,9 +497,11 @@ public class FunkysEnchants {
     public static List<ItemStack> allMods(HolderLookup.Provider registries) {
         List<ItemStack> mods = new ArrayList<>();
         // Like the tainted mod, a single blank entry: it captures its creature when used to kill one
-        mods.add(MobEssence.createBlank());
+        if (FunkysConfig.isModEnabled(MobEssence.ENCHANTMENT)) mods.add(MobEssence.createBlank());
         registries.lookupOrThrow(Registries.ENCHANTMENT).listElements().forEach(holder -> {
             if (holder.key().equals(MobEssence.ENCHANTMENT)) return;
+            // A switched-off mod doesn't exist: not in the creative tabs or JEI either
+            if (!FunkysConfig.isModEnabled(holder.key())) return;
             ItemStack stack = new ItemStack(ENCHANT_MOD_ITEM.get());
             stack.set(ENCHANT_MOD.get(), new EnchantMod(holder.key(), 1));
             mods.add(stack);
@@ -707,12 +714,14 @@ public class FunkysEnchants {
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         // Vanilla's potions are the last entries in this tab, so these land right after them
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
-            event.accept(CURSING_POTION_ITEM);
-            event.accept(CURSING_SPLASH_POTION_ITEM);
+            if (FunkysConfig.CURSING_ITEMS_ENABLED.get()) {
+                event.accept(CURSING_POTION_ITEM);
+                event.accept(CURSING_SPLASH_POTION_ITEM);
+            }
         }
         // Vanilla's tipped arrows are the last entries in this tab, so this lands right after them
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
-            event.accept(CURSING_ARROW_ITEM);
+            if (FunkysConfig.CURSING_ITEMS_ENABLED.get()) event.accept(CURSING_ARROW_ITEM);
         }
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(REMNANT_SPAWN_EGG);
@@ -771,6 +780,26 @@ public class FunkysEnchants {
         if (!FunkysConfig.ENCHANTING_TABLE_ENABLED.get() && event.getPlacedBlock().is(Blocks.ENCHANTING_TABLE)) {
             event.setCanceled(true);
         }
+    }
+
+    /** Whether this block is one switched off in the config: the Mod Infuser or the Tainted Transmuter. */
+    private static boolean isSwitchedOff(net.minecraft.world.level.block.state.BlockState state) {
+        return !FunkysConfig.INFUSER_ENABLED.get() && state.is(MOD_INFUSER_BLOCK.get())
+                || !FunkysConfig.TRANSMUTER_ENABLED.get() && state.is(TAINTED_TRANSMUTER_BLOCK.get());
+    }
+
+    // A switched-off Mod Infuser or Tainted Transmuter can't be used or placed, like a switched-off enchanting table
+    @SubscribeEvent
+    public void onSwitchedOffBlockUse(PlayerInteractEvent.RightClickBlock event) {
+        if (isSwitchedOff(event.getLevel().getBlockState(event.getPos()))) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
+        }
+    }
+
+    @SubscribeEvent
+    public void onSwitchedOffBlockPlace(BlockEvent.EntityPlaceEvent event) {
+        if (isSwitchedOff(event.getPlacedBlock())) event.setCanceled(true);
     }
 
     /** What an enchanting table puts on gear is installed as mods straight away, bound if the config says so. */
@@ -942,6 +971,8 @@ public class FunkysEnchants {
     }
 
     public static java.util.Optional<TaintedMod> generateTaintedMod(net.minecraft.core.RegistryAccess registryAccess) {
+        // Tainted mods switched off: none can be made, so none drop, are bartered or revealed
+        if (!FunkysConfig.TAINTED_ENABLED.get()) return java.util.Optional.empty();
         return TaintedModSettingsManager.generate(registryAccess);
     }
 

@@ -55,7 +55,7 @@ public class EnchantModItem extends Item {
     public boolean isFoil(ItemStack stack) {
         ModRarity rarity = ModRarity.of(stack, null);
         return rarity == ModRarity.EPIC || rarity == ModRarity.LEGENDARY || rarity == ModRarity.CURSE
-                || super.isFoil(stack);
+                || net.funky_nightshade.funkysenchants.ModBooks.looksLikeBook(stack) || super.isFoil(stack);
     }
 
     @Override

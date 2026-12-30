@@ -37,6 +37,12 @@ public final class ModBooks {
         return FunkysConfig.MODS_AS_ENCHANTED_BOOKS.get();
     }
 
+    /** Whether a mod item is drawn as an enchanted book: any real mod while mods are books (tab icons stay mods). */
+    public static boolean looksLikeBook(ItemStack stack) {
+        return enabled() && stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get())
+                && (stack.has(FunkysEnchants.ENCHANT_MOD.get()) || stack.has(FunkysEnchants.MOB_ESSENCE.get()));
+    }
+
     /**
      * While mods are books, an enchanted book that stands for a mod: one holding exactly one enchantment (a plain
      * book, like vanilla's), or a book carrying a mod's own data (see {@link #asBook}).

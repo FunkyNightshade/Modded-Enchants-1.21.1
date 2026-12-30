@@ -39,7 +39,10 @@ public final class ScalingEfficiencyEffect {
     private static final ResourceLocation MODIFIER_ID =
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "scaling_efficiency");
     static final int MAX_LEVEL = 5;
-    static final int STACK_TICKS = 15 * 20;
+    /** How long until a stack goes, in ticks (config; at least a tick). */
+    static int stackTicks() {
+        return Math.max(1, FunkysConfig.TUNING_SCALING_EFFICIENCY_STACK_DURATION.get());
+    }
 
     /** One player's stacks: the block the streak is on, how many streak and ore stacks, and when the next one goes. */
     static final class Stacks {
@@ -53,7 +56,7 @@ public final class ScalingEfficiencyEffect {
             while (count() > 0 && nextDrop <= now) {
                 if (streak > 0) streak--;
                 else ores--;
-                nextDrop += STACK_TICKS;
+                nextDrop += stackTicks();
             }
         }
 
@@ -63,7 +66,7 @@ public final class ScalingEfficiencyEffect {
 
         /** When the last stack runs out, if no more are added. */
         long lastEnds() {
-            return count() == 0 ? 0 : nextDrop + (long) (count() - 1) * STACK_TICKS;
+            return count() == 0 ? 0 : nextDrop + (long) (count() - 1) * stackTicks();
         }
     }
 
@@ -115,7 +118,7 @@ public final class ScalingEfficiencyEffect {
             if (mine.streak > 0) mine.streak--;
             else mine.ores--;
         }
-        mine.nextDrop = now + STACK_TICKS;
+        mine.nextDrop = now + stackTicks();
         update(player);
     }
 

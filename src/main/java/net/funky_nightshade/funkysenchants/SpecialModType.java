@@ -83,8 +83,14 @@ public enum SpecialModType {
         return Math.min(base + Math.max(0, level), maxLevel + base);
     }
 
+    /** How long until a stack goes, in ticks: from the config for each, at least a tick. */
     public int durationTicks() {
-        return durationTicks;
+        int configured = switch (this) {
+            case COMBAT_SHARPENING -> FunkysConfig.TUNING_BERSERKERS_EDGE_STACK_DURATION.get();
+            case LUCKY_LURE -> FunkysConfig.TUNING_LUCKY_LURE_STACK_DURATION.get();
+            default -> durationTicks;
+        };
+        return Math.max(1, configured);
     }
 
     public boolean isTimed() {

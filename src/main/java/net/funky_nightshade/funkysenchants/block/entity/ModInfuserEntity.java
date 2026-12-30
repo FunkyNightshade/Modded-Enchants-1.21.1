@@ -456,6 +456,8 @@ public class ModInfuserEntity extends InfuserBaseEntity {
     // ---- fetching (server side) ----
 
     public static void serverTickAllay(Level level, BlockPos pos, BlockState state, ModInfuserEntity infuser) {
+        // Switched off: its allay does nothing and nothing infuses
+        if (!net.funky_nightshade.funkysenchants.FunkysConfig.INFUSER_ENABLED.get()) return;
         infuser.tickTether(level, pos);
         infuser.tickWeakeningClouds(level);
         infuser.tickStruggle(level);

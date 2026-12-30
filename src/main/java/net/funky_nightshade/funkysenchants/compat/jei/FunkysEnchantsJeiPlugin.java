@@ -70,11 +70,49 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
     @Override
     public void registerVanillaCategoryExtensions(IVanillaCategoryExtensionRegistration registration) {
         registration.getCraftingCategory().addExtension(CompactedCraftingRecipe.class, CompactedCraftingRecipe.EXTENSION);
+        // Mod books in place of mod items while mods are books
+        registration.getCraftingCategory().addExtension(net.funky_nightshade.funkysenchants.ModBookShapedRecipe.class,
+                new ModBookCraftingExtension<>());
+        registration.getCraftingCategory().addExtension(net.funky_nightshade.funkysenchants.ModBookShapelessRecipe.class,
+                new ModBookCraftingExtension<>());
     }
 
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
         if (!compactedAway.isEmpty()) jeiRuntime.getRecipeManager().hideRecipes(RecipeTypes.CRAFTING, compactedAway);
+        // Relics switched off: neither they nor their lenses are listed (JEI starts over on joining a world, so this
+        // follows the world's config)
+        if (!net.funky_nightshade.funkysenchants.FunkysConfig.RELICS_ENABLED.get()) {
+            java.util.List<net.minecraft.world.item.ItemStack> relicItems = java.util.stream.Stream.of(
+                            FunkysEnchants.COMMON_RELIC_ITEM, FunkysEnchants.EPIC_RELIC_ITEM, FunkysEnchants.LEGENDARY_RELIC_ITEM,
+                            FunkysEnchants.DIAMOND_LENS_ITEM, FunkysEnchants.AMETHYST_LENS_ITEM, FunkysEnchants.EMERALD_LENS_ITEM)
+                    .map(item -> new net.minecraft.world.item.ItemStack(item.get()))
+                    .toList();
+            jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(
+                    mezz.jei.api.constants.VanillaTypes.ITEM_STACK, relicItems);
+        }
+        // A switched-off Mod Infuser or Tainted Transmuter: not listed
+        java.util.List<net.minecraft.world.item.ItemStack> blocks = new java.util.ArrayList<>();
+        if (!net.funky_nightshade.funkysenchants.FunkysConfig.INFUSER_ENABLED.get()) {
+            blocks.add(new net.minecraft.world.item.ItemStack(FunkysEnchants.MOD_INFUSER_ITEM.get()));
+        }
+        if (!net.funky_nightshade.funkysenchants.FunkysConfig.TRANSMUTER_ENABLED.get()) {
+            blocks.add(new net.minecraft.world.item.ItemStack(FunkysEnchants.TAINTED_TRANSMUTER_ITEM.get()));
+            blocks.add(new net.minecraft.world.item.ItemStack(FunkysEnchants.TRANSMUTER_CAGE_ITEM.get()));
+        }
+        if (!net.funky_nightshade.funkysenchants.FunkysConfig.CURSING_ITEMS_ENABLED.get()) {
+            blocks.add(new net.minecraft.world.item.ItemStack(FunkysEnchants.CURSING_POTION_ITEM.get()));
+            blocks.add(new net.minecraft.world.item.ItemStack(FunkysEnchants.CURSING_SPLASH_POTION_ITEM.get()));
+            blocks.add(new net.minecraft.world.item.ItemStack(FunkysEnchants.CURSING_ARROW_ITEM.get()));
+        }
+        if (!blocks.isEmpty()) {
+            jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, blocks);
+        }
+        // Tainted mods switched off: not listed either
+        if (!net.funky_nightshade.funkysenchants.FunkysConfig.TAINTED_ENABLED.get()) {
+            jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK,
+                    java.util.List.of(new net.minecraft.world.item.ItemStack(FunkysEnchants.TAINTED_MOD_ITEM.get())));
+        }
     }
 
     @Override

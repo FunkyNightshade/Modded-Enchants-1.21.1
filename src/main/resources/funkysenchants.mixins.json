@@ -16,6 +16,7 @@
     "CreeperAccessor",
     "CrossbowItemMixin",
     "EnchantCommandMixin",
+    "EnchantmentNameMixin",
     "EntityMixin",
     "ExtraCodecsMixin",
     "FishingHookAccessor",

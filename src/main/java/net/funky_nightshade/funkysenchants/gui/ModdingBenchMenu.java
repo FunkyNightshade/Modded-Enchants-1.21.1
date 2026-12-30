@@ -529,6 +529,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
     }
 
     private boolean canInstallTainted(ItemStack token, int slotIndex, ItemStack gear) {
+        if (!net.funky_nightshade.funkysenchants.FunkysConfig.TAINTED_ENABLED.get()) return false;
         TaintedMod taintedMod = token.get(FunkysEnchants.TAINTED_MOD.get());
         if (taintedMod == null) return false;
         for (int i = 0; i < slotCount; i++) {

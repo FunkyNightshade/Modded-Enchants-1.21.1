@@ -351,6 +351,7 @@ public final class ConditionalModDrops {
     public void onTraderJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide || event.loadedFromDisk()
                 || !(event.getEntity() instanceof net.minecraft.world.entity.npc.WanderingTrader trader)
+                || !FunkysConfig.TAINTED_ENABLED.get()
                 || trader.getRandom().nextFloat() >= FunkysConfig.DROPS_TAINTED_WANDERING_TRADER_CHANCE.get()) return;
         trader.getOffers().add(new net.minecraft.world.item.trading.MerchantOffer(
                 new net.minecraft.world.item.trading.ItemCost(Items.EMERALD,
@@ -386,6 +387,7 @@ public final class ConditionalModDrops {
         });
         // Now and then, a relic: one of the rare trades a trader can roll, its rarity picked by the configured weights
         event.getRareTrades().add((trader, random) -> {
+            if (!FunkysConfig.RELICS_ENABLED.get()) return null;
             List<net.minecraft.world.item.Item> relics = List.of(FunkysEnchants.COMMON_RELIC_ITEM.get(),
                     FunkysEnchants.EPIC_RELIC_ITEM.get(), FunkysEnchants.LEGENDARY_RELIC_ITEM.get());
             int[] prices = {FunkysConfig.RELIC_TRADER_PRICE_COMMON.get(), FunkysConfig.RELIC_TRADER_PRICE_EPIC.get(),

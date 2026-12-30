@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Loads the first potion in your inventory instead of arrows|Fires it in a cone of spray up to 7 blocks long|Strongest 3 blocks out, weaker toward the sides and the far end",
+      "text": "Loads the first potion in your inventory instead of arrows|Normal potions are shot as a shotgun blast|Splash and lingering potions are launched",
       "items": ""
     },
     {

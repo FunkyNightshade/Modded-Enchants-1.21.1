@@ -1,5 +1,7 @@
 package net.funky_nightshade.funkysenchants.block.entity;
 
+import net.funky_nightshade.funkysenchants.EnchantMod;
+import net.minecraft.resources.ResourceLocation;
 import net.funky_nightshade.funkysenchants.ModAdvancements;
 import net.funky_nightshade.funkysenchants.FunkysConfig;
 import net.funky_nightshade.funkysenchants.ModRarity;
@@ -247,6 +249,9 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
     private int rollPaid;
     /** While grinding: the XP it'll shoot out, worked out when it starts. */
     private int grindXp;
+    /** While grinding a crafted mod (Icarus, Phoenix, Resurrection): that mod, whose ingredients it spits back out. */
+    @Nullable
+    private ResourceLocation grindCrafted;
     // What the head shows in its mouth on the way back
     private ItemStack carried = ItemStack.EMPTY;
     // Who threw the mod being rolled, for the advancement
@@ -327,6 +332,8 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState blockState, TaintedTransmuterEntity table) {
+        // Switched off: it sits still, reaching for nothing and working on nothing
+        if (!net.funky_nightshade.funkysenchants.FunkysConfig.TRANSMUTER_ENABLED.get()) return;
         int signal = table.comparatorSignal();
         if (signal != table.lastSignal) {
             table.lastSignal = signal;
@@ -1231,6 +1238,9 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
     public void startGrind() {
         if (state != State.OFFER || heldMod.isEmpty()) return;
         grindXp = grindExperience(heldMod, level.registryAccess(), level.random);
+        EnchantMod ground = heldMod.get(FunkysEnchants.ENCHANT_MOD.get());
+        grindCrafted = ground != null && !craftedFrom(ground.enchantment().location()).isEmpty()
+                ? ground.enchantment().location() : null;
         setState(State.GRIND);
     }
 
@@ -1292,9 +1302,29 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
         if (stateTicks >= GRIND_TICKS) {
             shootXp(level, grindXp);
             grindXp = 0;
+            for (ItemStack ingredient : craftedFrom(grindCrafted)) {
+                spit(level, ingredient).getPersistentData().putBoolean(DONE_TAG, true);
+            }
+            grindCrafted = null;
             roller = null;
             finishBusy();
         }
+    }
+
+    /**
+     * What a crafted mod was made from, handed back when it's ground (the mod that went into it is lost): an elytra
+     * for Icarus, a totem for Phoenix, and for Resurrection its nether star shards and dragon's breath, plus the totem
+     * from the Phoenix mod it was made with. Empty for any other mod.
+     */
+    private static List<ItemStack> craftedFrom(@Nullable ResourceLocation mod) {
+        if (mod == null || !mod.getNamespace().equals(FunkysEnchants.MODID)) return List.of();
+        return switch (mod.getPath()) {
+            case "icarus" -> List.of(new ItemStack(Items.ELYTRA));
+            case "phoenix" -> List.of(new ItemStack(Items.TOTEM_OF_UNDYING));
+            case "resurrection" -> List.of(new ItemStack(FunkysEnchants.NETHER_STAR_SHARD_ITEM.get(), 4),
+                    new ItemStack(Items.DRAGON_BREATH, 4), new ItemStack(Items.TOTEM_OF_UNDYING));
+            default -> List.of();
+        };
     }
 
     /** Shoots {@code xp} out of its mouth as a spray of orbs, toward the nearest player (or the way it faces). */
@@ -1452,8 +1482,12 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
         } else if (state == State.GRIND && grindXp > 0 && level instanceof ServerLevel server) {
             // Already ground: the XP it was about to shoot out spills where it stood
             net.minecraft.world.entity.ExperienceOrb.award(server, Vec3.atCenterOf(pos), grindXp);
+            for (ItemStack ingredient : craftedFrom(grindCrafted)) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), ingredient);
+            }
         }
         grindXp = 0;
+        grindCrafted = null;
         // A potion it hadn't started on, or hadn't finished
         ItemStack undrunk = !pendingDrink.isEmpty() ? pendingDrink
                 : (state == State.DRINK && stateTicks < DRINK_TICKS) || state == State.REFUSE ? drinking
@@ -1642,6 +1676,7 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
             tag.putInt("RollPaid", rollPaid);
         }
         if (state == State.GRIND && grindXp > 0) tag.putInt("GrindXp", grindXp);
+        if (state == State.GRIND && grindCrafted != null) tag.putString("GrindCrafted", grindCrafted.toString());
         // The item it was after won't have the same id after a reload, so it heads home instead; a sugar rush is
         // over by the time anyone comes back
         State saved = state == State.FETCH || state == State.CAKE || state == State.NIBBLE ? State.RETURN : state == State.RUSH ? State.IDLE : state;
@@ -1673,6 +1708,7 @@ public class TaintedTransmuterEntity extends RemnantHeadEntity implements Nameab
         rollPaid = tag.getInt("RollPaid");
         // Only in the saved data, never sent to clients
         if (tag.contains("GrindXp")) grindXp = tag.getInt("GrindXp");
+        grindCrafted = tag.contains("GrindCrafted") ? ResourceLocation.tryParse(tag.getString("GrindCrafted")) : null;
         State[] states = State.values();
         state = states[Mth.clamp(tag.getInt("State"), 0, states.length - 1)];
         stateTicks = tag.getInt("StateTicks");

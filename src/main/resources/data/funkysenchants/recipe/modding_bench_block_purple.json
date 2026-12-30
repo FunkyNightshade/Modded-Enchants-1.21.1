@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "funkysenchants:mod_shaped",
   "category": "misc",
   "group": "modding_bench",
   "pattern": ["WWW", "SMS", "SGS"],

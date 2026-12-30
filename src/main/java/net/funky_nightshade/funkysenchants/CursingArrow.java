@@ -43,6 +43,8 @@ public class CursingArrow extends AbstractArrow {
     @Override
     protected void doPostHurtEffects(LivingEntity target) {
         super.doPostHurtEffects(target);
+        // Switched off: just an arrow
+        if (!FunkysConfig.CURSING_ITEMS_ENABLED.get()) return;
         if (target instanceof Player player) CursingPotionItem.applyTo(player);
         else if (target instanceof net.minecraft.world.entity.Mob pet && ArmoredPets.isArmoredPetType(pet)) CursingPotionItem.applyTo(pet);
     }

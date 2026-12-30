@@ -5,22 +5,13 @@
   "key": {
     "N": { "item": "funkysenchants:nether_star_shard" },
     "B": { "item": "minecraft:dragon_breath" },
-    "P": [
-      {
-        "type": "neoforge:components",
-        "items": "funkysenchants:enchant_mod",
-        "components": {
-          "funkysenchants:enchant_mod": { "enchantment": "funkysenchants:phoenix" }
-        }
-      },
-      {
-        "type": "neoforge:components",
-        "items": "minecraft:enchanted_book",
-        "components": {
-          "minecraft:stored_enchantments": { "levels": { "funkysenchants:phoenix": 1 } }
-        }
+    "P": {
+      "type": "neoforge:components",
+      "items": "funkysenchants:enchant_mod",
+      "components": {
+        "funkysenchants:enchant_mod": { "enchantment": "funkysenchants:phoenix" }
       }
-    ]
+    }
   },
   "result": {
     "id": "funkysenchants:enchant_mod",

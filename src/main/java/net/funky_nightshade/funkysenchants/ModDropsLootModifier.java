@@ -82,6 +82,10 @@ public final class ModDropsLootModifier extends LootModifier {
                 && context.getRandom().nextFloat() < FunkysConfig.DROPS_SPECIAL_MOB_ESSENCE_CHANCE.get()) {
             generatedLoot.add(MobEssence.createBlank());
         }
+        // Relics switched off: none, not even the ones a loot table lists itself (the illager basement's)
+        if (!FunkysConfig.RELICS_ENABLED.get()) {
+            generatedLoot.removeIf(stack -> stack.getItem() instanceof net.funky_nightshade.funkysenchants.item.RelicItem);
+        }
         rollRelic(context, path).ifPresent(relic -> {
             // Brushing turns up a single item (the rest would be lost): a relic found there is the whole find
             if (path.startsWith("archaeology/")) generatedLoot.clear();
@@ -92,7 +96,13 @@ public final class ModDropsLootModifier extends LootModifier {
                 && context.getRandom().nextFloat() < FunkysConfig.DROPS_SPECIAL_SPECTRAL_SLASH_CHANCE.get()) {
             generatedLoot.add(ModdedGear.modFor(SPECTRAL_SLASH, 1));
         }
+        // Potions of Cursing and Cursing Arrows switched off: none, not even ones a loot table lists itself
+        if (!FunkysConfig.CURSING_ITEMS_ENABLED.get()) {
+            generatedLoot.removeIf(stack -> stack.is(FunkysEnchants.CURSING_POTION_ITEM.get())
+                    || stack.is(FunkysEnchants.CURSING_SPLASH_POTION_ITEM.get()) || stack.is(FunkysEnchants.CURSING_ARROW_ITEM.get()));
+        }
         if (context.getQueriedLootTableId().getPath().equals("entities/witch")
+                && FunkysConfig.CURSING_ITEMS_ENABLED.get()
                 && context.getRandom().nextFloat() < FunkysConfig.CURSING_WITCH_POTION_DROPS_CHANCE.get()) {
             generatedLoot.add(new ItemStack(FunkysEnchants.CURSING_POTION_ITEM.get()));
         }
@@ -108,6 +118,7 @@ public final class ModDropsLootModifier extends LootModifier {
      * weights (50, 30 and 20 by default).
      */
     private static java.util.Optional<ItemStack> rollRelic(LootContext context, String path) {
+        if (!FunkysConfig.RELICS_ENABLED.get()) return java.util.Optional.empty();
         float chance;
         RelicChance listed = FunkysConfig.RELIC_LOOT_TABLES.get().stream()
                 .filter(entry -> path.startsWith(entry.path()))

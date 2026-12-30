@@ -40,7 +40,7 @@
                   {
                       "type":  "funkysenchants:text_section",
                       "title":  "Grinding Mods",
-                      "text":  "Although mods can be ground off on a grindstone as long as they are not bound, they can also be given to a Tainted Transmuter. The transmuter then breaks the mods into a higher yield of experience. Tainted mods cannot be ground in either case."
+                      "text":  "Although mods can be ground off on a grindstone as long as they are not bound, they can also be given to a Tainted Transmuter. The transmuter then breaks the mods into a higher yield of experience. Icarus, Phoenix and Resurrection also give back what they were crafted from. Tainted mods cannot be ground in either case."
                   },
                   {
                       "type":  "funkysenchants:transmuter_section",
