@@ -32,7 +32,7 @@ drops them. The files below are for changing that, or adding your own.
 
 Ship your edited copies in the pack's `config` folder. Edit them with the game closed: NeoForge watches the file and
 "corrects" it if it's changed while the game runs, which can reset what you changed. In game, the same settings are on
-Funky's config screen in the Mods menu.
+Funky's config screen in the Mods menu when Configured is installed.
 
 When an update adds built-in drops, they're added to an existing config's drop lists once and remembered in
 `mods.drops.known_built_in` (best left alone), so drops you removed on purpose stay removed.

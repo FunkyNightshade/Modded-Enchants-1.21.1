@@ -21,8 +21,9 @@ Optional, with extra support when installed:
 | Mod | Adds |
 |---|---|
 | Patchouli | The in-game guide book |
-| JEI | Mod drops and Mob Essence capture views; Funky's recipes |
-| Jade | Tooltips for the Mod Infuser and Tainted Transmuter, including their floating parts |
+| JEI | Mod drops, recipe support |
+| Jade | Tooltip support |
+| Configured | An in-game settings screen for every option, with names and descriptions |
 | Enchantment Descriptions | Its descriptions on mod cards |
 | KubeJS | The `FunkysEnchants` script binding |
 
@@ -43,7 +44,8 @@ Everything is configurable, and new mods, item mods, drops and guide pages can b
 packs or KubeJS. See the **[modpack integration guide](docs/modpack-integration/README.md)**, with a worked example
 pack.
 
-The main config is `config/funkysenchants-server.toml`; edit it with the game closed.
+The main config is `config/funkysenchants-server.toml`. Change it in game with Configured, or edit the file with the game
+closed (a file edited while the game runs is reset).
 
 ## Issues
 
