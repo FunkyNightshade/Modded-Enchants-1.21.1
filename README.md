@@ -23,7 +23,7 @@ Optional, with extra support when installed:
 | Patchouli | The in-game guide book |
 | JEI | Mod drops, recipe support |
 | Jade | Tooltip support |
-| Configured | An in-game settings screen for every option, with names and descriptions |
+| Configured | Configure almost anything in this mod |
 | Enchantment Descriptions | Its descriptions on mod cards |
 | KubeJS | The `FunkysEnchants` script binding |
 
