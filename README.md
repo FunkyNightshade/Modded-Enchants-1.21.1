@@ -53,8 +53,7 @@ Report bugs and suggestions on the [issue tracker](https://github.com/FunkyNight
 
 ## Wiki
 
-Every mod, curse and mechanic is explained on the [wiki](https://github.com/FunkyNightshade/Modded-Enchants-1.21.1/wiki),
-the same guide as the in-game Modding Journal.
+All new mechanics and items are explained on the [wiki](https://github.com/FunkyNightshade/Modded-Enchants-1.21.1/wiki).
 
 ## License
 
