@@ -5,7 +5,7 @@
   "drainPerLevel": 2,
   "incompatible": [],
   "description": [
-    "Reset a creeper's fuse wen hit",
+    "Reset a creeper's fuse when hit",
     "Per level: +25% defuse chance"
   ]
 }

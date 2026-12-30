@@ -51,13 +51,10 @@ closed (a file edited while the game runs is reset).
 
 Report bugs and suggestions on the [issue tracker](https://github.com/FunkyNightshade/Modded-Enchants-1.21.1/issues).
 
-## Building
+## Wiki
 
-```
-./gradlew build
-```
-
-The jar is written to `build/libs/`. `./gradlew runClient` starts a development client.
+Every mod, curse and mechanic is explained on the [wiki](https://github.com/FunkyNightshade/Modded-Enchants-1.21.1/wiki),
+the same guide as the in-game Modding Journal.
 
 ## License
 

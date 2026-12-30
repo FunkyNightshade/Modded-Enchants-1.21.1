@@ -55,6 +55,7 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registration) {
         registration.registerSubtypeInterpreter(FunkysEnchants.ENCHANT_MOD_ITEM.get(), EnchantModSubtypes.INSTANCE);
+        registration.registerSubtypeInterpreter(FunkysEnchants.MODDING_BENCH_ITEM.get(), BenchSubtypes.INSTANCE);
     }
 
     @Override
@@ -229,6 +230,31 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
             MobEssence essence = stack.get(FunkysEnchants.MOB_ESSENCE.get());
             return mod.enchantment().location()
                     + "|" + (essence == null ? "" : essence.id());
+        }
+
+        @Override
+        public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
+            Object data = getSubtypeData(stack, context);
+            return data == null ? "" : data.toString();
+        }
+    }
+
+    /**
+     * Modding benches are one item, told apart by cloth colour (the block_state component), so a dye recipe's bench
+     * slot cycles through every colour it accepts instead of JEI folding them into one.
+     */
+    private enum BenchSubtypes implements ISubtypeInterpreter<ItemStack> {
+        INSTANCE;
+
+        @Override
+        @Nullable
+        public Object getSubtypeData(ItemStack stack, UidContext context) {
+            var states = stack.get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
+            var color = states == null ? null
+                    : states.get(net.funky_nightshade.funkysenchants.block.ModdingBenchBlock.COLOR);
+            // Plain (red) benches, with or without a "none" colour, are one subtype
+            return color == null || color == net.funky_nightshade.funkysenchants.block.ModdingBenchBlock.Color.NONE
+                    ? null : color.getSerializedName();
         }
 
         @Override
