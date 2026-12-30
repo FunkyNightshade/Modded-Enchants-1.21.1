@@ -3,7 +3,7 @@
   "max_level": 1,
   "drain": 16,
   "drainPerLevel": 0,
-  "incompatible": ["funkysenchants:mob_essence", "funkysenchants:summoner"],
+  "incompatible": ["funkysenchants:mob_essence"],
   "description": [
     "Allows this chestplate and the stored elytra to be worn together."
   ]

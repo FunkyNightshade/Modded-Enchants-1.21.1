@@ -52,7 +52,6 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.player.AnvilRepairEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.event.GrindstoneEvent;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.village.VillagerTradesEvent;
@@ -538,6 +537,7 @@ public class FunkysEnchants {
         modEventBus.addListener(TracerPayload::register);
         modEventBus.addListener(ContainmentChainPayload::register);
         modEventBus.addListener(StriderHeatPayload::register);
+        modEventBus.addListener(SpectralStridePayload::register);
         modEventBus.addListener(RetrievedItemPayload::register);
         modEventBus.addListener(ModDataSyncPayload::register);
         NeoForge.EVENT_BUS.addListener(ModDataSyncPayload::onDatapackSync);
@@ -856,6 +856,9 @@ public class FunkysEnchants {
         ItemStack legendaryMod = findLegendaryMod(event.getLeft(), event.getRight(),
                 event.getPlayer().level().registryAccess());
         if (elytra.isEmpty() || legendaryMod.isEmpty()) return;
+        // Only a bare elytra: its mods (bound ones and curses included) would otherwise be lost with it, or freed
+        if (ModdedGear.installedMods(elytra).stream().anyMatch(mod -> !mod.isEmpty())
+                || EnchantmentHelper.hasAnyEnchantments(elytra)) return;
 
         ItemStack result = new ItemStack(ENCHANT_MOD_ITEM.get());
         result.set(ENCHANT_MOD.get(), new EnchantMod(SpecialModType.ICARUS.enchantmentKey(), 1));
@@ -869,17 +872,6 @@ public class FunkysEnchants {
         if (event.getEntity().level().isClientSide
                 || SpecialModType.of(ModBooks.asMod(event.getOutput())) != SpecialModType.ICARUS) return;
         ModAdvancements.award(event.getEntity(), ModAdvancements.ARMORED_FLIGHT);
-
-        ItemStack elytra = findElytra(event.getLeft(), event.getRight());
-        if (elytra.isEmpty()) return;
-
-        for (ItemStack mod : ModdedGear.installedMods(elytra)) {
-            if (!mod.isEmpty()) {
-                event.getEntity().level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
-                        event.getEntity().level(), event.getEntity().getX(), event.getEntity().getY(),
-                        event.getEntity().getZ(), mod.copy()));
-            }
-        }
     }
 
     private static ItemStack findElytra(ItemStack first, ItemStack second) {
@@ -974,79 +966,6 @@ public class FunkysEnchants {
         // Tainted mods switched off: none can be made, so none drop, are bartered or revealed
         if (!FunkysConfig.TAINTED_ENABLED.get()) return java.util.Optional.empty();
         return TaintedModSettingsManager.generate(registryAccess);
-    }
-
-    @SubscribeEvent
-    public void onGrindstonePlace(GrindstoneEvent.OnPlaceItem event) {
-        ItemStack top = event.getTopItem();
-        ItemStack bottom = event.getBottomItem();
-        if (ModdedGear.modKeys(top).isEmpty() && ModdedGear.modKeys(bottom).isEmpty()) return; // vanilla behavior
-
-        boolean merging = !top.isEmpty() && !bottom.isEmpty();
-        ItemStack base = top.isEmpty() ? bottom : top;
-        // In singleplayer CommonHooks returns the server's registry on the client thread too, and a client
-        // stack holding server enchantments can't be encoded, which disconnects the player.
-        var lookup = EffectiveSide.get().isClient()
-                ? ClientHooks.resolveLookup(Registries.ENCHANTMENT)
-                : CommonHooks.resolveLookup(Registries.ENCHANTMENT);
-        // The bottom item is used up by a merge, so its bound mods would be lost with it.
-        boolean mergeAllowed = !merging || (top.is(bottom.getItem()) && top.isDamageableItem()
-                && top.getCount() == 1 && bottom.getCount() == 1 && !ModdedGear.hasBoundMod(bottom));
-        if (lookup == null || !mergeAllowed) {
-            event.setCanceled(true);
-            return;
-        }
-
-        ItemStack output = base.copy();
-        removeUnboundMods(output, lookup);
-        if (merging) {
-            repairFromMerge(output, top, bottom);
-        } else if (ItemStack.matches(output, base)) {
-            event.setCanceled(true); // only bound mods, so there's nothing to grind
-            return;
-        }
-        event.setOutput(output);
-
-        // Bound mods stay on the output, so they pay nothing. A merge also grinds up all of the bottom item's mods.
-        int total = xpValue(base, ModdedGear.modKeys(output)) + (merging ? xpValue(bottom, Set.of()) : 0);
-        if (total > 0) {
-            int half = (int) Math.ceil(total / 2.0);
-            event.setXp(half + RandomSource.create().nextInt(half));
-        } else {
-            event.setXp(0);
-        }
-    }
-
-    private static void removeUnboundMods(
-            ItemStack gear, net.minecraft.core.HolderLookup.RegistryLookup<Enchantment> lookup) {
-        List<ItemStack> before = ModdedGear.installedMods(gear);
-        List<ItemStack> after = new ArrayList<>(before.size());
-        for (int slot = 0; slot < before.size(); slot++) {
-            after.add(ModdedGear.isSlotBound(gear, slot) ? before.get(slot) : ItemStack.EMPTY);
-        }
-        ModdingBenchMenu.applyMods(gear, before, after, lookup);
-        if (after.stream().allMatch(ItemStack::isEmpty)) gear.remove(INSTALLED_MODS.get());
-    }
-
-    // Vanilla's grindstone repair formula: the two items' durability plus a 5% bonus.
-    private static void repairFromMerge(ItemStack output, ItemStack top, ItemStack bottom) {
-        int maxDamage = Math.max(top.getMaxDamage(), bottom.getMaxDamage());
-        int topDurability = top.getMaxDamage() - top.getDamageValue();
-        int bottomDurability = bottom.getMaxDamage() - bottom.getDamageValue();
-        int durability = topDurability + bottomDurability + maxDamage * 5 / 100;
-        output.set(net.minecraft.core.component.DataComponents.MAX_DAMAGE, maxDamage);
-        output.setDamageValue(Math.max(maxDamage - durability, 0));
-    }
-
-    private static int xpValue(ItemStack stack, Set<ResourceKey<Enchantment>> keptKeys) {
-        int total = 0;
-        for (var entry : EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet()) {
-            Holder<Enchantment> h = entry.getKey();
-            if (!h.unwrapKey().map(keptKeys::contains).orElse(false)) {
-                total += h.value().getMinCost(entry.getIntValue());
-            }
-        }
-        return total;
     }
 
 }

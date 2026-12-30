@@ -5,7 +5,8 @@
   "drainPerLevel": 2,
   "incompatible": ["minecraft:efficiency"],
   "description": [
-    "Each block mined grants a stack of Efficiency I and resets the timer to 15 seconds. When it runs out, one stack is lost (streak stacks first) and the timer restarts. Mining a different block loses the streak's stacks; stacks from ores stay.",
-    "Per level: +1 stack it can hold (Efficiency II at level I, VI at level V)"
+    "Each block mined grants a timed stack of Efficiency I.",
+    "Mining a different block loses the streak's stacks.",
+    "Stacks from ores are not reset."
   ]
 }

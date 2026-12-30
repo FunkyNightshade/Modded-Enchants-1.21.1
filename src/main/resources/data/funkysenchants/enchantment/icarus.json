@@ -4,7 +4,7 @@
   },
   "supported_items": "#minecraft:enchantable/chest_armor",
   "primary_items": "#minecraft:enchantable/chest_armor",
-  "exclusive_set": ["funkysenchants:mob_essence", "funkysenchants:summoner"],
+  "exclusive_set": ["funkysenchants:mob_essence"],
   "weight": 1,
   "max_level": 1,
   "min_cost": {

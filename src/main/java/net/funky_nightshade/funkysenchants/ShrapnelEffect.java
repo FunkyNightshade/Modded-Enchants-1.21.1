@@ -29,8 +29,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Shrapnel (shields): an arrow blocked with the shield has a 15% chance a level to burst on it, blasting a shotgun spray
- * of debris out the front of the shield, the way the blocker is facing. Each piece flies in a straight line until it
+ * Shrapnel (shields): an arrow blocked with the shield has a 25% chance a level to burst on it, blasting a shotgun spray
+ * of debris out the front of the shield, the way the blocker is facing. All the pieces together carry the arrow's damage. Each piece flies in a straight line until it
  * hits a block or a creature; everything a piece hits takes the explosion damage of all the pieces that struck it, as
  * one hit (so they aren't lost to the hurt cooldown), from the blocker. Thrown tridents bounce off as normal.
  */
@@ -54,23 +54,25 @@ public final class ShrapnelEffect {
         int modLevel = ModdedGear.netLevel(blocker.getUseItem(), KEY);
         if (modLevel <= 0) return;
         if (blocker.getRandom().nextDouble() >= FunkysConfig.TUNING_SHRAPNEL_CHANCE.get() * modLevel) return;
-        burst(level, blocker, arrow);
+        burst(level, blocker, arrow, event.getDamageContainer().getOriginalDamage());
         // The arrow is spent: nothing left to bounce off or pick up
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         arrow.discard();
     }
 
-    private static void burst(ServerLevel level, LivingEntity blocker, AbstractArrow arrow) {
+    private static void burst(ServerLevel level, LivingEntity blocker, AbstractArrow arrow, float arrowDamage) {
         Vec3 facing = blocker.getLookAngle();
         // From the face of the shield, just in front of the blocker at chest height
         Vec3 origin = blocker.getEyePosition().add(0.0, -0.3, 0.0).add(facing.scale(0.6));
         double range = FunkysConfig.TUNING_SHRAPNEL_RANGE.get();
         double spread = Math.tan(Math.toRadians(FunkysConfig.TUNING_SHRAPNEL_SPREAD.get()));
-        float pieceDamage = FunkysConfig.TUNING_SHRAPNEL_PIECE_DAMAGE.get();
+        // All the pieces together come to the arrow's own damage (times the configured multiplier)
+        int pieces = FunkysConfig.TUNING_SHRAPNEL_PIECES.get();
+        float pieceDamage = arrowDamage * FunkysConfig.TUNING_SHRAPNEL_DAMAGE_MULTIPLIER.get() / pieces;
         RandomSource random = blocker.getRandom();
         Map<LivingEntity, Float> hits = new HashMap<>();
 
-        for (int i = 0; i < FunkysConfig.TUNING_SHRAPNEL_PIECES.get(); i++) {
+        for (int i = 0; i < pieces; i++) {
             // Scattered around the facing, most pieces near the middle of the cone
             Vec3 direction = facing.add(
                     random.nextGaussian() * spread * 0.5,

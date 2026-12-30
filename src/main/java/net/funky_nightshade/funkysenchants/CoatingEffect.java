@@ -85,7 +85,7 @@ public final class CoatingEffect {
 
     CoatingEffect() {}
 
-    private static boolean isCursing(ItemStack stack) {
+    static boolean isCursing(ItemStack stack) {
         return stack.is(FunkysEnchants.CURSING_POTION_ITEM.get()) || stack.is(FunkysEnchants.CURSING_SPLASH_POTION_ITEM.get());
     }
 
@@ -298,6 +298,11 @@ public final class CoatingEffect {
     /** An Avian Flight flap: a boost, for the trail. */
     static void onFlap(Player player) {
         FLAP_BOOST_UNTIL.put(player, player.tickCount + FLAP_TRAIL_TICKS);
+    }
+
+    /** Ends a boost's trail where it is: the rest of the boost lays none. */
+    static void endTrail(@javax.annotation.Nullable net.minecraft.world.entity.Entity wearer) {
+        if (wearer instanceof Player player && BOOST_POTION.containsKey(player)) BOOST_POTION.put(player, ItemStack.EMPTY);
     }
 
     /** Whether a firework is boosting them, or would still be had it not gone off early. */

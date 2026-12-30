@@ -5,6 +5,6 @@
   "drainPerLevel": 0,
   "incompatible": [],
   "description": [
-    "A thrown trident glows through walls and traces its flight."
+    "Thrown items glow through walls. A trident's flight path is traced."
   ]
 }

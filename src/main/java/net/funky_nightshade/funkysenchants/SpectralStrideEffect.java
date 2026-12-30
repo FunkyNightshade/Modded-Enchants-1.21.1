@@ -22,9 +22,22 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/**
+ * Spectral Stride (boots): sneaking at a ledge puts ghostly supports under the player, so they can walk out past it.
+ * Standing on the supports drains a stamina bar that lasts {@link FunkysConfig#TUNING_SPECTRAL_STRIDE_STAMINA}; when
+ * it runs dry the supports go. Once a stride ends with the bar not full, it has to recharge all the way (as long
+ * as the time used up) before the supports come back. The bar is
+ * shown in place of the experience bar (see {@link SpectralStrideBarClient}).
+ */
 public final class SpectralStrideEffect {
     private final Map<ServerPlayer, StrideState> activePlayers = new WeakHashMap<>();
     private final Map<ServerPlayer, Boolean> crouchingPlayers = new WeakHashMap<>();
+    /** Stamina from 0 (empty) to 1 (full). Missing means full. */
+    private final Map<ServerPlayer, Float> stamina = new WeakHashMap<>();
+    /** Players whose bar has to fill all the way back up before the stride works again. */
+    private final Set<ServerPlayer> recharging = java.util.Collections.newSetFromMap(new WeakHashMap<>());
+    /** The stamina each player's client was last told. */
+    private final Map<ServerPlayer, Float> lastSent = new WeakHashMap<>();
 
     @SubscribeEvent
     public void onPlayerTickPre(PlayerTickEvent.Pre event) {
@@ -33,8 +46,8 @@ public final class SpectralStrideEffect {
             boolean crouching = player.isCrouching();
             crouchingPlayers.put(player, crouching);
             if (!crouching) {
-                stop(player);
-            } else if (player.onGround() && !standingOnSupport(player)) {
+                end(player);
+            } else if (player.onGround() && !standingOnSupport(player) && !recharging.contains(player)) {
                 // Sneaking on real ground: start, or start again from this floor if it's a different height (a step
                 // down, a slab) or the stride had stopped (a moment in the air, sneak held since before landing).
                 // Otherwise the supports stay at the old height and vanilla's sneak stops the player at the ledge.
@@ -57,30 +70,51 @@ public final class SpectralStrideEffect {
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        boolean drained = strideTick(player);
+        // Recharges whenever no stride is running, at the rate it drains: the time used up takes as long to get back
+        if (!drained && !activePlayers.containsKey(player)) {
+            float left = staminaOf(player);
+            if (left < 1.0F) {
+                left = Math.min(1.0F, left
+                        + 1.0F / Math.max(1, FunkysConfig.TUNING_SPECTRAL_STRIDE_STAMINA.get()));
+                setStamina(player, left);
+            }
+            if (left >= 1.0F) recharging.remove(player);
+        }
+        // The client is told whenever it changes, for the bar
+        float now = staminaOf(player);
+        Float sent = lastSent.get(player);
+        if (sent == null ? now < 1.0F : sent != now) {
+            lastSent.put(player, now);
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new SpectralStridePayload(now));
+        }
+    }
 
+    /** Keeps the stride going; whether it drained stamina this tick (standing on the supports). */
+    private boolean strideTick(ServerPlayer player) {
         ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
         if (!hasSpectralStride(boots) || !player.isCrouching()) {
-            stop(player);
-            return;
+            end(player);
+            return false;
         }
 
         StrideState state = activePlayers.get(player);
-        if (state == null) return;
+        if (state == null) return false;
         if (state.level != player.serverLevel()) {
-            stop(player);
-            return;
+            end(player);
+            return false;
         }
 
         if (!player.onGround() && state.supportPositions.isEmpty()) {
-            stop(player);
-            return;
+            end(player);
+            return false;
         }
 
         BlockPos playerPos = BlockPos.containing(player.getX(), state.floorY + 1, player.getZ());
         List<BlockPos> terrain = findTerrainAtFloor(playerPos, state);
         if (distanceToTerrain(player, terrain) >= maximumGap(state)) {
-            stop(player);
-            return;
+            end(player);
+            return false;
         }
 
         prepareSupports(player, state);
@@ -88,7 +122,14 @@ public final class SpectralStrideEffect {
         if (state.level.getBlockState(supportPos).is(FunkysEnchants.SPECTRAL_STRIDE_SUPPORT_BLOCK.get())
                 && player.getY() >= state.floorY + 0.9) {
             tickDurability(player, boots, state);
+            float left = Math.max(0.0F, staminaOf(player)
+                    - 1.0F / Math.max(1, FunkysConfig.TUNING_SPECTRAL_STRIDE_STAMINA.get()));
+            setStamina(player, left);
+            // Out of stamina: the supports go, and the bar has to fill back up
+            if (left <= 0.0F) end(player);
+            return true;
         }
+        return false;
     }
 
     /** Whether the player is standing on the stride's own supports rather than real ground. */
@@ -125,7 +166,8 @@ public final class SpectralStrideEffect {
     @SubscribeEvent
     public void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            stop(player);
+            end(player);
+            lastSent.remove(player);
             crouchingPlayers.remove(player);
         }
     }
@@ -135,11 +177,11 @@ public final class SpectralStrideEffect {
         if (state.floatingTicks >= 20) {
             state.floatingTicks = 0;
             boots.hurtAndBreak(1, player, EquipmentSlot.FEET);
-            if (boots.isEmpty() || !hasSpectralStride(boots)) stop(player);
+            if (boots.isEmpty() || !hasSpectralStride(boots)) end(player);
         }
     }
 
-    private static boolean hasSpectralStride(ItemStack boots) {
+    static boolean hasSpectralStride(ItemStack boots) {
         return findSpectralStride(boots) != null;
     }
 
@@ -154,6 +196,22 @@ public final class SpectralStrideEffect {
         return null;
     }
 
+    private float staminaOf(ServerPlayer player) {
+        return stamina.getOrDefault(player, 1.0F);
+    }
+
+    private void setStamina(ServerPlayer player, float value) {
+        if (value >= 1.0F) stamina.remove(player);
+        else stamina.put(player, value);
+    }
+
+    /** Ends the stride: if any stamina was used, the bar has to recharge fully before the next one. */
+    private void end(ServerPlayer player) {
+        stop(player);
+        if (staminaOf(player) < 1.0F) recharging.add(player);
+    }
+
+    /** Takes the supports away. On its own that doesn't end the stride (it starts again from a new floor after). */
     private void stop(ServerPlayer player) {
         StrideState state = activePlayers.remove(player);
         if (state != null) removeSupport(state);

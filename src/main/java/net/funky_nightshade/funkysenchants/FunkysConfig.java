@@ -830,18 +830,18 @@ public final class FunkysConfig {
     public static final I DROPS_CONDITIONAL_EXPERIENCED_HUNTER_FIRST_KILL = i("drops.conditional.experienced_hunter.first_kill", 100, 0, 2147483647, "The kill count of a mob type that first drops Experienced Hunter (then every tenfold after)", true, 2147483647);
     public static final I DROPS_TRADES_WANDERING_TRADER_GAMBLER_PRICE = i("drops.trades.wandering_trader.gambler_price", 32, 0, 2147483647, "Emeralds the wandering trader asks for Gambler", true, -1);
     public static final I DROPS_TRADES_WANDERING_TRADER_SWEEPING_EDGE_PRICE = i("drops.trades.wandering_trader.sweeping_edge_price", 24, 0, 2147483647, "Emeralds the wandering trader asks for Sweeping Edge", true, -1);
-    public static final F DROPS_TRADES_VILLAGERS_CHANCE = f("drops.trades.villagers.chance", 0.2, 0, 1, "Chance a villager reaching journeyman or master offers one of its profession's mods", true);
+    public static final F DROPS_TRADES_VILLAGERS_CHANCE = f("drops.trades.villagers.chance", 0.2, 0, 1, "Chance a villager reaching each level after novice offers one of its profession's mods", true);
     public static final I DROPS_TRADES_VILLAGERS_PRICE = i("drops.trades.villagers.price", 20, 0, 2147483647, "Emeralds a villager asks for a mod", false, 0);
     public static final I DROPS_TRADES_VILLAGERS_USES = i("drops.trades.villagers.uses", 1, 0, 2147483647, "How many times a mod trade can be used", false, 0);
     public static final I DROPS_TRADES_VILLAGERS_XP = i("drops.trades.villagers.xp", 10, 0, 2147483647, "Villager experience a mod trade gives", false, 0);
     public static final F DROPS_SPECIAL_MOB_ESSENCE_CHANCE = f("drops.special.mob_essence.chance", 0.075, 0, 1, "Chance a listed chest holds a blank Mob Essence", true);
     public static final F DROPS_SPECIAL_SPECTRAL_SLASH_CHANCE = f("drops.special.spectral_slash.chance", 0.05, 0, 1, "Chance a listed chest holds Spectral Slash", true);
     public static final F DROPS_SPECIAL_MOD_CAPACITY_UPGRADE_CHANCE = f("drops.special.mod_capacity_upgrade.chance", 0.333, 0, 1, "Chance a listed boss drops a Mod Capacity Upgrade", true);
-    public static final F DROPS_SPECIAL_LUCKY_LURE_CHANCE = f("drops.special.lucky_lure.chance", 0.01, 0, 1, "Chance a catch with a Luck of the Sea III rod is a Lucky Lure mod", true);
+    public static final F DROPS_SPECIAL_LUCKY_LURE_CHANCE = f("drops.special.lucky_lure.chance", 0.01, 0, 1, "Chance a catch with a Luck of the Sea III or higher rod is a Lucky Lure mod", true);
     public static final L<ResourceKey<Enchantment>> DROPS_SPECIAL_LUCK_ROD_MODS = list("drops.special.luck_of_the_sea_rod_mods",
             "luck_of_the_sea_rod_mods", List.of("minecraft:aqua_affinity", "minecraft:impaling", "minecraft:loyalty",
                     "minecraft:riptide", "minecraft:respiration"),
-            "Mods a catch with a Luck of the Sea III rod can also be, each at its rarity's chance (drops.common.chance, "
+            "Mods a catch with a Luck of the Sea III or higher rod can also be, each at its rarity's chance (drops.common.chance, "
                     + "drops.epic.chance or drops.legendary.chance)", FunkysConfig::enchantment);
     public static final F DROPS_FALLBACK_CHANCE = f("drops.fallback.chance", 0.10, 0, 1, "Chance a chest holds a mod for another mod's enchantment that has no drop source of its own (each such mod equally likely)", true);
     public static final B DROPS_FALLBACK_EVERY_CHEST = b("drops.fallback.every_chest", true, "Whether every container's loot (any loot table under chests/, other mods' included) can hold one. Off, only the listed chests can");
@@ -937,9 +937,9 @@ public final class FunkysConfig {
     public static final D TUNING_SHIELD_BASH_RECOIL = d("tuning.shield_bash.recoil", 0.4, 0, 4, "How hard the player bounces back off the creature they bash, in blocks per tick", false);
     public static final I TUNING_IGNITION_SECONDS = i("tuning.ignition.seconds_per_level", 4, 0, 600, "Seconds a shield with Ignition sets an attacker alight for, per level", false, 0);
     public static final D TUNING_SHIELD_THORNS_CHANCE = d("tuning.shield_thorns.chance_per_level", 0.15, 0, 1, "Chance per level that Thorns on a shield strikes back at a melee attacker or a bashed creature", false);
-    public static final D TUNING_SHRAPNEL_CHANCE = d("tuning.shrapnel.chance_per_level", 0.15, 0, 1, "Chance per level that a blocked arrow bursts into shrapnel", false);
+    public static final D TUNING_SHRAPNEL_CHANCE = d("tuning.shrapnel.chance_per_level", 0.25, 0, 1, "Chance per level that a blocked arrow bursts into shrapnel", false);
     public static final I TUNING_SHRAPNEL_PIECES = i("tuning.shrapnel.pieces", 8, 1, 64, "Pieces of debris each burst sprays", false, 0);
-    public static final F TUNING_SHRAPNEL_PIECE_DAMAGE = f("tuning.shrapnel.piece_damage", 2, 0, 100000, "Damage each piece of debris does", false);
+    public static final F TUNING_SHRAPNEL_DAMAGE_MULTIPLIER = f("tuning.shrapnel.damage_multiplier", 1, 0, 100, "All of a burst's debris together does the blocked arrow's damage times this, split evenly between the pieces", false);
     public static final D TUNING_SHRAPNEL_RANGE = d("tuning.shrapnel.range", 8, 1, 64, "How far the debris flies, in blocks", false);
     public static final D TUNING_SHRAPNEL_SPREAD = d("tuning.shrapnel.spread_degrees", 20, 0, 90, "How widely the debris scatters, in degrees", false);
     public static final D TUNING_VELOCITY_GRAVITY_REDUCTION = d("tuning.velocity.gravity_reduction", 0.15, 0, 0.2, "How much of gravity's pull Velocity takes off arrows and tridents, per level (0.15 = 15%, 75% at level V)", false);
@@ -990,6 +990,7 @@ public final class FunkysConfig {
     public static final F TUNING_INFECTING_ASPECT_ZOMBIE_CHANCE = f("tuning.infecting_aspect.zombie_chance", 0.01, 0, 1, "Chance a zombie's hit gives sepsis", false);
     public static final F TUNING_INFECTING_ASPECT_POISONOUS_POTATO_CHANCE = f("tuning.infecting_aspect.poisonous_potato_chance", 0.1, 0, 1, "Chance eating a poisonous potato gives sepsis", false);
     public static final D TUNING_SPECTRAL_SLASH_RANGE_PER_LEVEL = d("tuning.spectral_slash.range_per_level", 5, 0, 4096, "Slash range per level", false);
+    public static final I TUNING_SPECTRAL_STRIDE_STAMINA = ticks("tuning.spectral_stride.stamina", 200, "How long a full stamina bar lets you stand on the supports");
     public static final I TUNING_SPOTTER_LOCK_ON_TIME = ticks("tuning.spotter.lock_on_time", 78, "Time looking through a spyglass to lock on");
     public static final I TUNING_SPOTTER_MARK_DURATION = ticks("tuning.spotter.mark_duration", 100, "How long a mark lasts");
     public static final I TUNING_SPOTTER_RELOCK_DELAY = ticks("tuning.spotter.relock_delay", 60, "Wait after a mark before locking on again");

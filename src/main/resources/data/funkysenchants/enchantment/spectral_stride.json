@@ -4,7 +4,7 @@
   },
   "supported_items": "#minecraft:enchantable/foot_armor",
   "primary_items": "#minecraft:enchantable/foot_armor",
-  "exclusive_set": ["funkysenchants:bridging", "funkysenchants:light_footed", "funkysenchants:reconstruction", "minecraft:depth_strider", "minecraft:frost_walker", "minecraft:mending", "minecraft:unbreaking"],
+  "exclusive_set": ["funkysenchants:bridging", "funkysenchants:light_footed", "funkysenchants:reconstruction", "minecraft:depth_strider", "minecraft:frost_walker", "minecraft:unbreaking"],
   "weight": 1,
   "max_level": 3,
   "min_cost": {

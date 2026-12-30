@@ -72,6 +72,16 @@ public final class ResidualHarmEffect {
      */
     private record Trail(PotionContents coating, @Nullable Entity owner, @Nullable ItemStack elytraPotion) {}
 
+    /** Wearers whose cursing elytra trail cursed someone this tick, to be cleared away once the tick's checks are done. */
+    private static final java.util.Set<Entity> cursedTrails = new java.util.HashSet<>();
+
+    /** A stretch of a cursing elytra trail whose wearer's trail has already cursed someone. */
+    private static boolean isCursedTrail(Segment segment) {
+        ItemStack potion = segment.trail().elytraPotion();
+        return potion != null && CoatingEffect.isCursing(potion) && segment.trail().owner() != null
+                && cursedTrails.contains(segment.trail().owner());
+    }
+
     private record Segment(ServerLevel level, Vec3 from, Vec3 to, long expiresAt, Trail trail, boolean[] ownerClear) {
         Segment(ServerLevel level, Vec3 from, Vec3 to, long expiresAt, Trail trail) {
             this(level, from, to, expiresAt, trail, new boolean[1]);
@@ -168,6 +178,12 @@ public final class ResidualHarmEffect {
             if (showParticles) showSegment(level, segment);
             hurtTouching(level, segment, now);
         }
+        // A cursing elytra trail that has cursed someone is gone, all of it, and the boost lays no more
+        if (!cursedTrails.isEmpty()) {
+            segments.removeIf(segment -> isCursedTrail(segment));
+            cursedTrails.forEach(CoatingEffect::endTrail);
+            cursedTrails.clear();
+        }
     }
 
     @SubscribeEvent
@@ -208,6 +224,8 @@ public final class ResidualHarmEffect {
                 && (!(owner instanceof LivingEntity wearer) || !touches(wearer, from, to, margin))) {
             segment.markOwnerClear();
         }
+        // Already spent on someone this tick
+        if (isCursedTrail(segment)) return;
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
                 new AABB(from, to).inflate(1.0 + margin), EntitySelector.NO_CREATIVE_OR_SPECTATOR)) {
             // A trail catches whoever laid it too, as a lingering potion does its thrower, but only once they've
@@ -221,7 +239,12 @@ public final class ResidualHarmEffect {
             lastHurt.put(target, now);
             ItemStack elytraPotion = segment.trail().elytraPotion();
             if (elytraPotion != null) {
-                CoatingEffect.applyTo(elytraPotion, target, owner, ELYTRA_INSTANT_SCALE, false);
+                boolean took = CoatingEffect.applyTo(elytraPotion, target, owner, ELYTRA_INSTANT_SCALE, false);
+                // A cursing trail curses once, then dissipates
+                if (took && owner != null && CoatingEffect.isCursing(elytraPotion)) {
+                    cursedTrails.add(owner);
+                    return;
+                }
                 continue;
             }
             DamageSource source = owner != null

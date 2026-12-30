@@ -63,8 +63,8 @@ import java.util.Set;
  */
 public final class ConditionalModDrops {
 
-    /** The levels a villager rolls for a mod trade on reaching: Journeyman and Master. */
-    private static final java.util.Set<Integer> VILLAGER_MOD_LEVELS = java.util.Set.of(3, 5);
+    /** The levels a villager rolls for a mod trade on reaching: every level after Novice, Apprentice to Master. */
+    private static final java.util.Set<Integer> VILLAGER_MOD_LEVELS = java.util.Set.of(2, 3, 4, 5);
 
     private static final ResourceKey<Enchantment> VELOCITY = key("velocity");
     private static final ResourceKey<Enchantment> ENDER_EYES = key("ender_eyes");
@@ -436,8 +436,8 @@ public final class ConditionalModDrops {
         net.minecraft.world.item.trading.MerchantOffer offer = new BasicItemListing(FunkysConfig.DROPS_TRADES_VILLAGERS_PRICE.get(), mod,
                 FunkysConfig.DROPS_TRADES_VILLAGERS_USES.get(), FunkysConfig.DROPS_TRADES_VILLAGERS_XP.get()).getOffer(villager, villager.getRandom());
         if (offer == null) return;
-        // The level's trades were just added at the end: at journeyman the last one gives way to the mod
-        if (level == 3 && !offers.isEmpty()) offers.remove(offers.size() - 1);
+        // The level's trades were just added at the end: below master the last one gives way to the mod
+        if (level < 5 && !offers.isEmpty()) offers.remove(offers.size() - 1);
         offers.add(offer);
     }
 

@@ -19,15 +19,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Tracer on the client: the player's own traced tridents glow (the Spectral arrow outline, so it shows through
- * walls; see the Minecraft mixin), and the path each one flies is traced behind it, like a Residual Harm arrow's
+ * Tracer on the client: the player's own traced tridents and dropped items glow (the Spectral arrow outline, so it
+ * shows through walls; see the Minecraft mixin), and the path each trident flies is traced behind it, like a Residual Harm arrow's
  * trail. Each stretch of the trail glitters for {@link #TRAIL_TICKS} after the trident passed, then dissipates, so
  * the trail fades out behind it and is gone shortly after it lands (a fall after hitting a mob is traced too). A
  * Loyalty trident's flight home isn't traced.
  */
 @EventBusSubscriber(modid = FunkysEnchants.MODID, value = Dist.CLIENT)
 public final class TracerClient {
-    /** A trident not mentioned by the server for this long has been picked up, or isn't traced any more. */
+    /** A trident or item not mentioned by the server for this long has been picked up, or isn't traced any more. */
     private static final int FORGET_TICKS = TracerEffect.REMIND_INTERVAL * 3 + 5;
     /** How long each stretch of the trail lasts after the trident passed it. */
     private static final int TRAIL_TICKS = 40;
@@ -50,20 +50,21 @@ public final class TracerClient {
 
     private TracerClient() {}
 
-    static void onTraced(int tridentId) {
+    static void onTraced(int entityId) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
-        Traced traced = TRACED.computeIfAbsent(tridentId, id -> new Traced());
+        Traced traced = TRACED.computeIfAbsent(entityId, id -> new Traced());
         traced.lastHeard = level.getGameTime();
         // Heard of just after the throw: the trail starts where it left the hand
-        if (traced.path.isEmpty() && level.getEntity(tridentId) instanceof ThrownTrident trident) {
+        if (traced.path.isEmpty() && level.getEntity(entityId) instanceof ThrownTrident trident) {
             traced.path.add(new Point(new Vec3(trident.xo, trident.yo, trident.zo), level.getGameTime()));
         }
     }
 
-    /** Whether this is one of the player's traced tridents, which glows for them. */
+    /** Whether this is a traced trident or dropped item, which glows for this player. */
     public static boolean isTraced(Entity entity) {
-        return entity instanceof ThrownTrident && TRACED.containsKey(entity.getId());
+        return (entity instanceof ThrownTrident || entity instanceof net.minecraft.world.entity.item.ItemEntity)
+                && TRACED.containsKey(entity.getId());
     }
 
     @SubscribeEvent

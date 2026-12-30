@@ -136,9 +136,13 @@ public final class ModdedGear {
     /**
      * Whether this enchantment can go on this gear. Wolf armor takes exactly {@link #WOLF_ARMOR_ENCHANTMENTS} and
      * horse armor {@link #HORSE_ARMOR_ENCHANTMENTS}; everything else follows the enchantment's own supported items,
-     * plus Thorns on shields.
+     * plus Thorns on shields. Tracer and Endbound go on anything moddable.
      */
     public static boolean supports(Holder<Enchantment> enchantment, ItemStack gear) {
+        // Tracer and Endbound go on anything that takes mods, armor for pets and shulker boxes included
+        if (enchantment.is(net.funky_nightshade.funkysenchants.TracerEffect.KEY) || enchantment.is(net.funky_nightshade.funkysenchants.EndboundEffect.KEY)) {
+            return isModdable(gear);
+        }
         if (net.funky_nightshade.funkysenchants.ArmoredPets.isWolfArmor(gear)) {
             return enchantment.unwrapKey().map(WOLF_ARMOR_ENCHANTMENTS::contains).orElse(false);
         }

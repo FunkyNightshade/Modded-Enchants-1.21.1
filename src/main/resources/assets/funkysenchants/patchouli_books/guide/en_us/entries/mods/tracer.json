@@ -13,12 +13,35 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Your thrown trident is highlighted through walls|Its flight is traced with a trail of particles",
+      "text": "Your thrown items are highlighted through walls|A trident's flight is traced with a trail of particles",
       "items": ""
     },
     {
-      "type": "funkysenchants:equips_1",
-      "item0": "minecraft:trident"
+      "type": "funkysenchants:equips_24",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots",
+      "item4": "minecraft:elytra",
+      "item5": "minecraft:diamond_sword",
+      "item6": "minecraft:diamond_axe",
+      "item7": "minecraft:mace",
+      "item8": "minecraft:trident",
+      "item9": "minecraft:bow",
+      "item10": "minecraft:crossbow",
+      "item11": "minecraft:diamond_pickaxe",
+      "item12": "minecraft:diamond_shovel",
+      "item13": "minecraft:diamond_hoe",
+      "item14": "minecraft:shears",
+      "item15": "minecraft:fishing_rod",
+      "item16": "minecraft:shield",
+      "item17": "minecraft:flint_and_steel",
+      "item18": "minecraft:brush",
+      "item19": "minecraft:carrot_on_a_stick",
+      "item20": "minecraft:warped_fungus_on_a_stick",
+      "item21": "minecraft:wolf_armor",
+      "item22": "minecraft:diamond_horse_armor",
+      "item23": "minecraft:shulker_box"
     },
     {
       "type": "funkysenchants:acquisition",

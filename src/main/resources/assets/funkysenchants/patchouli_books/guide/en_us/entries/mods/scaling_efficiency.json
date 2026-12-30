@@ -13,7 +13,7 @@
     {
       "type": "funkysenchants:summary_equips",
       "title": "Effects",
-      "text": "Starts with no Efficiency|Each block mined adds a stack of Efficiency I and resets the timer to 15 seconds|When the timer runs out, one stack goes (streak stacks first) and it restarts|Holds level + 1 stacks (Efficiency II at level I, VI at V)|Mining a different block loses the streak's stacks; stacks from ores stay",
+      "text": "Each block mined adds a timed stack of Efficiency I|When the timer runs out, efficiency drops a level|Holds level + 1 stacks (Efficiency II at level I, VI at V)|Streaks end when a different block is mined|Stacks from ores stay",
       "items": ""
     },
     {
