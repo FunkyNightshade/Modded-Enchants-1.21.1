@@ -951,6 +951,7 @@
   "funkysenchants.configuration.padded_helm": "Padded Helm",
   "funkysenchants.configuration.duration": "Duration",
   "tooltip.funkysenchants.coating": "Coated: %s (%s/%s)",
+  "tooltip.funkysenchants.item_mod": "Installs as a mod",
   "funkysenchants.configuration.curse_of_eviction": "Curse of Eviction",
   "funkysenchants.configuration.min_interval": "Shortest Interval",
   "funkysenchants.configuration.max_interval": "Longest Interval",

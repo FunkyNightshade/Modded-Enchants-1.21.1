@@ -440,8 +440,15 @@ public class ModdingBenchScreen extends AbstractContainerScreen<ModdingBenchMenu
         return Mth.sin(phase * Mth.PI);
     }
 
+    /** An installed item mod is drawn as the item it came from. */
+    @Override
+    protected void renderSlotContents(GuiGraphics g, ItemStack stack, Slot slot, @javax.annotation.Nullable String countString) {
+        super.renderSlotContents(g, net.funky_nightshade.funkysenchants.ItemMods.displayed(stack), slot, countString);
+    }
+
     /** The item drawn again over itself, tinted red by {@code redness}. */
     private static void drawRed(GuiGraphics g, ItemStack stack, int x, int y, float z, float redness) {
+        stack = net.funky_nightshade.funkysenchants.ItemMods.displayed(stack);
         float greenBlue = 1.0F - redness * (1.0F - FLASH_GREEN_BLUE);
         g.flush();
         RenderSystem.setShaderColor(1.0F, greenBlue, greenBlue, 1.0F);

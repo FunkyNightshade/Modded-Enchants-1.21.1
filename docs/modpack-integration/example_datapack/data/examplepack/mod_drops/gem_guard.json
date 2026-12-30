@@ -1,0 +1,7 @@
+{
+  "tier": "epic",
+  "drops": [
+    { "loot": "chests/abandoned_mineshaft", "enchantment": "examplepack:gem_guard" },
+    { "mob": "minecraft:drowned", "enchantment": "examplepack:gem_guard", "chance": 0.01 }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "enchantment.examplepack.gem_guard",
+  "icon": "minecraft:diamond",
+  "category": "funkysenchants:mods",
+  "sortnum": 150,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:mod_card",
+      "enchantment": "examplepack:gem_guard",
+      "special": ""
+    },
+    {
+      "type": "funkysenchants:summary_equips",
+      "title": "Effects",
+      "text": "+2 armor per level|Level II from an emerald",
+      "items": ""
+    },
+    {
+      "type": "funkysenchants:equips_4",
+      "item0": "minecraft:diamond_helmet",
+      "item1": "minecraft:diamond_chestplate",
+      "item2": "minecraft:diamond_leggings",
+      "item3": "minecraft:diamond_boots"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:diamond,minecraft:emerald",
+      "title": "Installed From",
+      "text": "Put a diamond or an emerald straight into a mod slot. It comes back out the same."
+    },
+    {
+      "type": "funkysenchants:acquisition",
+      "text": "Abandoned Mineshaft chests|Killing Drowned"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+net.funky_nightshade.funkysenchants.compat.kubejs.FunkysKubeJSPlugin

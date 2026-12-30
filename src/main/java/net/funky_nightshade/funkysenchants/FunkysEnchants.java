@@ -141,6 +141,12 @@ public class FunkysEnchants {
             DATA_COMPONENTS.registerComponentType("special_mod",
                     b -> b.persistent(SpecialModType.CODEC).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodec(SpecialModType.CODEC)));
 
+    /** An installed item mod: the item it was installed from, given back when it comes out (see ItemMods). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.world.item.component.ItemContainerContents>> ITEM_MOD_SOURCE =
+            DATA_COMPONENTS.registerComponentType("item_mod_source",
+                    b -> b.persistent(net.minecraft.world.item.component.ItemContainerContents.CODEC)
+                            .networkSynchronized(net.minecraft.world.item.component.ItemContainerContents.STREAM_CODEC));
+
     /** Coating: the potion a sword is coated with, and the hits it has left. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CoatingEffect.Coating>> COATING =
             DATA_COMPONENTS.registerComponentType("coating",
@@ -632,6 +638,7 @@ public class FunkysEnchants {
         NeoForge.EVENT_BUS.register(new ExperienceDistillationEffect());
         NeoForge.EVENT_BUS.register(new ModBooks());
         NeoForge.EVENT_BUS.register(new TracerEffect());
+        NeoForge.EVENT_BUS.register(new ItemMods(null));
         NeoForge.EVENT_BUS.register(new DraconicOverguardEffect());
         NeoForge.EVENT_BUS.register(new OverguardEffect());
         NeoForge.EVENT_BUS.register(new ConditionalModDrops());
@@ -763,6 +770,7 @@ public class FunkysEnchants {
     public void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new ModSettingsManager());
         event.addListener(new ModDropTableManager());
+        event.addListener(new ItemMods(event.getRegistryAccess()));
     }
 
     // Enchanting tables can't be placed or used unless the config switches them on

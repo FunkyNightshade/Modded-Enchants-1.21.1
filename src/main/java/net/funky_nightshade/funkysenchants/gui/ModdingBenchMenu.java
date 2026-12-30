@@ -234,7 +234,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         /** A book standing for a mod is installed as that mod. */
         @Override
         public void set(ItemStack stack) {
-            super.set(net.funky_nightshade.funkysenchants.ModBooks.asMod(stack));
+            super.set(net.funky_nightshade.funkysenchants.ModBooks.asMod(net.funky_nightshade.funkysenchants.ItemMods.toMod(stack)));
         }
 
         /** And taken back out as a book. */
@@ -293,7 +293,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
      * would take it in, by the bench's own rules; empty if no slot would. Works on a bench that's never opened.
      */
     public static ItemStack withModInstalled(Player player, ItemStack gear, ItemStack token) {
-        ItemStack mod = net.funky_nightshade.funkysenchants.ModBooks.asMod(token).copyWithCount(1);
+        ItemStack mod = net.funky_nightshade.funkysenchants.ModBooks.asMod(net.funky_nightshade.funkysenchants.ItemMods.toMod(token)).copyWithCount(1);
         ModdingBenchMenu bench = new ModdingBenchMenu(0, player.getInventory());
         ItemStack copy = gear.copyWithCount(1);
         List<ItemStack> installed = ModdedGear.installedMods(copy, bench.slotCount);
@@ -339,7 +339,7 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
      * gear it can't go on.
      */
     public List<Integer> conflictingSlots(ItemStack token, int slotIndex) {
-        token = net.funky_nightshade.funkysenchants.ModBooks.asMod(token);
+        token = net.funky_nightshade.funkysenchants.ModBooks.asMod(net.funky_nightshade.funkysenchants.ItemMods.toMod(token));
         List<Integer> conflicts = new ArrayList<>();
         if (!hasGear()) return conflicts;
         boolean tainted = token.has(FunkysEnchants.TAINTED_MOD.get());
@@ -405,11 +405,11 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
         if (!canInstallByRules(token, slotIndex)) return false;
         return !net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
                 new net.funky_nightshade.funkysenchants.api.event.ModInstallEvent.Pre(player, gearContainer.getItem(0),
-                        net.funky_nightshade.funkysenchants.ModBooks.asMod(token), slotIndex)).isCanceled();
+                        net.funky_nightshade.funkysenchants.ModBooks.asMod(net.funky_nightshade.funkysenchants.ItemMods.toMod(token)), slotIndex)).isCanceled();
     }
 
     private boolean canInstallByRules(ItemStack token, int slotIndex) {
-        token = net.funky_nightshade.funkysenchants.ModBooks.asMod(token);
+        token = net.funky_nightshade.funkysenchants.ModBooks.asMod(net.funky_nightshade.funkysenchants.ItemMods.toMod(token));
         ItemStack gear = gearContainer.getItem(0);
         if (gear.isEmpty()) return false;
         // A spyglass takes lenses and nothing else, in any of its slots; lenses go on nothing else
@@ -935,8 +935,13 @@ public class ModdingBenchMenu extends AbstractContainerMenu {
             } else if (stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get())
                     || stack.is(FunkysEnchants.TAINTED_MOD_ITEM.get())
                     || net.funky_nightshade.funkysenchants.ModBooks.isModBook(stack)
-                    || net.funky_nightshade.funkysenchants.SpyglassLenses.isLens(stack)) { // inventory -> mod slots
+                    || net.funky_nightshade.funkysenchants.SpyglassLenses.isLens(stack)
+                    || net.funky_nightshade.funkysenchants.ItemMods.isItemMod(stack)) { // inventory -> mod slots
                 moved = moveItemStackTo(stack, MOD_START, invStart, false);
+                // An item mod that's gear itself, with no mod slot to take it, can still go in as the gear
+                if (!moved && net.funky_nightshade.funkysenchants.ItemMods.isItemMod(stack) && isGear(stack)) {
+                    moved = moveItemStackTo(stack, 0, 1, false);
+                }
             } else {                                                    // inventory -> gear slot
                 moved = moveItemStackTo(stack, 0, 1, false);
             }

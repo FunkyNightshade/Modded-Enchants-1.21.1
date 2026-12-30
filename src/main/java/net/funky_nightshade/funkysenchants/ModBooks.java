@@ -101,6 +101,9 @@ public final class ModBooks {
      * all its data, named and described as the mod, which turns back into exactly that mod.
      */
     public static ItemStack asBook(ItemStack stack, HolderLookup.Provider registries) {
+        // An installed item mod goes back to being the item it came from, books or not
+        ItemStack source = ItemMods.source(stack);
+        if (source != null) return source;
         if (!enabled() || !stack.is(FunkysEnchants.ENCHANT_MOD_ITEM.get())) return stack;
         EnchantMod mod = stack.get(FunkysEnchants.ENCHANT_MOD.get());
         if (mod == null) return stack;
@@ -157,6 +160,8 @@ public final class ModBooks {
 
     /** {@link #asBook(ItemStack, HolderLookup.Provider)} with the running server's registries, for server code. */
     public static ItemStack asBook(ItemStack stack) {
+        ItemStack source = ItemMods.source(stack);
+        if (source != null) return source;
         if (!enabled()) return stack;
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         return server == null ? stack : asBook(stack, server.registryAccess());

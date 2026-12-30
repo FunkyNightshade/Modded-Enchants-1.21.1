@@ -1,0 +1,6 @@
+{
+  "item": "minecraft:emerald",
+  "enchantment": "examplepack:gem_guard",
+  "level": 2,
+  "grindable": false
+}

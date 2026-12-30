@@ -1,0 +1,10 @@
+{
+  "enchantment": "examplepack:gem_guard",
+  "max_level": 2,
+  "drain": 6,
+  "drainPerLevel": 2,
+  "incompatible": ["minecraft:protection"],
+  "description": [
+    "A cut gem set into armor, adding 2 armor per level."
+  ]
+}

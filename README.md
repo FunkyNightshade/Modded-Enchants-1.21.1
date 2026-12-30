@@ -1,25 +1,62 @@
+# Funky's Enchantment Overhaul
 
-Installation information
-=======
+A NeoForge mod for Minecraft 1.21.1.
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+Overhaul to the enchantment system that converts enchantments into mods that can easily be added and removed from
+gear. Enchantment acquisition now encourages exploration of every aspect of the game. Many new unique and balanced
+enchantments to enhance gameplay. New gear upgrades are needed for end game builds. The new tainted mod system allows
+incompatible enchantments to be added together and vanilla caps to be bypassed. Curses are expanded upon with new
+curses and ways to get cursed. Significant experience can now be gained through normal gameplay, bypassing the need
+for mob farms.
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+## Requirements
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+| | |
+|---|---|
+| Minecraft | 1.21.1 |
+| NeoForge | 21.1 |
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+Optional, with extra support when installed:
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+| Mod | Adds |
+|---|---|
+| Patchouli | The in-game guide book |
+| JEI | Mod drops and Mob Essence capture views; Funky's recipes |
+| Jade | Tooltips for the Mod Infuser and Tainted Transmuter, including their floating parts |
+| Enchantment Descriptions | Its descriptions on mod cards |
+| KubeJS | The `FunkysEnchants` script binding |
+
+### Tested enchantment mods
+
+Other mods' enchantments become mods automatically, with their own config switches, drains and creative tab. These
+have been tested:
+
+- Sapphic's Enchantments
+- Enchantments Reforged
+- Enchants: Vanilla
+- Nanoh's Additional Enchants
+- NeoEnchant+
+
+## Modpacks
+
+Everything is configurable, and new mods, item mods, drops and guide pages can be added from data packs, resource
+packs or KubeJS. See the **[modpack integration guide](docs/modpack-integration/README.md)**, with a worked example
+pack.
+
+The main config is `config/funkysenchants-server.toml`; edit it with the game closed.
+
+## Issues
+
+Report bugs and suggestions on the [issue tracker](https://github.com/FunkyNightshade/Modded-Enchants-1.21.1/issues).
+
+## Building
+
+```
+./gradlew build
+```
+
+The jar is written to `build/libs/`. `./gradlew runClient` starts a development client.
+
+## License
+
+All rights reserved.

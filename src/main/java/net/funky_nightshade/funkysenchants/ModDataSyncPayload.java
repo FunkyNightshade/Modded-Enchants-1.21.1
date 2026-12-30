@@ -17,12 +17,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Sends the server's {@code enchant_mods} and {@code mod_drops} data files to a player, so their client knows each
+ * Sends the server's {@code enchant_mods}, {@code mod_drops} and {@code item_mods} data files to a player, so their client knows each
  * mod's settings and rarity. The benches draw mod cards on the client, and without this they'd only match the
  * right-click card in singleplayer. Sent when a player joins and after every {@code /reload}.
  */
 public record ModDataSyncPayload(Map<ResourceLocation, String> settingsFiles,
-                                 Map<ResourceLocation, String> dropFiles) implements CustomPacketPayload {
+                                 Map<ResourceLocation, String> dropFiles,
+                                 Map<ResourceLocation, String> itemModFiles) implements CustomPacketPayload {
     public static final Type<ModDataSyncPayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(FunkysEnchants.MODID, "mod_data_sync"));
     private static final StreamCodec<ByteBuf, Map<ResourceLocation, String>> FILES = ByteBufCodecs.map(
@@ -30,6 +31,7 @@ public record ModDataSyncPayload(Map<ResourceLocation, String> settingsFiles,
     public static final StreamCodec<ByteBuf, ModDataSyncPayload> STREAM_CODEC = StreamCodec.composite(
             FILES, ModDataSyncPayload::settingsFiles,
             FILES, ModDataSyncPayload::dropFiles,
+            FILES, ModDataSyncPayload::itemModFiles,
             ModDataSyncPayload::new);
 
     @Override
@@ -44,7 +46,8 @@ public record ModDataSyncPayload(Map<ResourceLocation, String> settingsFiles,
     // On join the event names the one player; after /reload it names none and everyone gets the new data
     static void onDatapackSync(OnDatapackSyncEvent event) {
         ModDataSyncPayload payload = new ModDataSyncPayload(
-                toStrings(ModSettingsManager.files()), toStrings(ModDropTableManager.files()));
+                toStrings(ModSettingsManager.files()), toStrings(ModDropTableManager.files()),
+                toStrings(ItemMods.files()));
         ServerPlayer player = event.getPlayer();
         if (player != null) {
             PacketDistributor.sendToPlayer(player, payload);
@@ -61,6 +64,7 @@ public record ModDataSyncPayload(Map<ResourceLocation, String> settingsFiles,
         context.enqueueWork(() -> {
             ModSettingsManager.load(toJson(payload.settingsFiles()));
             ModDropTableManager.load(toJson(payload.dropFiles()));
+            ItemMods.load(toJson(payload.itemModFiles()), context.player().registryAccess());
         });
     }
 

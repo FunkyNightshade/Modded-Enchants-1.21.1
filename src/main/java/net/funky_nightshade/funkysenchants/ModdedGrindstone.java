@@ -24,7 +24,8 @@ import java.util.stream.Collectors;
  * for, except curses), and never touches tainted mods or bound slots, which keep their mods and enchantments (unless the config has
  * it grind bound mods too, curses aside). The XP it gives is
  * worked out from what actually came off. Two of the same gear can be combined to repair, as in vanilla, so long as the
- * bottom one (whose mods are all ground away) holds no bound mod, tainted mod or curse.
+ * bottom one (whose mods are all ground away) holds no bound mod, tainted mod, curse or ungrindable item mod. Item mods
+ * a data pack makes ungrindable ({@code "grindable": false}) stay on, like tainted mods.
  */
 public final class ModdedGrindstone {
     ModdedGrindstone() {}
@@ -63,6 +64,8 @@ public final class ModdedGrindstone {
             ItemStack mod = before.get(slot);
             // Tainted mods never come off at a grindstone, bound or not
             if (mod.isEmpty() || mod.has(FunkysEnchants.TAINTED_MOD.get())) continue;
+            // Nor do item mods their data pack makes ungrindable
+            if (!ItemMods.isGrindable(mod)) continue;
             if (!ModdedGear.isSlotBound(gear, slot)) {
                 after.set(slot, ItemStack.EMPTY);
             } else if (!keepBound && !isCurse(mod)) {
@@ -96,7 +99,7 @@ public final class ModdedGrindstone {
 
     /**
      * Whether two pieces of gear can be combined: the same item, one each, damageable, and the bottom (all of whose
-     * mods are ground away) holding no bound mod, tainted mod or curse.
+     * mods are ground away) holding no bound mod, tainted mod, curse or ungrindable item mod.
      */
     private static boolean canMerge(ItemStack top, ItemStack bottom) {
         if (!top.is(bottom.getItem()) || !top.isDamageableItem() || top.getCount() != 1 || bottom.getCount() != 1) {
@@ -104,7 +107,7 @@ public final class ModdedGrindstone {
         }
         if (ModdedGear.hasBoundMod(bottom)) return false;
         for (ItemStack mod : ModdedGear.installedMods(bottom)) {
-            if (!mod.isEmpty() && isCurse(mod)) return false;
+            if (!mod.isEmpty() && (isCurse(mod) || !ItemMods.isGrindable(mod))) return false;
         }
         return EnchantmentHelper.getEnchantmentsForCrafting(bottom).keySet().stream()
                 .noneMatch(holder -> holder.is(EnchantmentTags.CURSE));

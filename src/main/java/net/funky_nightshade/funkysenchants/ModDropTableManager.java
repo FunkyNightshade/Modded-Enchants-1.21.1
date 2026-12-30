@@ -29,7 +29,8 @@ import java.util.Optional;
  * }
  * }</pre>
  * {@code mob} is an entity id, {@code loot} is part of a loot table path (it matches every table whose path contains
- * it), and {@code chance} is optional, defaulting to the tier's own chance (common 10%, epic 5%, legendary 1%).
+ * it), and {@code chance} is optional, defaulting to the tier's own chance from the config (its chest chance for tables
+ * under chests/).
  */
 public class ModDropTableManager extends SimpleJsonResourceReloadListener {
     private record Entry(Optional<String> mob, Optional<String> loot, ResourceLocation enchantment,
