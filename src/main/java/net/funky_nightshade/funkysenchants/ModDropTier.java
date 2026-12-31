@@ -106,10 +106,37 @@ abstract class ModDropTier {
         };
     }
 
-    /** The chance a drop uses: its own if it gives one, otherwise the tier's chest or other chance. */
-    private float chanceFor(Drop drop, boolean chest) {
+    /** The tier's chance for a fishing catch with no luck, from the config. */
+    float fishingChance() {
+        return switch (id) {
+            case "common" -> FunkysConfig.FISHING_COMMON_CHANCE.get();
+            case "epic" -> FunkysConfig.FISHING_EPIC_CHANCE.get();
+            case "legendary" -> FunkysConfig.FISHING_LEGENDARY_CHANCE.get();
+            default -> chance;
+        };
+    }
+
+    /** The chance a drop uses: its own if it gives one, otherwise the tier's chest, fishing or other chance. */
+    private float chanceFor(Drop drop, boolean chest, boolean fishing) {
         if (drop.chance() >= 0) return drop.chance();
-        return chest ? chestChance() : chance();
+        return chest ? chestChance() : fishing ? fishingChance() : chance();
+    }
+
+    /** Whether a loot table source is fishing. */
+    private static boolean isFishingSource(Drop drop) {
+        return drop.sourceType() == SourceType.LOOT_TABLE && drop.source().contains("gameplay/fishing");
+    }
+
+    /**
+     * How much luck raises a fishing chance, the way it raises vanilla's treasure: fish, junk and treasure weigh 85,
+     * 10 and 5, shifting by -1, -2 and +2 per point of luck, and this is the treasure share against its share at no
+     * luck (x2.27 at Luck of the Sea III). Bad luck lowers it, down to nothing.
+     */
+    static float fishingLuckMultiplier(float luck) {
+        if (!FunkysConfig.FISHING_LUCK_RAISES_CHANCE.get()) return 1.0F;
+        float treasure = Math.max(0, 5 + 2 * luck);
+        float total = Math.max(0, 85 - luck) + Math.max(0, 10 - 2 * luck) + treasure;
+        return total <= 0 ? 0 : treasure / total / 0.05F;
     }
 
     /**
@@ -219,9 +246,11 @@ abstract class ModDropTier {
             ItemStack stack = new ItemStack(FunkysEnchants.ENCHANT_MOD_ITEM.get());
             var key = net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT, drop.enchantment());
             stack.set(FunkysEnchants.ENCHANT_MOD.get(), new EnchantMod(key, 1));
-            float dropChance = chanceFor(drop, isChestSource(drop));
+            boolean fishing = isFishingSource(drop);
+            float dropChance = chanceFor(drop, isChestSource(drop), fishing);
             boolean mob = drop.sourceType() == SourceType.MOB;
-            String note = mob && drop.looting() ? "looting" : null;
+            String note = mob && drop.looting() ? "looting"
+                    : fishing && drop.chance() < 0 && FunkysConfig.FISHING_LUCK_RAISES_CHANCE.get() ? "fishing_luck" : null;
             ModDropInfo info = new ModDropInfo(mob, drop.source(), stack, dropChance, tier, note);
             // A mod listed twice for one source rolls once, at the best chance
             entries.merge(drop.source() + "|" + drop.enchantment(), info,
@@ -247,12 +276,16 @@ abstract class ModDropTier {
     public List<ItemStack> roll(LootContext context) {
         float lootingMultiplier = 1.0F + FunkysConfig.DROPS_LOOTING_BONUS_PER_LEVEL.get() * lootingLevel(context);
         boolean chest = context.getQueriedLootTableId().getPath().startsWith("chests/");
+        boolean fishing = context.getQueriedLootTableId().getPath().startsWith("gameplay/fishing");
+        // Luck raises fishing's tier chances as it does vanilla treasure (a drop with its own chance keeps it)
+        float luckMultiplier = fishing ? fishingLuckMultiplier(context.getLuck()) : 1.0F;
         var available = drops().stream()
                 .filter(drop -> matches(drop, context))
                 .collect(java.util.stream.Collectors.toMap(
                         Drop::enchantment,
-                        drop -> chanceFor(drop, chest)
-                                * (drop.looting() ? lootingMultiplier : 1.0F),
+                        drop -> chanceFor(drop, chest, fishing)
+                                * (drop.looting() ? lootingMultiplier : 1.0F)
+                                * (drop.chance() < 0 ? luckMultiplier : 1.0F),
                         Math::max));
 
         List<ItemStack> result = new ArrayList<>();

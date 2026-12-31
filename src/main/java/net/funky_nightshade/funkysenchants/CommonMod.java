@@ -14,7 +14,6 @@ final class CommonMod extends ModDropTier {
                 loot("underwater_ruin", "channeling"),
                 loot("trial_chambers", "density"),
                 mob("drowned", "depth_strider"),
-                loot("gameplay/fishing", "depth_strider"),
                 mob("magma_cube", "fire_protection", 0.01F),
                 mobLooting("polar_bear", "frost_walker", 0.2F),
                 mob("guardian", "impaling"),

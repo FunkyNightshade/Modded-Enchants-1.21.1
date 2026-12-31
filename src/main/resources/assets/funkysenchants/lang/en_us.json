@@ -532,6 +532,8 @@
   "jei.funkysenchants.note.large_magma_cube": "Large and medium magma cubes only",
   "jei.funkysenchants.note.ender_dragon": "For each player at the fight: one guaranteed, plus a 50%% and a 5%% chance of more",
   "jei.funkysenchants.note.looting": "Each Looting level adds 40%% of this chance",
+  "jei.funkysenchants.note.fishing_luck": "With no luck: Luck of the Sea raises it as it does treasure (x2.27 at III)",
+  "jei.funkysenchants.note.fishing_luck_3": "At Luck of the Sea III: more luck raises it further",
   "jei.funkysenchants.note.long_shot": "Shot by a player 50+ blocks away",
   "jei.funkysenchants.note.water": "Killed by water",
   "jei.funkysenchants.note.creeper_explosion": "Killed by another creeper's explosion",

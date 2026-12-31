@@ -468,11 +468,13 @@ public final class ConditionalModDrops {
                 info(true, "chicken", FEATHER_FALLING, FunkysConfig.DROPS_CONDITIONAL_FEATHER_FALLING_CHANCE.get(), "wolf_in_flight"),
                 new ModDropInfo(false, "hundredth_kill", ModdedGear.modFor(ExperiencedHunterEffect.KEY, 1), 1.0F,
                         "legendary", null)));
-        // Fished up with a Luck of the Sea III rod, each at its rarity's chance
+        // Fished up with a Luck of the Sea III rod, each at its rarity's fishing chance: shown at luck 3, the least it needs
         for (ResourceKey<Enchantment> key : FunkysConfig.DROPS_SPECIAL_LUCK_ROD_MODS.get()) {
             ItemStack mod = ModdedGear.modFor(key, 1);
-            drops.add(new ModDropInfo(false, "luck_of_the_sea_fishing", mod, ModDropsLootModifier.rarityChance(mod, null),
-                    ModRarity.of(mod, null).id(), null));
+            boolean luck = FunkysConfig.FISHING_LUCK_RAISES_CHANCE.get();
+            drops.add(new ModDropInfo(false, "luck_of_the_sea_fishing", mod,
+                    ModDropsLootModifier.fishingRarityChance(mod, null) * ModDropTier.fishingLuckMultiplier(3),
+                    ModRarity.of(mod, null).id(), luck ? "fishing_luck_3" : null));
         }
         return drops;
     }

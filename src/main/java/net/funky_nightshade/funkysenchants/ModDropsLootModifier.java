@@ -53,12 +53,13 @@ public final class ModDropsLootModifier extends LootModifier {
             // (a mod of the Lucky Lure enchantment comes marked as that special mod)
             generatedLoot.add(ModdedGear.modFor(SpecialModType.LUCKY_LURE.enchantmentKey(), 1));
         }
-        // A Luck of the Sea III rod can also fish up the sea's own mods, each at its rarity's chance
+        // A Luck of the Sea III rod can also fish up the sea's own mods, each at its rarity's fishing chance, raised by luck
         if (context.getQueriedLootTableId().getPath().startsWith("gameplay/fishing") && maxedFishingRod(context)) {
             for (ResourceKey<Enchantment> key : FunkysConfig.DROPS_SPECIAL_LUCK_ROD_MODS.get()) {
                 if (!FunkysConfig.isModEnabled(key)) continue;
                 ItemStack mod = ModdedGear.modFor(key, 1);
-                if (context.getRandom().nextFloat() < rarityChance(mod, context.getLevel().registryAccess())) {
+                if (context.getRandom().nextFloat() < fishingRarityChance(mod, context.getLevel().registryAccess())
+                        * ModDropTier.fishingLuckMultiplier(context.getLuck())) {
                     generatedLoot.add(mod);
                 }
             }
@@ -152,12 +153,12 @@ public final class ModDropsLootModifier extends LootModifier {
         BarterRewards.rollOfRarity(rarity, context.getLevel().registryAccess(), context.getRandom()).ifPresent(loot::add);
     }
 
-    /** The drop chance of a mod's rarity tier: common, epic or legendary (a curse counts as common). */
-    static float rarityChance(ItemStack mod, @javax.annotation.Nullable net.minecraft.core.HolderLookup.Provider registries) {
+    /** The fishing chance of a mod's rarity tier with no luck: common, epic or legendary (a curse counts as common). */
+    static float fishingRarityChance(ItemStack mod, @javax.annotation.Nullable net.minecraft.core.HolderLookup.Provider registries) {
         return switch (ModRarity.of(mod, registries)) {
-            case EPIC -> FunkysConfig.EPIC_CHANCE.get();
-            case LEGENDARY -> FunkysConfig.LEGENDARY_CHANCE.get();
-            default -> FunkysConfig.COMMON_CHANCE.get();
+            case EPIC -> FunkysConfig.FISHING_EPIC_CHANCE.get();
+            case LEGENDARY -> FunkysConfig.FISHING_LEGENDARY_CHANCE.get();
+            default -> FunkysConfig.FISHING_COMMON_CHANCE.get();
         };
     }
 

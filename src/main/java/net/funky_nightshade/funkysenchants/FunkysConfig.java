@@ -495,23 +495,32 @@ public final class FunkysConfig {
             + "without one it's the tier's chance, which Looting raises for mobs.";
 
     public static final F COMMON_CHANCE = f("drops.common.chance", 0.025, 0, 1,
-            "Chance each common source outside chests (mobs, fishing, bartering) drops its mod, unless the source gives its own", false);
+            "Chance each common source outside chests and fishing (mobs, bartering) drops its mod, unless the source gives its own", false);
     public static final F COMMON_CHEST_CHANCE = f("drops.common.chest_chance", 0.15, 0, 1,
             "Chance each common source in a chest (any loot table under chests/) drops its mod, unless the source gives its own", false);
     public static final L<ModDropTier.Drop> COMMON_SOURCES = list("drops.common.sources",
             ModDropTier.configDefaults(new CommonMod()), SOURCES_HELP, ModDropTier::parseDrop);
     public static final F EPIC_CHANCE = f("drops.epic.chance", 0.015, 0, 1,
-            "Chance each epic source outside chests (mobs, fishing, bartering) drops its mod, unless the source gives its own", false);
+            "Chance each epic source outside chests and fishing (mobs, bartering) drops its mod, unless the source gives its own", false);
     public static final F EPIC_CHEST_CHANCE = f("drops.epic.chest_chance", 0.10, 0, 1,
             "Chance each epic source in a chest (any loot table under chests/) drops its mod, unless the source gives its own", false);
     public static final L<ModDropTier.Drop> EPIC_SOURCES = list("drops.epic.sources",
             ModDropTier.configDefaults(new EpicMod()), SOURCES_HELP, ModDropTier::parseDrop);
     public static final F LEGENDARY_CHANCE = f("drops.legendary.chance", 0.005, 0, 1,
-            "Chance each legendary source outside chests (mobs, fishing, bartering) drops its mod, unless the source gives its own", false);
+            "Chance each legendary source outside chests and fishing (mobs, bartering) drops its mod, unless the source gives its own", false);
     public static final F LEGENDARY_CHEST_CHANCE = f("drops.legendary.chest_chance", 0.075, 0, 1,
             "Chance each legendary source in a chest (any loot table under chests/) drops its mod, unless the source gives its own", false);
     public static final L<ModDropTier.Drop> LEGENDARY_SOURCES = list("drops.legendary.sources",
             ModDropTier.configDefaults(new LegendaryMod()), SOURCES_HELP, ModDropTier::parseDrop);
+    public static final F FISHING_COMMON_CHANCE = f("drops.fishing.common_chance", 0.008, 0, 1,
+            "Chance each common source in fishing drops its mod with no luck, unless the source gives its own", false);
+    public static final F FISHING_EPIC_CHANCE = f("drops.fishing.epic_chance", 0.006, 0, 1,
+            "Chance each epic source in fishing drops its mod with no luck, unless the source gives its own", false);
+    public static final F FISHING_LEGENDARY_CHANCE = f("drops.fishing.legendary_chance", 0.004, 0, 1,
+            "Chance each legendary source in fishing drops its mod with no luck, unless the source gives its own", false);
+    public static final B FISHING_LUCK_RAISES_CHANCE = b("drops.fishing.luck_raises_chance", true,
+            "Whether luck (Luck of the Sea, the Luck effect) raises the fishing chances as it does vanilla treasure: "
+                    + "x1.41 at luck 1, x1.84 at luck 2, x2.27 at luck 3. Bad luck lowers them the same way");
     /** Built-in drops this config has been given already (see {@link #addNewBuiltInDrops}). */
     private static final L<String> KNOWN_DROPS = list("drops.known_built_in", List.of(),
             "Built-in drops this config has already been given. When an update adds new ones they're added to their "
@@ -839,7 +848,7 @@ public final class FunkysConfig {
     public static final F DROPS_SPECIAL_MOD_CAPACITY_UPGRADE_CHANCE = f("drops.special.mod_capacity_upgrade.chance", 0.333, 0, 1, "Chance a listed boss drops a Mod Capacity Upgrade", true);
     public static final F DROPS_SPECIAL_LUCKY_LURE_CHANCE = f("drops.special.lucky_lure.chance", 0.01, 0, 1, "Chance a catch with a Luck of the Sea III or higher rod is a Lucky Lure mod", true);
     public static final L<ResourceKey<Enchantment>> DROPS_SPECIAL_LUCK_ROD_MODS = list("drops.special.luck_of_the_sea_rod_mods",
-            "luck_of_the_sea_rod_mods", List.of("minecraft:aqua_affinity", "minecraft:impaling", "minecraft:loyalty",
+            "luck_of_the_sea_rod_mods", List.of("minecraft:aqua_affinity", "minecraft:depth_strider", "minecraft:impaling", "minecraft:loyalty",
                     "minecraft:riptide", "minecraft:respiration"),
             "Mods a catch with a Luck of the Sea III or higher rod can also be, each at its rarity's chance (drops.common.chance, "
                     + "drops.epic.chance or drops.legendary.chance)", FunkysConfig::enchantment);
