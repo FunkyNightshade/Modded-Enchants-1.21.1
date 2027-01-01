@@ -346,6 +346,8 @@ public class FunkysEnchants {
             MOD_SHAPED = RECIPE_SERIALIZERS.register("mod_shaped", () -> ModBookShapedRecipe.SERIALIZER);
     public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<ModBookShapelessRecipe>>
             MOD_SHAPELESS = RECIPE_SERIALIZERS.register("mod_shapeless", () -> ModBookShapelessRecipe.SERIALIZER);
+    public static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<BlankModRecipe>>
+            BLANK_MOD_RECIPE = RECIPE_SERIALIZERS.register("blank_mod", () -> BlankModRecipe.SERIALIZER);
 
     // Has no behavior of its own: DeteriorationEffect blocks the healing and the client turns the hearts black
     public static final DeferredHolder<MobEffect, SepsisMobEffect> SEPSIS =
@@ -427,6 +429,14 @@ public class FunkysEnchants {
     public static final DeferredItem<Item> CAPACITY_AUGMENT_ITEM = ITEMS.registerSimpleItem("capacity_augment",
             new Item.Properties().component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
 
+    // Given to a Remnant with a mod of the same rarity, for a level 1 copy of it (see Remnant)
+    public static final DeferredItem<net.funky_nightshade.funkysenchants.item.BlankModItem> BLANK_COMMON_MOD_ITEM = ITEMS.register("blank_common_mod",
+            () -> new net.funky_nightshade.funkysenchants.item.BlankModItem(new Item.Properties().stacksTo(16), ModRarity.COMMON));
+    public static final DeferredItem<net.funky_nightshade.funkysenchants.item.BlankModItem> BLANK_EPIC_MOD_ITEM = ITEMS.register("blank_epic_mod",
+            () -> new net.funky_nightshade.funkysenchants.item.BlankModItem(new Item.Properties().stacksTo(16), ModRarity.EPIC));
+    public static final DeferredItem<net.funky_nightshade.funkysenchants.item.BlankModItem> BLANK_LEGENDARY_MOD_ITEM = ITEMS.register("blank_legendary_mod",
+            () -> new net.funky_nightshade.funkysenchants.item.BlankModItem(new Item.Properties().stacksTo(16), ModRarity.LEGENDARY));
+
     // Open a beam puzzle when used: a 3x3 one with one beam, a 4x4 one with two, or a 5x5 one with three
     public static final DeferredItem<net.funky_nightshade.funkysenchants.item.RelicItem> COMMON_RELIC_ITEM = ITEMS.register("common_relic",
             () -> new net.funky_nightshade.funkysenchants.item.RelicItem(new Item.Properties().stacksTo(1), 3, 1));
@@ -486,6 +496,9 @@ public class FunkysEnchants {
                 output.accept(BOUND_CIPHER_ITEM.get());
                 output.accept(NETHER_STAR_SHARD_ITEM.get());
                 output.accept(CAPACITY_AUGMENT_ITEM.get());
+                output.accept(BLANK_COMMON_MOD_ITEM.get());
+                output.accept(BLANK_EPIC_MOD_ITEM.get());
+                output.accept(BLANK_LEGENDARY_MOD_ITEM.get());
                 // Relics switched off: neither they nor the lenses set in them are listed
                 if (FunkysConfig.RELICS_ENABLED.get()) {
                     output.accept(COMMON_RELIC_ITEM.get());

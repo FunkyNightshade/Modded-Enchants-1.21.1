@@ -1,0 +1,15 @@
+{
+  "type": "funkysenchants:blank_mod",
+  "category": "misc",
+  "rarity": "epic",
+  "pattern": ["SNS", "NRN", "SNS"],
+  "key": {
+    "S": { "item": "minecraft:netherite_scrap" },
+    "N": { "item": "funkysenchants:nether_star_shard" },
+    "R": { "item": "funkysenchants:epic_relic" }
+  },
+  "result": {
+    "id": "funkysenchants:blank_epic_mod",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "book.funkysenchants.guide.misc.duplicating_mods",
+  "icon": "funkysenchants:blank_common_mod",
+  "category": "funkysenchants:misc",
+  "sortnum": 8,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "funkysenchants:duplication_recipe",
+      "title": "Duplicating Mods",
+      "text": "Given that some mods are difficult to obtain, mod duplication is possible at a cost. To do this, a blank mod of the same rarity as the mod to be cloned must be crafted."
+    },
+    {
+      "type": "funkysenchants:duplication_remnant",
+      "text": "Once crafted, the blank mod and mod to be duplicated need to be given to a remnant. The blank mod must be given first."
+    }
+  ]
+}

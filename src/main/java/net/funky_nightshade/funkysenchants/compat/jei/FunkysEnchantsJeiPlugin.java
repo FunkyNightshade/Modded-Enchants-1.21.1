@@ -46,6 +46,8 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
 
     /** The per-color crafting recipes shown instead as one cycling recipe, hidden once JEI is running. */
     private List<RecipeHolder<CraftingRecipe>> compactedAway = List.of();
+    /** Blank mod recipes shown with a mod in place of the relic, relics being off: the relic versions to hide. */
+    private List<RecipeHolder<CraftingRecipe>> relicBlankRecipes = List.of();
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -81,6 +83,7 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
         if (!compactedAway.isEmpty()) jeiRuntime.getRecipeManager().hideRecipes(RecipeTypes.CRAFTING, compactedAway);
+        if (!relicBlankRecipes.isEmpty()) jeiRuntime.getRecipeManager().hideRecipes(RecipeTypes.CRAFTING, relicBlankRecipes);
         // Relics switched off: neither they nor their lenses are listed (JEI starts over on joining a world, so this
         // follows the world's config)
         if (!net.funky_nightshade.funkysenchants.FunkysConfig.RELICS_ENABLED.get()) {
@@ -126,6 +129,30 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
             registration.addRecipes(RecipeTypes.CRAFTING, CompactedCraftingRecipe.compact(
                     level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING), level.registryAccess(), replaced));
             compactedAway = replaced;
+            // Relics switched off: blank mods take a mod of their rarity in the middle instead (see BlankModRecipe)
+            if (!net.funky_nightshade.funkysenchants.FunkysConfig.RELICS_ENABLED.get()) {
+                List<RecipeHolder<CraftingRecipe>> relicVersions = new ArrayList<>();
+                List<RecipeHolder<CraftingRecipe>> modVersions = new ArrayList<>();
+                List<net.minecraft.world.item.ItemStack> allMods = FunkysEnchants.allMods(level.registryAccess());
+                for (RecipeHolder<CraftingRecipe> holder : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+                    if (!(holder.value() instanceof net.funky_nightshade.funkysenchants.BlankModRecipe blank)) continue;
+                    net.minecraft.core.NonNullList<net.minecraft.world.item.crafting.Ingredient> ingredients =
+                            net.minecraft.core.NonNullList.create();
+                    ingredients.addAll(blank.getIngredients());
+                    if (ingredients.size() != 9) continue;
+                    ingredients.set(net.funky_nightshade.funkysenchants.BlankModRecipe.CENTER,
+                            net.minecraft.world.item.crafting.Ingredient.of(allMods.stream().filter(mod ->
+                                    net.funky_nightshade.funkysenchants.BlankModRecipe.isModOfRarity(
+                                            mod, blank.rarity(), level.registryAccess()))));
+                    var pattern = new net.minecraft.world.item.crafting.ShapedRecipePattern(3, 3, ingredients, java.util.Optional.empty());
+                    modVersions.add(new RecipeHolder<>(holder.id().withSuffix("_with_mod"),
+                            new net.minecraft.world.item.crafting.ShapedRecipe(blank.getGroup(), blank.category(), pattern,
+                                    blank.getResultItem(level.registryAccess()))));
+                    relicVersions.add(holder);
+                }
+                registration.addRecipes(RecipeTypes.CRAFTING, modVersions);
+                relicBlankRecipes = relicVersions;
+            }
         }
         if (connection != null) registration.addRecipes(ModDropsCategory.TYPE, ModDropInfo.all(connection.registryAccess()));
         registration.addRecipes(ModDropsCategory.CAPTURE_TYPE, ModDropInfo.essenceCaptures());

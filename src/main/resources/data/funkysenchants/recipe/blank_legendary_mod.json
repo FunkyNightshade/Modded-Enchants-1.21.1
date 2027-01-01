@@ -1,0 +1,15 @@
+{
+  "type": "funkysenchants:blank_mod",
+  "category": "misc",
+  "rarity": "legendary",
+  "pattern": ["SNS", "NRN", "SNS"],
+  "key": {
+    "S": { "item": "minecraft:netherite_scrap" },
+    "N": { "item": "funkysenchants:nether_star_shard" },
+    "R": { "item": "funkysenchants:legendary_relic" }
+  },
+  "result": {
+    "id": "funkysenchants:blank_legendary_mod",
+    "count": 1
+  }
+}

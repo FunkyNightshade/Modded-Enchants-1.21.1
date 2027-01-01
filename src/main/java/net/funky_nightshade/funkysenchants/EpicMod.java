@@ -9,6 +9,7 @@ final class EpicMod extends ModDropTier {
                 loot("trial_chambers", "breach"),
                 loot("abandoned_mineshaft", "efficiency"),
                 loot("simple_dungeon", "efficiency"),
+                loot("chests/bastion_", "efficiency"),
                 mob("blaze", "fire_aspect"),
                 mobMod("blaze", "funkysenchants:ignition"),
                 mob("iron_golem", "protection"),

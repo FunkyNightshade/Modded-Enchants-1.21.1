@@ -90,6 +90,7 @@ public final class ConditionalModDrops {
     private static final ResourceKey<Enchantment> DEFUSER = key("defuser");
     private static final ResourceKey<Enchantment> SHIELD_BASH = key("shield_bash");
     private static final ResourceKey<Enchantment> PADDED_HELM = key("padded_helm");
+    private static final ResourceKey<Enchantment> SHARPNESS = net.minecraft.world.item.enchantment.Enchantments.SHARPNESS;
     private static final ResourceKey<Enchantment> SWEEPING_EDGE = net.minecraft.world.item.enchantment.Enchantments.SWEEPING_EDGE;
     private static final ResourceKey<Enchantment> SOUL_SPEED = net.minecraft.world.item.enchantment.Enchantments.SOUL_SPEED;
     private static final ResourceKey<Enchantment> FEATHER_FALLING = net.minecraft.world.item.enchantment.Enchantments.FEATHER_FALLING;
@@ -102,6 +103,8 @@ public final class ConditionalModDrops {
     private static final String RAM_BLOCKED_TAG = FunkysEnchants.MODID + ":ram_blocked";
     /** On a goat whose ram at a player missed (struck nothing). */
     private static final String RAM_MISSED_TAG = FunkysEnchants.MODID + ":ram_missed";
+    /** On a zombified piglin that picked up a melee weapon a player dropped. */
+    private static final String TOOK_PLAYER_WEAPON_TAG = FunkysEnchants.MODID + ":took_player_weapon";
     /**
      * Goats mid-ram: whether the ram was aimed at a player (one standing where it charges), and whether it has struck
      * anything yet.
@@ -196,6 +199,11 @@ public final class ConditionalModDrops {
         if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.SpectralArrow) {
             maybeDrop(event, TRACER, FunkysConfig.DROPS_CONDITIONAL_TRACER_CHANCE.get());
         }
+        // A zombified piglin that picked up a melee weapon a player dropped, however it dies
+        if (victim instanceof net.minecraft.world.entity.monster.ZombifiedPiglin
+                && victim.getPersistentData().getBoolean(TOOK_PLAYER_WEAPON_TAG)) {
+            maybeDrop(event, SHARPNESS, FunkysConfig.DROPS_CONDITIONAL_SHARPNESS_CHANCE.get());
+        }
         if (victim instanceof IronGolem && source.getEntity() instanceof Player killer
                 && victim.getPersistentData().getList(REPAIRED_BY_TAG, Tag.TAG_INT_ARRAY)
                         .contains(NbtUtils.createUUID(killer.getUUID()))) {
@@ -215,6 +223,19 @@ public final class ConditionalModDrops {
                 || source.getDirectEntity() instanceof AreaEffectCloud;
         if (thrownPotion && source.getEntity() instanceof Player) {
             witch.getPersistentData().putBoolean(PLAYER_POTION_DAMAGED_TAG, true);
+        }
+    }
+
+    /**
+     * Called by MobMixin when a mob equips an item it picked up: marks a zombified piglin that took a melee weapon
+     * (a sword, axe, mace or trident) a player dropped.
+     */
+    public static void onMobEquippedPickup(net.minecraft.world.entity.Mob mob, net.minecraft.world.entity.item.ItemEntity item) {
+        if (!(mob instanceof net.minecraft.world.entity.monster.ZombifiedPiglin) || mob.level().isClientSide
+                || !(item.getOwner() instanceof Player)) return;
+        ItemStack stack = item.getItem();
+        if (stack.is(net.minecraft.tags.ItemTags.WEAPON_ENCHANTABLE) || stack.is(net.minecraft.tags.ItemTags.TRIDENT_ENCHANTABLE)) {
+            mob.getPersistentData().putBoolean(TOOK_PLAYER_WEAPON_TAG, true);
         }
     }
 
@@ -458,6 +479,7 @@ public final class ConditionalModDrops {
                 info(true, "iron_golem", RECONSTRUCTION, FunkysConfig.DROPS_CONDITIONAL_RECONSTRUCTION_CHANCE.get(), "repaired"),
                 new ModDropInfo(true, "creeper", ModdedGear.modFor(DEFUSER, 1),
                         FunkysConfig.DROPS_CONDITIONAL_DEFUSER_CHANCE.get(), "common", "almost_exploded"),
+                info(true, "zombified_piglin", SHARPNESS, FunkysConfig.DROPS_CONDITIONAL_SHARPNESS_CHANCE.get(), "took_player_weapon"),
                 info(true, "goat", PADDED_HELM, FunkysConfig.DROPS_CONDITIONAL_PADDED_HELM_CHANCE.get(), "ram_missed"),
                 new ModDropInfo(true, "goat", ModdedGear.modFor(SHIELD_BASH, 1),
                         FunkysConfig.DROPS_CONDITIONAL_SHIELD_BASH_CHANCE.get(), "common", "ram_blocked"),

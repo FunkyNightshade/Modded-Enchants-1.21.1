@@ -263,10 +263,38 @@ public final class Remnant extends AbstractSkeleton {
         return !getOffhandItem().isEmpty();
     }
 
+    private static boolean isBlank(ItemStack stack) {
+        return stack.getItem() instanceof net.funky_nightshade.funkysenchants.item.BlankModItem;
+    }
+
+    /** The blank mod it was given, held in its main hand until a mod to copy comes along; empty if none. */
+    private ItemStack heldBlank() {
+        ItemStack held = getMainHandItem();
+        return isBlank(held) ? held : ItemStack.EMPTY;
+    }
+
     private boolean canAccept(ItemStack stack) {
-        if (!isMod(stack) || isAdmiring()) return false;
+        if (isAdmiring()) return false;
         Player nearest = level().getNearestPlayer(this, VANISH_RADIUS);
-        return nearest != null && wearsTranslation(nearest);
+        if (nearest == null || !wearsTranslation(nearest)) return false;
+        // One blank at a time; holding one, it only takes a mod of the blank's rarity to copy
+        if (isBlank(stack)) return heldBlank().isEmpty();
+        if (!isMod(stack)) return false;
+        ItemStack blank = heldBlank();
+        return blank.isEmpty() || BlankModRecipe.isModOfRarity(stack,
+                ((net.funky_nightshade.funkysenchants.item.BlankModItem) blank.getItem()).rarity(), level().registryAccess());
+    }
+
+    private void takeBlank(ItemStack blank) {
+        setItemSlot(EquipmentSlot.MAINHAND, blank);
+        setGuaranteedDrop(EquipmentSlot.MAINHAND);
+        playSound(SoundEvents.SKELETON_AMBIENT, 1.0F, 1.2F);
+    }
+
+    /** Takes a blank mod to hold, or a mod to look over. */
+    private void accept(ItemStack offered) {
+        if (isBlank(offered)) takeBlank(offered);
+        else startAdmiring(offered);
     }
 
     @Override
@@ -284,7 +312,7 @@ public final class Remnant extends AbstractSkeleton {
         take(itemEntity, 1);
         ItemStack offered = itemEntity.getItem().split(1);
         if (itemEntity.getItem().isEmpty()) itemEntity.discard();
-        startAdmiring(offered);
+        accept(offered);
     }
 
     @Override
@@ -298,7 +326,7 @@ public final class Remnant extends AbstractSkeleton {
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
         if (!canAccept(held)) return super.mobInteract(player, hand);
-        if (!level().isClientSide) startAdmiring(held.consumeAndReturn(1, player));
+        if (!level().isClientSide) accept(held.consumeAndReturn(1, player));
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
@@ -314,14 +342,25 @@ public final class Remnant extends AbstractSkeleton {
     private void finishBarter() {
         ItemStack offered = getOffhandItem();
         setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        Player nearest = level().getNearestPlayer(this, REWARD_THROW_RANGE);
+        Vec3 target = nearest != null ? nearest.position() : position().add(getLookAngle());
+        // Given a blank first: the mod comes back as it was given, with a level 1 copy (a book if it came as one)
+        if (!heldBlank().isEmpty()) {
+            setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            EnchantMod mod = ModBooks.asMod(offered).get(FunkysEnchants.ENCHANT_MOD.get());
+            ItemStack copy = ModdedGear.modFor(mod.enchantment(), 1);
+            if (ModBooks.isModBook(offered)) copy = ModBooks.asBook(copy, level().registryAccess());
+            BehaviorUtils.throwItem(this, offered, target);
+            BehaviorUtils.throwItem(this, copy, target);
+            vanish();
+            return;
+        }
         // A book standing for a mod is bartered as that mod
         ItemStack reward = BarterRewards.roll(ModBooks.asMod(offered), level().registryAccess(), random);
 
-        Player nearest = level().getNearestPlayer(this, REWARD_THROW_RANGE);
         if (nearest != null && BarterRewards.isLegendary(offered) && BarterRewards.isCommon(reward)) {
             ModAdvancements.award(nearest, ModAdvancements.BAD_DEAL);
         }
-        Vec3 target = nearest != null ? nearest.position() : position().add(getLookAngle());
         BehaviorUtils.throwItem(this, reward, target);
         vanish();
     }
@@ -348,13 +387,18 @@ public final class Remnant extends AbstractSkeleton {
     // Natural despawning would otherwise delete a mod the remnant is still holding
     @Override
     public boolean requiresCustomPersistence() {
-        return super.requiresCustomPersistence() || isAdmiring() || isBeingCaptured();
+        return super.requiresCustomPersistence() || isAdmiring() || !heldBlank().isEmpty() || isBeingCaptured();
     }
 
     private void vanish() {
         if (isAdmiring()) {
             spawnAtLocation(getOffhandItem());
             setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        }
+        // An unused blank goes back on the ground too
+        if (!heldBlank().isEmpty()) {
+            spawnAtLocation(heldBlank());
+            setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         }
         if (level() instanceof ServerLevel server) {
             // Who was that? Anyone close enough with a clear view sees it go
@@ -390,6 +434,10 @@ public final class Remnant extends AbstractSkeleton {
         if (isAdmiring()) {
             spawnAtLocation(getOffhandItem());
             setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        }
+        if (!heldBlank().isEmpty()) {
+            spawnAtLocation(heldBlank());
+            setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         }
         // Held still in the air for the show
         getNavigation().stop();

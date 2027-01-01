@@ -831,6 +831,7 @@ public final class FunkysConfig {
     public static final F DROPS_CONDITIONAL_DEFUSER_CHANCE = f("drops.conditional.defuser.chance", 0.075, 0, 1, "Chance a creeper killed with little of its fuse left drops Defuser", true);
     public static final D DROPS_CONDITIONAL_DEFUSER_FUSE_LEFT = d("drops.conditional.defuser.fuse_left", 0.25, 0, 1, "Share of the fuse that may be left at most when it dies (0.25 = the last quarter)", false);
     public static final F DROPS_CONDITIONAL_PADDED_HELM_CHANCE = f("drops.conditional.padded_helm.chance", 0.15, 0, 1, "Chance a goat whose ram at a player missed drops Padded Helm when it dies", true);
+    public static final F DROPS_CONDITIONAL_SHARPNESS_CHANCE = f("drops.conditional.sharpness.chance", 0.25, 0, 1, "Chance a zombified piglin that picked up a melee weapon a player dropped drops Sharpness when it dies", true);
     public static final F DROPS_CONDITIONAL_SHIELD_BASH_CHANCE = f("drops.conditional.shield_bash.chance", 0.15, 0, 1, "Chance a goat that has had a ram blocked by a player's shield drops Shield Bash when it dies", true);
     public static final F DROPS_CONDITIONAL_SOUL_SPEED_CHANCE = f("drops.conditional.soul_speed.chance", 0.075, 0, 1, "Chance a skeleton killed in the Nether drops Soul Speed (Looting raises it, as it does the tier drops)", true);
     public static final F DROPS_CONDITIONAL_TRACER_CHANCE = f("drops.conditional.tracer.chance", 0.1, 0, 1, "Chance any mob killed by a spectral arrow drops Tracer", true);

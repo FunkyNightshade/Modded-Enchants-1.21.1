@@ -30,6 +30,7 @@
     "JigsawPlacerMixin",
     "LivingEntityJumpingAccessor",
     "LivingEntityMixin",
+    "MobMixin",
     "PiglinAiMixin",
     "PlayerMixin",
     "PowderSnowBlockMixin",

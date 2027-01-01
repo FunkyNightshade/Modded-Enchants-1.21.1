@@ -1,0 +1,18 @@
+{
+  "components": [
+    {
+      "type": "patchouli:text",
+      "text": "#text#",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "type": "patchouli:custom",
+      "class": "net.funky_nightshade.funkysenchants.compat.patchouli.DuplicationComponent",
+      "text": "#text#",
+      "textY": 0,
+      "x": 0,
+      "y": 0
+    }
+  ]
+}
