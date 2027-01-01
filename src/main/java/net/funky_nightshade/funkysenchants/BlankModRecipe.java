@@ -76,6 +76,8 @@ public class BlankModRecipe extends ShapedRecipe {
 
     @Override
     public boolean matches(CraftingInput input, Level level) {
+        // Mod duplication switched off: no blank mods
+        if (!FunkysConfig.DUPLICATION_ENABLED.get()) return false;
         if (FunkysConfig.RELICS_ENABLED.get()) return super.matches(input, level);
         // Relics switched off: the same grid with a mod of this rarity in the middle
         if (input.width() != 3 || input.height() != 3 || shape.width() != 3 || shape.height() != 3) return false;

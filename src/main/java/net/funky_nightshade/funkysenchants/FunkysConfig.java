@@ -1116,6 +1116,10 @@ public final class FunkysConfig {
     public static final F RELIC_TRADER_WEIGHT_EPIC = f("relics.wandering_trader.epic.weight", 3, 0, 1000, "How likely a wandering trader selling a relic sells an epic one", false);
     public static final I RELIC_TRADER_PRICE_LEGENDARY = i("relics.wandering_trader.legendary.price", 40, 1, 64, "Emeralds the wandering trader asks for a legendary relic", true, -1);
     public static final F RELIC_TRADER_WEIGHT_LEGENDARY = f("relics.wandering_trader.legendary.weight", 1, 0, 1000, "How likely a wandering trader selling a relic sells a legendary one", false);
+    public static final B DUPLICATION_ENABLED = b("remnant.duplication.enabled", true,
+            "Whether mods can be duplicated: a blank mod given to a Remnant, then a mod of the same rarity, gets the mod back "
+                    + "with a level 1 copy. Switched off, blank mods can't be crafted, Remnants won't take them, and they're "
+                    + "left out of the creative menu and JEI");
     public static final B REMNANT_RELICS = b("remnant.relics", true,
             "Whether the Remnant can hand out relics, each as likely as a single mod of its rarity (see Weights)");
     public static final F RELIC_LEVELS_CHANCE = f("relics.reward.levels_chance", 0.5, 0, 1, "Chance a relic's reward is experience levels rather than experience points", false);

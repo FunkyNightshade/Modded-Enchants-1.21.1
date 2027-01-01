@@ -46,7 +46,7 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
 
     /** The per-color crafting recipes shown instead as one cycling recipe, hidden once JEI is running. */
     private List<RecipeHolder<CraftingRecipe>> compactedAway = List.of();
-    /** Blank mod recipes shown with a mod in place of the relic, relics being off: the relic versions to hide. */
+    /** Blank mod recipes to hide: all of them with duplication off, or with relics off the relic versions (shown with a mod instead). */
     private List<RecipeHolder<CraftingRecipe>> relicBlankRecipes = List.of();
 
     @Override
@@ -104,6 +104,11 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
             blocks.add(new net.minecraft.world.item.ItemStack(FunkysEnchants.TAINTED_TRANSMUTER_ITEM.get()));
             blocks.add(new net.minecraft.world.item.ItemStack(FunkysEnchants.TRANSMUTER_CAGE_ITEM.get()));
         }
+        if (!net.funky_nightshade.funkysenchants.FunkysConfig.DUPLICATION_ENABLED.get()) {
+            blocks.add(new net.minecraft.world.item.ItemStack(FunkysEnchants.BLANK_COMMON_MOD_ITEM.get()));
+            blocks.add(new net.minecraft.world.item.ItemStack(FunkysEnchants.BLANK_EPIC_MOD_ITEM.get()));
+            blocks.add(new net.minecraft.world.item.ItemStack(FunkysEnchants.BLANK_LEGENDARY_MOD_ITEM.get()));
+        }
         if (!net.funky_nightshade.funkysenchants.FunkysConfig.CURSING_ITEMS_ENABLED.get()) {
             blocks.add(new net.minecraft.world.item.ItemStack(FunkysEnchants.CURSING_POTION_ITEM.get()));
             blocks.add(new net.minecraft.world.item.ItemStack(FunkysEnchants.CURSING_SPLASH_POTION_ITEM.get()));
@@ -129,8 +134,14 @@ public final class FunkysEnchantsJeiPlugin implements IModPlugin {
             registration.addRecipes(RecipeTypes.CRAFTING, CompactedCraftingRecipe.compact(
                     level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING), level.registryAccess(), replaced));
             compactedAway = replaced;
+            // Mod duplication switched off: no blank mod recipes at all
+            if (!net.funky_nightshade.funkysenchants.FunkysConfig.DUPLICATION_ENABLED.get()) {
+                relicBlankRecipes = level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
+                        .filter(holder -> holder.value() instanceof net.funky_nightshade.funkysenchants.BlankModRecipe)
+                        .toList();
+            }
             // Relics switched off: blank mods take a mod of their rarity in the middle instead (see BlankModRecipe)
-            if (!net.funky_nightshade.funkysenchants.FunkysConfig.RELICS_ENABLED.get()) {
+            else if (!net.funky_nightshade.funkysenchants.FunkysConfig.RELICS_ENABLED.get()) {
                 List<RecipeHolder<CraftingRecipe>> relicVersions = new ArrayList<>();
                 List<RecipeHolder<CraftingRecipe>> modVersions = new ArrayList<>();
                 List<net.minecraft.world.item.ItemStack> allMods = FunkysEnchants.allMods(level.registryAccess());

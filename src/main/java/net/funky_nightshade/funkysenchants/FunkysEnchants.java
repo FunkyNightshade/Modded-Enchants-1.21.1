@@ -496,9 +496,11 @@ public class FunkysEnchants {
                 output.accept(BOUND_CIPHER_ITEM.get());
                 output.accept(NETHER_STAR_SHARD_ITEM.get());
                 output.accept(CAPACITY_AUGMENT_ITEM.get());
-                output.accept(BLANK_COMMON_MOD_ITEM.get());
-                output.accept(BLANK_EPIC_MOD_ITEM.get());
-                output.accept(BLANK_LEGENDARY_MOD_ITEM.get());
+                if (FunkysConfig.DUPLICATION_ENABLED.get()) {
+                    output.accept(BLANK_COMMON_MOD_ITEM.get());
+                    output.accept(BLANK_EPIC_MOD_ITEM.get());
+                    output.accept(BLANK_LEGENDARY_MOD_ITEM.get());
+                }
                 // Relics switched off: neither they nor the lenses set in them are listed
                 if (FunkysConfig.RELICS_ENABLED.get()) {
                     output.accept(COMMON_RELIC_ITEM.get());

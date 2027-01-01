@@ -278,7 +278,7 @@ public final class Remnant extends AbstractSkeleton {
         Player nearest = level().getNearestPlayer(this, VANISH_RADIUS);
         if (nearest == null || !wearsTranslation(nearest)) return false;
         // One blank at a time; holding one, it only takes a mod of the blank's rarity to copy
-        if (isBlank(stack)) return heldBlank().isEmpty();
+        if (isBlank(stack)) return FunkysConfig.DUPLICATION_ENABLED.get() && heldBlank().isEmpty();
         if (!isMod(stack)) return false;
         ItemStack blank = heldBlank();
         return blank.isEmpty() || BlankModRecipe.isModOfRarity(stack,
